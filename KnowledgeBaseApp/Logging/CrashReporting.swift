@@ -1,9 +1,11 @@
 import FirebaseCore
 import FirebaseCrashlytics
 import Foundation
+import UIKit
 
 enum CrashReporting {
     private(set) static var isConfigured = false
+    private static var foregroundObserver: NSObjectProtocol?
 
     static func start() {
         guard !isConfigured else { return }
@@ -20,10 +22,10 @@ enum CrashReporting {
             FirebaseApp.configure()
         }
         isConfigured = true
-        Crashlytics.crashlytics().setCustomValue(
-            LogSession.shared.id,
-            forKey: "log_session"
-        )
+        // configure() starts Crashlytics on a background queue. setCustomValue
+        // before that context exists is discarded, so the key is written again
+        // until the report can accept it.
+        pinLogSession()
     }
 
     static func log(_ message: String) {
@@ -38,6 +40,7 @@ enum CrashReporting {
 
     static func testCrash(note: String = "") {
         guard isConfigured else { return }
+        recordLogSession()
         applyTestNote(note)
         Crashlytics.crashlytics().log("Test crash requested")
         fatalError("Test Crashlytics crash")
@@ -45,6 +48,7 @@ enum CrashReporting {
 
     static func recordTestNonFatal(note: String) {
         guard isConfigured else { return }
+        recordLogSession()
         applyTestNote(note)
         let trimmed = sanitizedNote(note)
         let description = trimmed.isEmpty ? "Test non-fatal" : trimmed
@@ -55,6 +59,39 @@ enum CrashReporting {
         )
         Crashlytics.crashlytics().record(error: error)
         Crashlytics.crashlytics().setCustomValue("", forKey: "test_note")
+    }
+
+    private static func pinLogSession() {
+        writeLogSession()
+        for delay in [0.05, 0.2, 0.5, 1.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                writeLogSession()
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            recordLogSession()
+        }
+        guard foregroundObserver == nil else { return }
+        foregroundObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            writeLogSession()
+        }
+    }
+
+    private static func writeLogSession() {
+        guard isConfigured else { return }
+        Crashlytics.crashlytics().setCustomValue(
+            LogSession.shared.id,
+            forKey: "log_session"
+        )
+    }
+
+    private static func recordLogSession() {
+        writeLogSession()
+        Crashlytics.crashlytics().log("log_session: \(LogSession.shared.id)")
     }
 
     private static func applyTestNote(_ note: String) {
