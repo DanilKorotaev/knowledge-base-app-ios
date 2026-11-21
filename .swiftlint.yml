@@ -50,11 +50,10 @@ line_length:
   ignores_comments: true
   ignores_urls: true
 
-# Soft size/complexity gates (iteration 13): ratcheted after KnowledgeBaseAPIClient+Chat extract.
-# Worst today: ChatViewModelTests ~1215; MainView ~993; ChatViewModel ~914 / type ~903; APIClient ~580 / +Chat ~818.
+# Soft file cap matches the strict config (2026-11-21). Type body is still loose until phase 6.
 file_length:
-  warning: 1250
-  error: 1400
+  warning: 500
+  error: 800
 
 type_body_length:
   warning: 1250

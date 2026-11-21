@@ -49,11 +49,7 @@ Keep **soft** SwiftLint green in CI (`.swiftlint.yml`) and ratchet it until CI c
   - [x] `MainView.swift` (1029): список сессий вынесен в `MainView+SessionList.swift`, оба файла короче 800.
   - [x] `ChatViewModel.swift` (924): загрузка и кэш истории в `ChatViewModel+History.swift`.
   - [x] `KnowledgeBaseAPIClient+Chat.swift` (849): SSE-стримы в `KnowledgeBaseAPIClient+ChatStream.swift`.
-- [ ] **5. Файлы 500–800**, затем мягкий `file_length` → warning 500 / error 800. Lint + test.
-  - [x] `KBMessageTests` (702): рендер markdown в `MessageContentRendererTests.swift`.
-  - [x] `HealthKitService` (631): адаптер и протоколы в `HealthStoreAdapter.swift`.
-  - [x] `ChatViewModelVoiceRetryTests` (535): двойники в `ChatViewModelVoiceRetryDoubles.swift`.
-  - [ ] `ChatViewModel+Send` 613, `ChatViewModel` 605, `KBStructuredUI` 596, `ChatAPIClient` 595, `KnowledgeBaseAPIClient` 580, `MainView` 587, `ChatView` 561, `FileDiffView` 538, `ClipboardMediaImporter` 511.
+- [x] **5. Файлы 500–800** (2026-11-21). Оставшиеся источники разрезаны по швам (отправка, ответ, хром списка, дифф, буфер, заглушки чата, черновик формы, тесты чата). Мягкий `file_length` → warning 500 / error 800.
 - [ ] **6. Длина типа** до жёстких 250/400. Крупные тела, которые не закроются этапами 4–5: `MainView` 935, `ChatViewModel` 800, `ChatView` 502, `ChatViewModelTests` 494, `ClipboardMediaImporter` 439. Остальные warning-типы — тем же проходом. Затем мягкий `type_body_length` → 250/400. Lint + test.
 - [ ] **7. Длина строки до 80**, лесенкой, чтобы CI не краснел на всех 3130 сразу. Сейчас мягкий порог warning 160 / error 200.
   - [ ] 7a. Все строки ≤ 120, мягкий порог warning 100 / error 120. Lint + test.
