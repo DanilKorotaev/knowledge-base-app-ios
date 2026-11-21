@@ -5,7 +5,8 @@ struct RemoteUIHostView: View {
     let initialURL: String
     let title: String?
 
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss)
+    private var dismiss
     @State private var path: [RemoteUIPage] = []
     @State private var rootPage: RemoteUIPage?
     @State private var isLoading = true

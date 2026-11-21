@@ -22,7 +22,8 @@ struct StructuredUIChartDetailView: View {
     @State private var scrollPosition: Date = .now
     @State private var visibleDays: Double = 30
     @State private var magnifyBaseDays: Double?
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss)
+    private var dismiss
 
     private var datedPoints: [StructuredUIDatedChartPoint] {
         points.compactMap { point in
@@ -107,8 +108,7 @@ struct StructuredUIChartDetailView: View {
         }
     }
 
-    @ViewBuilder
-    private var selectionHeader: some View {
+    @ViewBuilder private var selectionHeader: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let selectedPoint {
                 Text(selectedPoint.displayLabel)

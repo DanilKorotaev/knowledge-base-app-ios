@@ -134,8 +134,7 @@ struct StructuredUIListRowNodeView: View {
         .contentShape(Rectangle())
     }
 
-    @ViewBuilder
-    private var leadingIcon: some View {
+    @ViewBuilder private var leadingIcon: some View {
         if let remoteImage {
             Image(uiImage: remoteImage)
                 .resizable()

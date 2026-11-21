@@ -259,8 +259,7 @@ struct LoginView: View {
 }
 
 extension LoginView {
-    @ViewBuilder
-    private var passwordField: some View {
+    @ViewBuilder private var passwordField: some View {
         HStack(alignment: .center) {
             Group {
                 if isPasswordVisible {

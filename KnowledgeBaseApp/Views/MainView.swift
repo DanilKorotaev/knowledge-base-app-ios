@@ -40,10 +40,13 @@ struct MainView: View {
     @State private var appActions = KBAppActionCenter.shared
     @State var notificationBadge = NotificationBadgeStore.shared
     @State var showNotifications = false
-    @AppStorage("kb.health.sync_enabled") private var healthSyncEnabled = false
-    @AppStorage("kb.boards.enabled") private var boardsOverviewEnabled = true
+    @AppStorage("kb.health.sync_enabled")
+    private var healthSyncEnabled = false
+    @AppStorage("kb.boards.enabled")
+    private var boardsOverviewEnabled = true
     let sessionCache: SessionCacheStoreProtocol
-    @Environment(\.scenePhase) var scenePhase
+    @Environment(\.scenePhase)
+    var scenePhase
 
     init(
         apiClient: KnowledgeBaseAPIClientProtocol

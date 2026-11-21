@@ -297,8 +297,7 @@ extension MainView {
         )
     }
 
-    @ViewBuilder
-    private var mainStackContent: some View {
+    @ViewBuilder private var mainStackContent: some View {
         if isLoading, sessions.isEmpty {
             ProgressView("main.loading_sessions")
         } else if let loadError {

@@ -2,7 +2,8 @@ import SwiftUI
 
 struct ImagePreviewSheet: View {
     let imageURL: URL
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss)
+    private var dismiss
 
     var body: some View {
         NavigationStack {

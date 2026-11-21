@@ -86,7 +86,8 @@ struct ZoomableImageView: UIViewRepresentable {
             )
         }
 
-        @objc func handleDoubleTap(_ recognizer: UITapGestureRecognizer) {
+        @objc
+        func handleDoubleTap(_ recognizer: UITapGestureRecognizer) {
             guard let scrollView else { return }
             if scrollView.zoomScale > scrollView.minimumZoomScale + 0.01 {
                 scrollView

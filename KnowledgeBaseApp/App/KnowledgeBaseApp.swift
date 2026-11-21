@@ -2,7 +2,8 @@ import SwiftUI
 
 @main
 struct KnowledgeBaseApp: App {
-    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @UIApplicationDelegateAdaptor(AppDelegate.self)
+    private var appDelegate
     @State private var deepLinkVoiceRecording = false
     @State private var deepLinkSessionId: String?
     @State private var debugQuickActions = DebugQuickActionsController.shared

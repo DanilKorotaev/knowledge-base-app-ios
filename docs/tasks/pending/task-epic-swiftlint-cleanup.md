@@ -58,7 +58,8 @@ Keep **soft** SwiftLint green in CI (`.swiftlint.yml`) and ratchet it until CI c
 - [ ] **8. Имена и структура**, группами. После каждой группы lint + test.
   - [x] **8a.** (2026-11-21) `type_name` (3 имени короче 40), `file_header` (сняты чужие шапки Xcode у 12 файлов), `function_parameter_count` warning 5 / error 8. Lint + test.
   - [x] **8b.** (2026-11-21) `pattern_matching_keywords`: общий `let` вынесен из associated values. Lint + test.
-  - [ ] 8c. `file_name` (48), `attributes` (50), `identifier_name` (100).
+  - [x] **8c.** (2026-11-21) `attributes`: атрибуты с аргументами на своей строке, `@ViewBuilder` у свойств на одной строке с объявлением, `@objc` у методов на строке выше. Lint + test.
+  - [ ] 8d. `file_name` (48), `identifier_name` (100).
 - [ ] **9. `required_deinit`.** Правило требует `deinit` у каждого класса (224 срабатывания). Пустые `deinit` не добавлять и комментариями не глушить. Снять правило с `opt_in_rules` жёсткого конфига и записать здесь причину.
 - [ ] **10. `static_over_final_class`.** Четыре `class func` в моках `URLProtocol`. Если их можно выразить иначе — исправить и включить правило. Если язык требует `class func` — правило остаётся выключенным в yml с этой причиной.
 - [ ] **11. Переключить CI** на `.swiftlint-strict.yml`, когда `swiftlint lint --config .swiftlint-strict.yml --strict` даёт 0. Мягкий и жёсткий конфиги после этого совпадают по порогам и правилам.

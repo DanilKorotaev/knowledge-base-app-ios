@@ -45,7 +45,8 @@ final class ThreeFingerSwipeDownInstaller {
         installedWindow = window
     }
 
-    @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
+    @objc
+    private func handlePan(_ gesture: UIPanGestureRecognizer) {
         guard isEnabled else { return }
         switch gesture.state {
         case .began:

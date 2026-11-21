@@ -3,7 +3,8 @@ import UIKit
 
 struct MessageCopySheet: View {
     let text: String
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss)
+    private var dismiss
     @State private var didCopy = false
 
     var body: some View {

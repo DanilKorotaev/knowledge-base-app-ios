@@ -6,7 +6,8 @@ struct FileDiffView: View {
     let filesClient: FilesAPIClientProtocol
     var onReverted: () -> Void
 
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss)
+    private var dismiss
     @State private var confirmRevert = false
     @State private var isReverting = false
     @State private var errorMessage: String?

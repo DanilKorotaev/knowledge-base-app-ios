@@ -48,7 +48,8 @@ struct QuickRecordWidget: Widget {
 }
 
 struct QuickRecordWidgetEntryView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily)
+    private var family
     var entry: QuickRecordEntry
 
     var body: some View {

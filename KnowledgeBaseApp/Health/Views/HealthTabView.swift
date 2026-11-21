@@ -53,8 +53,7 @@ struct HealthTabView: View {
         }
     }
 
-    @ViewBuilder
-    private var workoutsStatusSection: some View {
+    @ViewBuilder private var workoutsStatusSection: some View {
         Section {
             LabeledContent("health.workouts.status") {
                 Text(
@@ -84,8 +83,7 @@ struct HealthTabView: View {
         }
     }
 
-    @ViewBuilder
-    private var dailyStatusSection: some View {
+    @ViewBuilder private var dailyStatusSection: some View {
         Section {
             if let state = viewModel.remoteSyncState {
                 if let backfill = state.dailyBackfillOldestCompleted {
@@ -119,8 +117,7 @@ struct HealthTabView: View {
         }
     }
 
-    @ViewBuilder
-    private var quickSyncSection: some View {
+    @ViewBuilder private var quickSyncSection: some View {
         Section {
             Button {
                 Task { await viewModel.syncRecent() }
@@ -148,8 +145,7 @@ struct HealthTabView: View {
         }
     }
 
-    @ViewBuilder
-    private var historySection: some View {
+    @ViewBuilder private var historySection: some View {
         Section {
             DatePicker(
                 "health.history.from",
@@ -193,8 +189,7 @@ struct HealthTabView: View {
         }
     }
 
-    @ViewBuilder
-    private var archiveSection: some View {
+    @ViewBuilder private var archiveSection: some View {
         Section {
             DatePicker(
                 "health.history.from",
@@ -240,8 +235,7 @@ struct HealthTabView: View {
 }
 
 extension HealthTabView {
-    @ViewBuilder
-    private var todaySection: some View {
+    @ViewBuilder private var todaySection: some View {
         Section {
             if let preview = viewModel.todayPreview {
                 TodayPreviewSection(data: preview)

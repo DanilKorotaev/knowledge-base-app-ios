@@ -10,8 +10,7 @@ struct StructuredUINodeView: View {
     var onAction: (String, String, [String: StructuredUIFormValue]?) -> Void
     var onAppAction: ((KBAppAction, KBStructuredUINode) -> Void)?
 
-    @ViewBuilder
-    var body: some View {
+    @ViewBuilder var body: some View {
         if !node.isSupported {
             EmptyView()
         } else {
@@ -74,8 +73,7 @@ struct StructuredUINodeView: View {
 }
 
 private extension StructuredUINodeView {
-    @ViewBuilder
-    var layoutNode: some View {
+    @ViewBuilder var layoutNode: some View {
         switch node.type {
             case "vstack":
                 VStack(alignment: .leading, spacing: 8) {
@@ -208,8 +206,7 @@ private extension StructuredUINodeView {
 }
 
 private extension StructuredUINodeView {
-    @ViewBuilder
-    var controlNode: some View {
+    @ViewBuilder var controlNode: some View {
         switch node.type {
             case "checkbox":
                 Button {

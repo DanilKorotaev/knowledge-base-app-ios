@@ -31,7 +31,6 @@ excluded:
 
 # Rules that currently fail under the strict baseline (re-enable via epic subtasks).
 disabled_rules:
-  - attributes
   - file_name
   - identifier_name
   - required_deinit
@@ -83,6 +82,7 @@ custom_rules:
 # Opt-ins that already pass (re-enabled progressively via epic).
 opt_in_rules:
   - array_init
+  - attributes
   - closure_end_indentation
   - closure_spacing
   - collection_alignment

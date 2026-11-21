@@ -155,8 +155,7 @@ struct BoardDetailView: View {
         )
     }
 
-    @ViewBuilder
-    private var periodMenu: some View {
+    @ViewBuilder private var periodMenu: some View {
         Menu {
             Button {
                 Task { await viewModel.setPeriod(.all) }

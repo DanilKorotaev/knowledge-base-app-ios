@@ -1,8 +1,7 @@
 import SwiftUI
 
 struct UserDefaultsInspectorSettingsView: View {
-    @StateObject
-    private var viewModel = ViewModel()
+    @StateObject private var viewModel = ViewModel()
 
     var body: some View {
         List {

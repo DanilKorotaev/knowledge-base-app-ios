@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 
 struct UserDefaultsValueEditView: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss)
+    private var dismiss
     @ObservedObject var viewModel: UserDefaultsDetailView.ViewModel
 
     var body: some View {

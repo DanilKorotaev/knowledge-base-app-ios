@@ -115,8 +115,7 @@ struct ExternalMessageBubbleView: View {
         .accessibilityIdentifier("chat.message.external.\(message.id)")
     }
 
-    @ViewBuilder
-    private var avatar: some View {
+    @ViewBuilder private var avatar: some View {
         Group {
             if let avatarURL {
                 CachedRemoteImage(url: avatarURL)

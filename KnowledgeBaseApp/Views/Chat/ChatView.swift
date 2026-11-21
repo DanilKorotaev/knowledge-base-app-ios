@@ -2,9 +2,12 @@ import SwiftUI
 import UIKit
 
 struct ChatView: View {
-    @Environment(\.scenePhase) var scenePhase
-    @Environment(VoiceRoutingContext.self) var voiceRouting
-    @Environment(VoiceRecordingViewModel.self) var voiceViewModel
+    @Environment(\.scenePhase)
+    var scenePhase
+    @Environment(VoiceRoutingContext.self)
+    var voiceRouting
+    @Environment(VoiceRecordingViewModel.self)
+    var voiceViewModel
     @State var viewModel: ChatViewModel
     @State var isChatScrollReady = false
     @State var userHasScrolled = false
@@ -48,8 +51,7 @@ struct ChatView: View {
 }
 
 extension ChatView {
-    @ViewBuilder
-    private var chatRoot: some View {
+    @ViewBuilder private var chatRoot: some View {
         VStack(spacing: 0) {
             if viewModel.syncStatus.showsBanner {
                 SyncStatusBannerView(status: viewModel.syncStatus)
@@ -289,8 +291,7 @@ extension ChatView {
 }
 
 extension ChatView {
-    @ViewBuilder
-    private var messagesScrollView: some View {
+    @ViewBuilder private var messagesScrollView: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 10) {
@@ -414,8 +415,7 @@ extension ChatView {
         viewModel.isLoading && viewModel.messages.isEmpty
     }
 
-    @ViewBuilder
-    private var assistantReplyPhaseView: some View {
+    @ViewBuilder private var assistantReplyPhaseView: some View {
         switch viewModel.assistantReplyPhase {
         case .idle:
             EmptyView()

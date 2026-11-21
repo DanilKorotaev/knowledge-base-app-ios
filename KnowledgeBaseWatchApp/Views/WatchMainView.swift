@@ -115,8 +115,7 @@ struct WatchMainView: View {
         }
     }
 
-    @ViewBuilder
-    private var relayStatusBanner: some View {
+    @ViewBuilder private var relayStatusBanner: some View {
         switch viewModel.voiceContext.relayStatus {
         case .processing:
             Label("Processing on "

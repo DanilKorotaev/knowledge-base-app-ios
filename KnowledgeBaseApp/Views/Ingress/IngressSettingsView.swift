@@ -257,8 +257,7 @@ struct IngressSettingsView: View {
 }
 
 extension IngressSettingsView {
-    @ViewBuilder
-    private var createTokenSheet: some View {
+    @ViewBuilder private var createTokenSheet: some View {
         NavigationStack {
             Form {
                 TextField(

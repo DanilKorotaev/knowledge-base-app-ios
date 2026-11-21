@@ -205,8 +205,7 @@ struct ShareComposeView: View {
 }
 
 extension ShareComposeView {
-    @ViewBuilder
-    private var remoteResultBody: some View {
+    @ViewBuilder private var remoteResultBody: some View {
         let raw = viewModel.remoteResultText ?? ""
         if viewModel.remoteResultIsMarkdown,
            let attributed = Self.attributedMarkdownPreservingNewlines(raw) {

@@ -178,8 +178,7 @@ struct MessageContentView: View {
         return .html
     }
 
-    @ViewBuilder
-    private var htmlBody: some View {
+    @ViewBuilder private var htmlBody: some View {
         let attributed = MessageContentRenderer
             .attributedText(from: text, format: .html)
         Text(attributed)
@@ -188,8 +187,7 @@ struct MessageContentView: View {
             .textSelection(.enabled)
     }
 
-    @ViewBuilder
-    private var markdownBody: some View {
+    @ViewBuilder private var markdownBody: some View {
         let blocks = MarkdownBlockParser.blocks(from: text)
         if blocks.isEmpty {
             MarkdownTextBlockView(text: text)

@@ -112,7 +112,8 @@ struct StructuredUIImageNodeView: View {
 
 struct StructuredUILinkNodeView: View {
     let node: KBStructuredUINode
-    @Environment(\.openURL) private var openURL
+    @Environment(\.openURL)
+    private var openURL
 
     private var destination: URL? {
         StructuredUIURLPolicy.allowedHTTPURL(from: node.url)

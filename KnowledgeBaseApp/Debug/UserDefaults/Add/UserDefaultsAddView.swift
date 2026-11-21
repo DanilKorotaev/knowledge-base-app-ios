@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct UserDefaultsAddView: View {
-    @SwiftUI.Environment(\.dismiss) var dismiss
+    @SwiftUI.Environment(\.dismiss)
+    var dismiss
     @StateObject private var viewModel: ViewModel
 
     init() {
@@ -108,8 +109,7 @@ struct UserDefaultsAddView: View {
 
     // MARK: - Value Input
 
-    @ViewBuilder
-    private var valueInputSection: some View {
+    @ViewBuilder private var valueInputSection: some View {
         Section(header: Text("ud.value_section")) {
             switch viewModel.valueType {
             case .bool:

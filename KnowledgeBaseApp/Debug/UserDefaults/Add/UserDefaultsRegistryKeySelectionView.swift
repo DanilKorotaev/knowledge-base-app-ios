@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct UserDefaultsRegistryKeySelectionView: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss)
+    private var dismiss
     @Binding var selectedKey: KnownUserDefaultsKey?
     let groupedKeys:
         [(category: UserDefaultsKeyCategory, keys: [KnownUserDefaultsKey])]

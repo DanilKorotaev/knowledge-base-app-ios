@@ -1,8 +1,7 @@
 import SwiftUI
 
 struct UserDefaultsListView: View {
-    @StateObject
-    private var viewModel = ViewModel()
+    @StateObject private var viewModel = ViewModel()
 
     @State private var isPresentingAdd = false
     @State private var isPresentingSettings = false

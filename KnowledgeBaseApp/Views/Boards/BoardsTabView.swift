@@ -91,8 +91,7 @@ struct BoardsTabView: View {
         appActions.clearPendingBoard()
     }
 
-    @ViewBuilder
-    private var listContent: some View {
+    @ViewBuilder private var listContent: some View {
         if viewModel.isLoading, viewModel.boards.isEmpty {
             ProgressView("boards.loading")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

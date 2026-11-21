@@ -66,7 +66,8 @@ private final class FormKeyboardDismissInstallerView:
         return nil
     }
 
-    @objc private func handleTap() {
+    @objc
+    private func handleTap() {
         UIApplication.shared.sendAction(
             #selector(UIResponder.resignFirstResponder),
             to: nil,
