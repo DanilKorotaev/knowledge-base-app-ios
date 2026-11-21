@@ -19,7 +19,8 @@ final class ChatViewModelTests: XCTestCase {
             store: store,
             connectDelayNanoseconds: 500_000_000
         )
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         viewModel.draft = "hello"
 
         let sendTask = Task { await viewModel.send() }
@@ -35,7 +36,8 @@ final class ChatViewModelTests: XCTestCase {
         var client = StubChatAPIClient(store: store)
         client.streamInitialDelayNanoseconds = 300_000_000
 
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         viewModel.draft = "hello"
 
         let sendTask = Task { await viewModel.send() }
@@ -49,36 +51,47 @@ final class ChatViewModelTests: XCTestCase {
     func testSend_transitionsThroughStreamingToIdle() async throws {
         let (store, sessionId) = emptyStoreWithSession()
         let client = StubChatAPIClient(store: store)
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         viewModel.draft = "ping"
 
         await viewModel.send()
 
         XCTAssertEqual(viewModel.assistantReplyPhase, .idle)
         XCTAssertNil(viewModel.errorMessage)
-        XCTAssertTrue(viewModel.messages.contains { $0.role == .user && $0.content == "ping" })
+        XCTAssertTrue(viewModel.messages.contains {
+            $0.role == .user && $0.content == "ping"
+        })
         XCTAssertTrue(viewModel.messages.contains { $0.role == .assistant })
     }
 
     func testStructuredUIFlow_startAndConfirmYes() async {
         let (store, sessionId) = emptyStoreWithSession()
         let client = StubChatAPIClient(store: store)
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
 
         await viewModel.startStructuredUIFlow()
         XCTAssertFalse(viewModel.isSendingUIEvent)
         XCTAssertNil(viewModel.errorMessage)
         let welcome = viewModel.messages.last { $0.role == .assistant }
         XCTAssertEqual(
-            welcome?.structuredUI?.screen.supportedChildren.first { $0.type == "button" }?.label,
+            welcome?.structuredUI?.screen.supportedChildren
+                .first { $0.type == "button" }?.label,
             "Yes"
         )
 
-        await viewModel.sendStructuredUIEvent(actionId: "confirm_yes", componentId: "btn_yes")
-        XCTAssertTrue(viewModel.messages.contains { $0.role == .user && $0.content == "[UI] Yes" })
+        await viewModel.sendStructuredUIEvent(
+            actionId: "confirm_yes",
+            componentId: "btn_yes"
+        )
+        XCTAssertTrue(viewModel.messages.contains {
+            $0.role == .user && $0.content == "[UI] Yes"
+        })
         let confirmed = viewModel.messages.last { $0.role == .assistant }
         XCTAssertEqual(
-            confirmed?.structuredUI?.screen.supportedChildren.first { $0.type == "text" }?.text,
+            confirmed?.structuredUI?.screen.supportedChildren
+                .first { $0.type == "text" }?.text,
             "Confirmed"
         )
     }
@@ -86,7 +99,8 @@ final class ChatViewModelTests: XCTestCase {
     func testActiveStructuredUIMessageId_isLatestAssistantPanel() {
         let viewModel = ChatViewModel(
             session: makeSession(),
-            client: StubChatAPIClient(store: InMemoryKBStore(demoSession: false))
+            client:
+                StubChatAPIClient(store: InMemoryKBStore(demoSession: false))
         )
         let older = KBMessage(
             id: "1",
@@ -130,7 +144,8 @@ final class ChatViewModelTests: XCTestCase {
     func testDismissStructuredUIFlow_turnsModeOffWithoutUserStub() async {
         let (store, sessionId) = emptyStoreWithSession()
         let client = StubChatAPIClient(store: store)
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         viewModel.structuredUIPreferenceEnabled = true
 
         await viewModel.startStructuredUIFlow()
@@ -138,9 +153,11 @@ final class ChatViewModelTests: XCTestCase {
 
         await viewModel.dismissStructuredUIFlow()
         XCTAssertFalse(
-            viewModel.messages.contains { $0.role == .user && $0.content.hasPrefix("[UI]") }
+            viewModel.messages
+                .contains { $0.role == .user && $0.content.hasPrefix("[UI]") }
         )
-        XCTAssertEqual(viewModel.messages.last?.content, "Interactive UI closed.")
+        XCTAssertEqual(viewModel.messages.last?.content, "Interactive "
+            + "UI closed.")
     }
 
     func testToggleStructuredUIPreference_persists() {
@@ -149,7 +166,8 @@ final class ChatViewModelTests: XCTestCase {
 
         let viewModel = ChatViewModel(
             session: makeSession(),
-            client: StubChatAPIClient(store: InMemoryKBStore(demoSession: false))
+            client:
+                StubChatAPIClient(store: InMemoryKBStore(demoSession: false))
         )
         viewModel.structuredUIPreferenceEnabled = true
         viewModel.toggleStructuredUIPreference()
@@ -159,10 +177,12 @@ final class ChatViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.structuredUIPreferenceEnabled)
     }
 
-    func testSend_onError_keepsOptimisticOffersRetryWithoutRestoringComposer() async throws {
+    func testSend_onError_keepsOptimisticOffersRetryWithoutRestoringComposer()
+        async throws {
         let (store, sessionId) = emptyStoreWithSession()
         let client = ChatStreamFailingAPIClient(store: store)
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         viewModel.draft = "fail"
 
         await viewModel.send()
@@ -173,30 +193,42 @@ final class ChatViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.messages.first?.role, .user)
         XCTAssertEqual(viewModel.messages.first?.content, "fail")
         XCTAssertNotNil(viewModel.pendingSendRetry)
-        XCTAssertEqual(viewModel.pendingSendRetry?.anchorMessageId, viewModel.messages.first?.id)
+        XCTAssertEqual(
+            viewModel.pendingSendRetry?.anchorMessageId,
+            viewModel.messages.first?.id
+        )
     }
 
-    func testSend_onError_whenAssistantAlreadyInFeed_clearsComposerAndOffersPipelineRetry()
+    func testSend_onError_assistantInFeed_clearsComposerAndOffersRetry()
         async throws {
         let (store, sessionId) = emptyStoreWithSession()
-        let user = KBMessage(id: "u1", role: .user, content: "fail", createdAt: Date())
+        let user = KBMessage(
+            id: "u1",
+            role: .user,
+            content: "fail",
+            createdAt: Date()
+        )
         let assistant = KBMessage(
             id: "a1",
             role: .assistant,
-            content: "❌ Произошла ошибка. Попробуйте позже или обратитесь к администратору.",
+            content: "❌ Произошла ошибка. Попробуйте "
+                + "позже или обратитесь к администратору.",
             createdAt: Date()
         )
         store.replaceMessages([user, assistant], sessionId: sessionId)
 
         let client = ChatStreamFailingAPIClient(store: store)
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         viewModel.draft = "fail"
 
         await viewModel.send()
 
         XCTAssertTrue(viewModel.composerDraft.trimmedText.isEmpty)
         XCTAssertEqual(viewModel.messages.last?.role, .assistant)
-        XCTAssertFalse(viewModel.messages.contains { $0.id.hasPrefix("kb-optimistic-") })
+        XCTAssertFalse(viewModel.messages.contains {
+            $0.id.hasPrefix("kb-optimistic-")
+        })
         XCTAssertNotNil(viewModel.pendingSendRetry)
         if case .text(let text) = viewModel.pendingSendRetry?.kind {
             XCTAssertEqual(text, "fail")
@@ -224,7 +256,8 @@ extension ChatViewModelTests {
     func testReloadLatestWindow_clearsAssistantPhase() async throws {
         let (store, sessionId) = emptyStoreWithSession()
         let client = StubChatAPIClient(store: store)
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         viewModel.assistantReplyPhase = .finalizing(text: "partial")
 
         await viewModel.reloadLatestWindow()
@@ -236,11 +269,20 @@ extension ChatViewModelTests {
         let (store, sessionId) = emptyStoreWithSession()
         let client = StubChatAPIClient(store: store)
         _ = try await client
-            .sendTextMessage(sessionId: sessionId, text: "one", useKnowledgeBase: false)
+            .sendTextMessage(
+                sessionId: sessionId,
+                text: "one",
+                useKnowledgeBase: false
+            )
         _ = try await client
-            .sendTextMessage(sessionId: sessionId, text: "two", useKnowledgeBase: false)
+            .sendTextMessage(
+                sessionId: sessionId,
+                text: "two",
+                useKnowledgeBase: false
+            )
 
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         await viewModel.load()
 
         XCTAssertFalse(viewModel.isLoading)
@@ -259,7 +301,8 @@ extension ChatViewModelTests {
             )
         }
 
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         await viewModel.load()
         let anchorId = viewModel.messages.first?.id
         XCTAssertNotNil(anchorId)
@@ -279,7 +322,8 @@ extension ChatViewModelTests {
     func testSend_emptyDraft_isNoOp() async {
         let (store, sessionId) = emptyStoreWithSession()
         let client = StubChatAPIClient(store: store)
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         viewModel.draft = "   "
 
         await viewModel.send()
@@ -290,7 +334,8 @@ extension ChatViewModelTests {
     }
 
     func testClearError() {
-        let client = StubChatAPIClient(store: InMemoryKBStore(demoSession: false))
+        let client
+            = StubChatAPIClient(store: InMemoryKBStore(demoSession: false))
         let viewModel = ChatViewModel(session: makeSession(), client: client)
         viewModel.reportError("boom")
         viewModel.clearError()
@@ -300,7 +345,8 @@ extension ChatViewModelTests {
     func testLoadOlder_skipsWhenHasMoreOlderIsFalse() async throws {
         let (store, sessionId) = emptyStoreWithSession()
         let client = StubChatAPIClient(store: store)
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         await viewModel.load()
         viewModel.hasMoreOlder = false
         let before = viewModel.messages.count
@@ -313,7 +359,8 @@ extension ChatViewModelTests {
     func testLoadOlder_skipsWhenAlreadyLoadingOlder() async throws {
         let (store, sessionId) = emptyStoreWithSession()
         let client = StubChatAPIClient(store: store)
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         viewModel.isLoadingOlder = true
 
         await viewModel.loadOlder()
@@ -322,7 +369,8 @@ extension ChatViewModelTests {
     }
 
     func testLoadOlder_skipsWhenInitialLoadInProgress() async {
-        let client = StubChatAPIClient(store: InMemoryKBStore(demoSession: false))
+        let client
+            = StubChatAPIClient(store: InMemoryKBStore(demoSession: false))
         let viewModel = ChatViewModel(session: makeSession(), client: client)
         viewModel.isLoading = true
         viewModel.hasMoreOlder = true
@@ -336,7 +384,8 @@ extension ChatViewModelTests {
     }
 
     func testLoadOlder_skipsWhenNoAnchorMessage() async {
-        let client = StubChatAPIClient(store: InMemoryKBStore(demoSession: false))
+        let client
+            = StubChatAPIClient(store: InMemoryKBStore(demoSession: false))
         let viewModel = ChatViewModel(session: makeSession(), client: client)
         viewModel.hasMoreOlder = true
 
@@ -346,14 +395,16 @@ extension ChatViewModelTests {
     }
 
     func testApplyExternalAssistantPhase_idleDoesNotScroll() {
-        let client = StubChatAPIClient(store: InMemoryKBStore(demoSession: false))
+        let client
+            = StubChatAPIClient(store: InMemoryKBStore(demoSession: false))
         let viewModel = ChatViewModel(session: makeSession(), client: client)
         viewModel.applyExternalAssistantPhase(.idle)
         XCTAssertEqual(viewModel.scrollIntent, .none)
     }
 
     func testAcknowledgeScrollIntent_clearsIntent() {
-        let client = StubChatAPIClient(store: InMemoryKBStore(demoSession: false))
+        let client
+            = StubChatAPIClient(store: InMemoryKBStore(demoSession: false))
         let viewModel = ChatViewModel(session: makeSession(), client: client)
         viewModel.scrollIntent = .scrollToBottom
         viewModel.acknowledgeScrollIntent()
@@ -362,7 +413,8 @@ extension ChatViewModelTests {
 
     func testLoad_onFetchError_setsErrorMessage() async {
         let client = FailingFetchChatAPIClient()
-        let viewModel = ChatViewModel(session: makeSession(id: "missing"), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: "missing"), client: client)
         await viewModel.load()
         XCTAssertNotNil(viewModel.errorMessage)
         XCTAssertTrue(viewModel.messages.isEmpty)
@@ -370,7 +422,8 @@ extension ChatViewModelTests {
 
     func testReloadLatestWindow_onFetchError_setsErrorMessage() async {
         let client = FailingFetchChatAPIClient()
-        let viewModel = ChatViewModel(session: makeSession(id: "missing"), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: "missing"), client: client)
         await viewModel.reloadLatestWindow()
         XCTAssertNotNil(viewModel.errorMessage)
     }
@@ -378,13 +431,18 @@ extension ChatViewModelTests {
     func testSendAttachment_reloadsThread() async throws {
         let (store, sessionId) = emptyStoreWithSession()
         let client = StubChatAPIClient(store: store)
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("\(UUID().uuidString).txt")
         try "hello".write(to: url, atomically: true, encoding: .utf8)
         defer { try? FileManager.default.removeItem(at: url) }
 
-        await viewModel.sendAttachment(fileURL: url, filename: "test.txt", mimeType: "text/plain")
+        await viewModel.sendAttachment(
+            fileURL: url,
+            filename: "test.txt",
+            mimeType: "text/plain"
+        )
 
         XCTAssertNil(viewModel.errorMessage)
         XCTAssertFalse(viewModel.isSending)
@@ -401,7 +459,8 @@ extension ChatViewModelTests {
             )
         }
         let client = FailingOlderFetchChatAPIClient(store: store)
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         await viewModel.load()
         let countBefore = viewModel.messages.count
 

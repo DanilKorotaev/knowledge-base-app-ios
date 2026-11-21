@@ -70,7 +70,10 @@ final class PinnedSessionsStoreTests: XCTestCase {
     }
 
     func testLoadReturnsEmptyForCorruptPayload() {
-        storage.set(Data([0x00, 0x01]), forKey: UserDefaultsKey.pinnedSessionIds.rawValue)
+        storage.set(
+            Data([0x00, 0x01]),
+            forKey: UserDefaultsKey.pinnedSessionIds.rawValue
+        )
         let store = PinnedSessionsStore(sharedSuite: nil)
         XCTAssertTrue(store.loadOrderedIds().isEmpty)
     }

@@ -18,7 +18,10 @@ struct MessageDocumentAttachmentsView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "doc.fill")
                             .foregroundStyle(.secondary)
-                        Text(attachment.fileName ?? L10n.string("attachment.fallback_name"))
+                        Text(
+                            attachment.fileName ?? L10n
+                                .string("attachment.fallback_name")
+                        )
                             .font(.caption)
                             .lineLimit(1)
                             .truncationMode(.middle)
@@ -26,7 +29,10 @@ struct MessageDocumentAttachmentsView: View {
                         if let size = attachment.fileSize {
                             Text(
                                 ByteCountFormatter
-                                    .string(fromByteCount: Int64(size), countStyle: .file)
+                                    .string(
+                                        fromByteCount: Int64(size),
+                                        countStyle: .file
+                                    )
                             )
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
@@ -43,7 +49,9 @@ struct MessageDocumentAttachmentsView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 8)
                     .background(Color.secondary.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    )
                 }
                 .buttonStyle(.plain)
                 .disabled(loadingAttachmentID != nil)
@@ -97,21 +105,28 @@ enum AttachmentPreviewURLResolver {
         for attachment: KBAttachment,
         loader: KBAttachmentLoaderProtocol?
     ) async throws -> URL {
-        guard let downloadPath = attachment.downloadURL, !downloadPath.isEmpty else {
+        guard let downloadPath = attachment.downloadURL,
+            !downloadPath.isEmpty else {
             throw Error.missingDownloadURL
         }
 
-        if downloadPath.hasPrefix("file://"), let url = URL(string: downloadPath), url.isFileURL {
+        if downloadPath.hasPrefix("file://"), let url
+            = URL(string: downloadPath), url.isFileURL {
             return url
         }
 
-        if downloadPath.hasPrefix("/"), FileManager.default.fileExists(atPath: downloadPath) {
+        if downloadPath.hasPrefix("/"), FileManager.default
+            .fileExists(atPath: downloadPath) {
             return URL(fileURLWithPath: downloadPath)
         }
 
-        if downloadPath.hasPrefix("http://") || downloadPath.hasPrefix("https://"),
+        if downloadPath.hasPrefix("http://")
+            || downloadPath.hasPrefix("https://"),
            !StructuredUIResourceFetcher
-               .shouldUseAuthenticatedLoader(for: downloadPath, loader: loader) {
+               .shouldUseAuthenticatedLoader(
+                   for: downloadPath,
+                   loader: loader
+               ) {
             let data = try await StructuredUIResourceFetcher
                 .fetchData(from: downloadPath, loader: loader)
             let filename = attachment.fileName ?? "attachment"

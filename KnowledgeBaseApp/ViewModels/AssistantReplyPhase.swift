@@ -77,7 +77,9 @@ enum AssistantReplyStreamConsumer {
         onUserMessageAcked: (@MainActor (String, String?) -> Void)? = nil,
         onUpdate: @MainActor (AssistantReplyStreamUpdate) -> Void
     ) async throws {
-        await onUpdate(AssistantReplyStreamUpdate(phase: .waiting, activityLabel: nil))
+        await onUpdate(
+            AssistantReplyStreamUpdate(phase: .waiting, activityLabel: nil)
+        )
         var accumulated = ""
         var activityLabel: String?
         var chunkIndex = 0
@@ -90,7 +92,12 @@ enum AssistantReplyStreamConsumer {
                 let phase: AssistantReplyPhase = accumulated.isEmpty
                     ? .waiting
                     : .streaming(text: accumulated)
-                await onUpdate(AssistantReplyStreamUpdate(phase: phase, activityLabel: label))
+                await onUpdate(
+                    AssistantReplyStreamUpdate(
+                        phase: phase,
+                        activityLabel: label
+                    )
+                )
             case .delta(let chunk):
                 if accumulated.isEmpty {
                     activityLabel = nil
@@ -110,9 +117,15 @@ enum AssistantReplyStreamConsumer {
                 )
             }
         }
-        ChatPaginationLogger.streamingFinished(chunks: chunkIndex, totalChars: accumulated.count)
+        ChatPaginationLogger.streamingFinished(
+            chunks: chunkIndex,
+            totalChars: accumulated.count
+        )
         await onUpdate(
-            AssistantReplyStreamUpdate(phase: .finalizing(text: accumulated), activityLabel: nil)
+            AssistantReplyStreamUpdate(
+                phase: .finalizing(text: accumulated),
+                activityLabel: nil
+            )
         )
     }
 }
@@ -127,36 +140,55 @@ enum AssistantReplyPhaseNotification {
     static let name = Notification.Name("kbAssistantReplyPhaseDidChange")
 
     static func post(sessionId: String, update: AssistantReplyStreamUpdate) {
-        post(sessionId: sessionId, phase: update.phase, activityLabel: update.activityLabel)
+        post(
+            sessionId: sessionId,
+            phase: update.phase,
+            activityLabel: update.activityLabel
+        )
     }
 
-    static func post(sessionId: String, phase: AssistantReplyPhase, activityLabel: String? = nil) {
+    static func post(
+        sessionId: String,
+        phase: AssistantReplyPhase,
+        activityLabel: String? = nil
+    ) {
         var userInfo: [String: Any] = [
             KBNotificationUserInfoKey.sessionId: sessionId,
-            KBNotificationUserInfoKey.assistantReplyPhaseKind: phase.notificationKind
+            KBNotificationUserInfoKey.assistantReplyPhaseKind:
+                phase.notificationKind
         ]
         if !phase.displayText.isEmpty {
-            userInfo[KBNotificationUserInfoKey.assistantReplyPhaseText] = phase.displayText
+            userInfo[KBNotificationUserInfoKey.assistantReplyPhaseText]
+                = phase.displayText
         }
         if let activityLabel, !activityLabel.isEmpty {
-            userInfo[KBNotificationUserInfoKey.assistantReplyActivityLabel] = activityLabel
+            userInfo[KBNotificationUserInfoKey.assistantReplyActivityLabel]
+                = activityLabel
         }
-        NotificationCenter.default.post(name: name, object: nil, userInfo: userInfo)
+        NotificationCenter.default
+            .post(name: name, object: nil, userInfo: userInfo)
     }
 
-    static func parse(_ notification: Notification) -> AssistantReplyPhasePayload? {
+    static func parse(_ notification: Notification)
+        -> AssistantReplyPhasePayload? {
         guard let sessionId = notification
             .userInfo?[KBNotificationUserInfoKey.sessionId] as? String,
               let kind = notification
-                  .userInfo?[KBNotificationUserInfoKey.assistantReplyPhaseKind] as? String,
+                  .userInfo?[
+                      KBNotificationUserInfoKey.assistantReplyPhaseKind
+                  ] as? String,
               let phase = AssistantReplyPhase(
                   notificationKind: kind,
                   text: notification
-                      .userInfo?[KBNotificationUserInfoKey.assistantReplyPhaseText] as? String
+                      .userInfo?[
+                          KBNotificationUserInfoKey.assistantReplyPhaseText
+                      ] as? String
               )
         else { return nil }
         let activityLabel = notification
-            .userInfo?[KBNotificationUserInfoKey.assistantReplyActivityLabel] as? String
+            .userInfo?[
+                KBNotificationUserInfoKey.assistantReplyActivityLabel
+            ] as? String
         return AssistantReplyPhasePayload(
             sessionId: sessionId,
             phase: phase,

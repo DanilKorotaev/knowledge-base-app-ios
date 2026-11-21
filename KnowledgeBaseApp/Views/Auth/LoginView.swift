@@ -49,7 +49,9 @@ struct LoginView: View {
                     credentialsStep
                 }
             }
-            .navigationTitle(step == .server ? "auth.server_title" : "auth.title")
+            .navigationTitle(
+                step == .server ? "auth.server_title" : "auth.title"
+            )
             .navigationBarTitleDisplayMode(.large)
             .formKeyboardBehavior { dismissKeyboard() }
             .sheet(isPresented: $showChangePassword) {
@@ -59,7 +61,8 @@ struct LoginView: View {
             }
             .onAppear {
                 refreshRecentURLs()
-                if serverURL.isEmpty, let prefill = ServerURLHistoryStore.preferredPrefill() {
+                if serverURL.isEmpty, let prefill
+                    = ServerURLHistoryStore.preferredPrefill() {
                     serverURL = prefill
                 }
             }
@@ -93,9 +96,14 @@ struct LoginView: View {
                             serverURL = url
                             focusedField = .serverURL
                         } label: {
-                            Label(displayHost(for: url), systemImage: "clock.arrow.circlepath")
+                            Label(
+                                displayHost(for: url),
+                                systemImage: "clock.arrow.circlepath"
+                            )
                         }
-                        .accessibilityIdentifier("auth.server_recent.\(displayHost(for: url))")
+                        .accessibilityIdentifier(
+                            "auth.server_recent.\(displayHost(for: url))"
+                        )
                     }
                 } header: {
                     Text("auth.server_recent")
@@ -123,7 +131,9 @@ struct LoginView: View {
                             .frame(maxWidth: .infinity)
                     }
                 }
-                .disabled(isBusy || ServerProbe.normalizeBaseURL(serverURL) == nil)
+                .disabled(
+                    isBusy || ServerProbe.normalizeBaseURL(serverURL) == nil
+                )
                 .accessibilityIdentifier("auth.server_continue")
             }
         }
@@ -135,7 +145,9 @@ struct LoginView: View {
         Form {
             if let confirmedBaseURL {
                 Section {
-                    LabeledContent("auth.server_section", value: confirmedBaseURL.host
+                    LabeledContent(
+                        "auth.server_section",
+                        value: confirmedBaseURL.host
                         ?? confirmedBaseURL.absoluteString)
                     Button("auth.change_server") {
                         step = .server
@@ -187,7 +199,8 @@ struct LoginView: View {
 
                         if !password.isEmpty {
                             Button(
-                                didCopyPassword ? "auth.password_copied" : "auth.copy_password"
+                                didCopyPassword ? "auth.password_copied"
+                                    : "auth.copy_password"
                             ) {
                                 copyPassword()
                             }
@@ -231,7 +244,10 @@ struct LoginView: View {
                     if isBusy {
                         ProgressView().frame(maxWidth: .infinity)
                     } else {
-                        Text(mode == .register ? "auth.create_account" : "auth.sign_in")
+                        Text(
+                            mode == .register ? "auth.create_account"
+                                : "auth.sign_in"
+                        )
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -249,12 +265,16 @@ extension LoginView {
             Group {
                 if isPasswordVisible {
                     TextField("auth.password", text: $password)
-                        .textContentType(mode == .register ? .newPassword : .password)
+                        .textContentType(
+                            mode == .register ? .newPassword : .password
+                        )
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                 } else {
                     SecureField("auth.password", text: $password)
-                        .textContentType(mode == .register ? .newPassword : .password)
+                        .textContentType(
+                            mode == .register ? .newPassword : .password
+                        )
                 }
             }
             .focused($focusedField, equals: .password)
@@ -270,14 +290,18 @@ extension LoginView {
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(
-                Text(isPasswordVisible ? "auth.hide_password" : "auth.show_password")
+                Text(
+                    isPasswordVisible ? "auth.hide_password"
+                        : "auth.show_password"
+                )
             )
             .accessibilityIdentifier("auth.toggle_password_visibility")
         }
     }
 
     private var canSubmitCredentials: Bool {
-        let loginOK = login.trimmingCharacters(in: .whitespacesAndNewlines).count >= 1
+        let loginOK = login.trimmingCharacters(in: .whitespacesAndNewlines)
+            .count >= 1
         let passOK = password.count >= (mode == .register ? 8 : 1)
         return confirmedBaseURL != nil && loginOK && passOK
     }
@@ -294,7 +318,10 @@ extension LoginView {
         do {
             let result = try await ServerProbe.probe(baseURL: base)
             AppConfiguration
-                .setUserString(base.absoluteString, for: AppConfiguration.Keys.apiBaseURL)
+                .setUserString(
+                    base.absoluteString,
+                    for: AppConfiguration.Keys.apiBaseURL
+                )
             ServerURLHistoryStore.remember(url: base)
             refreshRecentURLs()
             confirmedBaseURL = base
@@ -328,10 +355,12 @@ extension LoginView {
                 tokens = try await client.register(
                     login: trimmedLogin,
                     password: password,
-                    email: email.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+                    email: email.trimmingCharacters(in: .whitespacesAndNewlines)
+                        .nilIfEmpty
                 )
             } else {
-                tokens = try await client.login(login: trimmedLogin, password: password)
+                tokens = try await client
+                    .login(login: trimmedLogin, password: password)
             }
             ServerURLHistoryStore.remember(url: base)
             session.apply(tokens: tokens)
@@ -357,7 +386,12 @@ extension LoginView {
         focusedField = nil
         #if canImport(UIKit)
         UIApplication.shared
-            .sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            .sendAction(
+                #selector(UIResponder.resignFirstResponder),
+                to: nil,
+                from: nil,
+                for: nil
+            )
         #endif
     }
 

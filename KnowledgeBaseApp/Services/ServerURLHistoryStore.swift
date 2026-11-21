@@ -31,7 +31,8 @@ enum ServerURLHistoryStore {
 
     static func remember(_ raw: String) {
         guard let normalized = normalize(raw) else { return }
-        var list = loadRaw().filter { $0.caseInsensitiveCompare(normalized) != .orderedSame }
+        var list = loadRaw()
+            .filter { $0.caseInsensitiveCompare(normalized) != .orderedSame }
         list.insert(normalized, at: 0)
         if list.count > maxItems {
             list = Array(list.prefix(maxItems))
@@ -39,26 +40,32 @@ enum ServerURLHistoryStore {
         UserDefaultsService.shared.set(list, forKey: .serverURLHistory)
         // Keep App Group in sync for extensions that may show the same host later.
         AppGroupContainer
-            .sharedDefaults?.set(list, forKey: UserDefaultsKey.serverURLHistory.rawValue)
+            .sharedDefaults?
+                .set(list, forKey: UserDefaultsKey.serverURLHistory.rawValue)
     }
 
     static func clear() {
         UserDefaultsService.shared.removeObject(forKey: .serverURLHistory)
         AppGroupContainer
-            .sharedDefaults?.removeObject(forKey: UserDefaultsKey.serverURLHistory.rawValue)
+            .sharedDefaults?
+                .removeObject(forKey: UserDefaultsKey.serverURLHistory.rawValue)
     }
 
     // MARK: - Internals
 
     private static func loadRaw() -> [String] {
         AppGroupContainer
-            .migrateUserDefaultsValue(forKey: UserDefaultsKey.serverURLHistory.rawValue)
+            .migrateUserDefaultsValue(
+                forKey: UserDefaultsKey.serverURLHistory.rawValue
+            )
         let historyKey = UserDefaultsKey.serverURLHistory.rawValue
-        if let shared = AppGroupContainer.sharedDefaults?.stringArray(forKey: historyKey),
+        if let shared = AppGroupContainer.sharedDefaults?
+            .stringArray(forKey: historyKey),
            !shared.isEmpty {
             return shared
         }
-        return UserDefaultsService.shared.object(forKey: .serverURLHistory) as? [String] ?? []
+        return UserDefaultsService.shared
+            .object(forKey: .serverURLHistory) as? [String] ?? []
     }
 
     private static func normalize(_ raw: String?) -> String? {

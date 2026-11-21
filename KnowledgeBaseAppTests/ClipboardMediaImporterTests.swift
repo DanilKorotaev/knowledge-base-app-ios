@@ -13,7 +13,8 @@ final class ClipboardMediaImporterTests: XCTestCase {
         let image = try XCTUnwrap(solidJPEGImage())
         let data = try XCTUnwrap(image.jpegData(compressionQuality: 0.9))
         let attachment = try XCTUnwrap(
-            ClipboardMediaImporter.attachment(fromImageData: data, filename: "shot.jpg")
+            ClipboardMediaImporter
+                .attachment(fromImageData: data, filename: "shot.jpg")
         )
         defer { try? FileManager.default.removeItem(at: attachment.localURL) }
 
@@ -21,14 +22,17 @@ final class ClipboardMediaImporterTests: XCTestCase {
         XCTAssertEqual(attachment.mimeType, "image/jpeg")
         XCTAssertEqual(attachment.filename, "shot.jpg")
         XCTAssertEqual(attachment.fileSize, Int64(data.count))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: attachment.localURL.path))
+        XCTAssertTrue(
+            FileManager.default.fileExists(atPath: attachment.localURL.path)
+        )
     }
 
     func testAttachmentFromPNGData_detectsPngMime() throws {
         let image = try XCTUnwrap(solidJPEGImage())
         let data = try XCTUnwrap(image.pngData())
         let attachment = try XCTUnwrap(
-            ClipboardMediaImporter.attachment(fromImageData: data, filename: "paste.png")
+            ClipboardMediaImporter
+                .attachment(fromImageData: data, filename: "paste.png")
         )
         defer { try? FileManager.default.removeItem(at: attachment.localURL) }
 
@@ -39,7 +43,8 @@ final class ClipboardMediaImporterTests: XCTestCase {
     func testAttachmentFromUIImage_writesJpeg() throws {
         let image = try XCTUnwrap(solidJPEGImage())
         let attachment = try XCTUnwrap(
-            ClipboardMediaImporter.attachment(fromImage: image, preferredFilename: "camera")
+            ClipboardMediaImporter
+                .attachment(fromImage: image, preferredFilename: "camera")
         )
         defer { try? FileManager.default.removeItem(at: attachment.localURL) }
 
@@ -52,26 +57,30 @@ final class ClipboardMediaImporterTests: XCTestCase {
     func testAttachmentFromUIImage_keepsJpgSuffix() throws {
         let image = try XCTUnwrap(solidJPEGImage())
         let attachment = try XCTUnwrap(
-            ClipboardMediaImporter.attachment(fromImage: image, preferredFilename: "shot.JPEG")
+            ClipboardMediaImporter
+                .attachment(fromImage: image, preferredFilename: "shot.JPEG")
         )
         defer { try? FileManager.default.removeItem(at: attachment.localURL) }
         XCTAssertEqual(attachment.filename, "shot.jpg")
     }
 
     func testSanitizedFilename_replacesFakeScreenshotExtension() {
-        let jpegHeader = Data([0xFF, 0xD8, 0xFF, 0xE0] + Array(repeating: 0, count: 16))
+        let jpegHeader
+            = Data([0xFF, 0xD8, 0xFF, 0xE0] + Array(repeating: 0, count: 16))
         let name = ClipboardMediaImporter.sanitizedImageFilename(
             "Снимок_экрана_2026_09_07_в_9.21.57_PM",
             data: jpegHeader
         )
         XCTAssertEqual(name, "Снимок_экрана_2026_09_07_в_9.21.jpg")
         XCTAssertEqual(
-            ClipboardMediaImporter.displayBaseName("Снимок_экрана_2026_09_07_в_9.21.57_PM"),
+            ClipboardMediaImporter
+                .displayBaseName("Снимок_экрана_2026_09_07_в_9.21.57_PM"),
             "Снимок_экрана_2026_09_07_в_9.21"
         )
     }
 
-    func testAttachmentFromHEICMagic_withFakeExtension_normalizesToJpeg() throws {
+    func testAttachmentFromHEICMagic_withFakeExtension_normalizesToJpeg()
+        throws {
         // Minimal buffer that UIImage won't decode — still sanitizes extension when
         // only magic is present without UIImage; with real JPEG bytes + fake name → JPEG file.
         let image = try XCTUnwrap(solidJPEGImage())
@@ -96,7 +105,8 @@ final class ClipboardMediaImporterTests: XCTestCase {
         let image = try XCTUnwrap(solidJPEGImage())
         let data = try XCTUnwrap(image.jpegData(compressionQuality: 0.9))
         let attachment = try XCTUnwrap(
-            ClipboardMediaImporter.attachment(fromImageData: data, filename: "   ")
+            ClipboardMediaImporter
+                .attachment(fromImageData: data, filename: "   ")
         )
         defer { try? FileManager.default.removeItem(at: attachment.localURL) }
         XCTAssertEqual(attachment.filename, "paste.jpg")
@@ -104,7 +114,8 @@ final class ClipboardMediaImporterTests: XCTestCase {
 
     func testAttachmentFromEmptyData_returnsNil() {
         XCTAssertNil(
-            ClipboardMediaImporter.attachment(fromImageData: Data(), filename: "empty.png")
+            ClipboardMediaImporter
+                .attachment(fromImageData: Data(), filename: "empty.png")
         )
     }
 
@@ -119,18 +130,25 @@ final class ClipboardMediaImporterTests: XCTestCase {
     }
 
     func testMimeSniff_gifWebpHeicMagicBytes() throws {
-        let gif = Data([0x47, 0x49, 0x46, 0x38, 0x39, 0x61] + Array(repeating: 0, count: 12))
+        let gif
+            = Data(
+                [0x47, 0x49, 0x46, 0x38, 0x39, 0x61]
+                    + Array(repeating: 0, count: 12)
+            )
         let gifAtt = try XCTUnwrap(
-            ClipboardMediaImporter.attachment(fromImageData: gif, filename: "x.bin")
+            ClipboardMediaImporter
+                .attachment(fromImageData: gif, filename: "x.bin")
         )
         defer { try? FileManager.default.removeItem(at: gifAtt.localURL) }
         XCTAssertEqual(gifAtt.mimeType, "image/gif")
         XCTAssertTrue(gifAtt.filename.hasSuffix(".gif"))
 
-        var webp = Data([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])
+        var webp
+            = Data([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])
         webp.append(contentsOf: Array(repeating: UInt8(0), count: 8))
         let webpAtt = try XCTUnwrap(
-            ClipboardMediaImporter.attachment(fromImageData: webp, filename: "x.bin")
+            ClipboardMediaImporter
+                .attachment(fromImageData: webp, filename: "x.bin")
         )
         defer { try? FileManager.default.removeItem(at: webpAtt.localURL) }
         XCTAssertEqual(webpAtt.mimeType, "image/webp")
@@ -140,41 +158,51 @@ final class ClipboardMediaImporterTests: XCTestCase {
         var heic = Data(repeating: 0, count: 12)
         heic[4] = 0x66; heic[5] = 0x74; heic[6] = 0x79; heic[7] = 0x70
         let heicAtt = try XCTUnwrap(
-            ClipboardMediaImporter.attachment(fromImageData: heic, filename: "x.bin")
+            ClipboardMediaImporter
+                .attachment(fromImageData: heic, filename: "x.bin")
         )
         defer { try? FileManager.default.removeItem(at: heicAtt.localURL) }
         // Undecodable HEIC magic keeps heic mime + real extension (or JPEG if UIImage somehow decodes).
         XCTAssertTrue(heicAtt.mimeType.hasPrefix("image/"))
-        XCTAssertTrue(["heic", "jpg", "jpeg"].contains(heicAtt.localURL.pathExtension.lowercased()))
+        XCTAssertTrue(
+            ["heic", "jpg", "jpeg"]
+                .contains(heicAtt.localURL.pathExtension.lowercased())
+        )
     }
 
     func testValidateAdding_rejectsPasteWhenAtLimit() throws {
         let image = try XCTUnwrap(solidJPEGImage())
         let data = try XCTUnwrap(image.jpegData(compressionQuality: 0.9))
         let paste = try XCTUnwrap(
-            ClipboardMediaImporter.attachment(fromImageData: data, filename: "paste.jpg")
+            ClipboardMediaImporter
+                .attachment(fromImageData: data, filename: "paste.jpg")
         )
         defer { try? FileManager.default.removeItem(at: paste.localURL) }
 
-        let current = (1 ... ComposerAttachmentLimits.maxFileAttachments).map { index in
-            PendingAttachment(
-                localURL: URL(fileURLWithPath: "/tmp/\(index).jpg"),
-                kind: .image,
-                filename: "\(index).jpg",
-                mimeType: "image/jpeg",
-                fileSize: 10
-            )
-        }
+        let current = (1 ... ComposerAttachmentLimits.maxFileAttachments)
+            .map { index in
+                PendingAttachment(
+                    localURL: URL(fileURLWithPath: "/tmp/\(index).jpg"),
+                    kind: .image,
+                    filename: "\(index).jpg",
+                    mimeType: "image/jpeg",
+                    fileSize: 10
+                )
+            }
         let error = ComposerAttachmentLimits.validateAdding(
             currentAttachments: current,
             newAttachment: paste
         )
-        XCTAssertEqual(error, .tooManyFiles(max: ComposerAttachmentLimits.maxFileAttachments))
+        XCTAssertEqual(
+            error,
+            .tooManyFiles(max: ComposerAttachmentLimits.maxFileAttachments)
+        )
     }
 
     func testLoadAttachmentsFromPasteboard_maxCountZero_returnsEmpty() async {
         UIPasteboard.general.image = solidJPEGImage()
-        let attachments = await ClipboardMediaImporter.loadAttachmentsFromPasteboard(maxCount: 0)
+        let attachments = await ClipboardMediaImporter
+            .loadAttachmentsFromPasteboard(maxCount: 0)
         XCTAssertTrue(attachments.isEmpty)
     }
 
@@ -183,7 +211,8 @@ final class ClipboardMediaImporterTests: XCTestCase {
         UIPasteboard.general.image = image
         XCTAssertTrue(ClipboardMediaImporter.pasteboardHasImages)
 
-        let attachments = await ClipboardMediaImporter.loadAttachmentsFromPasteboard(maxCount: 2)
+        let attachments = await ClipboardMediaImporter
+            .loadAttachmentsFromPasteboard(maxCount: 2)
         defer {
             for attachment in attachments {
                 try? FileManager.default.removeItem(at: attachment.localURL)
@@ -196,7 +225,10 @@ final class ClipboardMediaImporterTests: XCTestCase {
     func testAttachmentFromItemProvider_jpegData() async throws {
         let image = try XCTUnwrap(solidJPEGImage())
         let data = try XCTUnwrap(image.jpegData(compressionQuality: 0.9))
-        let provider = NSItemProvider(item: data as NSData, typeIdentifier: UTType.jpeg.identifier)
+        let provider = NSItemProvider(
+            item: data as NSData,
+            typeIdentifier: UTType.jpeg.identifier
+        )
         provider.suggestedName = "clip"
 
         XCTAssertTrue(ClipboardMediaImporter.providerHasImage(provider))
@@ -233,7 +265,8 @@ final class ClipboardMediaImporterTests: XCTestCase {
 
     func testAttachmentsFromImages_writesJpeg() throws {
         let image = try XCTUnwrap(solidJPEGImage())
-        let imported = ClipboardMediaImporter.attachments(fromImages: [image], maxCount: 2)
+        let imported = ClipboardMediaImporter
+            .attachments(fromImages: [image], maxCount: 2)
         XCTAssertEqual(imported.count, 1)
         defer { try? FileManager.default.removeItem(at: imported[0].localURL) }
         XCTAssertEqual(imported[0].mimeType, "image/jpeg")
@@ -254,8 +287,11 @@ final class ClipboardMediaImporterTests: XCTestCase {
         XCTAssertEqual(attachment.kind, .image)
         XCTAssertEqual(attachment.mimeType, "image/jpeg")
     }
+}
 
-    func testAttachmentFromItemProvider_nonImageFileURL_returnsNil() async throws {
+extension ClipboardMediaImporterTests {
+    func testAttachmentFromItemProvider_nonImageFileURL_returnsNil()
+        async throws {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("note-\(UUID().uuidString).txt")
         try Data("hello".utf8).write(to: url)
@@ -273,11 +309,6 @@ final class ClipboardMediaImporterTests: XCTestCase {
         }
     }
 
-    func testProviderHasImage_falseForPlainText() {
-        let provider = NSItemProvider(object: "hello" as NSString)
-        XCTAssertFalse(ClipboardMediaImporter.providerHasImage(provider))
-    }
-
     private func solidJPEGImage() -> UIImage? {
         let size = CGSize(width: 8, height: 8)
         let renderer = UIGraphicsImageRenderer(size: size)
@@ -285,6 +316,10 @@ final class ClipboardMediaImporterTests: XCTestCase {
             UIColor.red.setFill()
             context.fill(CGRect(origin: .zero, size: size))
         }
+    }
+    func testProviderHasImage_falseForPlainText() {
+        let provider = NSItemProvider(object: "hello" as NSString)
+        XCTAssertFalse(ClipboardMediaImporter.providerHasImage(provider))
     }
 }
 
@@ -294,7 +329,8 @@ final class PasteAwareTextViewTests: XCTestCase {
         super.tearDown()
     }
 
-    func testPaste_withImage_invokesHandlerAndSkipsTextInsertion() async throws {
+    func testPaste_withImage_invokesHandlerAndSkipsTextInsertion()
+        async throws {
         let textView = PasteAwareTextView()
         textView.text = "keep"
 
@@ -307,7 +343,8 @@ final class PasteAwareTextViewTests: XCTestCase {
         let image = try XCTUnwrap(solidJPEGImage())
         // Prefer typed pasteboard items — assigning `.image` alone is flaky on some CI simulators.
         if let data = image.pngData() {
-            UIPasteboard.general.setData(data, forPasteboardType: UTType.png.identifier)
+            UIPasteboard.general
+                .setData(data, forPasteboardType: UTType.png.identifier)
         } else {
             UIPasteboard.general.image = image
         }
@@ -321,12 +358,17 @@ final class PasteAwareTextViewTests: XCTestCase {
 
         XCTAssertEqual(textView.text, "keep")
         XCTAssertTrue(
-            textView.canPerformAction(#selector(UIResponder.paste(_:)), withSender: nil)
+            textView.canPerformAction(
+                #selector(UIResponder.paste(_:)),
+                withSender: nil
+            )
         )
     }
 
     func testPaste_withTextOnly_doesNotInvokeImageHandler() {
-        let textView = PasteAwareTextView(frame: CGRect(x: 0, y: 0, width: 200, height: 40))
+        let textView = PasteAwareTextView(
+            frame: CGRect(x: 0, y: 0, width: 200, height: 40)
+        )
         textView.text = "keep"
         var pasteImagesCalls = 0
         textView.onPasteImages = {
@@ -374,7 +416,8 @@ final class PasteAwareTextViewTests: XCTestCase {
     }
 
     func testPreferredHeight_longTextCapsNearFourLines() {
-        let text = Array(repeating: "long line of composer text that wraps", count: 20)
+        let text = Array(repeating: "long line of "
+            + "composer text that wraps", count: 20)
             .joined(separator: "\n")
         let height = ComposerTextFieldMetrics.height(
             text: text,
@@ -390,7 +433,8 @@ final class PasteAwareTextViewTests: XCTestCase {
         XCTAssertGreaterThan(height, 40)
         XCTAssertEqual(
             height,
-            ComposerTextFieldMetrics.height(text: text, width: 280, minimumLineCount: 1)
+            ComposerTextFieldMetrics
+                .height(text: text, width: 280, minimumLineCount: 1)
         )
     }
 

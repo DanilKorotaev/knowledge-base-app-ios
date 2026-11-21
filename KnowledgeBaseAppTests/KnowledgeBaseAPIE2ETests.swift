@@ -15,7 +15,8 @@ final class KnowledgeBaseAPIE2ETests: XCTestCase {
         )
         guard !raw.isEmpty, let url = URL(string: raw) else {
             throw XCTSkip("Set "
-                + "KB_E2E_* or run ./scripts/sync-secrets-xcconfig.sh (see docs/testing/E2E.md)")
+                + "KB_E2E_* or run ./scripts/sync-secrets-xcconfig.sh "
+                    + "(see docs/testing/E2E.md)")
         }
         return url
     }
@@ -28,18 +29,25 @@ final class KnowledgeBaseAPIE2ETests: XCTestCase {
             appKey: "AUTH_TOKEN"
         )
         guard !token.isEmpty else {
-            throw XCTSkip("Set KB_E2E_API_TOKEN or KBAPP_AUTH_TOKEN / Secrets.xcconfig")
+            throw XCTSkip("Set KB_E2E_API_TOKEN or "
+                + "KBAPP_AUTH_TOKEN / Secrets.xcconfig")
         }
         return (baseURL, token)
     }
 
     /// E2E env → test bundle Info.plist (from Secrets.xcconfig) → same keys as the app (`KBAPP_*` env).
-    private func e2eConfigValue(e2eKey: String, plistKey: String, appKey: String) -> String {
+    private func e2eConfigValue(
+        e2eKey: String,
+        plistKey: String,
+        appKey: String
+    ) -> String {
         let env = ProcessInfo.processInfo.environment
         if let v = env[e2eKey]?.trimmingCharacters(in: .whitespacesAndNewlines)
             .nilIfEmpty { return v }
-        if let v = (Bundle.main.object(forInfoDictionaryKey: plistKey) as? String)?
-            .trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty { return v }
+        if let v
+            = (Bundle.main.object(forInfoDictionaryKey: plistKey) as? String)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+                .nilIfEmpty { return v }
         let appEnv = "KBAPP_\(appKey)"
         if let v = env[appEnv]?.trimmingCharacters(in: .whitespacesAndNewlines)
             .nilIfEmpty { return v }
@@ -66,7 +74,8 @@ final class KnowledgeBaseAPIE2ETests: XCTestCase {
             useE2EIntegrationUser: true
         )
 
-        let created = try await client.createSession(title: "E2E \(UUID().uuidString.prefix(8))")
+        let created = try await client.createSession(title: "E2E "
+            + "\(UUID().uuidString.prefix(8))")
         XCTAssertFalse(created.id.isEmpty)
 
         let sessions = try await client.fetchSessions()

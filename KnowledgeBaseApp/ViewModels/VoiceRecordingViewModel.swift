@@ -56,9 +56,11 @@ final class VoiceRecordingViewModel {
     private let notification = UINotificationFeedbackGenerator()
 
     init(
-        recordingService: VoiceRecordingServiceProtocol = VoiceRecordingService(),
+        recordingService: VoiceRecordingServiceProtocol
+            = VoiceRecordingService(),
         chatClient: ChatAPIClientProtocol,
-        idleTimerLock: ScreenIdleTimerLocking = UIApplicationScreenIdleTimerLock.shared
+        idleTimerLock: ScreenIdleTimerLocking
+            = UIApplicationScreenIdleTimerLock.shared
     ) {
         self.recordingService = recordingService
         self.chatClient = chatClient
@@ -72,7 +74,8 @@ final class VoiceRecordingViewModel {
     }
 
     var canSendTranscription: Bool {
-        !transcriptionDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !transcriptionDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+            .isEmpty
             && !isTranscribing
             && !isSendingVoice
             && transcriptionPhase != .loading
@@ -216,7 +219,8 @@ final class VoiceRecordingViewModel {
             )
             transcriptionPhase = .ready
         } catch {
-            transcriptionPhase = .failed(VoicePipelineErrorMessage.forTranscription(error))
+            transcriptionPhase =
+                .failed(VoicePipelineErrorMessage.forTranscription(error))
         }
     }
 
@@ -232,7 +236,8 @@ final class VoiceRecordingViewModel {
 extension VoiceRecordingViewModel {
     func confirmPostRecordUpload(sessionId: String?, useKnowledgeBase: Bool) {
         Task {
-            let trimmed = transcriptionDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmed = transcriptionDraft
+                .trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return }
             guard let sessionId else {
                 errorMessage = "Open a chat or create a session to send."
@@ -242,7 +247,8 @@ extension VoiceRecordingViewModel {
             errorMessage = nil
             defer { isSendingVoice = false }
             do {
-                AssistantReplyPhaseNotification.post(sessionId: sessionId, phase: .waiting)
+                AssistantReplyPhaseNotification
+                    .post(sessionId: sessionId, phase: .waiting)
                 let audioURL = lastRecordedFileURL
                 let stream: AsyncThrowingStream<AssistantStreamEvent, Error>
                 if let audioURL {
@@ -259,9 +265,11 @@ extension VoiceRecordingViewModel {
                         useKnowledgeBase: useKnowledgeBase
                     )
                 }
-                try await AssistantReplyStreamConsumer.consume(stream) { update in
-                    AssistantReplyPhaseNotification.post(sessionId: sessionId, update: update)
-                }
+                try await AssistantReplyStreamConsumer
+                    .consume(stream) { update in
+                        AssistantReplyPhaseNotification
+                            .post(sessionId: sessionId, update: update)
+                    }
 
                 if let url = lastRecordedFileURL {
                     PendingVoiceStore.deleteRecording(at: url)
@@ -279,7 +287,8 @@ extension VoiceRecordingViewModel {
                 )
                 notification.notificationOccurred(.success)
             } catch {
-                AssistantReplyPhaseNotification.post(sessionId: sessionId, phase: .idle)
+                AssistantReplyPhaseNotification
+                    .post(sessionId: sessionId, phase: .idle)
                 errorMessage = VoicePipelineErrorMessage.forSend(error)
             }
         }
@@ -364,7 +373,8 @@ extension VoiceRecordingViewModel {
         releaseScreenAwake()
         do {
             let url = try await recordingService.stopRecording()
-            if let persisted = try? PendingVoiceStore.persistRecording(from: url) {
+            if let persisted = try? PendingVoiceStore
+                .persistRecording(from: url) {
                 if persisted != url {
                     try? FileManager.default.removeItem(at: url)
                 }

@@ -8,7 +8,10 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
 
     override func setUpWithError() throws {
         draftStoreRoot = FileManager.default.temporaryDirectory
-            .appendingPathComponent("voice-retry-drafts-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent(
+                "voice-retry-drafts-\(UUID().uuidString)",
+                isDirectory: true
+            )
         draftStore = ComposerDraftStore(baseURL: draftStoreRoot)
     }
 
@@ -16,10 +19,16 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
         try? FileManager.default.removeItem(at: draftStoreRoot)
     }
 
-    func testTranscriptionFailureKeepsPendingCaptureAndAudioFile() async throws {
+    func testTranscriptionFailureKeepsPendingCaptureAndAudioFile()
+        async throws {
         let store = InMemoryKBStore(demoSession: false)
         _ = store.createSession(title: "Chat")
-        let session = KBSession(id: "voice-retry-1", title: "Chat", messageCount: 0, updatedAt: nil)
+        let session = KBSession(
+            id: "voice-retry-1",
+            title: "Chat",
+            messageCount: 0,
+            updatedAt: nil
+        )
 
         let source = FileManager.default.temporaryDirectory
             .appendingPathComponent("voice-retry-\(UUID().uuidString).m4a")
@@ -41,12 +50,16 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
             XCTFail("Expected failed pending capture")
         }
         XCTAssertTrue(
-            FileManager.default.fileExists(atPath: viewModel.pendingVoiceCaptures[0].audioURL.path)
+            FileManager.default.fileExists(
+                atPath: viewModel.pendingVoiceCaptures[0].audioURL.path
+            )
         )
         XCTAssertTrue(viewModel.composerDraft.voiceClips.isEmpty)
 
         await viewModel
-            .retryPendingVoiceCaptureTranscription(id: viewModel.pendingVoiceCaptures[0].id)
+            .retryPendingVoiceCaptureTranscription(
+                id: viewModel.pendingVoiceCaptures[0].id
+            )
 
         XCTAssertTrue(viewModel.pendingVoiceCaptures.isEmpty)
         XCTAssertEqual(viewModel.composerDraft.voiceClips.count, 1)
@@ -134,7 +147,8 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
 
         await viewModel.enqueueVoiceRecording(audioURL: source)
         let captureID = try XCTUnwrap(viewModel.pendingVoiceCaptures.first?.id)
-        let audioURL = try XCTUnwrap(viewModel.pendingVoiceCaptures.first?.audioURL)
+        let audioURL
+            = try XCTUnwrap(viewModel.pendingVoiceCaptures.first?.audioURL)
 
         viewModel.discardPendingVoiceCapture(id: captureID)
 
@@ -153,11 +167,14 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
         )
 
         let source = FileManager.default.temporaryDirectory
-            .appendingPathComponent("voice-resume-init-\(UUID().uuidString).m4a")
+            .appendingPathComponent(
+                "voice-resume-init-\(UUID().uuidString).m4a"
+            )
         try Data("voice-bytes".utf8).write(to: source)
         let persisted = try PendingVoiceStore.persistRecording(from: source)
 
-        let capture = PendingVoiceCapture(audioURL: persisted, state: .transcribing)
+        let capture
+            = PendingVoiceCapture(audioURL: persisted, state: .transcribing)
         _ = draftStore.save(
             sessionId: session.id,
             draft: ChatComposerDraft(),
@@ -176,7 +193,8 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
         XCTAssertEqual(client.transcribeCallCount, 0)
     }
 
-    func testLoadResumesInterruptedTranscriptionOnceAcrossRepeatedLoads() async throws {
+    func testLoadResumesInterruptedTranscriptionOnceAcrossRepeatedLoads()
+        async throws {
         let store = InMemoryKBStore(demoSession: false)
         let session = KBSession(
             id: "voice-resume-load-1",
@@ -186,11 +204,14 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
         )
 
         let source = FileManager.default.temporaryDirectory
-            .appendingPathComponent("voice-resume-load-\(UUID().uuidString).m4a")
+            .appendingPathComponent(
+                "voice-resume-load-\(UUID().uuidString).m4a"
+            )
         try Data("voice-bytes".utf8).write(to: source)
         let persisted = try PendingVoiceStore.persistRecording(from: source)
 
-        let capture = PendingVoiceCapture(audioURL: persisted, state: .transcribing)
+        let capture
+            = PendingVoiceCapture(audioURL: persisted, state: .transcribing)
         _ = draftStore.save(
             sessionId: session.id,
             draft: ChatComposerDraft(),
@@ -228,21 +249,29 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
         )
 
         let source = FileManager.default.temporaryDirectory
-            .appendingPathComponent("voice-single-flight-\(UUID().uuidString).m4a")
+            .appendingPathComponent(
+                "voice-single-flight-\(UUID().uuidString).m4a"
+            )
         try Data("voice-bytes".utf8).write(to: source)
         let persisted = try PendingVoiceStore.persistRecording(from: source)
 
-        let client = SlowCountingTranscribeChatAPIClient(store: store, delayNanoseconds: 80_000_000)
+        let client = SlowCountingTranscribeChatAPIClient(
+            store: store,
+            delayNanoseconds: 80_000_000
+        )
         let viewModel = ChatViewModel(
             session: session,
             client: client,
             composerDraftStore: draftStore
         )
-        let capture = PendingVoiceCapture(audioURL: persisted, state: .transcribing)
+        let capture
+            = PendingVoiceCapture(audioURL: persisted, state: .transcribing)
         viewModel.pendingVoiceCaptures = [capture]
 
-        async let first: Void = viewModel.transcribePendingVoiceCapture(id: capture.id)
-        async let second: Void = viewModel.transcribePendingVoiceCapture(id: capture.id)
+        async let first: Void = viewModel
+            .transcribePendingVoiceCapture(id: capture.id)
+        async let second: Void = viewModel
+            .transcribePendingVoiceCapture(id: capture.id)
         _ = await (first, second)
 
         XCTAssertEqual(client.transcribeCallCount, 1)

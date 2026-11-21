@@ -75,7 +75,8 @@ final class ChatViewModelSessionKBModeTests: XCTestCase {
         )
         let viewModel = ChatViewModel(
             session: session,
-            client: StubChatAPIClient(store: InMemoryKBStore(demoSession: false)),
+            client:
+                StubChatAPIClient(store: InMemoryKBStore(demoSession: false)),
             sessionKBModeStore: store
         )
         XCTAssertFalse(viewModel.useKnowledgeBase)

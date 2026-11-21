@@ -10,7 +10,8 @@ enum MessageContentRenderer {
         )
     }
 
-    static func attributedText(from content: String, format: ContentFormat) -> AttributedString {
+    static func attributedText(from content: String, format: ContentFormat)
+        -> AttributedString {
         let cleaned = sanitizedContent(content)
         guard !cleaned.isEmpty else { return AttributedString("") }
 
@@ -39,7 +40,9 @@ enum MessageContentRenderer {
         if let parsed = try? AttributedString(
             markdown: content,
             options: AttributedString
-                .MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+                .MarkdownParsingOptions(
+                    interpretedSyntax: .inlineOnlyPreservingWhitespace
+                )
         ) {
             return parsed
         }
@@ -79,7 +82,10 @@ enum MessageContentRenderer {
         // and ignores SwiftUI `.font` / `.foregroundStyle`. Strip those so the bubble stays readable.
         let mutable = NSMutableAttributedString(attributedString: ns)
         let fullRange = NSRange(location: 0, length: mutable.length)
-        mutable.enumerateAttributes(in: fullRange, options: []) { attrs, range, _ in
+        mutable.enumerateAttributes(
+            in: fullRange,
+            options: []
+        ) { attrs, range, _ in
             if attrs[.foregroundColor] != nil {
                 mutable.removeAttribute(.foregroundColor, range: range)
             }
@@ -118,7 +124,10 @@ enum MessageContentRenderer {
     static func looksLikeMarkdown(_ source: String) -> Bool {
         if source.hasPrefix("#") || source.contains("\n#") { return true }
         if source.contains("**") { return true }
-        if source.range(of: #"(?m)^\s*[-*+]\s+\S"#, options: .regularExpression) != nil {
+        if source.range(
+            of: #"(?m)^\s*[-*+]\s+\S"#,
+            options: .regularExpression
+        ) != nil {
             return true
         }
         if source.range(of: #"`<[^`]+>`"#, options: .regularExpression) != nil {
@@ -157,9 +166,13 @@ struct MessageContentView: View {
         if MessageContentRenderer.looksLikeMarkdown(text) {
             return .markdown
         }
-        let htmlRendered = MessageContentRenderer.attributedText(from: text, format: .html)
+        let htmlRendered = MessageContentRenderer
+            .attributedText(from: text, format: .html)
         if MessageContentRenderer
-            .shouldFallbackHTMLToMarkdown(source: text, htmlRendered: htmlRendered) {
+            .shouldFallbackHTMLToMarkdown(
+                source: text,
+                htmlRendered: htmlRendered
+            ) {
             return .markdown
         }
         return .html
@@ -167,7 +180,8 @@ struct MessageContentView: View {
 
     @ViewBuilder
     private var htmlBody: some View {
-        let attributed = MessageContentRenderer.attributedText(from: text, format: .html)
+        let attributed = MessageContentRenderer
+            .attributedText(from: text, format: .html)
         Text(attributed)
             .font(.body)
             .foregroundStyle(.primary)

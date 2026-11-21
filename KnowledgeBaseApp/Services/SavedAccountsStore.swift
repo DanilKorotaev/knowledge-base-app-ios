@@ -38,11 +38,15 @@ enum SavedAccountsStore {
 
     static func loadAll() -> [SavedAccount] {
         guard let data = readBlob(),
-              let list = try? JSONDecoder().decode([SavedAccount].self, from: data) else {
+              let list = try? JSONDecoder()
+                  .decode([SavedAccount].self, from: data) else {
             return []
         }
         return list
-            .sorted { $0.login.localizedCaseInsensitiveCompare($1.login) == .orderedAscending }
+            .sorted {
+                $0.login.localizedCaseInsensitiveCompare($1.login) ==
+                    .orderedAscending
+            }
     }
 
     static func account(id: String) -> SavedAccount? {
@@ -60,9 +64,14 @@ enum SavedAccountsStore {
         activeAccountId = account.id
     }
 
-    static func updateTokens(id: String, accessToken: String, refreshToken: String?) {
+    static func updateTokens(
+        id: String,
+        accessToken: String,
+        refreshToken: String?
+    ) {
         var list = loadAll()
-        guard let index = list.firstIndex(where: { $0.id == id }) else { return }
+        guard let index = list
+            .firstIndex(where: { $0.id == id }) else { return }
         list[index].accessToken = accessToken
         list[index].refreshToken = refreshToken
         writeAll(list)
@@ -88,13 +97,15 @@ enum SavedAccountsStore {
 
     private static func writeAll(_ accounts: [SavedAccount]) {
         deleteBlob()
-        guard let data = try? JSONEncoder().encode(accounts), !accounts.isEmpty else { return }
+        guard let data = try? JSONEncoder().encode(accounts),
+            !accounts.isEmpty else { return }
         var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
             kSecValueData as String: data,
-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+            kSecAttrAccessible as String:
+                kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
             kSecAttrAccessGroup as String: accessGroup
         ]
         let status = SecItemAdd(query as CFDictionary, nil)
@@ -119,7 +130,8 @@ enum SavedAccountsStore {
             query.removeValue(forKey: kSecAttrAccessGroup as String)
             status = SecItemCopyMatching(query as CFDictionary, &item)
         }
-        guard status == errSecSuccess, let data = item as? Data else { return nil }
+        guard status == errSecSuccess, let data
+            = item as? Data else { return nil }
         return data
     }
 

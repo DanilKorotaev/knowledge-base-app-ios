@@ -5,11 +5,13 @@ enum StructuredUIErrorMessage {
     static func userFacing(_ error: Error) -> String {
         if let localized = error as? LocalizedError,
            let description = localized
-               .errorDescription?.trimmingCharacters(in: .whitespacesAndNewlines),
+               .errorDescription?
+                   .trimmingCharacters(in: .whitespacesAndNewlines),
            !description.isEmpty {
             return sanitize(description)
         }
-        let description = error.localizedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+        let description = error.localizedDescription
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !description.isEmpty else {
             return L10n.string("structured_ui.media_load_failed")
         }
@@ -20,7 +22,8 @@ enum StructuredUIErrorMessage {
         if text.hasPrefix("{"),
            let data = text.data(using: .utf8) {
             struct DetailOnly: Decodable { let detail: String? }
-            if let detail = try? JSONDecoder().decode(DetailOnly.self, from: data).detail?
+            if let detail = try? JSONDecoder()
+                .decode(DetailOnly.self, from: data).detail?
                 .trimmingCharacters(in: .whitespacesAndNewlines),
                !detail.isEmpty {
                 if detail == "Not Found" {

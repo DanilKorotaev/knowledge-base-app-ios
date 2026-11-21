@@ -32,7 +32,10 @@ final class ThreeFingerSwipeDownInstaller {
             installedWindow?.removeGestureRecognizer(old)
         }
 
-        let pan = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
+        let pan = UIPanGestureRecognizer(
+            target: self,
+            action: #selector(handlePan(_:))
+        )
         pan.minimumNumberOfTouches = 3
         pan.maximumNumberOfTouches = 3
         pan.cancelsTouchesInView = false
@@ -77,7 +80,8 @@ private final class GestureDelegate: NSObject, UIGestureRecognizerDelegate {
 
     func gestureRecognizer(
         _ gestureRecognizer: UIGestureRecognizer,
-        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+        shouldRecognizeSimultaneouslyWith otherGestureRecognizer:
+            UIGestureRecognizer
     ) -> Bool {
         true
     }

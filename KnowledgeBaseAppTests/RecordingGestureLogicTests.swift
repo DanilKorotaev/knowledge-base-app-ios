@@ -7,15 +7,27 @@ final class RecordingGestureLogicTests: XCTestCase {
         let t = CGSize(width: -70, height: 0)
         XCTAssertTrue(
             RecordingGestureLogic
-                .shouldTriggerCancel(translation: t, isLocked: false, alreadyCancelled: false)
+                .shouldTriggerCancel(
+                    translation: t,
+                    isLocked: false,
+                    alreadyCancelled: false
+                )
         )
         XCTAssertFalse(
             RecordingGestureLogic
-                .shouldTriggerCancel(translation: t, isLocked: true, alreadyCancelled: false)
+                .shouldTriggerCancel(
+                    translation: t,
+                    isLocked: true,
+                    alreadyCancelled: false
+                )
         )
         XCTAssertFalse(
             RecordingGestureLogic
-                .shouldTriggerCancel(translation: t, isLocked: false, alreadyCancelled: true)
+                .shouldTriggerCancel(
+                    translation: t,
+                    isLocked: false,
+                    alreadyCancelled: true
+                )
         )
     }
 
@@ -23,11 +35,19 @@ final class RecordingGestureLogicTests: XCTestCase {
         let t = CGSize(width: 0, height: -60)
         XCTAssertTrue(
             RecordingGestureLogic
-                .shouldTriggerLock(translation: t, isLocked: false, alreadyCancelled: false)
+                .shouldTriggerLock(
+                    translation: t,
+                    isLocked: false,
+                    alreadyCancelled: false
+                )
         )
         XCTAssertFalse(
             RecordingGestureLogic
-                .shouldTriggerLock(translation: t, isLocked: true, alreadyCancelled: false)
+                .shouldTriggerLock(
+                    translation: t,
+                    isLocked: true,
+                    alreadyCancelled: false
+                )
         )
     }
 
@@ -35,7 +55,11 @@ final class RecordingGestureLogicTests: XCTestCase {
         let t = CGSize(width: -10, height: -10)
         XCTAssertFalse(
             RecordingGestureLogic
-                .shouldTriggerCancel(translation: t, isLocked: false, alreadyCancelled: false)
+                .shouldTriggerCancel(
+                    translation: t,
+                    isLocked: false,
+                    alreadyCancelled: false
+                )
         )
     }
 }

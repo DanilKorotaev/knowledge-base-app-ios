@@ -23,7 +23,9 @@ struct RemoteUIHostView: View {
                     ContentUnavailableView(
                         "remote_ui.failed_title",
                         systemImage: "exclamationmark.triangle",
-                        description: Text(errorText ?? L10n.string("remote_ui.failed_hint"))
+                        description: Text(
+                            errorText ?? L10n.string("remote_ui.failed_hint")
+                        )
                     )
                 }
             }
@@ -36,7 +38,9 @@ struct RemoteUIHostView: View {
             }
             .navigationDestination(for: RemoteUIPage.self) { page in
                 pageView(page)
-                    .navigationTitle(page.title ?? L10n.string("remote_ui.title"))
+                    .navigationTitle(
+                        page.title ?? L10n.string("remote_ui.title")
+                    )
                     .navigationBarTitleDisplayMode(.inline)
             }
         }
@@ -65,7 +69,8 @@ struct RemoteUIHostView: View {
 
     private func handle(action: KBAppAction, from node: KBStructuredUINode) {
         if action.type == "remote_ui" {
-            guard let url = action.url?.trimmingCharacters(in: .whitespacesAndNewlines),
+            guard let url = action.url?
+                .trimmingCharacters(in: .whitespacesAndNewlines),
                   !url.isEmpty
             else { return }
             Task { await push(url: url, title: action.title) }
@@ -78,8 +83,13 @@ struct RemoteUIHostView: View {
         isLoading = true
         errorText = nil
         do {
-            let document = try await makeFetcher().fetchDocument(from: initialURL)
-            rootPage = RemoteUIPage(url: initialURL, title: title, document: document)
+            let document = try await makeFetcher()
+                .fetchDocument(from: initialURL)
+            rootPage = RemoteUIPage(
+                url: initialURL,
+                title: title,
+                document: document
+            )
         } catch {
             errorText = error.localizedDescription
             rootPage = nil
@@ -108,7 +118,8 @@ struct RemoteUIHostView: View {
 
     /// Compare path without query so `…/history?delete=` replaces `…/history`.
     private static func sameRemotePath(_ a: String?, _ b: String) -> Bool {
-        guard let a, let left = URL(string: a), let right = URL(string: b) else { return false }
+        guard let a, let left = URL(string: a), let right
+            = URL(string: b) else { return false }
         return left.scheme == right.scheme
             && left.host == right.host
             && left.port == right.port
@@ -117,8 +128,10 @@ struct RemoteUIHostView: View {
 
     private func makeFetcher() -> RemoteUIFetcher {
         RemoteUIFetcher(
-            apiBaseURL: AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL),
-            authToken: AppConfiguration.string(for: AppConfiguration.Keys.authToken)
+            apiBaseURL: AppConfiguration
+                .url(for: AppConfiguration.Keys.apiBaseURL),
+            authToken: AppConfiguration
+                .string(for: AppConfiguration.Keys.authToken)
         )
     }
 }

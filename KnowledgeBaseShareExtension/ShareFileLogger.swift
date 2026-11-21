@@ -5,7 +5,8 @@ enum ShareFileLogger {
     private static let lock = NSLock()
     private static let isoFormatter: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        formatter.formatOptions
+            = [.withInternetDateTime, .withFractionalSeconds]
         return formatter
     }()
 
@@ -13,15 +14,28 @@ enum ShareFileLogger {
         ShareLogPaths.currentLogFileURL()
     }
 
-    static func info(_ message: String, file: String = #fileID, function: String = #function) {
+    static func info(
+        _ message: String,
+        file: String = #fileID,
+        function: String = #function
+    ) {
         write(level: "INFO", message: message, file: file, function: function)
     }
 
-    static func error(_ message: String, file: String = #fileID, function: String = #function) {
+    static func error(
+        _ message: String,
+        file: String = #fileID,
+        function: String = #function
+    ) {
         write(level: "ERROR", message: message, file: file, function: function)
     }
 
-    private static func write(level: String, message: String, file: String, function: String) {
+    private static func write(
+        level: String,
+        message: String,
+        file: String,
+        function: String
+    ) {
         guard let url = logFileURL else { return }
         let stamp = isoFormatter.string(from: Date())
         let line = "\(stamp) [\(level)] \(file) \(function) — \(message)\n"

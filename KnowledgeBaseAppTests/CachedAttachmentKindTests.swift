@@ -56,9 +56,25 @@ final class CachedAttachmentKindTests: XCTestCase {
             createdAt: Date()
         )
         let jpegHeader = Data(
-            [0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01]
+            [
+                0xFF,
+                0xD8,
+                0xFF,
+                0xE0,
+                0x00,
+                0x10,
+                0x4A,
+                0x46,
+                0x49,
+                0x46,
+                0x00,
+                0x01
+            ]
         )
-        XCTAssertEqual(CachedAttachmentKind.from(entry: entry, dataHint: jpegHeader), .image)
+        XCTAssertEqual(
+            CachedAttachmentKind.from(entry: entry, dataHint: jpegHeader),
+            .image
+        )
     }
 
     func testPreviewURLUsesReadableFilename() throws {
@@ -74,7 +90,23 @@ final class CachedAttachmentKindTests: XCTestCase {
         )
         let source = FileManager.default.temporaryDirectory
             .appendingPathComponent("kb-src-\(UUID().uuidString).dat")
-        let payload = Data([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01])
+        let payload
+            = Data(
+                [
+                    0xFF,
+                    0xD8,
+                    0xFF,
+                    0xE0,
+                    0x00,
+                    0x10,
+                    0x4A,
+                    0x46,
+                    0x49,
+                    0x46,
+                    0x00,
+                    0x01
+                ]
+            )
         try payload.write(to: source)
         defer { try? FileManager.default.removeItem(at: source) }
 

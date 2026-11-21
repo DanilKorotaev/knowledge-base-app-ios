@@ -39,15 +39,25 @@ struct HealthDataArchiveBuilder {
 
         let encoder = jsonEncoder()
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("HealthData-export-\(UUID().uuidString)", isDirectory: true)
-        let healthRoot = root.appendingPathComponent("HealthData", isDirectory: true)
-        let dailyDir = healthRoot.appendingPathComponent("daily", isDirectory: true)
-        let workoutsDir = healthRoot.appendingPathComponent("workouts", isDirectory: true)
+            .appendingPathComponent(
+                "HealthData-export-\(UUID().uuidString)",
+                isDirectory: true
+            )
+        let healthRoot = root
+            .appendingPathComponent("HealthData", isDirectory: true)
+        let dailyDir = healthRoot
+            .appendingPathComponent("daily", isDirectory: true)
+        let workoutsDir = healthRoot
+            .appendingPathComponent("workouts", isDirectory: true)
 
-        try FileManager.default.createDirectory(at: dailyDir, withIntermediateDirectories: true)
+        try FileManager.default
+            .createDirectory(at: dailyDir, withIntermediateDirectories: true)
         if includeWorkouts {
             try FileManager.default
-                .createDirectory(at: workoutsDir, withIntermediateDirectories: true)
+                .createDirectory(
+                    at: workoutsDir,
+                    withIntermediateDirectories: true
+                )
         }
 
         var fileCount = 0
@@ -83,15 +93,35 @@ struct HealthDataArchiveBuilder {
             "file_count": fileCount
         ]
         let manifestData = try JSONSerialization
-            .data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys])
-        try manifestData.write(to: healthRoot.appendingPathComponent("export_manifest.json"))
+            .data(
+                withJSONObject: manifest,
+                options: [.prettyPrinted, .sortedKeys]
+            )
+        try manifestData.write(
+            to: healthRoot.appendingPathComponent("export_manifest.json")
+        )
 
+        return try zipExport(
+            root: root,
+            fileCount: fileCount,
+            onProgress: onProgress
+        )
+    }
+
+    private func zipExport(
+        root: URL,
+        fileCount: Int,
+        onProgress: ((String, Int) -> Void)?
+    ) throws -> URL {
         let zipURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("HealthData-\(CalendarDayFormatter.yyyyMMdd(for: Date())).zip")
+            .appendingPathComponent(
+                "HealthData-\(CalendarDayFormatter.yyyyMMdd(for: Date())).zip"
+            )
         if FileManager.default.fileExists(atPath: zipURL.path) {
             try FileManager.default.removeItem(at: zipURL)
         }
-        try FileManager.default.zipItem(at: root, to: zipURL, shouldKeepParent: false)
+        try FileManager.default
+            .zipItem(at: root, to: zipURL, shouldKeepParent: false)
         try? FileManager.default.removeItem(at: root)
         onProgress?("done", fileCount)
         return zipURL
@@ -114,7 +144,8 @@ struct HealthDataArchiveBuilder {
             try data.write(to: fileURL)
             fileCount += 1
             onProgress?("daily", fileCount)
-            guard let previous = calendar.date(byAdding: .day, value: -1, to: cursor) else {
+            guard let previous = calendar
+                .date(byAdding: .day, value: -1, to: cursor) else {
                 break
             }
             cursor = previous
@@ -132,7 +163,8 @@ struct HealthDataArchiveBuilder {
         onProgress?("workouts", fileCount)
         var anchor: Data?
         while true {
-            let (batch, newAnchor) = try await healthKit.fetchWorkoutsIncremental(
+            let (batch, newAnchor) = try await healthKit
+                .fetchWorkoutsIncremental(
                 anchor: anchor,
                 limit: 50
             )
@@ -151,7 +183,8 @@ struct HealthDataArchiveBuilder {
         return fileCount
     }
 
-    private func normalizedDayRange(from start: Date, to end: Date) -> (start: Date, end: Date) {
+    private func normalizedDayRange(from start: Date, to end: Date)
+        -> (start: Date, end: Date) {
         let todayStart = calendar.startOfDay(for: Date())
         let rawStart = calendar.startOfDay(for: min(start, end))
         let rawEnd = calendar.startOfDay(for: max(start, end))

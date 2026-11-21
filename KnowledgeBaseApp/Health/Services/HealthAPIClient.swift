@@ -2,9 +2,11 @@ import Foundation
 
 protocol HealthAPIClientProtocol: Sendable {
     func fetchSettings() async throws -> HealthUserSettings
-    func updateSettings(healthDataRelative: String) async throws -> HealthUserSettings
+    func updateSettings(healthDataRelative: String) async throws
+        -> HealthUserSettings
     func fetchSyncState() async throws -> SyncState?
-    func uploadSyncFiles(_ files: [HealthSyncFileUpload]) async throws -> HealthSyncUploadResult
+    func uploadSyncFiles(_ files: [HealthSyncFileUpload]) async throws
+        -> HealthSyncUploadResult
 }
 
 struct HealthUserSettings: Codable, Equatable {
@@ -37,7 +39,8 @@ enum HealthAPIError: Error, Equatable {
     case syncStateNotFound
 }
 
-final class URLSessionHealthAPIClient: HealthAPIClientProtocol, @unchecked Sendable {
+final class URLSessionHealthAPIClient:
+    HealthAPIClientProtocol, @unchecked Sendable {
     private let baseURL: URL
     private let transport: KBHTTPTransport
 
@@ -47,13 +50,15 @@ final class URLSessionHealthAPIClient: HealthAPIClientProtocol, @unchecked Senda
         urlSession: URLSession = .shared
     ) {
         self.baseURL = baseURL
-        self.transport = KBHTTPTransport(authToken: authToken, urlSession: urlSession)
+        self.transport
+            = KBHTTPTransport(authToken: authToken, urlSession: urlSession)
     }
 
     convenience init?() {
         guard let base = AppConfiguration
             .url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
-        let token = AppConfiguration.string(for: AppConfiguration.Keys.authToken)
+        let token = AppConfiguration
+            .string(for: AppConfiguration.Keys.authToken)
         self.init(baseURL: base, authToken: token)
     }
 
@@ -63,21 +68,25 @@ final class URLSessionHealthAPIClient: HealthAPIClientProtocol, @unchecked Senda
         request.httpMethod = "GET"
         let (data, response) = try await transport.data(for: request)
         try Self.validate(response: response, data: data)
-        guard let decoded = try? JSONDecoder().decode(HealthUserSettings.self, from: data) else {
+        guard let decoded = try? JSONDecoder()
+            .decode(HealthUserSettings.self, from: data) else {
             throw HealthAPIError.decodingFailed
         }
         return decoded
     }
 
-    func updateSettings(healthDataRelative: String) async throws -> HealthUserSettings {
+    func updateSettings(healthDataRelative: String) async throws
+        -> HealthUserSettings {
         let url = baseURL.appendingPathComponent("api/me/settings")
         var request = URLRequest(url: url)
         request.httpMethod = "PATCH"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(["health_data_relative": healthDataRelative])
+        request.httpBody = try JSONEncoder()
+            .encode(["health_data_relative": healthDataRelative])
         let (data, response) = try await transport.data(for: request)
         try Self.validate(response: response, data: data)
-        guard let decoded = try? JSONDecoder().decode(HealthUserSettings.self, from: data) else {
+        guard let decoded = try? JSONDecoder()
+            .decode(HealthUserSettings.self, from: data) else {
             throw HealthAPIError.decodingFailed
         }
         return decoded
@@ -92,13 +101,15 @@ final class URLSessionHealthAPIClient: HealthAPIClientProtocol, @unchecked Senda
             return nil
         }
         try Self.validate(response: response, data: data)
-        guard let decoded = try? JSONDecoder().decode(SyncState.self, from: data) else {
+        guard let decoded = try? JSONDecoder()
+            .decode(SyncState.self, from: data) else {
             throw HealthAPIError.decodingFailed
         }
         return decoded
     }
 
-    func uploadSyncFiles(_ files: [HealthSyncFileUpload]) async throws -> HealthSyncUploadResult {
+    func uploadSyncFiles(_ files: [HealthSyncFileUpload]) async throws
+        -> HealthSyncUploadResult {
         let url = baseURL.appendingPathComponent("api/health/sync/files")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -123,10 +134,15 @@ final class URLSessionHealthAPIClient: HealthAPIClientProtocol, @unchecked Senda
 
     private static func validate(response: HTTPURLResponse, data: Data) throws {
         guard (200 ..< 300).contains(response.statusCode) else {
-            let message = (try? JSONDecoder().decode(KBAPIErrorEnvelope.self, from: data))?.error
+            let message = (
+                try? JSONDecoder().decode(KBAPIErrorEnvelope.self, from: data)
+            )?.error
                 .message
             throw HealthAPIError
-                .invalidResponse(statusCode: response.statusCode, apiMessage: message)
+                .invalidResponse(
+                    statusCode: response.statusCode,
+                    apiMessage: message
+                )
         }
     }
 }
@@ -138,7 +154,8 @@ final class StubHealthAPIClient: HealthAPIClientProtocol, @unchecked Sendable {
 
     func fetchSettings() async throws -> HealthUserSettings { settings }
 
-    func updateSettings(healthDataRelative: String) async throws -> HealthUserSettings {
+    func updateSettings(healthDataRelative: String) async throws
+        -> HealthUserSettings {
         var copy = settings
         copy.healthDataRelative = healthDataRelative
         return copy
@@ -146,9 +163,13 @@ final class StubHealthAPIClient: HealthAPIClientProtocol, @unchecked Sendable {
 
     func fetchSyncState() async throws -> SyncState? { syncState }
 
-    func uploadSyncFiles(_ files: [HealthSyncFileUpload]) async throws -> HealthSyncUploadResult {
+    func uploadSyncFiles(_ files: [HealthSyncFileUpload]) async throws
+        -> HealthSyncUploadResult {
         uploadedFiles.append(contentsOf: files)
-        return HealthSyncUploadResult(written: files.map(\.path), syncedToNextcloud: false)
+        return HealthSyncUploadResult(
+            written: files.map(\.path),
+            syncedToNextcloud: false
+        )
     }
 }
 

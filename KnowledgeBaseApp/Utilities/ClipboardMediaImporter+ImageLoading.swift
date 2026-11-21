@@ -44,7 +44,8 @@ extension ClipboardMediaImporter {
             if didAccess { url.stopAccessingSecurityScopedResource() }
         }
         guard let data = try? Data(contentsOf: url) else { return nil }
-        let filename = url.lastPathComponent.isEmpty ? "paste.jpg" : url.lastPathComponent
+        let filename = url.lastPathComponent.isEmpty
+            ? "paste.jpg" : url.lastPathComponent
         // Prefer magic-byte sniff over pathExtension — screenshot names often end in "57_PM".
         let sniffed = mimeTypeForImageData(data)
         let pathMime = url.kbPreferredMIMEType
@@ -52,9 +53,17 @@ extension ClipboardMediaImporter {
         guard let mime, mime.hasPrefix("image/") else {
             // Last resort: UIImage can still decode HEIC without a real extension.
             guard UIImage(data: data) != nil else { return nil }
-            return attachment(fromImageData: data, filename: filename, mimeType: "image/heic")
+            return attachment(
+                fromImageData: data,
+                filename: filename,
+                mimeType: "image/heic"
+            )
         }
-        return attachment(fromImageData: data, filename: filename, mimeType: mime)
+        return attachment(
+            fromImageData: data,
+            filename: filename,
+            mimeType: mime
+        )
     }
 
     static func loadObjectUIImage(
@@ -69,10 +78,14 @@ extension ClipboardMediaImporter {
         }
     }
 
-    static func loadDataRepresentation(from provider: NSItemProvider) async -> Data? {
-        for type in imageTypeIdentifiers where provider.hasItemConformingToTypeIdentifier(type) {
+    static func loadDataRepresentation(from provider: NSItemProvider) async
+        -> Data? {
+        for type in imageTypeIdentifiers where provider
+            .hasItemConformingToTypeIdentifier(type) {
             let data: Data? = await withTimeout(4.0) { continuation in
-                _ = provider.loadDataRepresentation(forTypeIdentifier: type) { data, _ in
+                _ = provider.loadDataRepresentation(
+                    forTypeIdentifier: type
+                ) { data, _ in
                     continuation(data)
                 }
             }
@@ -87,8 +100,13 @@ extension ClipboardMediaImporter {
         from provider: NSItemProvider,
         timeout: TimeInterval = 3.0
     ) async -> Data? {
-        for type in imageTypeIdentifiers where provider.hasItemConformingToTypeIdentifier(type) {
-            if let data = await loadData(from: provider, typeIdentifier: type, timeout: timeout) {
+        for type in imageTypeIdentifiers where provider
+            .hasItemConformingToTypeIdentifier(type) {
+            if let data = await loadData(
+                from: provider,
+                typeIdentifier: type,
+                timeout: timeout
+            ) {
                 return data
             }
         }
@@ -100,20 +118,24 @@ extension ClipboardMediaImporter {
         timeout: TimeInterval = 3.0
     ) async -> UIImage? {
         let type = UTType.image.identifier
-        guard provider.hasItemConformingToTypeIdentifier(type) else { return nil }
+        guard provider
+            .hasItemConformingToTypeIdentifier(type) else { return nil }
         return await withTimeout(timeout) { continuation in
-            provider.loadItem(forTypeIdentifier: type, options: nil) { item, _ in
-                if let image = item as? UIImage {
-                    continuation(image)
-                } else if let data = item as? Data, let image = UIImage(data: data) {
-                    continuation(image)
-                } else if let url = item as? URL, let data = try? Data(contentsOf: url),
-                    let image = UIImage(data: data) {
-                    continuation(image)
-                } else {
-                    continuation(nil)
+            provider
+                .loadItem(forTypeIdentifier: type, options: nil) { item, _ in
+                    if let image = item as? UIImage {
+                        continuation(image)
+                    } else if let data = item as? Data,
+                        let image = UIImage(data: data) {
+                        continuation(image)
+                    } else if let url = item as? URL, let data
+                        = try? Data(contentsOf: url),
+                        let image = UIImage(data: data) {
+                        continuation(image)
+                    } else {
+                        continuation(nil)
+                    }
                 }
-            }
         }
     }
 
@@ -122,18 +144,23 @@ extension ClipboardMediaImporter {
         timeout: TimeInterval = 3.0
     ) async -> URL? {
         let type = UTType.fileURL.identifier
-        guard provider.hasItemConformingToTypeIdentifier(type) else { return nil }
+        guard provider
+            .hasItemConformingToTypeIdentifier(type) else { return nil }
         return await withTimeout(timeout) { continuation in
-            provider.loadItem(forTypeIdentifier: type, options: nil) { item, _ in
-                if let url = item as? URL {
-                    continuation(url)
-                } else if let data = item as? Data,
-                          let url = URL(dataRepresentation: data, relativeTo: nil) {
-                    continuation(url)
-                } else {
-                    continuation(nil)
+            provider
+                .loadItem(forTypeIdentifier: type, options: nil) { item, _ in
+                    if let url = item as? URL {
+                        continuation(url)
+                    } else if let data = item as? Data,
+                              let url = URL(
+                                  dataRepresentation: data,
+                                  relativeTo: nil
+                              ) {
+                        continuation(url)
+                    } else {
+                        continuation(nil)
+                    }
                 }
-            }
         }
     }
 
@@ -143,13 +170,20 @@ extension ClipboardMediaImporter {
         timeout: TimeInterval = 3.0
     ) async -> Data? {
         await withTimeout(timeout) { continuation in
-            provider.loadItem(forTypeIdentifier: typeIdentifier, options: nil) { item, _ in
+            provider.loadItem(
+                forTypeIdentifier: typeIdentifier,
+                options: nil
+            ) { item, _ in
                 if let data = item as? Data {
                     continuation(data)
-                } else if let url = item as? URL, let data = try? Data(contentsOf: url) {
+                } else if let url = item as? URL, let data
+                    = try? Data(contentsOf: url) {
                     continuation(data)
                 } else if let image = item as? UIImage {
-                    continuation(image.pngData() ?? image.jpegData(compressionQuality: 0.92))
+                    continuation(
+                        image.pngData() ?? image
+                            .jpegData(compressionQuality: 0.92)
+                    )
                 } else {
                     continuation(nil)
                 }
@@ -174,14 +208,17 @@ extension ClipboardMediaImporter {
                 continuation.resume(returning: value)
             }
             start(finish)
-            DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + seconds) {
-                finish(nil)
-            }
+            DispatchQueue.global(qos: .userInitiated)
+                .asyncAfter(deadline: .now() + seconds) {
+                    finish(nil)
+                }
         }
     }
 
-    static func suggestedFilename(for provider: NSItemProvider, data: Data?) -> String {
-        if let suggested = provider.suggestedName?.trimmingCharacters(in: .whitespacesAndNewlines),
+    static func suggestedFilename(for provider: NSItemProvider, data: Data?)
+        -> String {
+        if let suggested = provider.suggestedName?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
            !suggested.isEmpty {
             return sanitizedImageFilename(suggested, data: data)
         }
@@ -212,19 +249,22 @@ extension ClipboardMediaImporter {
         let ns = trimmed as NSString
         let ext = ns.pathExtension.lowercased()
         if knownImageExtensions.contains(ext) || ext == "jpeg" {
-            let base = ns.deletingPathExtension.trimmingCharacters(in: .whitespacesAndNewlines)
+            let base = ns.deletingPathExtension
+                .trimmingCharacters(in: .whitespacesAndNewlines)
             return base.isEmpty ? "paste" : base
         }
         if ext.isEmpty {
             return trimmed
         }
         // Fake extension (e.g. "57_PM") — keep the stem before it.
-        let base = ns.deletingPathExtension.trimmingCharacters(in: .whitespacesAndNewlines)
+        let base = ns.deletingPathExtension
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         return base.isEmpty ? "paste" : base
     }
 
     static func fileExtension(for data: Data?) -> String? {
-        guard let data, let mime = mimeTypeForImageData(data) else { return nil }
+        guard let data, let mime
+            = mimeTypeForImageData(data) else { return nil }
         switch mime {
         case "image/png": return "png"
         case "image/jpeg": return "jpg"
@@ -242,7 +282,9 @@ extension ClipboardMediaImporter {
         if bytes.starts(with: [0xFF, 0xD8, 0xFF]) { return "image/jpeg" }
         if bytes.starts(with: [0x47, 0x49, 0x46, 0x38]) { return "image/gif" }
         if bytes.count >= 12,
-           Array(bytes[4 ..< 8]) == [0x66, 0x74, 0x79, 0x70] { // ftyp → HEIC/HEIF family
+           Array(
+               bytes[4 ..< 8]
+           ) == [0x66, 0x74, 0x79, 0x70] { // ftyp → HEIC/HEIF family
             return "image/heic"
         }
         if bytes.starts(with: [0x52, 0x49, 0x46, 0x46]),

@@ -61,7 +61,8 @@ struct ChangedFilesView: View {
         loadError = nil
         defer { isLoading = false }
         do {
-            files = try await filesClient.fetchChangedFiles(sessionId: sessionId)
+            files = try await filesClient
+                .fetchChangedFiles(sessionId: sessionId)
         } catch {
             loadError = error.localizedDescription
         }

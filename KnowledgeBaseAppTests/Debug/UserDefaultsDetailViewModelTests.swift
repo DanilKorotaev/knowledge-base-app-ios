@@ -38,7 +38,8 @@ final class UserDefaultsDetailViewModelTests: XCTestCase {
             for: key
         )
 
-        let viewModel = UserDefaultsDetailView.ViewModel(key: key, service: service)
+        let viewModel = UserDefaultsDetailView
+            .ViewModel(key: key, service: service)
         XCTAssertEqual(viewModel.valueType, .string)
         XCTAssertEqual(viewModel.stringValue, "before")
         XCTAssertTrue(viewModel.canEditValue)
@@ -63,7 +64,8 @@ final class UserDefaultsDetailViewModelTests: XCTestCase {
             for: key
         )
 
-        let viewModel = UserDefaultsDetailView.ViewModel(key: key, service: service)
+        let viewModel = UserDefaultsDetailView
+            .ViewModel(key: key, service: service)
         XCTAssertEqual(viewModel.valuePreviewText, "true")
         XCTAssertFalse(viewModel.canEditValue)
     }
@@ -71,7 +73,8 @@ final class UserDefaultsDetailViewModelTests: XCTestCase {
     func testDeleteAndReloadMissingKey() throws {
         let key = "kb.detail.delete.\(UUID().uuidString)"
         storage.set("x", forKey: key)
-        let viewModel = UserDefaultsDetailView.ViewModel(key: key, service: service)
+        let viewModel = UserDefaultsDetailView
+            .ViewModel(key: key, service: service)
         viewModel.didDeleteActionRequested()
         viewModel.reload()
         XCTAssertEqual(viewModel.valueType, .unknown)

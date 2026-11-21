@@ -15,7 +15,8 @@ struct RemoteUIFetcher: Sendable {
     var authToken: String?
     var urlSession: URLSession = .shared
 
-    func fetchDocument(from urlString: String) async throws -> KBStructuredUIDocument {
+    func fetchDocument(from urlString: String) async throws
+        -> KBStructuredUIDocument {
         guard let target = RemoteUIURLBuilder
             .absoluteURL(from: urlString, apiBaseURL: apiBaseURL) else {
             throw RemoteUIFetcherError.invalidURL
@@ -25,7 +26,8 @@ struct RemoteUIFetcher: Sendable {
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let authToken, !authToken.isEmpty {
-            request.setValue("Bearer \(authToken)", forHTTPHeaderField: "Authorization")
+            request.setValue("Bearer "
+                + "\(authToken)", forHTTPHeaderField: "Authorization")
         }
         let (data, response) = try await urlSession.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -51,16 +53,19 @@ struct RemoteUIFetcher: Sendable {
             url: apiBaseURL.appendingPathComponent("api/remote-ui"),
             resolvingAgainstBaseURL: false
         )
-        components?.queryItems = [URLQueryItem(name: "url", value: target.absoluteString)]
+        components?.queryItems
+            = [URLQueryItem(name: "url", value: target.absoluteString)]
         guard let proxied = components?.url else {
             throw RemoteUIFetcherError.invalidURL
         }
         return proxied
     }
 
-    static func decodeDocument(from data: Data) throws -> KBStructuredUIDocument {
+    static func decodeDocument(from data: Data) throws
+        -> KBStructuredUIDocument {
         let decoder = JSONDecoder()
-        if let document = try? decoder.decode(KBStructuredUIDocument.self, from: data) {
+        if let document = try? decoder
+            .decode(KBStructuredUIDocument.self, from: data) {
             return document
         }
         struct Envelope: Decodable {
@@ -79,7 +84,10 @@ struct RemoteUIFetcher: Sendable {
                 return document
             }
             if let screen = env.screen {
-                return KBStructuredUIDocument(schemaVersion: env.schemaVersion ?? 1, screen: screen)
+                return KBStructuredUIDocument(
+                    schemaVersion: env.schemaVersion ?? 1,
+                    screen: screen
+                )
             }
         }
         throw RemoteUIFetcherError.decodingFailed

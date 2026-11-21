@@ -63,8 +63,12 @@ final class UserDefaultsInspectorServiceTests: XCTestCase {
             queue: nil
         ) { notification in
             guard
-                notification.userInfo?[UserDefaultsInspectorNotificationKeys.key] as? String == key,
-                notification.userInfo?[UserDefaultsInspectorNotificationKeys.action] as? String
+                notification.userInfo?[
+                    UserDefaultsInspectorNotificationKeys.key
+                ] as? String == key,
+                notification.userInfo?[
+                    UserDefaultsInspectorNotificationKeys.action
+                ] as? String
                     == UserDefaultsInspectorChangeAction.added.rawValue
             else {
                 return

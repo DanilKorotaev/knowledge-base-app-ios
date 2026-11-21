@@ -27,12 +27,14 @@ final class AppLanguageStoreTests: XCTestCase {
     func testEnglishUIStringsWhenOverrideEnglish() {
         AppLanguageStore.shared.setOverride(.english)
         XCTAssertEqual(L10n.string("sync.updating"), "Updating…")
-        XCTAssertEqual(L10n.string("voice.not_recognized"), "Voice not recognized")
+        XCTAssertEqual(L10n.string("voice.not_recognized"), "Voice "
+            + "not recognized")
     }
 
     func testRussianUIStringsWhenOverrideRussian() {
         AppLanguageStore.shared.setOverride(.russian)
         XCTAssertEqual(L10n.string("sync.updating"), "Обновление…")
-        XCTAssertEqual(L10n.string("voice.not_recognized"), "Голосовое не распознано")
+        XCTAssertEqual(L10n.string("voice.not_recognized"), "Голосовое "
+            + "не распознано")
     }
 }

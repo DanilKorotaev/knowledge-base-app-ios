@@ -14,7 +14,8 @@ enum GalleryMediaImporter {
         let fileSize: Int64?
     }
 
-    static func importItem(_ item: PhotosPickerItem) async throws -> ImportedMedia {
+    static func importItem(_ item: PhotosPickerItem) async throws
+        -> ImportedMedia {
         if isVideo(item) {
             return try await importVideo(item)
         }
@@ -28,7 +29,8 @@ enum GalleryMediaImporter {
         }
     }
 
-    private static func importImage(_ item: PhotosPickerItem) async throws -> ImportedMedia {
+    private static func importImage(_ item: PhotosPickerItem) async throws
+        -> ImportedMedia {
         guard let data = try await item.loadTransferable(type: Data.self) else {
             throw ImportError.unreadable
         }
@@ -46,8 +48,10 @@ enum GalleryMediaImporter {
         )
     }
 
-    private static func importVideo(_ item: PhotosPickerItem) async throws -> ImportedMedia {
-        guard let transferred = try await item.loadTransferable(type: GalleryVideoFile.self) else {
+    private static func importVideo(_ item: PhotosPickerItem) async throws
+        -> ImportedMedia {
+        guard let transferred = try await item
+            .loadTransferable(type: GalleryVideoFile.self) else {
             throw ImportError.unreadable
         }
         let filename = suggestedFilename(
@@ -63,7 +67,8 @@ enum GalleryMediaImporter {
         try FileManager.default.copyItem(at: transferred.url, to: dest)
         try? FileManager.default.removeItem(at: transferred.url)
         let size = (
-            try? FileManager.default.attributesOfItem(atPath: dest.path)[.size] as? NSNumber
+            try? FileManager.default
+                .attributesOfItem(atPath: dest.path)[.size] as? NSNumber
         )?.int64Value
         let mime = dest.kbPreferredMIMEType
         return ImportedMedia(
@@ -79,7 +84,8 @@ enum GalleryMediaImporter {
         for item: PhotosPickerItem,
         fallbackExtension: String
     ) -> String {
-        if let name = item.itemIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines),
+        if let name = item.itemIdentifier?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
             !name.isEmpty {
             return name
         }

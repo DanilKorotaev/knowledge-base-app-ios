@@ -9,7 +9,8 @@ extension URLSessionKnowledgeBaseAPIClient: FilesAPIClientProtocol {
             resolvingAgainstBaseURL: false
         )
         if let sessionId, !sessionId.isEmpty {
-            components?.queryItems = [URLQueryItem(name: "session_id", value: sessionId)]
+            components?.queryItems
+                = [URLQueryItem(name: "session_id", value: sessionId)]
         }
         guard let url = components?.url else {
             throw FilesAPIError.decodingFailed
@@ -74,7 +75,8 @@ extension URLSessionKnowledgeBaseAPIClient: FilesAPIClientProtocol {
 
 extension URLSessionKnowledgeBaseAPIClient: KBAttachmentLoaderProtocol {
     func absoluteURL(for downloadPath: String) -> URL? {
-        if downloadPath.hasPrefix("http://") || downloadPath.hasPrefix("https://") {
+        if downloadPath.hasPrefix("http://")
+            || downloadPath.hasPrefix("https://") {
             return URL(string: downloadPath)
         }
         var trimmed = downloadPath
@@ -109,7 +111,8 @@ extension URLSessionKnowledgeBaseAPIClient {
 
     func ensureSuccessHTTP(_ response: URLResponse, data: Data) throws {
         guard let http = response as? HTTPURLResponse else {
-            throw KnowledgeBaseAPIError.invalidResponse(statusCode: -1, apiMessage: nil)
+            throw KnowledgeBaseAPIError
+                .invalidResponse(statusCode: -1, apiMessage: nil)
         }
         guard (200 ... 299).contains(http.statusCode) else {
             throw KnowledgeBaseAPIError.invalidResponse(

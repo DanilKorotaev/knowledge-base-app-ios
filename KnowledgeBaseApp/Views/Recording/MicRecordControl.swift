@@ -109,7 +109,9 @@ struct MicRecordControl: View {
     private var recordingTimeline: some View {
         TimelineView(.periodic(from: .now, by: 0.05)) { context in
             VStack(spacing: 4) {
-                RecordingWaveformView(level: viewModel.currentMeterLevelForDisplay())
+                RecordingWaveformView(
+                    level: viewModel.currentMeterLevelForDisplay()
+                )
                     .frame(maxWidth: .infinity)
                     .frame(height: 28)
                     .opacity(viewModel.isLockedRecordingPaused ? 0.35 : 1)
@@ -147,13 +149,20 @@ private struct RecordingWaveformView: View {
                 ForEach(0 ..< bars, id: \.self) { index in
                     let phase = Double(index) / Double(bars) * .pi * 2
                     let jitter = sin(phase + Double(level) * 6) * 0.35 + 1
-                    let height = max(4, CGFloat(level) * geo.size.height * CGFloat(jitter))
+                    let height = max(
+                        4,
+                        CGFloat(level) * geo.size.height * CGFloat(jitter)
+                    )
                     RoundedRectangle(cornerRadius: 2)
                         .fill(Color.accentColor.opacity(0.85))
                         .frame(width: max(2, w - 2), height: height)
                 }
             }
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .center)
+            .frame(
+                width: geo.size.width,
+                height: geo.size.height,
+                alignment: .center
+            )
         }
         .frame(minHeight: 28)
     }
@@ -161,6 +170,8 @@ private struct RecordingWaveformView: View {
 
 #Preview {
     MicRecordControl(
-        viewModel: VoiceRecordingViewModel(chatClient: StubChatAPIClient(store: InMemoryKBStore()))
+        viewModel: VoiceRecordingViewModel(
+            chatClient: StubChatAPIClient(store: InMemoryKBStore())
+        )
     )
 }

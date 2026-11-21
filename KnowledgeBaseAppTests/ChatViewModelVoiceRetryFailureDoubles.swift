@@ -2,7 +2,8 @@
 import XCTest
 
 @MainActor
-final class AlwaysFailingTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
+final class AlwaysFailingTranscribeChatAPIClient:
+    ChatAPIClientProtocol, @unchecked Sendable {
     let store: InMemoryKBStore
 
     init(store: InMemoryKBStore) {
@@ -14,7 +15,11 @@ final class AlwaysFailingTranscribeChatAPIClient: ChatAPIClientProtocol, @unchec
         limit: Int,
         beforeMessageId: String?
     ) async throws -> KBMessagesPage {
-        KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
+        KBMessagesPage(
+            messages: store.messages(for: sessionId),
+            total: 0,
+            hasMoreOlder: false
+        )
     }
 
     func sendTextMessage(
@@ -100,7 +105,11 @@ final class TransientThenSuccessTranscribeChatAPIClient: ChatAPIClientProtocol,
         limit: Int,
         beforeMessageId: String?
     ) async throws -> KBMessagesPage {
-        KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
+        KBMessagesPage(
+            messages: store.messages(for: sessionId),
+            total: 0,
+            hasMoreOlder: false
+        )
     }
 
     func sendTextMessage(

@@ -7,7 +7,10 @@ final class RemoteUIURLBuilderTests: XCTestCase {
             "/api/remote-ui/lyrics/v1/ui/search?q={{q}}",
             formValues: ["q": .string("still alive")]
         )
-        XCTAssertEqual(resolved, "/api/remote-ui/lyrics/v1/ui/search?q=still%20alive")
+        XCTAssertEqual(
+            resolved,
+            "/api/remote-ui/lyrics/v1/ui/search?q=still%20alive"
+        )
     }
 
     func testAbsoluteAgainstAPIBase() throws {

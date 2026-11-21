@@ -18,13 +18,15 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         ) else {
             throw KnowledgeBaseAPIError.missingBaseURL
         }
-        var query: [URLQueryItem] = [URLQueryItem(name: "limit", value: String(limit))]
+        var query: [URLQueryItem]
+            = [URLQueryItem(name: "limit", value: String(limit))]
         if let beforeMessageId, !beforeMessageId.isEmpty {
             query.append(URLQueryItem(name: "before", value: beforeMessageId))
         }
         components.queryItems = query
 
-        guard let requestURL = components.url else { throw KnowledgeBaseAPIError.missingBaseURL }
+        guard let requestURL = components
+            .url else { throw KnowledgeBaseAPIError.missingBaseURL }
         var request = URLRequest(url: requestURL)
         request.httpMethod = "GET"
         let data = try await performData(request)
@@ -68,7 +70,8 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         }
         throw KnowledgeBaseAPIError.decodingFailed
     }
-    private func clampMessagesPage(_ page: KBMessagesPage, limit: Int) -> KBMessagesPage {
+    private func clampMessagesPage(_ page: KBMessagesPage, limit: Int)
+        -> KBMessagesPage {
         guard page.messages.count > limit else { return page }
         let window = Array(page.messages.suffix(limit))
         return KBMessagesPage(
@@ -77,19 +80,25 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
             hasMoreOlder: true
         )
     }
-    func messagesFromPostResponse(data: Data, sessionId: String) async throws -> [KBMessage] {
+    func messagesFromPostResponse(data: Data, sessionId: String) async throws
+        -> [KBMessage] {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         struct Envelope: Codable {
             let messages: [KBMessage]?
         }
-        if let env = try? decoder.decode(Envelope.self, from: data), let messages = env.messages {
+        if let env = try? decoder.decode(Envelope.self, from: data),
+            let messages = env.messages {
             return messages
         }
         if let list = try? decoder.decode([KBMessage].self, from: data) {
             return list
         }
-        return try await fetchMessagesPage(sessionId: sessionId, limit: 100, beforeMessageId: nil)
+        return try await fetchMessagesPage(
+            sessionId: sessionId,
+            limit: 100,
+            beforeMessageId: nil
+        )
             .messages
     }
     func sendTextMessage(
@@ -124,13 +133,17 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
             let messages: [KBMessage]?
         }
 
-        if let env = try? decoder.decode(Envelope.self, from: data), let messages = env.messages {
+        if let env = try? decoder.decode(Envelope.self, from: data),
+            let messages = env.messages {
             return messages
         }
         if let list = try? decoder.decode([KBMessage].self, from: data) {
             return list
         }
-        return try await messagesFromPostResponse(data: data, sessionId: sessionId)
+        return try await messagesFromPostResponse(
+            data: data,
+            sessionId: sessionId
+        )
     }
     func sendAttachment(
         sessionId: String,
@@ -169,13 +182,17 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
             let messages: [KBMessage]?
         }
 
-        if let env = try? decoder.decode(Envelope.self, from: data), let messages = env.messages {
+        if let env = try? decoder.decode(Envelope.self, from: data),
+            let messages = env.messages {
             return messages
         }
         if let list = try? decoder.decode([KBMessage].self, from: data) {
             return list
         }
-        return try await messagesFromPostResponse(data: data, sessionId: sessionId)
+        return try await messagesFromPostResponse(
+            data: data,
+            sessionId: sessionId
+        )
     }
     func transcribeVoiceRecording(
         audioFileURL: URL,
@@ -210,7 +227,8 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
 
         let decoder = JSONDecoder()
         if let env = try? decoder.decode(Envelope.self, from: data),
-           let text = env.transcription?.trimmingCharacters(in: .whitespacesAndNewlines),
+           let text = env.transcription?
+               .trimmingCharacters(in: .whitespacesAndNewlines),
            !text.isEmpty {
             return text
         }
@@ -249,7 +267,10 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
 
         let data = try await performData(request)
 
-        return try await decodeVoiceRecordingResponse(data: data, sessionId: sessionId)
+        return try await decodeVoiceRecordingResponse(
+            data: data,
+            sessionId: sessionId
+        )
     }
 
     private func decodeVoiceRecordingResponse(
@@ -264,13 +285,20 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
             let transcription: String?
         }
 
-        if let env = try? decoder.decode(Envelope.self, from: data), let messages = env.messages {
-            return VoiceRecordingSendResult(messages: messages, transcription: env.transcription)
+        if let env = try? decoder.decode(Envelope.self, from: data),
+            let messages = env.messages {
+            return VoiceRecordingSendResult(
+                messages: messages,
+                transcription: env.transcription
+            )
         }
         if let list = try? decoder.decode([KBMessage].self, from: data) {
             return VoiceRecordingSendResult(messages: list, transcription: nil)
         }
-        let fallback = try await messagesFromPostResponse(data: data, sessionId: sessionId)
+        let fallback = try await messagesFromPostResponse(
+            data: data,
+            sessionId: sessionId
+        )
         return VoiceRecordingSendResult(messages: fallback, transcription: nil)
     }
 
@@ -286,7 +314,8 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         let mime = "audio/mp4"
 
         data.append(Data("--\(boundary)\(crlf)".utf8))
-        data.append(Data("Content-Disposition: form-data; name=\"content\"\(crlf)\(crlf)".utf8))
+        data.append(Data(("Content-Disposition: form-data; "
+            + "name=\"content\"\(crlf)\(crlf)").utf8))
         data.append(Data("\(content)\(crlf)".utf8))
 
         data.append(Data("--\(boundary)\(crlf)".utf8))
@@ -297,7 +326,8 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         data.append(Data("--\(boundary)\(crlf)".utf8))
         data.append(
             Data(("Content-Disposition: "
-                + "form-data; name=\"audio\"; filename=\"\(filename)\"\(crlf)").utf8)
+                + "form-data; name=\"audio\"; "
+                    + "filename=\"\(filename)\"\(crlf)").utf8)
         )
         data.append(Data("Content-Type: \(mime)\(crlf)\(crlf)".utf8))
         data.append(fileData)
@@ -319,14 +349,16 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         if let clientTranscriptionId, !clientTranscriptionId.isEmpty {
             data.append(Data("--\(boundary)\(crlf)".utf8))
             data.append(Data(("Content-Disposition: "
-                + "form-data; name=\"client_transcription_id\"\(crlf)\(crlf)").utf8))
+                + "form-data; name=\"client_transcription_id\"\(crlf)\(crlf)")
+                    .utf8))
             data.append(Data("\(clientTranscriptionId)\(crlf)".utf8))
         }
 
         data.append(Data("--\(boundary)\(crlf)".utf8))
         data.append(
             Data(("Content-Disposition: "
-                + "form-data; name=\"audio\"; filename=\"\(filename)\"\(crlf)").utf8)
+                + "form-data; name=\"audio\"; "
+                    + "filename=\"\(filename)\"\(crlf)").utf8)
         )
         data.append(Data("Content-Type: \(mime)\(crlf)\(crlf)".utf8))
         data.append(fileData)
@@ -348,7 +380,8 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         let mime = "audio/mp4"
 
         data.append(Data("--\(boundary)\(crlf)".utf8))
-        data.append(Data("Content-Disposition: form-data; name=\"session_id\"\(crlf)\(crlf)".utf8))
+        data.append(Data(("Content-Disposition: form-data; "
+            + "name=\"session_id\"\(crlf)\(crlf)").utf8))
         data.append(Data("\(sessionId)\(crlf)".utf8))
 
         data.append(Data("--\(boundary)\(crlf)".utf8))
@@ -364,7 +397,8 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         data.append(Data("--\(boundary)\(crlf)".utf8))
         data.append(
             Data(("Content-Disposition: "
-                + "form-data; name=\"audio\"; filename=\"\(filename)\"\(crlf)").utf8)
+                + "form-data; name=\"audio\"; "
+                    + "filename=\"\(filename)\"\(crlf)").utf8)
         )
         data.append(Data("Content-Type: \(mime)\(crlf)\(crlf)".utf8))
         data.append(fileData)
@@ -389,69 +423,12 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         data.append(Data("--\(boundary)\(crlf)".utf8))
         data.append(
             Data(("Content-Disposition: "
-                + "form-data; name=\"file\"; filename=\"\(filename)\"\(crlf)").utf8)
+                + "form-data; name=\"file\"; "
+                    + "filename=\"\(filename)\"\(crlf)").utf8)
         )
         data.append(Data("Content-Type: \(mimeType)\(crlf)\(crlf)".utf8))
         data.append(fileData)
         data.append(Data(crlf.utf8))
-        data.append(Data("--\(boundary)--\(crlf)".utf8))
-        return data
-    }
-
-    static func multipartComposeBody(
-        boundary: String,
-        draft: ChatComposerDraft,
-        useKnowledgeBase: Bool
-    ) throws -> Data {
-        var data = Data()
-        let crlf = "\r\n"
-
-        func appendField(name: String, value: String) {
-            data.append(Data("--\(boundary)\(crlf)".utf8))
-            data.append(Data("Content-Disposition: form-data; name=\"\(name)\"\(crlf)\(crlf)".utf8))
-            data.append(Data("\(value)\(crlf)".utf8))
-        }
-
-        appendField(name: "content", value: draft.text)
-        appendField(name: "use_knowledge_base", value: useKnowledgeBase ? "true" : "false")
-        if let clientMessageId = draft.clientMessageId, !clientMessageId.isEmpty {
-            appendField(name: "client_message_id", value: clientMessageId)
-        }
-
-        let transcriptions = draft.voiceClips.map(\.transcriptionSegment)
-        if !transcriptions.isEmpty {
-            let json = try JSONSerialization.data(withJSONObject: transcriptions)
-            guard let transcriptionsJSON = String(bytes: json, encoding: .utf8) else {
-                throw URLError(.cannotDecodeContentData)
-            }
-            appendField(name: "audio_transcriptions", value: transcriptionsJSON)
-        }
-
-        for attachment in draft.attachments {
-            let fileData = try Data(contentsOf: attachment.localURL)
-            data.append(Data("--\(boundary)\(crlf)".utf8))
-            data.append(
-                Data(("Content-Disposition: "
-                    + "form-data; name=\"files\"; filename=\"\(attachment.filename)\"\(crlf)").utf8)
-            )
-            data.append(Data("Content-Type: \(attachment.mimeType)\(crlf)\(crlf)".utf8))
-            data.append(fileData)
-            data.append(Data(crlf.utf8))
-        }
-
-        for clip in draft.voiceClips {
-            let fileData = try Data(contentsOf: clip.audioURL)
-            let filename = clip.audioURL.lastPathComponent
-            data.append(Data("--\(boundary)\(crlf)".utf8))
-            data.append(
-                Data(("Content-Disposition: "
-                    + "form-data; name=\"audio\"; filename=\"\(filename)\"\(crlf)").utf8)
-            )
-            data.append(Data("Content-Type: audio/mp4\(crlf)\(crlf)".utf8))
-            data.append(fileData)
-            data.append(Data(crlf.utf8))
-        }
-
         data.append(Data("--\(boundary)--\(crlf)".utf8))
         return data
     }
@@ -491,7 +468,8 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         let data = try await performData(request)
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        guard let response = try? decoder.decode(KBUIEventResponse.self, from: data) else {
+        guard let response = try? decoder
+            .decode(KBUIEventResponse.self, from: data) else {
             throw KnowledgeBaseAPIError.decodingFailed
         }
         return response

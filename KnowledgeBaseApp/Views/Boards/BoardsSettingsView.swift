@@ -37,12 +37,14 @@ struct BoardsSettingsView: View {
                                 .frame(width: 24)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(preset.title)
-                                if let subtitle = preset.subtitle, !subtitle.isEmpty {
+                                if let subtitle = preset.subtitle,
+                                    !subtitle.isEmpty {
                                     Text(subtitle)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
-                                if let surface = preset.surface, !surface.isEmpty {
+                                if let surface = preset.surface,
+                                    !surface.isEmpty {
                                     Text(surface.capitalized)
                                         .font(.caption2)
                                         .foregroundStyle(.tertiary)
@@ -52,7 +54,10 @@ struct BoardsSettingsView: View {
                             if busyPresetId == preset.id {
                                 ProgressView()
                             } else if preset.installed {
-                                Button("boards.presets.uninstall", role: .destructive) {
+                                Button(
+                                    "boards.presets.uninstall",
+                                    role: .destructive
+                                ) {
                                     Task { await uninstall(preset) }
                                 }
                                 .buttonStyle(.bordered)

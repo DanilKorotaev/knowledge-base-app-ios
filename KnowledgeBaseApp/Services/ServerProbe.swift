@@ -44,8 +44,12 @@ enum ServerProbe {
         baseURL: URL,
         urlSession: URLSession = .shared
     ) async throws -> ServerProbeResult {
-        try await requireOK(url: baseURL.appendingPathComponent("health"), session: urlSession)
-        let authClient = URLSessionAuthAPIClient(baseURL: baseURL, urlSession: urlSession)
+        try await requireOK(
+            url: baseURL.appendingPathComponent("health"),
+            session: urlSession
+        )
+        let authClient
+            = URLSessionAuthAPIClient(baseURL: baseURL, urlSession: urlSession)
         do {
             let status = try await authClient.signupStatus()
             return ServerProbeResult(openSignup: status.openSignup)
@@ -66,7 +70,8 @@ enum ServerProbe {
             }
             // Prefer JSON health shape when present; accept any 2xx.
             if !data.isEmpty,
-               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let obj = try? JSONSerialization
+                   .jsonObject(with: data) as? [String: Any],
                let status = obj["status"] as? String,
                status.lowercased() != "ok",
                status.lowercased() != "healthy" {

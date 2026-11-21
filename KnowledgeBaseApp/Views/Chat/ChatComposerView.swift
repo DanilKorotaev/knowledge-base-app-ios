@@ -29,7 +29,8 @@ struct ChatComposerView: View {
     }
 
     private var isBusy: Bool {
-        viewModel.isSending || viewModel.isTranscribingVoice || voiceViewModel.isSendingVoice
+        viewModel.isSending || viewModel.isTranscribingVoice
+            || voiceViewModel.isSendingVoice
     }
 
     private var showsTextFieldTranscribingIndicator: Bool {
@@ -53,7 +54,10 @@ struct ChatComposerView: View {
     var body: some View {
         composerContent
             .padding(14)
-            .background(composerPanelShape.fill(Color(.secondarySystemGroupedBackground)))
+            .background(
+                composerPanelShape
+                    .fill(Color(.secondarySystemGroupedBackground))
+            )
             .padding(.horizontal, 10)
             .padding(.top, 6)
             .padding(.bottom, 10)
@@ -81,7 +85,8 @@ struct ChatComposerView: View {
                             break
                         }
                         do {
-                            let media = try await GalleryMediaImporter.importItem(item)
+                            let media = try await GalleryMediaImporter
+                                .importItem(item)
                             if !viewModel.addPendingAttachment(
                                 PendingAttachment(
                                     localURL: media.localURL,
@@ -93,12 +98,15 @@ struct ChatComposerView: View {
                             ) {
                                 // Size / other validation already reported inside addPendingAttachment.
                                 // Only treat as "too many files" when slots are actually exhausted.
-                                if viewModel.remainingComposerAttachmentSlots == 0 {
+                                if viewModel
+                                    .remainingComposerAttachmentSlots == 0 {
                                     hitFileLimit = true
                                 }
                             }
                         } catch {
-                            viewModel.reportError(L10n.string("composer.gallery_import_failed"))
+                            viewModel.reportError(
+                                L10n.string("composer.gallery_import_failed")
+                            )
                         }
                     }
                     if hitFileLimit {
@@ -133,11 +141,15 @@ struct ChatComposerView: View {
                 ImagePreviewSheet(imageURL: item.url)
             }
             .quickLookPreview($quickLookFileURL)
-            .onChange(of: appActions.pendingComposeCamera, initial: true) { _, request in
+            .onChange(
+                of: appActions.pendingComposeCamera,
+                initial: true
+            ) { _, request in
                 guard let request else { return }
                 if let message = request.message, !message.isEmpty {
                     if viewModel.composerDraft.text
-                        .trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        .trimmingCharacters(in: .whitespacesAndNewlines)
+                            .isEmpty {
                         viewModel.composerDraft.text = message
                     }
                 }
@@ -162,10 +174,15 @@ struct ChatComposerView: View {
                     onRemoveAttachment: { viewModel.removeAttachment(id: $0) },
                     onRemoveVoiceClip: { viewModel.removeVoiceClip(id: $0) },
                     onRetryPendingVoiceCapture: { id in
-                        Task { await viewModel.retryPendingVoiceCaptureTranscription(id: id) }
+                        Task {
+                            await viewModel
+                                .retryPendingVoiceCaptureTranscription(id: id)
+                        }
                     },
-                    onDiscardPendingVoiceCapture: { viewModel.discardPendingVoiceCapture(id: $0) },
-                    onTapImage: { previewImageItem = PreviewImageItem(url: $0) },
+                    onDiscardPendingVoiceCapture:
+                        { viewModel.discardPendingVoiceCapture(id: $0) },
+                    onTapImage:
+                        { previewImageItem = PreviewImageItem(url: $0) },
                     onTapFile: { quickLookFileURL = $0 }
                 )
             }
@@ -183,7 +200,9 @@ struct ChatComposerView: View {
                         enqueueDropProviders(providers, source: "uitext")
                     },
                     onPasteImagesFailed: {
-                        viewModel.reportError(L10n.string("composer.paste_image_failed"))
+                        viewModel.reportError(
+                            L10n.string("composer.paste_image_failed")
+                        )
                     }
                 )
                 // SwiftUI owns height — UITextView only fills/scrolls inside this frame.
@@ -218,7 +237,10 @@ extension ChatComposerView {
             Button {
                 showGalleryPicker = true
             } label: {
-                Label("composer.photos_and_videos", systemImage: "photo.on.rectangle")
+                Label(
+                    "composer.photos_and_videos",
+                    systemImage: "photo.on.rectangle"
+                )
             }
             .disabled(remainingAttachmentSlots == 0)
             if UIImagePickerController.isSourceTypeAvailable(.camera) {
@@ -253,12 +275,15 @@ extension ChatComposerView {
         } label: {
             Image(systemName: "arrow.up")
                 .font(.body.weight(.bold))
-                .foregroundStyle(viewModel.canSendComposer ? Color.black : Color.secondary)
+                .foregroundStyle(
+                    viewModel.canSendComposer ? Color.black : Color.secondary
+                )
                 .frame(width: 32, height: 32)
                 .background(
                     Circle()
                         .fill(
-                            viewModel.canSendComposer ? Color.white : Color.secondary.opacity(0.25)
+                            viewModel.canSendComposer ? Color.white
+                                : Color.secondary.opacity(0.25)
                         )
                 )
         }
@@ -272,8 +297,13 @@ extension ChatComposerView {
         Task { await attachDroppedUIImages(images) }
     }
 
-    private func enqueueDropProviders(_ providers: [NSItemProvider], source: String) {
-        guard claimDrop(source: source, itemCount: providers.count) else { return }
+    private func enqueueDropProviders(
+        _ providers: [NSItemProvider],
+        source: String
+    ) {
+        guard claimDrop(source: source, itemCount: providers.count) else {
+            return
+        }
         Task { await attachDroppedProviders(providers) }
     }
 
@@ -284,7 +314,8 @@ extension ChatComposerView {
             return false
         }
         lastDropHandledAt = now
-        ComposerPasteLogger.dropPerformed(itemCount: itemCount, focused: source == "uitext")
+        ComposerPasteLogger
+            .dropPerformed(itemCount: itemCount, focused: source == "uitext")
         return true
     }
 
@@ -305,27 +336,35 @@ extension ChatComposerView {
 
     private func attachDroppedUIImages(_ images: [UIImage]) async {
         guard !images.isEmpty else { return }
-        let initialSlots = await MainActor.run { viewModel.remainingComposerAttachmentSlots }
+        let initialSlots = await MainActor
+            .run { viewModel.remainingComposerAttachmentSlots }
         guard initialSlots > 0 else {
             await MainActor.run { viewModel.reportAttachmentLimitReached() }
             return
         }
-        let startingCount = await MainActor.run { viewModel.composerDraft.attachments.count }
+        let startingCount = await MainActor
+            .run { viewModel.composerDraft.attachments.count }
         let imported = ClipboardMediaImporter
             .attachments(fromImages: images, maxCount: initialSlots)
-        await finishDropImport(imported, startingCount: startingCount, requestedCount: images.count)
+        await finishDropImport(
+            imported,
+            startingCount: startingCount,
+            requestedCount: images.count
+        )
     }
 
     private func attachDroppedProviders(_ providers: [NSItemProvider]) async {
         guard !providers.isEmpty else { return }
 
-        let initialSlots = await MainActor.run { viewModel.remainingComposerAttachmentSlots }
+        let initialSlots = await MainActor
+            .run { viewModel.remainingComposerAttachmentSlots }
         guard initialSlots > 0 else {
             await MainActor.run { viewModel.reportAttachmentLimitReached() }
             return
         }
 
-        let startingCount = await MainActor.run { viewModel.composerDraft.attachments.count }
+        let startingCount = await MainActor
+            .run { viewModel.composerDraft.attachments.count }
         var imported = await ClipboardMediaImporter.attachments(
             fromDropProviders: providers,
             maxCount: initialSlots
@@ -335,7 +374,8 @@ extension ChatComposerView {
             imported = await ClipboardMediaImporter
                 .loadAttachmentsFromPasteboard(maxCount: initialSlots)
             if !imported.isEmpty {
-                ComposerPasteLogger.dropLoadFinished(count: imported.count, attempt: 2)
+                ComposerPasteLogger
+                    .dropLoadFinished(count: imported.count, attempt: 2)
             }
         }
         await finishDropImport(
@@ -354,7 +394,8 @@ extension ChatComposerView {
             let currentCount = viewModel.composerDraft.attachments.count
             if imported.isEmpty {
                 if currentCount > startingCount { return }
-                viewModel.reportError(L10n.string("composer.paste_image_failed"))
+                viewModel
+                    .reportError(L10n.string("composer.paste_image_failed"))
                 return
             }
             addImportedAttachments(imported)

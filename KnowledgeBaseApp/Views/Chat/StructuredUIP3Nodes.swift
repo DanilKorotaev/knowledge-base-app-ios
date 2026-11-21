@@ -25,7 +25,11 @@ struct StructuredUISliderNodeView: View {
                     .font(.subheadline.weight(.semibold))
             }
             if isInteractive {
-                Slider(value: sliderBinding, in: minValue...maxValue, step: stepValue)
+                Slider(
+                    value: sliderBinding,
+                    in: minValue...maxValue,
+                    step: stepValue
+                )
             }
             Text(formattedValue(sliderBinding.wrappedValue))
                 .font(.caption.monospacedDigit())
@@ -33,8 +37,13 @@ struct StructuredUISliderNodeView: View {
                 .padding(.vertical, isInteractive ? 0 : 8)
                 .padding(.horizontal, isInteractive ? 0 : 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(isInteractive ? Color.clear : Color.accentColor.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(
+                    isInteractive ? Color.clear
+                        : Color.accentColor.opacity(0.12)
+                )
+                .clipShape(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                )
         }
         .accessibilityElement(children: .combine)
     }
@@ -65,7 +74,8 @@ struct StructuredUIStepperNodeView: View {
     var isInteractive: Bool = true
 
     private var minValue: Int { Int((node.minimum ?? 0).rounded()) }
-    private var maxValue: Int { max(Int((node.maximum ?? 100).rounded()), minValue) }
+    private var maxValue:
+        Int { max(Int((node.maximum ?? 100).rounded()), minValue) }
     private var stepValue: Int { max(Int((node.step ?? 1).rounded()), 1) }
 
     var body: some View {
@@ -86,7 +96,9 @@ struct StructuredUIStepperNodeView: View {
                             : Color.accentColor.opacity(0.18)
                     )
                     .clipShape(Capsule())
-                    .accessibilityLabel(L10n.string("structured_ui.stepper_value_a11y"))
+                    .accessibilityLabel(
+                        L10n.string("structured_ui.stepper_value_a11y")
+                    )
             }
             if isInteractive {
                 Stepper(
@@ -104,8 +116,13 @@ struct StructuredUIStepperNodeView: View {
     private var stepperBinding: Binding<Int> {
         Binding(
             get: {
-                let raw = Int((draftValues[node.id]?.numberValue ?? node.value?.numberValue
-                    ?? Double(minValue)).rounded())
+                let raw = Int(
+                    (
+                        draftValues[node.id]?.numberValue
+                            ?? node.value?.numberValue
+                            ?? Double(minValue)
+                    ).rounded()
+                )
                 return min(max(raw, minValue), maxValue)
             },
             set: { draftValues[node.id] = .number(Double($0)) }
@@ -138,7 +155,10 @@ struct StructuredUIConfirmNodeView: View {
             isPresented: $showConfirm,
             titleVisibility: .visible
         ) {
-            Button(node.label ?? L10n.string("structured_ui.confirm_action"), role: .destructive) {
+            Button(
+                node.label ?? L10n.string("structured_ui.confirm_action"),
+                role: .destructive
+            ) {
                 guard let actionId = node.actionId, !isSending else { return }
                 onAction(actionId, node.id, nil)
             }

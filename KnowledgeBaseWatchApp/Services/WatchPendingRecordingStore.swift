@@ -23,7 +23,8 @@ final class WatchPendingRecordingStore {
         }
         let dir = base.appendingPathComponent(directoryName, isDirectory: true)
         if !FileManager.default.fileExists(atPath: dir.path) {
-            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try? FileManager.default
+                .createDirectory(at: dir, withIntermediateDirectories: true)
         }
         return dir
     }
@@ -34,13 +35,15 @@ final class WatchPendingRecordingStore {
 
     func loadAll() -> [WatchPendingRecording] {
         guard let data = try? Data(contentsOf: indexURL),
-              let list = try? JSONDecoder().decode([WatchPendingRecording].self, from: data) else {
+              let list = try? JSONDecoder()
+                  .decode([WatchPendingRecording].self, from: data) else {
             return []
         }
         return list.sorted { $0.createdAt < $1.createdAt }
     }
 
-    func saveRecording(from sourceURL: URL, sessionID: String?) throws -> WatchPendingRecording {
+    func saveRecording(from sourceURL: URL, sessionID: String?) throws
+        -> WatchPendingRecording {
         let id = UUID().uuidString
         let fileName = "\(id).m4a"
         let dest = directoryURL.appendingPathComponent(fileName)
@@ -67,7 +70,8 @@ final class WatchPendingRecordingStore {
 
     func remove(id: String) throws {
         var items = loadAll()
-        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        guard let index = items
+            .firstIndex(where: { $0.id == id }) else { return }
         let item = items.remove(at: index)
         try? FileManager.default.removeItem(at: fileURL(for: item))
         try persist(items)

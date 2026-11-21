@@ -40,11 +40,21 @@ final class SavedAccountsStoreTests: XCTestCase {
 
         SavedAccountsStore.upsert(bob)
         XCTAssertEqual(SavedAccountsStore.activeAccountId, bob.id)
-        XCTAssertEqual(SavedAccountsStore.loadAll().map(\.login).sorted(), ["alice", "bob"])
+        XCTAssertEqual(
+            SavedAccountsStore.loadAll().map(\.login).sorted(),
+            ["alice", "bob"]
+        )
 
-        SavedAccountsStore.updateTokens(id: alice.id, accessToken: "a2", refreshToken: "r2")
-        XCTAssertEqual(SavedAccountsStore.account(id: alice.id)?.accessToken, "a2")
-        XCTAssertEqual(SavedAccountsStore.account(id: alice.id)?.refreshToken, "r2")
+        SavedAccountsStore
+            .updateTokens(id: alice.id, accessToken: "a2", refreshToken: "r2")
+        XCTAssertEqual(
+            SavedAccountsStore.account(id: alice.id)?.accessToken,
+            "a2"
+        )
+        XCTAssertEqual(
+            SavedAccountsStore.account(id: alice.id)?.refreshToken,
+            "r2"
+        )
 
         let remaining = SavedAccountsStore.remove(id: bob.id)
         XCTAssertEqual(remaining.count, 1)

@@ -7,11 +7,13 @@ enum HKQueryAnchorCoderError: Error, Equatable {
 
 enum HKQueryAnchorCoder {
     static func encode(_ anchor: HKQueryAnchor) throws -> Data {
-        try NSKeyedArchiver.archivedData(withRootObject: anchor, requiringSecureCoding: true)
+        try NSKeyedArchiver
+            .archivedData(withRootObject: anchor, requiringSecureCoding: true)
     }
 
     static func decode(_ data: Data) throws -> HKQueryAnchor {
-        let object = try NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: data)
+        let object = try NSKeyedUnarchiver
+            .unarchivedObject(ofClass: HKQueryAnchor.self, from: data)
         guard let anchor = object else {
             throw HKQueryAnchorCoderError.decodeFailed
         }

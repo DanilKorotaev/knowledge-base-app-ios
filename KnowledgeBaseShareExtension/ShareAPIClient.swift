@@ -31,7 +31,8 @@ final class ShareAPIClient: @unchecked Sendable {
         var total = Int.max
 
         while all.count < total {
-            let batch = try await fetchSessionsPage(page: page, perPage: perPage)
+            let batch
+                = try await fetchSessionsPage(page: page, perPage: perPage)
             if page == 1 {
                 total = batch.total
             }
@@ -43,8 +44,10 @@ final class ShareAPIClient: @unchecked Sendable {
         return all
     }
 
-    func createSession(title: String, useKnowledgeBase: Bool) async throws -> KBSession {
-        ShareFileLogger.info("createSession titleLen=\(title.count) useKB=\(useKnowledgeBase)")
+    func createSession(title: String, useKnowledgeBase: Bool) async throws
+        -> KBSession {
+        ShareFileLogger.info("createSession "
+            + "titleLen=\(title.count) useKB=\(useKnowledgeBase)")
         let url = baseURL.appendingPathComponent("api/sessions")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -65,7 +68,8 @@ final class ShareAPIClient: @unchecked Sendable {
             return session
         }
         struct Envelope: Codable { let session: KBSession? }
-        if let env = try? decoder.decode(Envelope.self, from: data), let session = env.session {
+        if let env = try? decoder.decode(Envelope.self, from: data),
+            let session = env.session {
             return session
         }
         throw ShareAPIError.decodingFailed
@@ -88,7 +92,8 @@ final class ShareAPIClient: @unchecked Sendable {
         if let url = URL(string: urlString), url.scheme != nil {
             absolute = url
         } else if urlString.hasPrefix("/"),
-                  let url = URL(string: urlString, relativeTo: baseURL)?.absoluteURL {
+                  let url = URL(string: urlString, relativeTo: baseURL)?
+                      .absoluteURL {
             absolute = url
         } else {
             absolute = baseURL.appendingPathComponent(urlString)
@@ -106,8 +111,10 @@ final class ShareAPIClient: @unchecked Sendable {
                 url: baseURL.appendingPathComponent("api/remote-ui"),
                 resolvingAgainstBaseURL: false
             )
-            components?.queryItems = [URLQueryItem(name: "url", value: absolute.absoluteString)]
-            guard let proxied = components?.url else { throw ShareAPIError.missingConfiguration }
+            components?.queryItems
+                = [URLQueryItem(name: "url", value: absolute.absoluteString)]
+            guard let proxied = components?
+                .url else { throw ShareAPIError.missingConfiguration }
             requestURL = proxied
         }
 
@@ -129,7 +136,8 @@ final class ShareAPIClient: @unchecked Sendable {
 
         ShareFileLogger.info(
             "sendComposed session=\(sessionId) "
-                + "textLen=\(draft.text.count) attachments=\(draft.attachments.count) "
+                + "textLen=\(draft.text.count) "
+                    + "attachments=\(draft.attachments.count) "
                 + "useKB=\(useKnowledgeBase)"
         )
 
@@ -162,12 +170,14 @@ final class ShareAPIClient: @unchecked Sendable {
             throw ShareAPIError.invalidResponse(statusCode: -1)
         }
         guard (200 ... 299).contains(http.statusCode) else {
-            ShareFileLogger.error("sendComposed rejected status=\(http.statusCode)")
+            ShareFileLogger.error("sendComposed "
+                + "rejected status=\(http.statusCode)")
             throw ShareAPIError.invalidResponse(statusCode: http.statusCode)
         }
 
         ShareFileLogger
-            .info("sendComposed accepted status=\(http.statusCode) — cancelling SSE body wait")
+            .info("sendComposed accepted status=\(http.statusCode) "
+                + "— cancelling SSE body wait")
         bytes.task.cancel()
     }
 
@@ -185,7 +195,8 @@ final class ShareAPIClient: @unchecked Sendable {
             URLQueryItem(name: "page", value: String(page)),
             URLQueryItem(name: "per_page", value: String(perPage))
         ]
-        guard let url = components.url else { throw ShareAPIError.missingConfiguration }
+        guard let url = components
+            .url else { throw ShareAPIError.missingConfiguration }
 
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
@@ -220,7 +231,8 @@ final class ShareAPIClient: @unchecked Sendable {
 
     private func applyAuth(to request: inout URLRequest) {
         if let authToken, !authToken.isEmpty {
-            request.setValue("Bearer \(authToken)", forHTTPHeaderField: "Authorization")
+            request.setValue("Bearer "
+                + "\(authToken)", forHTTPHeaderField: "Authorization")
         }
     }
 
@@ -234,13 +246,18 @@ final class ShareAPIClient: @unchecked Sendable {
 
         func appendField(name: String, value: String) {
             data.append(Data("--\(boundary)\(crlf)".utf8))
-            data.append(Data("Content-Disposition: form-data; name=\"\(name)\"\(crlf)\(crlf)".utf8))
+            data.append(Data(("Content-Disposition: form-data; "
+                + "name=\"\(name)\"\(crlf)\(crlf)").utf8))
             data.append(Data("\(value)\(crlf)".utf8))
         }
 
         appendField(name: "content", value: draft.text)
-        appendField(name: "use_knowledge_base", value: useKnowledgeBase ? "true" : "false")
-        if let clientMessageId = draft.clientMessageId, !clientMessageId.isEmpty {
+        appendField(
+            name: "use_knowledge_base",
+            value: useKnowledgeBase ? "true" : "false"
+        )
+        if let clientMessageId = draft.clientMessageId,
+            !clientMessageId.isEmpty {
             appendField(name: "client_message_id", value: clientMessageId)
         }
 
@@ -249,9 +266,11 @@ final class ShareAPIClient: @unchecked Sendable {
             data.append(Data("--\(boundary)\(crlf)".utf8))
             data.append(
                 Data(("Content-Disposition: "
-                    + "form-data; name=\"files\"; filename=\"\(attachment.filename)\"\(crlf)").utf8)
+                    + "form-data; name=\"files\"; "
+                        + "filename=\"\(attachment.filename)\"\(crlf)").utf8)
             )
-            data.append(Data("Content-Type: \(attachment.mimeType)\(crlf)\(crlf)".utf8))
+            data.append(Data(("Content-Type: "
+                + "\(attachment.mimeType)\(crlf)\(crlf)").utf8))
             data.append(fileData)
             data.append(Data(crlf.utf8))
         }

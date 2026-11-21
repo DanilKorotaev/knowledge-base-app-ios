@@ -4,8 +4,10 @@ struct BoardDetailView: View {
     @State private var viewModel: BoardDetailViewModel
     @State private var showMonthPicker = false
     @State private var showRangePicker = false
-    @State private var pickerYear = Calendar.current.component(.year, from: Date())
-    @State private var pickerMonth = Calendar.current.component(.month, from: Date())
+    @State private var pickerYear = Calendar.current
+        .component(.year, from: Date())
+    @State private var pickerMonth = Calendar.current
+        .component(.month, from: Date())
     @State private var rangeStart: Date?
     @State private var rangeEnd: Date?
     @State private var rangeInitialMonth = Date()
@@ -21,14 +23,17 @@ struct BoardDetailView: View {
     }
 
     init(boardId: String, client: BoardsAPIClientProtocol) {
-        _viewModel = State(initialValue: BoardDetailViewModel(boardId: boardId, client: client))
+        _viewModel = State(
+            initialValue: BoardDetailViewModel(boardId: boardId, client: client)
+        )
     }
 
     var body: some View {
         Group {
             if viewModel.isLoading, viewModel.detail == nil {
                 ProgressView("boards.loading_detail")
-            } else if let loadError = viewModel.loadError, viewModel.detail == nil {
+            } else if let loadError = viewModel.loadError,
+                viewModel.detail == nil {
                 ContentUnavailableView(
                     "boards.could_not_load",
                     systemImage: "exclamationmark.triangle",
@@ -43,7 +48,8 @@ struct BoardDetailView: View {
                                 .foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        if let subtitle = detail.board.subtitle, !subtitle.isEmpty {
+                        if let subtitle = detail.board.subtitle,
+                            !subtitle.isEmpty {
                             Text(subtitle)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
@@ -52,20 +58,25 @@ struct BoardDetailView: View {
                         StructuredUIPanelView(
                             document: detail.document,
                             isSending: viewModel.isCancellingJob,
-                            isInteractive: detail.document.hasInteractiveControls
+                            isInteractive: detail.document
+                                .hasInteractiveControls
                                 || detail.document.hasAppActions,
                             attachmentLoader: nil,
                             onFullscreenImage: nil,
                             onAction: { actionId, componentId, _ in
                                 guard actionId == "cancel_job" else { return }
-                                Task { await viewModel.cancelJob(id: componentId) }
+                                Task {
+                                    await viewModel.cancelJob(id: componentId)
+                                }
                             },
                             onAppAction: handleAppAction
                         )
-                        if let renderedAt = detail.renderedAt ?? detail.board.renderedAt {
+                        if let renderedAt = detail.renderedAt
+                            ?? detail.board.renderedAt {
                             Text(
                                 L10n.format(
-                                    "boards.rendered_at_format", formatRenderedAt(renderedAt)
+                                    "boards.rendered_at_format",
+                                    formatRenderedAt(renderedAt)
                                 )
                             )
                                 .font(.caption2)
@@ -111,7 +122,10 @@ struct BoardDetailView: View {
         }
         .fullScreenCover(item: $chartDetail) { detail in
             NavigationStack {
-                StructuredUIChartDetailView(title: detail.title, points: detail.points)
+                StructuredUIChartDetailView(
+                    title: detail.title,
+                    points: detail.points
+                )
             }
         }
         .task {
@@ -119,7 +133,10 @@ struct BoardDetailView: View {
         }
     }
 
-    private func handleAppAction(_ action: KBAppAction, node: KBStructuredUINode) {
+    private func handleAppAction(
+        _ action: KBAppAction,
+        node: KBStructuredUINode
+    ) {
         if action.type == "open_chart_detail" {
             presentChartDetail(from: node)
             return
@@ -132,7 +149,8 @@ struct BoardDetailView: View {
         guard !points.isEmpty else { return }
         chartDetail = ChartDetailPresentation(
             id: node.id,
-            title: node.label?.isEmpty == false ? (node.label ?? node.id) : node.id,
+            title: node.label?.isEmpty == false
+                ? (node.label ?? node.id) : node.id,
             points: points
         )
     }
@@ -144,7 +162,10 @@ struct BoardDetailView: View {
                 Task { await viewModel.setPeriod(.all) }
             } label: {
                 if viewModel.period == .all {
-                    Label(L10n.string("boards.period.all"), systemImage: "checkmark")
+                    Label(
+                        L10n.string("boards.period.all"),
+                        systemImage: "checkmark"
+                    )
                 } else {
                     Text(L10n.string("boards.period.all"))
                 }
@@ -227,7 +248,9 @@ extension BoardDetailView {
                     Button("common.done") {
                         showMonthPicker = false
                         Task {
-                            await viewModel.setPeriod(.month(year: pickerYear, month: pickerMonth))
+                            await viewModel.setPeriod(
+                                .month(year: pickerYear, month: pickerMonth)
+                            )
                         }
                     }
                 }
@@ -253,11 +276,13 @@ extension BoardDetailView {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("common.done") {
-                        guard let start = rangeStart, let end = rangeEnd else { return }
+                        guard let start = rangeStart, let end
+                            = rangeEnd else { return }
                         showRangePicker = false
                         Task {
                             await viewModel.setPeriod(
-                                BoardPeriodSelection.normalizeRange(from: start, to: end)
+                                BoardPeriodSelection
+                                    .normalizeRange(from: start, to: end)
                             )
                         }
                     }
@@ -282,7 +307,8 @@ extension BoardDetailView {
         comps.year = 2_000
         comps.month = month
         comps.day = 1
-        guard let date = Calendar.current.date(from: comps) else { return String(month) }
+        guard let date = Calendar.current
+            .date(from: comps) else { return String(month) }
         let formatter = DateFormatter()
         formatter.locale = AppLanguageStore.shared.resolvedLocale
         formatter.setLocalizedDateFormatFromTemplate("MMMM")
@@ -316,7 +342,10 @@ extension BoardDetailView {
             comps.month = month
             comps.day = 1
             if let start = cal.date(from: comps),
-               let end = cal.date(byAdding: DateComponents(month: 1, day: -1), to: start) {
+               let end = cal.date(
+                   byAdding: DateComponents(month: 1, day: -1),
+                   to: start
+               ) {
                 rangeStart = start
                 rangeEnd = end
                 rangeInitialMonth = start
@@ -336,7 +365,8 @@ extension BoardDetailView {
     private func formatRenderedAt(_ raw: String) -> String {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         let isoFractional = ISO8601DateFormatter()
-        isoFractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        isoFractional.formatOptions
+            = [.withInternetDateTime, .withFractionalSeconds]
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withInternetDateTime]
         let date = isoFractional.date(from: trimmed) ?? iso.date(from: trimmed)
@@ -351,6 +381,9 @@ extension BoardDetailView {
 
 #Preview {
     NavigationStack {
-        BoardDetailView(boardId: DemoBoardsCatalog.demoKPIId, client: StubBoardsAPIClient())
+        BoardDetailView(
+            boardId: DemoBoardsCatalog.demoKPIId,
+            client: StubBoardsAPIClient()
+        )
     }
 }

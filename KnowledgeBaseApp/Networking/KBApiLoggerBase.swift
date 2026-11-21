@@ -7,14 +7,19 @@ class KBApiLoggerBase {
 
     var isVerboseLog: Bool { settings.isVerboseLog }
 
-    init(logger: Logger, settings: LoggerSettingsProviderDescription = KBLoggerSettings.shared) {
+    init(
+        logger: Logger,
+        settings: LoggerSettingsProviderDescription = KBLoggerSettings.shared
+    ) {
         self.logger = logger
         self.settings = settings
     }
 
     func logMessage(from headers: [String: String]?) -> String {
         guard let headers, !headers.isEmpty else { return "" }
-        let headersText = headers.map { " \($0.key) : \($0.value)" }.joined(separator: "\n")
+        let headersText = headers
+            .map { " \($0.key) : \($0.value)" }
+            .joined(separator: "\n")
         return "Headers: [\n\(headersText)\n]"
     }
 
@@ -25,11 +30,13 @@ class KBApiLoggerBase {
         }
         if let httpResponse = response as? HTTPURLResponse {
             let localised = HTTPURLResponse
-                .localizedString(forStatusCode: httpResponse.statusCode).capitalized
+                .localizedString(forStatusCode: httpResponse.statusCode)
+                    .capitalized
             result.append("Status: \(httpResponse.statusCode) - \(localised)")
             let headerFields = httpResponse.allHeaderFields
                 .reduce(into: [String: String]()) { acc, pair in
-                    if let key = pair.key as? String, let value = pair.value as? String {
+                    if let key = pair.key as? String,
+                        let value = pair.value as? String {
                         acc[key] = value
                     }
                 }
@@ -46,12 +53,14 @@ class KBApiLoggerBase {
             let maxBodyBytes = max(1_024, settings.maxHTTPBodyLogBytes)
             if body.count > maxBodyBytes {
                 return "HTTP Body: [\(body.count) "
-                    + "bytes — truncated (limit \(maxBodyBytes)); disable in Debug → Logs → "
+                    + "bytes — truncated (limit \(maxBodyBytes)); "
+                        + "disable in Debug → Logs → "
                     + "Settings to keep full body]"
             }
         }
         let bodyText: String
-        if let object = try? JSONSerialization.jsonObject(with: body, options: .allowFragments),
+        if let object = try? JSONSerialization
+            .jsonObject(with: body, options: .allowFragments),
            JSONSerialization.isValidJSONObject(object),
            let pretty = try? JSONSerialization
                .data(withJSONObject: object, options: .prettyPrinted),
@@ -65,11 +74,14 @@ class KBApiLoggerBase {
 
     func shortUrl(_ url: URL?) -> String {
         guard let url,
-            let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            let components
+                = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
             return ""
         }
         let queryItems = components
-            .queryItems?.map { "\($0.name)=\($0.value ?? "")" }.joined(separator: "&")
-        return [components.path, queryItems].compactMap { $0 }.joined(separator: "?")
+            .queryItems?.map { "\($0.name)=\($0.value ?? "")" }
+                .joined(separator: "&")
+        return [components.path, queryItems].compactMap { $0 }
+            .joined(separator: "?")
     }
 }

@@ -44,12 +44,15 @@ final class KBLoggerTagsProviderTests: XCTestCase {
     }
 
     func testChatTagDisabledByDefaultWhenUnset() {
-        let key = UserDefaultsKeyPrefix.loggerTag.appending(LoggerTag.chat.rawValue) + ".enabled"
+        let key = UserDefaultsKeyPrefix.loggerTag
+            .appending(LoggerTag.chat.rawValue) + ".enabled"
         storage.removeObject(forKey: key)
         XCTAssertFalse(KBLoggerTagsProvider.shared.isEnabled(tag: .chat))
     }
 
     func testTagsListIncludesUserDefaultsService() {
-        XCTAssertTrue(KBLoggerTagsProvider.shared.tags.contains(.userDefaultsService))
+        XCTAssertTrue(
+            KBLoggerTagsProvider.shared.tags.contains(.userDefaultsService)
+        )
     }
 }

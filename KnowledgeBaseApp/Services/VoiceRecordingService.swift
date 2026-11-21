@@ -53,7 +53,8 @@ final class VoiceRecordingService: VoiceRecordingServiceProtocol {
             return accumulatedDuration
         case .recording:
             guard let activeSegmentStartDate else { return accumulatedDuration }
-            return accumulatedDuration + max(0, date.timeIntervalSince(activeSegmentStartDate))
+            return accumulatedDuration
+                + max(0, date.timeIntervalSince(activeSegmentStartDate))
         }
     }
 
@@ -73,7 +74,8 @@ final class VoiceRecordingService: VoiceRecordingServiceProtocol {
 
     func pauseRecording() async throws {
         guard sessionPhase == .recording else {
-            throw VoiceRecordingError.invalidState("Cannot pause while not recording")
+            throw VoiceRecordingError.invalidState("Cannot "
+                + "pause while not recording")
         }
         try await finishActiveSegment()
         sessionPhase = .paused
@@ -81,7 +83,8 @@ final class VoiceRecordingService: VoiceRecordingServiceProtocol {
 
     func resumeRecording() async throws {
         guard sessionPhase == .paused else {
-            throw VoiceRecordingError.invalidState("Cannot resume while not paused")
+            throw VoiceRecordingError.invalidState("Cannot "
+                + "resume while not paused")
         }
         try configureSession()
         try beginSegment()
@@ -120,7 +123,9 @@ final class VoiceRecordingService: VoiceRecordingServiceProtocol {
         if sessionPhase == .recording {
             recorder?.stop()
         }
-        deleteSegmentFiles(completedSegmentURLs + [currentSegmentURL].compactMap { $0 })
+        deleteSegmentFiles(
+            completedSegmentURLs + [currentSegmentURL].compactMap { $0 }
+        )
         try resetSessionArtifacts()
         deactivateAudioSessionIfNeeded()
         sessionPhase = .idle

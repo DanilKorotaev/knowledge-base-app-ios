@@ -6,7 +6,8 @@ enum OrientationLock {
     private(set) static var mask: UIInterfaceOrientationMask = .portrait
 
     static func setLandscapeAllowed(_ allowed: Bool) {
-        mask = allowed ? [.portrait, .landscapeLeft, .landscapeRight] : .portrait
+        mask = allowed ? [.portrait, .landscapeLeft, .landscapeRight]
+            : .portrait
         applyToActiveScene()
     }
 
@@ -19,9 +20,12 @@ enum OrientationLock {
         }
         let orientations: UIInterfaceOrientationMask = mask
         // Completion error is non-optional on current SDK; ignore failures (user can rotate manually).
-        scene.requestGeometryUpdate(.iOS(interfaceOrientations: orientations)) { _ in }
+        scene.requestGeometryUpdate(
+            .iOS(interfaceOrientations: orientations)
+        ) { _ in }
         for window in scene.windows {
-            window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+            window.rootViewController?
+                .setNeedsUpdateOfSupportedInterfaceOrientations()
         }
     }
 }

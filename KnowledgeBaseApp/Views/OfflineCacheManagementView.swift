@@ -21,7 +21,10 @@ struct OfflineCacheManagementView: View {
     var body: some View {
         List {
             Section {
-                LabeledContent("offline.attachments_cached", value: "\(entries.count)")
+                LabeledContent(
+                    "offline.attachments_cached",
+                    value: "\(entries.count)"
+                )
                 LabeledContent(
                     "offline.total_size",
                     value: CacheByteFormatting.string(for: totalBytes)
@@ -40,11 +43,18 @@ struct OfflineCacheManagementView: View {
                                 Button("offline.preview", systemImage: "eye") {
                                     Task { await openPreview(for: entry) }
                                 }
-                                Button("offline.delete", systemImage: "trash", role: .destructive) {
+                                Button(
+                                    "offline.delete",
+                                    systemImage: "trash",
+                                    role: .destructive
+                                ) {
                                     delete(keys: [entry.cacheKey])
                                 }
                             }
-                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            .swipeActions(
+                                edge: .trailing,
+                                allowsFullSwipe: true
+                            ) {
                                 Button("offline.delete", role: .destructive) {
                                     delete(keys: [entry.cacheKey])
                                 }
@@ -65,7 +75,10 @@ struct OfflineCacheManagementView: View {
                             showClearAllConfirm = true
                         }
                     } label: {
-                        Text(isSelecting ? "offline.delete_selected" : "offline.clear_all_cache")
+                        Text(
+                            isSelecting ? "offline.delete_selected"
+                                : "offline.clear_all_cache"
+                        )
                             .font(.body.weight(.semibold))
                             .frame(maxWidth: .infinity)
                     }
@@ -105,7 +118,10 @@ struct OfflineCacheManagementView: View {
         } message: {
             Text(previewError ?? "")
         }
-        .alert("offline.clear_confirm_title", isPresented: $showClearAllConfirm) {
+        .alert(
+            "offline.clear_confirm_title",
+            isPresented: $showClearAllConfirm
+        ) {
             Button("offline.clear_all", role: .destructive) {
                 cache.removeAll()
                 reload()
@@ -124,7 +140,8 @@ struct OfflineCacheManagementView: View {
 
     @ViewBuilder
     private func cacheRow(for entry: CachedAttachmentEntry) -> some View {
-        let kind = kindByKey[entry.cacheKey] ?? CachedAttachmentKind.from(entry: entry)
+        let kind = kindByKey[entry.cacheKey]
+            ?? CachedAttachmentKind.from(entry: entry)
         Button {
             if isSelecting {
                 toggleSelection(for: entry.cacheKey)
@@ -139,16 +156,27 @@ struct OfflineCacheManagementView: View {
                     .frame(width: 28)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(CachedAttachmentPreviewURL.displayTitle(for: entry, kind: kind))
+                    Text(
+                        CachedAttachmentPreviewURL
+                            .displayTitle(for: entry, kind: kind)
+                    )
                         .font(.body)
                         .lineLimit(2)
                         .foregroundStyle(.primary)
                     HStack(spacing: 8) {
-                        Text(CacheByteFormatting.string(for: Int64(entry.byteSize)))
+                        Text(
+                            CacheByteFormatting
+                                .string(for: Int64(entry.byteSize))
+                        )
                         if let sessionId = entry.sessionId {
-                            Text(L10n.format("offline.session_format", sessionId))
+                            Text(
+                                L10n.format("offline.session_format", sessionId)
+                            )
                         }
-                        Text(AttachmentCacheAgeFormatting.relative(since: entry.lastAccessAt))
+                        Text(
+                            AttachmentCacheAgeFormatting
+                                .relative(since: entry.lastAccessAt)
+                        )
                     }
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -163,7 +191,8 @@ struct OfflineCacheManagementView: View {
                     )
                         .font(.title3)
                         .foregroundStyle(
-                            selectedKeys.contains(entry.cacheKey) ? Color.accentColor : .secondary
+                            selectedKeys.contains(entry.cacheKey)
+                                ? Color.accentColor : .secondary
                         )
                 } else {
                     Image(systemName: "chevron.right")
@@ -224,7 +253,18 @@ struct OfflineCacheManagementView: View {
             previewError = L10n.string("preview.unavailable")
         }
     }
+}
 
+extension OfflineCacheManagementView {
+    private func peekHeader(at url: URL) -> Data? {
+        guard let handle
+            = try? FileHandle(forReadingFrom: url) else { return nil }
+        defer { try? handle.close() }
+        return try? handle.read(upToCount: 16)
+    }
+}
+
+extension OfflineCacheManagementView {
     private func reload() {
         entries = cache.allEntries()
         totalBytes = cache.totalByteSize()
@@ -233,15 +273,11 @@ struct OfflineCacheManagementView: View {
             isSelecting = false
         }
         for entry in entries where kindByKey[entry.cacheKey] == nil {
-            let hint = cache.fileURL(forKey: entry.cacheKey).flatMap(peekHeader(at:))
-            kindByKey[entry.cacheKey] = CachedAttachmentKind.from(entry: entry, dataHint: hint)
+            let hint = cache.fileURL(forKey: entry.cacheKey)
+                .flatMap(peekHeader(at:))
+            kindByKey[entry.cacheKey] = CachedAttachmentKind
+                .from(entry: entry, dataHint: hint)
         }
-    }
-
-    private func peekHeader(at url: URL) -> Data? {
-        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
-        defer { try? handle.close() }
-        return try? handle.read(upToCount: 16)
     }
 }
 

@@ -34,10 +34,14 @@ extension HealthSyncViewModel {
                   .startOfDay(fromYyyyMMdd: oldest, calendar: .current),
               let targetKey = backfillTargetDayKey,
               let targetDay = CalendarDayFormatter
-                  .startOfDay(fromYyyyMMdd: targetKey, calendar: .current) else {
+                  .startOfDay(
+                      fromYyyyMMdd: targetKey,
+                      calendar: .current
+                  ) else {
             return nil
         }
-        let days = Calendar.current.dateComponents([.day], from: targetDay, to: oldestDay).day ?? 0
+        let days = Calendar.current
+            .dateComponents([.day], from: targetDay, to: oldestDay).day ?? 0
         return max(0, days)
     }
 
@@ -102,7 +106,8 @@ extension HealthSyncViewModel {
         }
     }
 
-    private func plainSyncStageText(_ stage: String, uploadedCount: Int) -> String {
+    private func plainSyncStageText(_ stage: String, uploadedCount: Int)
+        -> String {
         switch stage {
         case "starting":
             return L10n.string("health.sync.stage.starting")

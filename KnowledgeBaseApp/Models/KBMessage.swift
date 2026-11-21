@@ -112,7 +112,8 @@ struct KBMessage: Identifiable, Codable, Equatable, Sendable {
 
     /// Title shown for external bubbles / session previews.
     var externalSummary: String {
-        if let summary = external?.summary?.trimmingCharacters(in: .whitespacesAndNewlines),
+        if let summary = external?.summary?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
             !summary.isEmpty {
             return summary
         }
@@ -142,7 +143,8 @@ struct KBMessage: Identifiable, Codable, Equatable, Sendable {
 
     /// True when the message is only voice attachment(s) with no images or extra text.
     var isVoiceOnly: Bool {
-        guard !voiceAttachments.isEmpty, imageAttachments.isEmpty else { return false }
+        guard !voiceAttachments.isEmpty, imageAttachments
+            .isEmpty else { return false }
         let text = content.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.isEmpty { return true }
         if text.hasPrefix("🎤") { return true }
@@ -167,7 +169,10 @@ struct KBMessage: Identifiable, Codable, Equatable, Sendable {
     /// Combined transcription from voice attachment(s) and message-level field.
     var composedVoiceTranscription: String? {
         let fromAttachments = voiceAttachments
-            .compactMap { $0.transcription?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .compactMap {
+                $0.transcription?
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+            }
             .filter { !$0.isEmpty }
         if fromAttachments.count > 1 {
             return fromAttachments.joined(separator: "\n\n")
@@ -175,7 +180,9 @@ struct KBMessage: Identifiable, Codable, Equatable, Sendable {
         if let single = fromAttachments.first {
             return single
         }
-        if let tr = transcription?.trimmingCharacters(in: .whitespacesAndNewlines), !tr.isEmpty {
+        if let tr = transcription?.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        ), !tr.isEmpty {
             return tr
         }
         return nil
@@ -213,11 +220,14 @@ struct KBMessage: Identifiable, Codable, Equatable, Sendable {
     private func stripEmbeddedVoiceTranscriptions(from text: String) -> String {
         var result = text
         for voice in voiceAttachments {
-            guard let tr = voice.transcription?.trimmingCharacters(in: .whitespacesAndNewlines),
+            guard let tr = voice.transcription?
+                .trimmingCharacters(in: .whitespacesAndNewlines),
                   !tr.isEmpty else { continue }
             result = result.replacingOccurrences(of: tr, with: "")
         }
-        if let tr = transcription?.trimmingCharacters(in: .whitespacesAndNewlines), !tr.isEmpty {
+        if let tr = transcription?.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        ), !tr.isEmpty {
             result = result.replacingOccurrences(of: tr, with: "")
         }
         return result
@@ -232,11 +242,14 @@ struct KBMessage: Identifiable, Codable, Equatable, Sendable {
     var contentDuplicatesVoiceTranscription: Bool {
         guard !voiceAttachments.isEmpty,
             let transcription = effectiveTranscription else { return false }
-        let contentNorm = content.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trNorm = transcription.trimmingCharacters(in: .whitespacesAndNewlines)
+        let contentNorm = content
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let trNorm = transcription
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !contentNorm.isEmpty, !trNorm.isEmpty else { return false }
         if contentNorm == trNorm { return true }
-        if contentNorm.localizedCaseInsensitiveCompare(trNorm) == .orderedSame { return true }
+        if contentNorm.localizedCaseInsensitiveCompare(trNorm) ==
+            .orderedSame { return true }
         // Server may store a slightly shorter `content` than attachment transcription.
         let shorter = contentNorm.count <= trNorm.count ? contentNorm : trNorm
         let longer = contentNorm.count > trNorm.count ? contentNorm : trNorm

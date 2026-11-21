@@ -42,10 +42,18 @@ final class ChatAPIClientTests: XCTestCase {
         let (store, sessionId) = emptyStoreWithSession()
         let client = StubChatAPIClient(store: store)
         _ = try await client
-            .sendTextMessage(sessionId: sessionId, text: "x", useKnowledgeBase: true)
+            .sendTextMessage(
+                sessionId: sessionId,
+                text: "x",
+                useKnowledgeBase: true
+            )
 
         let page = try await client
-            .fetchMessagesPage(sessionId: sessionId, limit: 20, beforeMessageId: nil)
+            .fetchMessagesPage(
+                sessionId: sessionId,
+                limit: 20,
+                beforeMessageId: nil
+            )
         XCTAssertEqual(page.messages.count, 2)
         XCTAssertEqual(page.total, 2)
         XCTAssertFalse(page.hasMoreOlder)
@@ -87,7 +95,11 @@ final class ChatAPIClientTests: XCTestCase {
             }
         }
         let page = try await client
-            .fetchMessagesPage(sessionId: sessionId, limit: 20, beforeMessageId: nil)
+            .fetchMessagesPage(
+                sessionId: sessionId,
+                limit: 20,
+                beforeMessageId: nil
+            )
         XCTAssertEqual(page.messages.count, 2)
         XCTAssertEqual(page.messages[1].role, .assistant)
         XCTAssertEqual(page.messages[1].content, accumulated)
@@ -108,7 +120,11 @@ final class ChatAPIClientTests: XCTestCase {
         }
         XCTAssertEqual(count, 0)
         let page = try await client
-            .fetchMessagesPage(sessionId: sessionId, limit: 20, beforeMessageId: nil)
+            .fetchMessagesPage(
+                sessionId: sessionId,
+                limit: 20,
+                beforeMessageId: nil
+            )
         XCTAssertTrue(page.messages.isEmpty)
     }
 
@@ -116,12 +132,19 @@ final class ChatAPIClientTests: XCTestCase {
         let (store, sessionId) = emptyStoreWithSession()
         let client = StubChatAPIClient(store: store)
         for i in 1 ... 7 {
-            _ = try await client
-                .sendTextMessage(sessionId: sessionId, text: "msg \(i)", useKnowledgeBase: false)
+            _ = try await client.sendTextMessage(
+                sessionId: sessionId,
+                text: "msg \(i)",
+                useKnowledgeBase: false
+            )
         }
 
         let first = try await client
-            .fetchMessagesPage(sessionId: sessionId, limit: 5, beforeMessageId: nil)
+            .fetchMessagesPage(
+                sessionId: sessionId,
+                limit: 5,
+                beforeMessageId: nil
+            )
         XCTAssertEqual(first.messages.count, 5)
         XCTAssertEqual(first.total, 14)
         XCTAssertTrue(first.hasMoreOlder)
@@ -147,7 +170,10 @@ final class ChatAPIClientTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: temp) }
 
         let text = try await client
-            .transcribeVoiceRecording(audioFileURL: temp, clientTranscriptionId: nil)
+            .transcribeVoiceRecording(
+                audioFileURL: temp,
+                clientTranscriptionId: nil
+            )
         XCTAssertTrue(text.contains("Stub Whisper"))
     }
 

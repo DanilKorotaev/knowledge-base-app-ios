@@ -6,10 +6,15 @@ final class HealthDataArchiveBuilderTests: XCTestCase {
     func testUnavailableHealthDataThrows() async {
         let health = ArchiveHealthKitMock()
         health.isHealthDataAvailable = false
-        let builder = HealthDataArchiveBuilder(healthKit: health, calendar: Self.utc)
+        let builder
+            = HealthDataArchiveBuilder(healthKit: health, calendar: Self.utc)
         let day = Self.day(2_026, 3, 1)
         do {
-            _ = try await builder.buildArchive(dailyFrom: day, dailyTo: day, includeWorkouts: false)
+            _ = try await builder.buildArchive(
+                dailyFrom: day,
+                dailyTo: day,
+                includeWorkouts: false
+            )
             XCTFail("expected healthDataUnavailable")
         } catch HealthDataArchiveBuilderError.healthDataUnavailable {
         } catch {
@@ -25,7 +30,11 @@ final class HealthDataArchiveBuilderTests: XCTestCase {
         let future = Self.day(2_099, 1, 1)
         do {
             _ = try await builder
-                .buildArchive(dailyFrom: future, dailyTo: future, includeWorkouts: false)
+                .buildArchive(
+                    dailyFrom: future,
+                    dailyTo: future,
+                    includeWorkouts: false
+                )
             XCTFail("expected emptyArchive")
         } catch HealthDataArchiveBuilderError.emptyArchive {
         } catch {
@@ -35,14 +44,17 @@ final class HealthDataArchiveBuilderTests: XCTestCase {
 
     func testBuildsZipWithDailyFileAndWorkout() async throws {
         let health = ArchiveHealthKitMock()
-        health.workoutBatches = [(workouts: [Self.sampleWorkout], newAnchor: Data("anchor".utf8))]
-        let builder = HealthDataArchiveBuilder(healthKit: health, calendar: Self.utc)
+        health.workoutBatches
+            = [(workouts: [Self.sampleWorkout], newAnchor: Data("anchor".utf8))]
+        let builder
+            = HealthDataArchiveBuilder(healthKit: health, calendar: Self.utc)
         let day = Self.day(2_026, 3, 1)
         let zipURL = try await builder
             .buildArchive(dailyFrom: day, dailyTo: day, includeWorkouts: true)
         defer { try? FileManager.default.removeItem(at: zipURL) }
         XCTAssertTrue(FileManager.default.fileExists(atPath: zipURL.path))
-        let size = try FileManager.default.attributesOfItem(atPath: zipURL.path)[.size] as? NSNumber
+        let size = try FileManager.default
+            .attributesOfItem(atPath: zipURL.path)[.size] as? NSNumber
         XCTAssertGreaterThan(size?.intValue ?? 0, 0)
         XCTAssertEqual(health.dailyRequests, 1)
         XCTAssertEqual(health.workoutRequests, 2)
@@ -55,7 +67,8 @@ final class HealthDataArchiveBuilderTests: XCTestCase {
     }
 
     private static func day(_ year: Int, _ month: Int, _ day: Int) -> Date {
-        utc.date(from: DateComponents(year: year, month: month, day: day)) ?? Date()
+        utc.date(from: DateComponents(year: year, month: month, day: day))
+            ?? Date()
     }
 
     private static var sampleWorkout: WorkoutAggregationInput {
@@ -85,13 +98,15 @@ private final class ArchiveHealthKitMock: HealthKitServiceProtocol {
     var requiredReadTypes: Set<HKObjectType> = []
     var dailyRequests = 0
     var workoutRequests = 0
-    var workoutBatches: [(workouts: [WorkoutAggregationInput], newAnchor: Data?)] = []
+    var workoutBatches:
+        [(workouts: [WorkoutAggregationInput], newAnchor: Data?)] = []
 
     func requestReadAuthorization() async throws {}
 
     func needsReadAuthorization() async -> Bool { false }
 
-    func dailyAggregationInput(for date: Date) async throws -> DailyAggregationInput {
+    func dailyAggregationInput(for date: Date) async throws
+        -> DailyAggregationInput {
         dailyRequests += 1
         return DailyAggregationInput(
             date: CalendarDayFormatter.yyyyMMdd(for: date),
@@ -113,7 +128,8 @@ private final class ArchiveHealthKitMock: HealthKitServiceProtocol {
         )
     }
 
-    func makeDailyHealthData(from input: DailyAggregationInput) -> DailyHealthData {
+    func makeDailyHealthData(from input: DailyAggregationInput)
+        -> DailyHealthData {
         HealthKitService().makeDailyHealthData(from: input)
     }
 

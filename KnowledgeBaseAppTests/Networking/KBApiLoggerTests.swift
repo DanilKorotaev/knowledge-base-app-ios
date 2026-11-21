@@ -86,17 +86,37 @@ final class KBApiLoggerTests: XCTestCase {
         let apiLogger = KBApiLogger(logger: capture, settings: settings)
         let url = URL(string: "https://kb.test/x")!
         let ok = try XCTUnwrap(
-            HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)
+            HTTPURLResponse(
+                url: url,
+                statusCode: 200,
+                httpVersion: nil,
+                headerFields: nil
+            )
         )
         let fail = try XCTUnwrap(
-            HTTPURLResponse(url: url, statusCode: 500, httpVersion: nil, headerFields: nil)
+            HTTPURLResponse(
+                url: url,
+                statusCode: 500,
+                httpVersion: nil,
+                headerFields: nil
+            )
         )
 
-        apiLogger.log(response: ok, data: nil, id: "3", startTime: CACurrentMediaTime())
+        apiLogger.log(
+            response: ok,
+            data: nil,
+            id: "3",
+            startTime: CACurrentMediaTime()
+        )
         XCTAssertEqual(capture.entries.last?.level, .info)
 
         apiLogger
-            .log(response: fail, data: Data("err".utf8), id: "4", startTime: CACurrentMediaTime())
+            .log(
+                response: fail,
+                data: Data("err".utf8),
+                id: "4",
+                startTime: CACurrentMediaTime()
+            )
         XCTAssertEqual(capture.entries.last?.level, .error)
     }
 
@@ -104,7 +124,12 @@ final class KBApiLoggerTests: XCTestCase {
         let apiLogger = KBApiLogger(logger: capture, settings: settings)
         let url = URL(string: "https://kb.test/x")!
         let response = try XCTUnwrap(
-            HTTPURLResponse(url: url, statusCode: 503, httpVersion: nil, headerFields: nil)
+            HTTPURLResponse(
+                url: url,
+                statusCode: 503,
+                httpVersion: nil,
+                headerFields: nil
+            )
         )
         apiLogger.log(error: URLError(.timedOut), id: "5", response: response)
         XCTAssertEqual(capture.entries.last?.level, .error)

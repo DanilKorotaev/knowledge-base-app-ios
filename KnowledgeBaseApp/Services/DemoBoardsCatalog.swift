@@ -98,16 +98,33 @@ enum DemoBoardsCatalog {
     }
 
     static func detail(id: String) -> KBBoardDetail? {
-        guard let board = boards().first(where: { $0.id == id }) else { return nil }
+        guard let board = boards()
+            .first(where: { $0.id == id }) else { return nil }
         switch id {
         case demoKPIId:
-            return KBBoardDetail(board: board, document: kpiDocument, renderedAt: board.renderedAt)
+            return KBBoardDetail(
+                board: board,
+                document: kpiDocument,
+                renderedAt: board.renderedAt
+            )
         case demoNavId:
-            return KBBoardDetail(board: board, document: navDocument, renderedAt: board.renderedAt)
+            return KBBoardDetail(
+                board: board,
+                document: navDocument,
+                renderedAt: board.renderedAt
+            )
         case demoFormId:
-            return KBBoardDetail(board: board, document: formDocument, renderedAt: board.renderedAt)
+            return KBBoardDetail(
+                board: board,
+                document: formDocument,
+                renderedAt: board.renderedAt
+            )
         case demoJobsId:
-            return KBBoardDetail(board: board, document: jobsDocument, renderedAt: board.renderedAt)
+            return KBBoardDetail(
+                board: board,
+                document: jobsDocument,
+                renderedAt: board.renderedAt
+            )
         default:
             return nil
         }
@@ -121,12 +138,14 @@ extension DemoBoardsCatalog {
             type: "vstack",
             id: "root",
             children: [
-                KBStructuredUINode(type: "text", id: "title", text: "Demo summary"),
+                KBStructuredUINode(type: "text", id: "title", text: "Demo "
+                    + "summary"),
                 KBStructuredUINode(
                     type: "callout",
                     id: "hint",
                     text: "This screen is driven "
-                        + "by JSON from the server. The app does not hardcode your knowledge "
+                        + "by JSON from the server. The app "
+                            + "does not hardcode your knowledge "
                         + "base structure.",
                     variant: "info"
                 ),
@@ -180,11 +199,13 @@ extension DemoBoardsCatalog {
             type: "vstack",
             id: "root",
             children: [
-                KBStructuredUINode(type: "text", id: "title", text: "Active jobs"),
+                KBStructuredUINode(type: "text", id: "title", text: "Active "
+                    + "jobs"),
                 KBStructuredUINode(
                     type: "callout",
                     id: "status",
-                    text: "Demo only — real cancel/list arrives with query jobs API.",
+                    text: "Demo only — real cancel/list "
+                        + "arrives with query jobs API.",
                     variant: "tip"
                 ),
                 KBStructuredUINode(
@@ -192,9 +213,18 @@ extension DemoBoardsCatalog {
                     id: "jobs_table",
                     label: "Running",
                     columns: [
-                        KBStructuredUITableColumn(id: "session", label: "Session"),
-                        KBStructuredUITableColumn(id: "status", label: "Status"),
-                        KBStructuredUITableColumn(id: "duration", label: "Duration")
+                        KBStructuredUITableColumn(
+                            id: "session",
+                            label: "Session"
+                        ),
+                        KBStructuredUITableColumn(
+                            id: "status",
+                            label: "Status"
+                        ),
+                        KBStructuredUITableColumn(
+                            id: "duration",
+                            label: "Duration"
+                        )
                     ],
                     rows: [
                         ["Training plan", "running", "2m 14s"]
@@ -228,12 +258,14 @@ extension DemoBoardsCatalog {
             type: "vstack",
             id: "root",
             children: [
-                KBStructuredUINode(type: "text", id: "title", text: "Browse sections"),
+                KBStructuredUINode(type: "text", id: "title", text: "Browse "
+                    + "sections"),
                 KBStructuredUINode(
                     type: "callout",
                     id: "hint",
                     text: "list_row "
-                        + "with action open_board — chevron means navigation, not a form event.",
+                        + "with action open_board — chevron means "
+                            + "navigation, not a form event.",
                     variant: "info"
                 ),
                 KBStructuredUINode(
@@ -270,11 +302,13 @@ extension DemoBoardsCatalog {
             type: "vstack",
             id: "root",
             children: [
-                KBStructuredUINode(type: "text", id: "title", text: "Demo form"),
+                KBStructuredUINode(type: "text", id: "title", text: "Demo "
+                    + "form"),
                 KBStructuredUINode(
                     type: "callout",
                     id: "hint",
-                    text: "Draft values stay local until Submit — then ui-events carries them.",
+                    text: "Draft values stay local until Submit "
+                        + "— then ui-events carries them.",
                     variant: "tip"
                 ),
                 KBStructuredUINode(

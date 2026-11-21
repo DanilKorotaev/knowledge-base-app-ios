@@ -2,14 +2,27 @@
 import XCTest
 
 extension ChatViewModelTests {
-    func testResumeAwaitingReplyIfNeeded_pollsUntilAssistantAppears() async throws {
+    func testResumeAwaitingReplyIfNeeded_pollsUntilAssistantAppears()
+        async throws {
         let (store, sessionId) = emptyStoreWithSession()
-        let user = KBMessage(id: "user-1", role: .user, content: "hi", createdAt: Date())
+        let user = KBMessage(
+            id: "user-1",
+            role: .user,
+            content: "hi",
+            createdAt: Date()
+        )
         store.replaceMessages([user], sessionId: sessionId)
 
         let client = DelayedAssistantReplyChatAPIClient(store: store)
         let inFlight = ChatViewModelTestsMemoryInFlightStore()
-        inFlight.save(InFlightReplyState(sessionId: sessionId, startedAt: Date(), partialText: nil))
+        inFlight
+            .save(
+                InFlightReplyState(
+                    sessionId: sessionId,
+                    startedAt: Date(),
+                    partialText: nil
+                )
+            )
         let viewModel = ChatViewModel(
             session: makeSession(id: sessionId),
             client: client,
@@ -26,14 +39,21 @@ extension ChatViewModelTests {
         XCTAssertNil(inFlight.load(sessionId: sessionId))
     }
 
-    func testResumeAwaitingReplyIfNeeded_ignoresStaleOrphanUserWithoutMarker() async throws {
+    func testResumeAwaitingReplyIfNeeded_ignoresStaleOrphanUserWithoutMarker()
+        async throws {
         let (store, sessionId) = emptyStoreWithSession()
         let stale = Date().addingTimeInterval(-60 * 60)
-        let user = KBMessage(id: "user-stale", role: .user, content: "old", createdAt: stale)
+        let user = KBMessage(
+            id: "user-stale",
+            role: .user,
+            content: "old",
+            createdAt: stale
+        )
         store.replaceMessages([user], sessionId: sessionId)
 
         let client = StubChatAPIClient(store: store)
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         viewModel.messages = [user]
         viewModel.assistantReplyPhase = .waiting
 
@@ -43,14 +63,27 @@ extension ChatViewModelTests {
         XCTAssertEqual(viewModel.assistantReplyPhase, .idle)
     }
 
-    func testPollExhausted_clearsWaitingInsteadOfSpinningForever() async throws {
+    func testPollExhausted_clearsWaitingInsteadOfSpinningForever()
+        async throws {
         let (store, sessionId) = emptyStoreWithSession()
-        let user = KBMessage(id: "user-1", role: .user, content: "hi", createdAt: Date())
+        let user = KBMessage(
+            id: "user-1",
+            role: .user,
+            content: "hi",
+            createdAt: Date()
+        )
         store.replaceMessages([user], sessionId: sessionId)
 
         let client = StubChatAPIClient(store: store)
         let inFlight = ChatViewModelTestsMemoryInFlightStore()
-        inFlight.save(InFlightReplyState(sessionId: sessionId, startedAt: Date(), partialText: nil))
+        inFlight
+            .save(
+                InFlightReplyState(
+                    sessionId: sessionId,
+                    startedAt: Date(),
+                    partialText: nil
+                )
+            )
         let viewModel = ChatViewModel(
             session: makeSession(id: sessionId),
             client: client,
@@ -70,7 +103,8 @@ extension ChatViewModelTests {
     func testSendText_showsCursorActivityUntilFirstDelta() async throws {
         let (store, sessionId) = emptyStoreWithSession()
         let client = ActivityStreamChatAPIClient(store: store)
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         await viewModel.load()
         viewModel.draft = "run tests"
 
@@ -96,7 +130,11 @@ extension ChatViewModelTests {
         let deadline = clock.now + timeout
         while !predicate() {
             if clock.now >= deadline {
-                XCTFail("Timed out waiting for condition", file: file, line: line)
+                XCTFail(
+                    "Timed out waiting for condition",
+                    file: file,
+                    line: line
+                )
                 return
             }
             await Task.yield()
@@ -115,7 +153,8 @@ extension ChatViewModelTests {
             )
         }
 
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         viewModel.messages = store.messages(for: sessionId)
         await viewModel.reloadLatestWindow()
 
@@ -123,7 +162,8 @@ extension ChatViewModelTests {
         XCTAssertEqual(latest, 100)
     }
 
-    func testReloadLatestWindow_dropsOptimisticUserWhenServerHasMatchingUser() async throws {
+    func testReloadLatestWindow_dropsOptimisticUserWhenServerHasMatchingUser()
+        async throws {
         let (store, sessionId) = emptyStoreWithSession()
         _ = try await StubChatAPIClient(store: store).sendTextMessage(
             sessionId: sessionId,
@@ -132,9 +172,15 @@ extension ChatViewModelTests {
         )
         let serverMessages = store.messages(for: sessionId)
         let client = StubChatAPIClient(store: store)
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         viewModel.messages = [
-            KBMessage(id: "kb-optimistic-1", role: .user, content: "hello once", createdAt: Date())
+            KBMessage(
+                id: "kb-optimistic-1",
+                role: .user,
+                content: "hello once",
+                createdAt: Date()
+            )
         ] + serverMessages
 
         await viewModel.reloadLatestWindow()
@@ -145,7 +191,8 @@ extension ChatViewModelTests {
         XCTAssertEqual(viewModel.assistantReplyPhase, .idle)
     }
 
-    func testReloadLatestWindow_keepsOptimisticWhenHistoryAlreadyHasUser() async throws {
+    func testReloadLatestWindow_keepsOptimisticWhenHistoryAlreadyHasUser()
+        async throws {
         let (store, sessionId) = emptyStoreWithSession()
         _ = try await StubChatAPIClient(store: store).sendTextMessage(
             sessionId: sessionId,
@@ -154,7 +201,8 @@ extension ChatViewModelTests {
         )
         let serverMessages = store.messages(for: sessionId)
         let client = StubChatAPIClient(store: store)
-        let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
+        let viewModel
+            = ChatViewModel(session: makeSession(id: sessionId), client: client)
         // Simulate long chat: persisted history + in-flight optimistic that never reached the server.
         viewModel.messages = serverMessages + [
             KBMessage(
@@ -168,14 +216,21 @@ extension ChatViewModelTests {
 
         await viewModel.reloadLatestWindow()
 
-        XCTAssertTrue(viewModel.messages.contains { $0.id == "kb-optimistic-new" })
+        XCTAssertTrue(viewModel.messages.contains {
+            $0.id == "kb-optimistic-new"
+        })
         XCTAssertEqual(viewModel.messages.filter { $0.role == .user }.count, 2)
     }
 
-    func testResumeAwaitingReply_clearsStreamingPlaceholderWhenAssistantAlreadyInFeed()
+    func testResumeAwaitingReply_clearsPlaceholderWhenAssistantInFeed()
         async throws {
         let (store, sessionId) = emptyStoreWithSession()
-        let user = KBMessage(id: "user-1", role: .user, content: "hi", createdAt: Date())
+        let user = KBMessage(
+            id: "user-1",
+            role: .user,
+            content: "hi",
+            createdAt: Date()
+        )
         let assistant = KBMessage(
             id: "assistant-1",
             role: .assistant,
@@ -187,7 +242,11 @@ extension ChatViewModelTests {
         let client = StubChatAPIClient(store: store)
         let inFlight = ChatViewModelTestsMemoryInFlightStore()
         inFlight.save(
-            InFlightReplyState(sessionId: sessionId, startedAt: Date(), partialText: "Done with")
+            InFlightReplyState(
+                sessionId: sessionId,
+                startedAt: Date(),
+                partialText: "Done with"
+            )
         )
         let viewModel = ChatViewModel(
             session: makeSession(id: sessionId),

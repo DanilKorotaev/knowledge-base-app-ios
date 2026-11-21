@@ -26,7 +26,8 @@ struct KBClientMetadata: Equatable, Sendable {
     let localeIdentifier: String
 
     var userAgent: String {
-        "KnowledgeBaseApp/\(appVersion) (\(platform) \(osVersion); build \(buildNumber))"
+        "KnowledgeBaseApp/\(appVersion) (\(platform) "
+            + "\(osVersion); build \(buildNumber))"
     }
 
     /// Human-readable label for Settings / support: `1.0.0 (90)`.
@@ -65,13 +66,22 @@ struct KBClientMetadata: Equatable, Sendable {
         request.setValue(platform, forHTTPHeaderField: Self.platformHeader)
         request.setValue(osVersion, forHTTPHeaderField: Self.osHeader)
         if !logSessionId.isEmpty {
-            request.setValue(logSessionId, forHTTPHeaderField: Self.logSessionHeader)
+            request.setValue(
+                logSessionId,
+                forHTTPHeaderField: Self.logSessionHeader
+            )
         }
         if !timeZoneIdentifier.isEmpty {
-            request.setValue(timeZoneIdentifier, forHTTPHeaderField: Self.timezoneHeader)
+            request.setValue(
+                timeZoneIdentifier,
+                forHTTPHeaderField: Self.timezoneHeader
+            )
         }
         if !localeIdentifier.isEmpty {
-            request.setValue(localeIdentifier, forHTTPHeaderField: Self.localeHeader)
+            request.setValue(
+                localeIdentifier,
+                forHTTPHeaderField: Self.localeHeader
+            )
         }
         request.setValue(
             StructuredUIPreference.headerValue,

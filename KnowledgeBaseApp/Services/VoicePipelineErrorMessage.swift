@@ -50,7 +50,8 @@ enum VoicePipelineErrorMessage {
         let unwrapped = unwrap(error)
         if let urlError = unwrapped as? URLError {
             switch urlError.code {
-            case .timedOut, .networkConnectionLost, .cannotConnectToHost, .notConnectedToInternet:
+            case .timedOut, .networkConnectionLost, .cannotConnectToHost,
+                .notConnectedToInternet:
                 return true
             default:
                 return false

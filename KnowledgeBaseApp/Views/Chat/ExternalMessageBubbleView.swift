@@ -16,7 +16,8 @@ struct ExternalMessageBubbleView: View {
     }
 
     private var detail: String? {
-        let text = message.external?.detail?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = message.external?.detail?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         guard let text, !text.isEmpty else { return nil }
         return text
     }
@@ -33,7 +34,8 @@ struct ExternalMessageBubbleView: View {
         if raw.hasPrefix("http://") || raw.hasPrefix("https://") {
             return URL(string: raw)
         }
-        guard let base = AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL) else {
+        guard let base = AppConfiguration
+            .url(for: AppConfiguration.Keys.apiBaseURL) else {
             return URL(string: raw)
         }
         var trimmed = raw
@@ -61,7 +63,9 @@ struct ExternalMessageBubbleView: View {
                         Text(eventTimeText)
                             .font(.caption2)
                             .foregroundStyle(.tertiary)
-                            .accessibilityIdentifier("chat.message.external.time.\(message.id)")
+                            .accessibilityIdentifier(
+                                "chat.message.external.time.\(message.id)"
+                            )
                     }
                 }
                 Text(summary)
@@ -79,7 +83,8 @@ struct ExternalMessageBubbleView: View {
                             isExpanded
                                 ? L10n.string("chat.external_hide_details")
                                 : L10n.string("chat.external_show_details"),
-                            systemImage: isExpanded ? "chevron.up" : "chevron.down"
+                            systemImage: isExpanded
+                                ? "chevron.up" : "chevron.down"
                         )
                         .font(.caption)
                     }
@@ -160,7 +165,8 @@ actor IngressAvatarCache {
             return cached
         }
         let fileURL = cacheFileURL(for: url)
-        if let data = try? Data(contentsOf: fileURL), let image = UIImage(data: data) {
+        if let data = try? Data(contentsOf: fileURL),
+            let image = UIImage(data: data) {
             memory[url] = image
             return image
         }

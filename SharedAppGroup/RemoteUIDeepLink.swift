@@ -11,7 +11,8 @@ enum RemoteUIDeepLink {
         components.scheme = scheme
         components.host = host
         var items = [URLQueryItem(name: "url", value: targetURL)]
-        if let title = title?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty {
+        if let title = title?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !title.isEmpty {
             items.append(URLQueryItem(name: "title", value: title))
         }
         components.queryItems = items
@@ -19,10 +20,12 @@ enum RemoteUIDeepLink {
     }
 
     static func parse(_ url: URL) -> (url: String, title: String?)? {
-        guard url.scheme?.lowercased() == scheme, url.host?.lowercased() == host else {
+        guard url.scheme?.lowercased() == scheme,
+            url.host?.lowercased() == host else {
             return nil
         }
-        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            .queryItems ?? []
         guard let target = items.first(where: { $0.name == "url" })?.value?
             .trimmingCharacters(in: .whitespacesAndNewlines),
             !target.isEmpty

@@ -5,12 +5,14 @@ final class ServerURLHistoryStoreTests: XCTestCase {
     override func setUp() {
         super.setUp()
         ServerURLHistoryStore.clear()
-        AppConfiguration.setUserString(nil, for: AppConfiguration.Keys.apiBaseURL)
+        AppConfiguration
+            .setUserString(nil, for: AppConfiguration.Keys.apiBaseURL)
     }
 
     override func tearDown() {
         ServerURLHistoryStore.clear()
-        AppConfiguration.setUserString(nil, for: AppConfiguration.Keys.apiBaseURL)
+        AppConfiguration
+            .setUserString(nil, for: AppConfiguration.Keys.apiBaseURL)
         super.tearDown()
     }
 
@@ -21,7 +23,9 @@ final class ServerURLHistoryStoreTests: XCTestCase {
 
         let suggestions = ServerURLHistoryStore.suggestions()
         XCTAssertEqual(suggestions.first, "https://staging.example.com")
-        XCTAssertEqual(suggestions.filter { $0.lowercased().contains("api.example.com") }.count, 1)
+        XCTAssertEqual(suggestions.filter {
+            $0.lowercased().contains("api.example.com")
+        }.count, 1)
         XCTAssertEqual(ServerURLHistoryStore.preferredPrefill(), "https://staging.example.com")
     }
 
@@ -39,7 +43,10 @@ final class ServerURLHistoryStoreTests: XCTestCase {
         for index in 0 ..< (ServerURLHistoryStore.maxItems + 3) {
             ServerURLHistoryStore.remember("https://host\(index).example.com")
         }
-        XCTAssertEqual(ServerURLHistoryStore.suggestions().count, ServerURLHistoryStore.maxItems)
+        XCTAssertEqual(
+            ServerURLHistoryStore.suggestions().count,
+            ServerURLHistoryStore.maxItems
+        )
         XCTAssertEqual(
             ServerURLHistoryStore.suggestions().first,
             "https://host\(ServerURLHistoryStore.maxItems + 2).example.com"

@@ -5,7 +5,8 @@ import UIKit
 struct ShakeDetectorView: UIViewControllerRepresentable {
     var onShake: () -> Void
 
-    func makeUIViewController(context: Context) -> ShakeDetectorInstallerController {
+    func makeUIViewController(context: Context)
+        -> ShakeDetectorInstallerController {
         let controller = ShakeDetectorInstallerController()
         controller.onShake = onShake
         return controller
@@ -92,7 +93,10 @@ final class ShakeMonitorViewController: UIViewController {
         becomeFirstResponder()
     }
 
-    override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+    override func motionEnded(
+        _ motion: UIEvent.EventSubtype,
+        with event: UIEvent?
+    ) {
         if motion == .motionShake {
             onShake?()
         }

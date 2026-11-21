@@ -21,7 +21,8 @@ final class KBLoggerTagsProvider: LoggerTagsProviderDescription,
     ]
 
     /// Tags off on first launch; enable in Debug → Log settings when needed.
-    private static let disabledByDefault: Set<LoggerTag> = [.chat, .userDefaultsService]
+    private static let disabledByDefault:
+        Set<LoggerTag> = [.chat, .userDefaultsService]
 
     private init() {
         tags = Self.allTags
@@ -42,11 +43,14 @@ final class KBLoggerTagsProvider: LoggerTagsProviderDescription,
     }
 
     func resetToDefaults() {
-        tags.forEach { set(isEnabled: Self.isEnabledByDefault(tag: $0), for: $0) }
+        tags.forEach {
+            set(isEnabled: Self.isEnabledByDefault(tag: $0), for: $0)
+        }
     }
 
     func isEnabled(tag: LoggerTag) -> Bool {
-        if UserDefaultsService.shared.object(forKey: storageKey(for: tag)) == nil {
+        if UserDefaultsService.shared
+            .object(forKey: storageKey(for: tag)) == nil {
             return Self.isEnabledByDefault(tag: tag)
         }
         return UserDefaultsService.shared.bool(forKey: storageKey(for: tag))

@@ -8,7 +8,8 @@ enum ComposerDraftMerger {
         attachments: [PendingAttachment]
     ) -> ChatComposerDraft {
         var draft = existing
-        let incoming = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let incoming = text?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if !incoming.isEmpty {
             if draft.trimmedText.isEmpty {
                 draft.text = incoming

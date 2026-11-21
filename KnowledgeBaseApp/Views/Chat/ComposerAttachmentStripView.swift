@@ -44,21 +44,31 @@ struct ComposerAttachmentStripView: View {
     }
 
     @ViewBuilder
-    private func attachmentPreview(_ attachment: PendingAttachment) -> some View {
+    private func attachmentPreview(_ attachment: PendingAttachment)
+        -> some View {
         switch attachment.kind {
         case .image:
             ZStack(alignment: .topTrailing) {
                 Button {
                     onTapImage(attachment.localURL)
                 } label: {
-                    if let image = UIImage.kbImage(contentsOf: attachment.localURL) {
+                    if let image = UIImage
+                        .kbImage(contentsOf: attachment.localURL) {
                         Image(uiImage: image)
                             .resizable()
                             .scaledToFill()
                             .frame(width: 72, height: 72)
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .clipShape(
+                                RoundedRectangle(
+                                    cornerRadius: 12,
+                                    style: .continuous
+                                )
+                            )
                     } else {
-                        ComposerFileChipView(attachment: attachment, showsRemoveButton: false) {}
+                        ComposerFileChipView(
+                            attachment: attachment,
+                            showsRemoveButton: false
+                        ) {}
                     }
                 }
                 .buttonStyle(.plain)

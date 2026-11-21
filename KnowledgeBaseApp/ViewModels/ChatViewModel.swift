@@ -39,7 +39,8 @@ final class ChatViewModel {
         session = created
         useKnowledgeBase = created.useKnowledgeBase
         sessionKBModeStore.remove(sessionId: oldId)
-        sessionKBModeStore.save(sessionId: created.id, useKnowledgeBase: useKnowledgeBase)
+        sessionKBModeStore
+            .save(sessionId: created.id, useKnowledgeBase: useKnowledgeBase)
 
         if let loaded = composerDraftStore.load(sessionId: oldId) {
             _ = composerDraftStore.save(
@@ -89,7 +90,8 @@ final class ChatViewModel {
             updatedAt: session.updatedAt,
             useKnowledgeBase: enabled
         )
-        sessionKBModeStore.save(sessionId: session.id, useKnowledgeBase: enabled)
+        sessionKBModeStore
+            .save(sessionId: session.id, useKnowledgeBase: enabled)
     }
 
     /// Rename via API (or local-only for drafts). Updates `session` title on success.
@@ -111,7 +113,8 @@ final class ChatViewModel {
                 apiMessage: "Cannot rename session: missing session client"
             )
         }
-        let updated = try await sessionCreator.updateSession(id: session.id, title: trimmed)
+        let updated = try await sessionCreator
+            .updateSession(id: session.id, title: trimmed)
         session = updated
         NotificationCenter.default.post(
             name: .kbSessionThreadDidChange,
@@ -144,7 +147,8 @@ final class ChatViewModel {
                 apiMessage: "Cannot share session: missing session client"
             )
         }
-        return try await sessionCreator.createSessionShare(sessionId: session.id, ttlDays: nil)
+        return try await sessionCreator
+            .createSessionShare(sessionId: session.id, ttlDays: nil)
     }
     var isTranscribingVoice = false
     var pendingVoiceCaptures: [PendingVoiceCapture] = []
@@ -208,9 +212,12 @@ final class ChatViewModel {
         client: ChatAPIClientProtocol,
         sessionCreator: KnowledgeBaseAPIClientProtocol? = nil,
         messageCache: MessageCacheStoreProtocol = FileOfflineCacheStore.shared,
-        composerDraftStore: ComposerDraftStoreProtocol = ComposerDraftStore.shared,
-        sessionKBModeStore: SessionKBModeStoreProtocol = SessionKBModeStore.shared,
-        inFlightReplyStore: InFlightReplyStoreProtocol = InFlightReplyStore.shared
+        composerDraftStore: ComposerDraftStoreProtocol
+            = ComposerDraftStore.shared,
+        sessionKBModeStore: SessionKBModeStoreProtocol
+            = SessionKBModeStore.shared,
+        inFlightReplyStore: InFlightReplyStoreProtocol
+            = InFlightReplyStore.shared
     ) {
         self.session = session
         self.client = client
@@ -219,7 +226,8 @@ final class ChatViewModel {
         self.composerDraftStore = composerDraftStore
         self.sessionKBModeStore = sessionKBModeStore
         self.inFlightReplyStore = inFlightReplyStore
-        self.useKnowledgeBase = sessionKBModeStore.useKnowledgeBase(for: session)
+        self.useKnowledgeBase = sessionKBModeStore
+            .useKnowledgeBase(for: session)
         // UI restore only — never resume network transcription from init (see flag above).
         restoreComposerDraftIfNeeded()
         restoreInFlightReplyUIIfNeeded()
@@ -241,7 +249,11 @@ extension ChatViewModel {
     }
 
     func startStructuredUIFlow() async {
-        await sendStructuredUIEvent(actionId: "start", componentId: "bootstrap", values: nil)
+        await sendStructuredUIEvent(
+            actionId: "start",
+            componentId: "bootstrap",
+            values: nil
+        )
     }
 
     func dismissStructuredUIFlow() async {
@@ -311,7 +323,10 @@ extension ChatViewModel {
         )
     }
 
-    private func applyUIEventResponse(_ response: KBUIEventResponse, actionId: String) {
+    private func applyUIEventResponse(
+        _ response: KBUIEventResponse,
+        actionId: String
+    ) {
         let limit = normalizedFetchLimit(response.messages.count)
         let page = KBMessagesPage(
             messages: clamp(response.messages, to: limit),
@@ -347,7 +362,8 @@ extension ChatViewModel {
     }
 
     private func restoreComposerDraftIfNeeded() {
-        guard let loaded = composerDraftStore.load(sessionId: session.id) else { return }
+        guard let loaded = composerDraftStore
+            .load(sessionId: session.id) else { return }
         composerDraft = loaded.draft
         pendingVoiceCaptures = loaded.pendingVoiceCaptures
         syncTranscribingVoiceFlag()
@@ -357,17 +373,19 @@ extension ChatViewModel {
     func resumeInterruptedTranscriptionsIfNeeded() {
         guard !didResumeInterruptedTranscriptions else { return }
         didResumeInterruptedTranscriptions = true
-        let transcribingIDs = pendingVoiceCaptures.compactMap { capture -> String? in
-            if case .transcribing = capture.state { return capture.id }
-            return nil
-        }
+        let transcribingIDs = pendingVoiceCaptures
+            .compactMap { capture -> String? in
+                if case .transcribing = capture.state { return capture.id }
+                return nil
+            }
         for id in transcribingIDs {
             Task { await transcribePendingVoiceCapture(id: id) }
         }
     }
 
     private var shouldPersistComposerDraft: Bool {
-        !isSending && !assistantReplyPhase.showsPlaceholder && !isPollingForReply
+        !isSending && !assistantReplyPhase
+            .showsPlaceholder && !isPollingForReply
     }
 
     func reportError(_ message: String) {

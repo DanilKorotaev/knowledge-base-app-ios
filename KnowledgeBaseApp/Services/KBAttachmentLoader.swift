@@ -16,7 +16,8 @@ struct StubAttachmentLoader: KBAttachmentLoaderProtocol {
         if downloadPath.contains("demo-photo") {
             return Self.placeholderJPEG()
         }
-        throw KnowledgeBaseAPIError.invalidResponse(statusCode: 404, apiMessage: "Stub attachment")
+        throw KnowledgeBaseAPIError
+            .invalidResponse(statusCode: 404, apiMessage: "Stub attachment")
     }
 
     private static func placeholderJPEG() -> Data {

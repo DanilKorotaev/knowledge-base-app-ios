@@ -28,7 +28,8 @@ final class LogFilesProvider {
 
     private(set) var maxFileToStorage: Int {
         get {
-            let stored = UserDefaultsService.shared.object(forKey: .loggerMaxLogFiles) as? Int
+            let stored = UserDefaultsService.shared
+                .object(forKey: .loggerMaxLogFiles) as? Int
             return stored ?? Constants.maxFilesDefault
         }
         set {
@@ -49,12 +50,17 @@ final class LogFilesProvider {
     var logFileUrls: [URL] {
         guard let directory = documentsDirectory(with: directoryName),
               let files = try? fileManager
-                  .contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+                  .contentsOfDirectory(
+                      at: directory,
+                      includingPropertiesForKeys: nil
+                  )
         else { return [] }
 
         return files.compactMap { url -> (URL, Date)? in
             guard let date = try? fileManager
-                .attributesOfItem(atPath: url.path)[.creationDate] as? Date else {
+                .attributesOfItem(
+                    atPath: url.path
+                )[.creationDate] as? Date else {
                 return nil
             }
             return (url, date)
@@ -66,14 +72,16 @@ final class LogFilesProvider {
     /// Main-app + Share Extension logs for Debug → Files.
     var allLogFileEntries: [LogFileEntry] {
         let app = logFileUrls.map { LogFileEntry(url: $0, source: .mainApp) }
-        let share = shareLogURLsProvider().map { LogFileEntry(url: $0, source: .shareExtension) }
+        let share = shareLogURLsProvider()
+            .map { LogFileEntry(url: $0, source: .shareExtension) }
         return app + share
     }
 
     init(
         session: LogSession,
         fileManager: FileManager = .default,
-        shareLogURLsProvider: @escaping () -> [URL] = { ShareLogPaths.existingLogFileURLs() }
+        shareLogURLsProvider: @escaping () -> [URL]
+            = { ShareLogPaths.existingLogFileURLs() }
     ) {
         self.session = session
         self.fileManager = fileManager
@@ -90,7 +98,8 @@ final class LogFilesProvider {
         let limit = max(1, maxFileToStorage)
         let files = logFileUrls
         guard files.count > limit else { return }
-        files.suffix(from: limit).forEach { try? fileManager.removeItem(at: $0) }
+        files.suffix(from: limit)
+            .forEach { try? fileManager.removeItem(at: $0) }
     }
 
     private func documentsDirectory(with name: String) -> URL? {
@@ -104,7 +113,10 @@ final class LogFilesProvider {
         documents.appendPathComponent(name)
         if !fileManager.fileExists(atPath: documents.path) {
             do {
-                try fileManager.createDirectory(at: documents, withIntermediateDirectories: true)
+                try fileManager.createDirectory(
+                    at: documents,
+                    withIntermediateDirectories: true
+                )
             } catch {
                 return nil
             }

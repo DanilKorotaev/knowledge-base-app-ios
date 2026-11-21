@@ -32,7 +32,10 @@ struct UnifiedFileDiffView: View {
     }
 
     private var rows: [UnifiedDiffRow] {
-        UnifiedDiffRow.build(lines: lines, expandedContextGroupIDs: expandedContextGroupIDs)
+        UnifiedDiffRow.build(
+            lines: lines,
+            expandedContextGroupIDs: expandedContextGroupIDs
+        )
     }
 
     var body: some View {
@@ -80,7 +83,10 @@ struct UnifiedFileDiffView: View {
                             Image(systemName: "ellipsis")
                                 .font(.caption)
                             Text(
-                                L10n.format("diff.show_more_unchanged_format", context.hiddenCount)
+                                L10n.format(
+                                    "diff.show_more_unchanged_format",
+                                    context.hiddenCount
+                                )
                             )
                                 .font(.caption)
                             Spacer()
@@ -123,7 +129,9 @@ struct SplitFileDiffView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(8)
                 .background(Color.secondary.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .clipShape(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                )
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
@@ -171,7 +179,8 @@ private struct UnifiedDiffLine: Identifiable {
         }
     }
 
-    static func build(beforeText: String?, afterText: String?) -> [UnifiedDiffLine] {
+    static func build(beforeText: String?, afterText: String?)
+        -> [UnifiedDiffLine] {
         let beforeLines = splitLines(beforeText ?? "")
         let afterLines = splitLines(afterText ?? "")
 
@@ -235,7 +244,8 @@ private struct UnifiedDiffLine: Identifiable {
     }
 
     private static func splitLines(_ text: String) -> [String] {
-        text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        text.split(separator: "\n", omittingEmptySubsequences: false)
+            .map(String.init)
     }
 
     private static func diffOperations(
@@ -244,7 +254,8 @@ private struct UnifiedDiffLine: Identifiable {
     ) -> [UnifiedDiffOperation] {
         let n = before.count
         let m = after.count
-        var lcs = Array(repeating: Array(repeating: 0, count: m + 1), count: n + 1)
+        var lcs
+            = Array(repeating: Array(repeating: 0, count: m + 1), count: n + 1)
 
         if n > 0, m > 0 {
             for i in stride(from: n - 1, through: 0, by: -1) {

@@ -8,16 +8,23 @@ struct HealthKitServiceTests {
     func requiredReadTypesContainsCoreIdentifiers() throws {
         let sut = HealthKitService(healthStore: HealthStoreMock())
         #expect(sut.requiredReadTypes.contains(HKObjectType.workoutType()))
-        let sleep = try #require(HKObjectType.categoryType(forIdentifier: .sleepAnalysis))
-        let steps = try #require(HKObjectType.quantityType(forIdentifier: .stepCount))
+        let sleep = try #require(
+            HKObjectType.categoryType(forIdentifier: .sleepAnalysis)
+        )
+        let steps
+            = try #require(HKObjectType.quantityType(forIdentifier: .stepCount))
         #expect(sut.requiredReadTypes.contains(sleep))
         #expect(sut.requiredReadTypes.contains(steps))
-        #expect(sut.requiredReadTypes.contains(HKObjectType.activitySummaryType()))
+        #expect(
+            sut.requiredReadTypes.contains(HKObjectType.activitySummaryType())
+        )
     }
 
     @Test("requestReadAuthorization throws when Health data unavailable")
     func requestReadAuthorizationThrowsWhenUnavailable() async {
-        let sut = HealthKitService(healthStore: HealthStoreMock(isHealthDataAvailable: false))
+        let sut = HealthKitService(
+            healthStore: HealthStoreMock(isHealthDataAvailable: false)
+        )
         await #expect(throws: HealthKitServiceError.healthDataUnavailable) {
             try await sut.requestReadAuthorization()
         }
@@ -27,7 +34,8 @@ struct HealthKitServiceTests {
     func dailyAggregationInputUsesLocalCalendarDayKey() async throws {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone.gmt
-        let sut = HealthKitService(healthStore: HealthStoreMock(), calendar: utc)
+        let sut
+            = HealthKitService(healthStore: HealthStoreMock(), calendar: utc)
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime]
         formatter.timeZone = TimeZone(secondsFromGMT: 0)
@@ -138,7 +146,9 @@ struct HealthKitServiceTests {
     @Test("makeWorkoutData calculates heart rate zones")
     func makeWorkoutDataCalculatesHeartRateAndZones() throws {
         let sut = HealthKitService(healthStore: HealthStoreMock())
-        let start = try #require(ISO8601DateFormatter().date(from: "2026-03-30T10:00:00Z"))
+        let start = try #require(
+            ISO8601DateFormatter().date(from: "2026-03-30T10:00:00Z")
+        )
         let end = start.addingTimeInterval(3_600)
         let input = WorkoutAggregationInput(
             sourceIdentifier: "00000000-0000-0000-0000-000000000001",
@@ -154,10 +164,26 @@ struct HealthKitServiceTests {
             totalCalories: 420,
             heartRateSamples: [
                 .init(timestamp: start, bpm: 90, durationMinutes: 10),
-                .init(timestamp: start.addingTimeInterval(600), bpm: 105, durationMinutes: 15),
-                .init(timestamp: start.addingTimeInterval(1_500), bpm: 120, durationMinutes: 20),
-                .init(timestamp: start.addingTimeInterval(2_700), bpm: 135, durationMinutes: 10),
-                .init(timestamp: start.addingTimeInterval(3_300), bpm: 150, durationMinutes: 5)
+                .init(
+                    timestamp: start.addingTimeInterval(600),
+                    bpm: 105,
+                    durationMinutes: 15
+                ),
+                .init(
+                    timestamp: start.addingTimeInterval(1_500),
+                    bpm: 120,
+                    durationMinutes: 20
+                ),
+                .init(
+                    timestamp: start.addingTimeInterval(2_700),
+                    bpm: 135,
+                    durationMinutes: 10
+                ),
+                .init(
+                    timestamp: start.addingTimeInterval(3_300),
+                    bpm: 150,
+                    durationMinutes: 5
+                )
             ],
             route: nil,
             linkedNote: nil,
@@ -172,7 +198,8 @@ struct HealthKitServiceTests {
     }
 }
 
-private final class HealthStoreMock: HealthStoreProtocol, DailyHealthKitDataProviding {
+private final class HealthStoreMock:
+    HealthStoreProtocol, DailyHealthKitDataProviding {
     private let available: Bool
     private(set) var requestAuthorizationCallCount = 0
 

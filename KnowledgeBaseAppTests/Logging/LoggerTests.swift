@@ -21,7 +21,11 @@ final class LoggerTests: XCTestCase {
         logger.warning("careful")
         logger.releaseInfo("ship")
         logger.releaseError(
-            NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "boom"])
+            NSError(
+                domain: "test",
+                code: 1,
+                userInfo: [NSLocalizedDescriptionKey: "boom"]
+            )
         )
     }
 
@@ -30,7 +34,8 @@ final class LoggerTests: XCTestCase {
         settings.isDebugLogger = true
         let excluded = MockExcludedLoggerTagsProvider()
         excluded.excludedTags = [.network]
-        let config = LoggerConfig(excludedTagProvider: excluded, settings: settings)
+        let config
+            = LoggerConfig(excludedTagProvider: excluded, settings: settings)
         let logger = makeLogger(tag: .network, config: config)
         logger.debugInfo("hidden")
     }
@@ -40,7 +45,8 @@ final class LoggerTests: XCTestCase {
         settings.isDebugLogger = false
         let excluded = MockExcludedLoggerTagsProvider()
         excluded.excludedTags = [.network]
-        let config = LoggerConfig(excludedTagProvider: excluded, settings: settings)
+        let config
+            = LoggerConfig(excludedTagProvider: excluded, settings: settings)
         let logger = makeLogger(tag: .network, config: config)
         logger.log("critical path", level: .critical, buildLevel: .debug)
         logger.log("non-fatal path", level: .nonFatal, buildLevel: .debug)

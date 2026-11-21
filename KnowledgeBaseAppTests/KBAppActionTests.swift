@@ -27,7 +27,8 @@ final class KBAppActionTests: XCTestCase {
         let action = try JSONDecoder().decode(
             KBAppAction.self,
             from: Data(
-                #"{"type":"compose_camera","message":"запиши питание по фото"}"#.utf8
+                #"{"type":"compose_camera","message":"запиши питание по фото"}"#
+                    .utf8
             )
         )
         XCTAssertEqual(action.type, "compose_camera")
@@ -36,20 +37,20 @@ final class KBAppActionTests: XCTestCase {
     }
 
     func testDecodeRemoteUIShareDestination() throws {
+        let shareURL = "/api/remote-ui/lyrics/v1/ui/from-share?"
+            + "url={{shared_url}}&text={{shared_text}}"
+        let json = """
+        {
+          "type": "remote_ui",
+          "url": "\(shareURL)",
+          "title": "Текст песни",
+          "share": true,
+          "share_label": "Текст песни"
+        }
+        """
         let action = try JSONDecoder().decode(
             KBAppAction.self,
-            from: Data(
-                #"""
-                {
-                  "type": "remote_ui",
-                  "url":
-                "/api/remote-ui/lyrics/v1/ui/from-share?url={{shared_url}}&text={{shared_text}}",
-                  "title": "Текст песни",
-                  "share": true,
-                  "share_label": "Текст песни"
-                }
-                """#.utf8
-            )
+            from: Data(json.utf8)
         )
         XCTAssertEqual(action.type, "remote_ui")
         XCTAssertEqual(action.share, true)
@@ -77,7 +78,8 @@ final class KBAppActionTests: XCTestCase {
           }
         }
         """.utf8)
-        let document = try JSONDecoder().decode(KBStructuredUIDocument.self, from: json)
+        let document = try JSONDecoder()
+            .decode(KBStructuredUIDocument.self, from: json)
         XCTAssertEqual(document.screen.text, "264")
         XCTAssertEqual(document.screen.action?.type, "open_session")
         XCTAssertEqual(document.screen.action?.sessionId, "264")
@@ -91,8 +93,10 @@ final class KBAppActionTests: XCTestCase {
     }
 
     func testSparseAxisKeepsEnds() {
-        let labels = (0..<90).map { String(format: "2026-01-%02d", ($0 % 28) + 1) }
-        let ticks = StructuredUIChartDisplay.sparseAxisValues(from: labels, count: 3)
+        let labels = (0..<90)
+            .map { String(format: "2026-01-%02d", ($0 % 28) + 1) }
+        let ticks = StructuredUIChartDisplay
+            .sparseAxisValues(from: labels, count: 3)
         XCTAssertEqual(ticks.count, 3)
         XCTAssertEqual(ticks.first, labels.first)
         XCTAssertEqual(ticks.last, labels.last)

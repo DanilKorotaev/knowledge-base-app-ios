@@ -4,7 +4,8 @@ extension UserDefaultsDebugValueCodec {
     static func normalizedJSONValue(
         from value: Any,
         path: String,
-        archivedValuePaths: inout [String: UserDefaultsInspectorArchivedValueStrategy]
+        archivedValuePaths:
+            inout [String: UserDefaultsInspectorArchivedValueStrategy]
     ) -> Any? {
         if let object = normalizedDictionary(
             from: value,
@@ -42,7 +43,9 @@ extension UserDefaultsDebugValueCodec {
             )
         case let date as Date:
             return ISO8601DateFormatter().string(from: date)
-        case let number as NSNumber where CFGetTypeID(number) == CFBooleanGetTypeID():
+        case let number as NSNumber where CFGetTypeID(
+            number
+        ) == CFBooleanGetTypeID():
             return number.boolValue
         case let number as NSNumber:
             return number
@@ -58,7 +61,8 @@ extension UserDefaultsDebugValueCodec {
     private static func normalizedDictionary(
         from value: Any,
         path: String,
-        archivedValuePaths: inout [String: UserDefaultsInspectorArchivedValueStrategy]
+        archivedValuePaths:
+            inout [String: UserDefaultsInspectorArchivedValueStrategy]
     ) -> Any? {
         if let dictionary = value as? [String: Any] {
             var result: [String: Any] = [:]
@@ -92,7 +96,8 @@ extension UserDefaultsDebugValueCodec {
     private static func normalizedJSONDataValue(
         from data: Data,
         path: String,
-        archivedValuePaths: inout [String: UserDefaultsInspectorArchivedValueStrategy]
+        archivedValuePaths:
+            inout [String: UserDefaultsInspectorArchivedValueStrategy]
     ) -> Any {
         if let archivedObject = decodedArchivedObject(from: data),
            !(archivedObject is NSData) {
@@ -126,7 +131,8 @@ extension UserDefaultsDebugValueCodec {
                 ?? NSNull()
         }
 
-        if let utf8String = String(data: data, encoding: .utf8), utf8String.isEmpty == false {
+        if let utf8String = String(data: data, encoding: .utf8),
+            utf8String.isEmpty == false {
             return utf8String
         }
 
@@ -146,8 +152,12 @@ extension UserDefaultsDebugValueCodec {
         }
 
         for (path, strategy) in archivedValuePaths {
-            guard let valueAtPath = value(in: root, path: path) else { continue }
-            guard let encoded = encodedValue(for: valueAtPath, strategy: strategy) else { continue }
+            guard let valueAtPath
+                = value(in: root, path: path) else { continue }
+            guard let encoded = encodedValue(
+                for: valueAtPath,
+                strategy: strategy
+            ) else { continue }
             setValue(encoded, in: &root, path: path)
         }
 
@@ -161,7 +171,10 @@ extension UserDefaultsDebugValueCodec {
         switch strategy {
         case .keyedArchive:
             return try? NSKeyedArchiver
-                .archivedData(withRootObject: value, requiringSecureCoding: false)
+                .archivedData(
+                    withRootObject: value,
+                    requiringSecureCoding: false
+                )
         case .plist:
             return try? PropertyListSerialization
                 .data(fromPropertyList: value, format: .binary, options: 0)
@@ -181,7 +194,8 @@ extension UserDefaultsDebugValueCodec {
                     return nil
                 }
             case .index(let index):
-                if let array = current as? [Any], array.indices.contains(index) {
+                if let array = current as? [Any],
+                    array.indices.contains(index) {
                     current = array[index]
                 } else {
                     return nil
@@ -191,7 +205,11 @@ extension UserDefaultsDebugValueCodec {
         return current
     }
 
-    private static func setValue(_ newValue: Any, in root: inout [String: Any], path: String) {
+    private static func setValue(
+        _ newValue: Any,
+        in root: inout [String: Any],
+        path: String
+    ) {
         let parts = pathParts(path)
         guard parts.isEmpty == false else {
             return
@@ -220,7 +238,8 @@ extension UserDefaultsDebugValueCodec {
                 if array.indices.contains(index) == false {
                     array.append(
                         contentsOf: Array(
-                            repeating: NSNull(), count: max(0, index - array.count + 1)
+                            repeating: NSNull(), count:
+                                max(0, index - array.count + 1)
                         )
                     )
                 }
@@ -284,11 +303,13 @@ extension UserDefaultsDebugValueCodec {
     }
 
     private static func decodedArchivedObject(from data: Data) -> Any? {
-        guard let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: data) else {
+        guard let unarchiver
+            = try? NSKeyedUnarchiver(forReadingFrom: data) else {
             return nil
         }
         unarchiver.requiresSecureCoding = false
-        let object = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey)
+        let object = unarchiver
+            .decodeObject(forKey: NSKeyedArchiveRootObjectKey)
         unarchiver.finishDecoding()
         return object
     }

@@ -60,7 +60,10 @@ final class DefaultVoiceSessionStoreTests: XCTestCase {
     }
 
     func testLoadReturnsNilForCorruptPayload() {
-        storage.set(Data([0x00, 0x01, 0x02]), forKey: UserDefaultsKey.defaultVoiceSession.rawValue)
+        storage.set(
+            Data([0x00, 0x01, 0x02]),
+            forKey: UserDefaultsKey.defaultVoiceSession.rawValue
+        )
         let store = DefaultVoiceSessionStore()
         XCTAssertNil(store.load())
     }

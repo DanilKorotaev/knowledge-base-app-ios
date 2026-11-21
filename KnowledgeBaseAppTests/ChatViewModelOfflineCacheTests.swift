@@ -8,7 +8,10 @@ final class ChatViewModelOfflineCacheTests: XCTestCase {
     override func setUp() {
         super.setUp()
         cacheDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("chat-vm-cache-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent(
+                "chat-vm-cache-\(UUID().uuidString)",
+                isDirectory: true
+            )
     }
 
     override func tearDown() {
@@ -20,17 +23,33 @@ final class ChatViewModelOfflineCacheTests: XCTestCase {
         let sessionId = "offline-session"
         let cache = FileOfflineCacheStore(baseURL: cacheDir)
         let cached = [
-            KBMessage(id: "cached-1", role: .user, content: "offline", createdAt: Date()),
-            KBMessage(id: "cached-2", role: .assistant, content: "reply", createdAt: Date())
+            KBMessage(
+                id: "cached-1",
+                role: .user,
+                content: "offline",
+                createdAt: Date()
+            ),
+            KBMessage(
+                id: "cached-2",
+                role: .assistant,
+                content: "reply",
+                createdAt: Date()
+            )
         ]
         cache.saveWindow(
             sessionId: sessionId,
-            page: KBMessagesPage(messages: cached, total: 2, hasMoreOlder: false)
+            page:
+                KBMessagesPage(messages: cached, total: 2, hasMoreOlder: false)
         )
 
         let client = DelayedFetchChatAPIClient(delayNanoseconds: 400_000_000)
         let viewModel = ChatViewModel(
-            session: KBSession(id: sessionId, title: "Test", messageCount: 2, updatedAt: Date()),
+            session: KBSession(
+                id: sessionId,
+                title: "Test",
+                messageCount: 2,
+                updatedAt: Date()
+            ),
             client: client,
             messageCache: cache
         )
@@ -42,15 +61,26 @@ final class ChatViewModelOfflineCacheTests: XCTestCase {
         await loadTask.value
     }
 
-    func testRefreshFromNetworkWithCacheWhenOfflineUsesOfflineStatusNotError() async throws {
+    func testRefreshFromNetworkWithCacheWhenOfflineUsesOfflineStatusNotError()
+        async throws {
         let sessionId = "offline-refresh"
         let cache = FileOfflineCacheStore(baseURL: cacheDir)
         cache.saveWindow(
             sessionId: sessionId,
             page: KBMessagesPage(
                 messages: [
-                    KBMessage(id: "c1", role: .user, content: "cached", createdAt: Date()),
-                    KBMessage(id: "c2", role: .assistant, content: "reply", createdAt: Date())
+                    KBMessage(
+                        id: "c1",
+                        role: .user,
+                        content: "cached",
+                        createdAt: Date()
+                    ),
+                    KBMessage(
+                        id: "c2",
+                        role: .assistant,
+                        content: "reply",
+                        createdAt: Date()
+                    )
                 ],
                 total: 2,
                 hasMoreOlder: false
@@ -58,8 +88,14 @@ final class ChatViewModelOfflineCacheTests: XCTestCase {
         )
 
         let viewModel = ChatViewModel(
-            session: KBSession(id: sessionId, title: "Test", messageCount: 2, updatedAt: Date()),
-            client: StubChatAPIClient(store: InMemoryKBStore(demoSession: false)),
+            session: KBSession(
+                id: sessionId,
+                title: "Test",
+                messageCount: 2,
+                updatedAt: Date()
+            ),
+            client:
+                StubChatAPIClient(store: InMemoryKBStore(demoSession: false)),
             messageCache: cache
         )
         NetworkPathMonitor.shared.setOnlineForTesting(false)
@@ -91,14 +127,20 @@ final class ChatViewModelOfflineCacheTests: XCTestCase {
         }
         cache.saveWindow(
             sessionId: sessionId,
-            page: KBMessagesPage(messages: cached, total: 20, hasMoreOlder: true)
+            page:
+                KBMessagesPage(messages: cached, total: 20, hasMoreOlder: true)
         )
 
         NetworkPathMonitor.shared.setOnlineForTesting(false)
         defer { NetworkPathMonitor.shared.setOnlineForTesting(true) }
 
         let viewModel = ChatViewModel(
-            session: KBSession(id: sessionId, title: "Test", messageCount: 20, updatedAt: Date()),
+            session: KBSession(
+                id: sessionId,
+                title: "Test",
+                messageCount: 20,
+                updatedAt: Date()
+            ),
             client: OfflineThrowingChatAPIClient(),
             messageCache: cache
         )
@@ -123,14 +165,20 @@ final class ChatViewModelOfflineCacheTests: XCTestCase {
         }
         cache.saveWindow(
             sessionId: sessionId,
-            page: KBMessagesPage(messages: cached, total: 10, hasMoreOlder: false)
+            page:
+                KBMessagesPage(messages: cached, total: 10, hasMoreOlder: false)
         )
 
         NetworkPathMonitor.shared.setOnlineForTesting(false)
         defer { NetworkPathMonitor.shared.setOnlineForTesting(true) }
 
         let viewModel = ChatViewModel(
-            session: KBSession(id: sessionId, title: "Test", messageCount: 10, updatedAt: Date()),
+            session: KBSession(
+                id: sessionId,
+                title: "Test",
+                messageCount: 10,
+                updatedAt: Date()
+            ),
             client: OfflineThrowingChatAPIClient(),
             messageCache: cache
         )
@@ -140,26 +188,45 @@ final class ChatViewModelOfflineCacheTests: XCTestCase {
 
         await viewModel.loadOlder()
 
-        XCTAssertEqual(viewModel.messages.map(\.id), (1 ... 10).map { "m\($0)" })
+        XCTAssertEqual(viewModel.messages.map(\.id), (1 ... 10).map {
+            "m\($0)"
+        })
         XCTAssertFalse(viewModel.hasMoreOlder)
         XCTAssertNil(viewModel.errorMessage)
     }
 
-    func testLoadOlderWhenOfflineAndCacheExhaustedDoesNotSetErrorMessage() async throws {
+    func testLoadOlderWhenOfflineAndCacheExhaustedDoesNotSetErrorMessage()
+        async throws {
         let sessionId = "offline-pagination"
         let cache = FileOfflineCacheStore(baseURL: cacheDir)
         let cached = (1 ... 4).map { index in
-            KBMessage(id: "m\(index)", role: .user, content: "msg \(index)", createdAt: Date())
+            KBMessage(
+                id: "m\(index)",
+                role: .user,
+                content: "msg \(index)",
+                createdAt: Date()
+            )
         } + [
-            KBMessage(id: "m5", role: .assistant, content: "reply", createdAt: Date())
+            KBMessage(
+                id: "m5",
+                role: .assistant,
+                content: "reply",
+                createdAt: Date()
+            )
         ]
         cache.saveWindow(
             sessionId: sessionId,
-            page: KBMessagesPage(messages: cached, total: 5, hasMoreOlder: false)
+            page:
+                KBMessagesPage(messages: cached, total: 5, hasMoreOlder: false)
         )
 
         let viewModel = ChatViewModel(
-            session: KBSession(id: sessionId, title: "Test", messageCount: 5, updatedAt: Date()),
+            session: KBSession(
+                id: sessionId,
+                title: "Test",
+                messageCount: 5,
+                updatedAt: Date()
+            ),
             client: OfflineThrowingChatAPIClient(),
             messageCache: cache
         )
@@ -179,7 +246,8 @@ final class ChatViewModelOfflineCacheTests: XCTestCase {
     }
 }
 
-private final class OfflineThrowingChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
+private final class OfflineThrowingChatAPIClient:
+    ChatAPIClientProtocol, @unchecked Sendable {
     func fetchMessagesPage(
         sessionId: String,
         limit: Int,
@@ -236,7 +304,8 @@ private final class OfflineThrowingChatAPIClient: ChatAPIClientProtocol, @unchec
     }
 }
 
-private final class DelayedFetchChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
+private final class DelayedFetchChatAPIClient:
+    ChatAPIClientProtocol, @unchecked Sendable {
     let delayNanoseconds: UInt64
 
     init(delayNanoseconds: UInt64) {

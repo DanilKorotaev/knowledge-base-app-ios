@@ -34,14 +34,18 @@ struct ChatMicButton: View {
                 .frame(width: 36, height: 36)
             Image(systemName: "mic.fill")
                 .font(.body)
-                .foregroundStyle(viewModel.phase == .idle ? Color.accentColor : Color.red)
+                .foregroundStyle(
+                    viewModel.phase == .idle ? Color.accentColor : Color.red
+                )
         }
     }
 
     private var composerBody: some View {
         Image(systemName: viewModel.phase == .idle ? "mic" : "mic.fill")
             .font(.title3)
-            .foregroundStyle(viewModel.phase == .idle ? Color.primary : Color.red)
+            .foregroundStyle(
+                viewModel.phase == .idle ? Color.primary : Color.red
+            )
             .frame(width: 36, height: 36)
             .contentShape(Rectangle())
     }

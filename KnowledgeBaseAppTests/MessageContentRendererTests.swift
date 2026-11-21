@@ -16,7 +16,8 @@ final class MessageContentRendererTests: XCTestCase {
 
     func testStripsTerminalEscapeSequences() {
         let content = "Done.\n\u{1B}[?25h"
-        let attr = MessageContentRenderer.attributedText(from: content, format: .markdown)
+        let attr = MessageContentRenderer
+            .attributedText(from: content, format: .markdown)
         XCTAssertEqual(String(attr.characters), "Done.")
         XCTAssertFalse(String(attr.characters).contains("[?25h"))
     }
@@ -37,24 +38,30 @@ final class MessageContentRendererTests: XCTestCase {
         **6. Чтение** — append слился в один `<ul>`
         - 🎤 с голоса: «добавь лимоны»
         """
-        let htmlRendered = MessageContentRenderer.attributedText(from: markdown, format: .html)
+        let htmlRendered = MessageContentRenderer
+            .attributedText(from: markdown, format: .html)
         XCTAssertTrue(
             MessageContentRenderer
-                .shouldFallbackHTMLToMarkdown(source: markdown, htmlRendered: htmlRendered)
+                .shouldFallbackHTMLToMarkdown(
+                    source: markdown,
+                    htmlRendered: htmlRendered
+                )
         )
         XCTAssertTrue(MessageContentRenderer.looksLikeMarkdown(markdown))
     }
 
     func testHTMLAttributedStripsForcedBlackForeground() {
         let html = #"<p style="color:#000000">Visible on dark</p>"#
-        let attr = MessageContentRenderer.attributedText(from: html, format: .html)
+        let attr = MessageContentRenderer
+            .attributedText(from: html, format: .html)
         var sawForcedBlack = false
         for run in attr.runs {
             if let color = run.foregroundColor {
                 // After strip, SwiftUI may still synthesize a semantic color — just ensure we
                 // did not keep an opaque near-black from WebKit document styling.
                 let resolved = UIColor(color)
-                var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+                var r: CGFloat = 0, g: CGFloat
+                    = 0, b: CGFloat = 0, a: CGFloat = 0
                 resolved.getRed(&r, green: &g, blue: &b, alpha: &a)
                 if a > 0.9, r < 0.08, g < 0.08, b < 0.08 {
                     sawForcedBlack = true
@@ -75,9 +82,12 @@ final class MessageContentRendererTests: XCTestCase {
     }
 
     func testMarkdownSegmentParserThematicBreak() {
-        let segments = MarkdownSegmentParser.segments(from: "Before\n\n---\n\nAfter")
+        let segments = MarkdownSegmentParser
+            .segments(from: "Before\n\n---\n\nAfter")
         XCTAssertTrue(
-            segments.contains { if case .horizontalRule = $0 { return true }; return false }
+            segments.contains {
+                if case .horizontalRule = $0 { return true }; return false
+            }
         )
         XCTAssertFalse(segments.contains { segment in
             if case .paragraph(let text) = segment { return text == "---" }
@@ -87,12 +97,15 @@ final class MessageContentRendererTests: XCTestCase {
         let unicodeDash = "Before\n\n−−−\n\nAfter"
         let unicodeSegments = MarkdownSegmentParser.segments(from: unicodeDash)
         XCTAssertTrue(
-            unicodeSegments.contains { if case .horizontalRule = $0 { return true }; return false }
+            unicodeSegments.contains {
+                if case .horizontalRule = $0 { return true }; return false
+            }
         )
     }
 
     func testMarkdownSegmentParserThematicBreakInsideParagraphBuffer() {
-        let segments = MarkdownSegmentParser.segments(from: "Line one\n---\nLine two")
+        let segments = MarkdownSegmentParser
+            .segments(from: "Line one\n---\nLine two")
         XCTAssertEqual(
             segments.filter {
                 if case .horizontalRule = $0 { return true }
@@ -135,18 +148,29 @@ final class MessageContentRendererTests: XCTestCase {
         XCTAssertEqual(blankCount, 1)
     }
 
-    func testMarkdownSegmentParserSingleBlankBeforeBlockElementsOmitsBlankSegment() {
+    func testSingleBlankBeforeBlockOmitsBlankSegment() {
         let cases: [(String, (MarkdownSegment) -> Bool)] = [
-            ("Intro\n\n- item", { if case .list = $0 { return true }; return false }),
-            ("Intro\n\n```\ncode\n```", { if case .codeBlock = $0 { return true }; return false }),
-            ("Intro\n\n> quote", { if case .blockquote = $0 { return true }; return false }),
-            ("Intro\n\n# Title", { if case .header = $0 { return true }; return false }),
-            ("Intro\n\n---", { if case .horizontalRule = $0 { return true }; return false })
+            ("Intro\n\n- "
+                + "item", { if case .list = $0 { return true }; return false }),
+            ("Intro\n\n```\ncode\n```", {
+                if case .codeBlock = $0 { return true }; return false
+            }),
+            ("Intro\n\n> quote", {
+                if case .blockquote = $0 { return true }; return false
+            }),
+            ("Intro\n\n# Title", {
+                if case .header = $0 { return true }; return false
+            }),
+            ("Intro\n\n---", {
+                if case .horizontalRule = $0 { return true }; return false
+            })
         ]
         for (md, matchesBlock) in cases {
             let segments = MarkdownSegmentParser.segments(from: md)
             XCTAssertFalse(
-                segments.contains { if case .blank = $0 { return true }; return false },
+                segments.contains {
+                    if case .blank = $0 { return true }; return false
+                },
                 "unexpected blank before block for: \(md.prefix(40))"
             )
             XCTAssertTrue(segments.contains(where: matchesBlock), "expected "
@@ -157,7 +181,9 @@ final class MessageContentRendererTests: XCTestCase {
     func testMarkdownSegmentParserSingleBlankBetweenParagraphsKeepsBlank() {
         let md = "First\n\nSecond"
         let segments = MarkdownSegmentParser.segments(from: md)
-        XCTAssertTrue(segments.contains { if case .blank = $0 { return true }; return false })
+        XCTAssertTrue(segments.contains {
+            if case .blank = $0 { return true }; return false
+        })
         XCTAssertEqual(
             segments.filter {
                 if case .paragraph = $0 { return true }
@@ -170,7 +196,10 @@ final class MessageContentRendererTests: XCTestCase {
     func testMarkdownLineParserCodeFenceAndBlockquoteHelpers() {
         XCTAssertTrue(MarkdownLineParser.isCodeFenceOpening("```swift"))
         XCTAssertTrue(MarkdownLineParser.isCodeFenceClosing("```"))
-        XCTAssertEqual(MarkdownLineParser.codeFenceLanguage("```python"), "python")
+        XCTAssertEqual(
+            MarkdownLineParser.codeFenceLanguage("```python"),
+            "python"
+        )
         XCTAssertNil(MarkdownLineParser.codeFenceLanguage("``"))
         XCTAssertTrue(MarkdownLineParser.isBlockquoteLine("> quoted"))
         XCTAssertEqual(MarkdownLineParser.blockquoteContent("> hello"), "hello")
@@ -179,8 +208,10 @@ final class MessageContentRendererTests: XCTestCase {
 
 extension MessageContentRendererTests {
     func testMarkdownLineParserListItemVariants() {
-        XCTAssertEqual(MarkdownLineParser.parseListItem("1. numbered")?.text, "numbered")
-        XCTAssertEqual(MarkdownLineParser.parseListItem("+ plus item")?.text, "plus item")
+        XCTAssertEqual(MarkdownLineParser.parseListItem("1. "
+            + "numbered")?.text, "numbered")
+        XCTAssertEqual(MarkdownLineParser.parseListItem("+ "
+            + "plus item")?.text, "plus item")
         XCTAssertNil(MarkdownLineParser.parseListItem("-"))
         XCTAssertNil(MarkdownLineParser.parseListItem("not a list"))
         if let nested = MarkdownLineParser.parseListItem("  - nested") {
@@ -207,7 +238,8 @@ extension MessageContentRendererTests {
             return XCTFail("expected list")
         }
         XCTAssertEqual(items.count, 2)
-        if case .numbered(1) = items[0].marker { } else { XCTFail("expected numbered marker") }
+        if case .numbered(1) = items[0]
+            .marker { } else { XCTFail("expected numbered marker") }
     }
 
     func testMarkdownSegmentParserHeaderSegment() {
@@ -243,7 +275,8 @@ extension MessageContentRendererTests {
         """
         let segments = MarkdownSegmentParser.segments(from: md)
         XCTAssertTrue(segments.contains { segment in
-            if case .paragraph(let text) = segment { return text == "Intro line" }
+            if case .paragraph(let text)
+                = segment { return text == "Intro line" }
             return false
         })
         XCTAssertTrue(segments.contains { segment in
@@ -259,7 +292,8 @@ extension MessageContentRendererTests {
             return false
         })
         XCTAssertTrue(segments.contains { segment in
-            if case .blockquote(let lines) = segment { return lines == ["quote one", "quote two"] }
+            if case .blockquote(let lines)
+                = segment { return lines == ["quote one", "quote two"] }
             return false
         })
     }

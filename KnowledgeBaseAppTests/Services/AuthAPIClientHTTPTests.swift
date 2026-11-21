@@ -48,7 +48,8 @@ final class AuthAPIClientHTTPTests: XCTestCase {
             baseURL: URL(string: "https://example.test")!,
             urlSession: Self.stubSession()
         )
-        let tokens = try await client.login(login: "carol", password: "secret-pass")
+        let tokens = try await client
+            .login(login: "carol", password: "secret-pass")
         XCTAssertEqual(tokens.accessToken, "a1")
         XCTAssertEqual(tokens.user.login, "carol")
         XCTAssertEqual(tokens.user.vaultRootRelative, "users/carol")
@@ -56,7 +57,9 @@ final class AuthAPIClientHTTPTests: XCTestCase {
 
     func testSignupStatus() async throws {
         AuthURLProtocol.requestHandler = { request in
-            XCTAssertTrue(request.url?.path.hasSuffix("/api/auth/signup-status") == true)
+            XCTAssertTrue(
+                request.url?.path.hasSuffix("/api/auth/signup-status") == true
+            )
             let body = Data(#"{"open_signup":true}"#.utf8)
             let response = try XCTUnwrap(HTTPURLResponse(
                 url: try XCTUnwrap(request.url),
@@ -105,10 +108,15 @@ final class AuthAPIClientHTTPTests: XCTestCase {
 
     func testMeRequiresBearer() async throws {
         AuthURLProtocol.requestHandler = { request in
-            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer tok")
+            XCTAssertEqual(
+                request.value(forHTTPHeaderField: "Authorization"),
+                "Bearer tok"
+            )
             let body = Data("""
-            {"user":{"id":1,"login":"a","email":null,"role":"user","must_change_password":false,
-             "cursor_isolation":"strict","vault_root_relative":"users/a","nextcloud_username":"a"}}
+            {"user":{"id":1, "login":"a", "email":null, "role":"user",
+            "must_change_password":false,
+             "cursor_isolation":"strict", "vault_root_relative":"users/a",
+             "nextcloud_username":"a"}}
             """.utf8)
             let response = try XCTUnwrap(HTTPURLResponse(
                 url: try XCTUnwrap(request.url),
@@ -137,7 +145,8 @@ private final class AuthURLProtocol: URLProtocol {
     static var requestHandler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
 
     override class func canInit(with request: URLRequest) -> Bool { true }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override class func canonicalRequest(for request: URLRequest)
+        -> URLRequest { request }
 
     override func startLoading() {
         guard let handler = AuthURLProtocol.requestHandler else {
@@ -146,7 +155,11 @@ private final class AuthURLProtocol: URLProtocol {
         }
         do {
             let (response, data) = try handler(request)
-            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(
+                self,
+                didReceive: response,
+                cacheStoragePolicy: .notAllowed
+            )
             client?.urlProtocol(self, didLoad: data)
             client?.urlProtocolDidFinishLoading(self)
         } catch {

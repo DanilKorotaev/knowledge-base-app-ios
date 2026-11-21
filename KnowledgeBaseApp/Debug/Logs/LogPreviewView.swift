@@ -18,12 +18,18 @@ struct LogPreviewView: View {
                     .multilineTextAlignment(.leading)
             }
             .contextMenu {
-                Button("logs.copy_all") { viewModel.didCopyAllRequested(for: item) }
+                Button("logs.copy_all") {
+                    viewModel.didCopyAllRequested(for: item)
+                }
                 if viewModel.canCopyCurl(for: item) {
-                    Button("logs.copy_curl") { viewModel.didCopyCurlRequested(for: item) }
+                    Button("logs.copy_curl") {
+                        viewModel.didCopyCurlRequested(for: item)
+                    }
                 }
                 if viewModel.canCopyBody(for: item) {
-                    Button("logs.copy_body") { viewModel.didCopyBodyRequested(for: item) }
+                    Button("logs.copy_body") {
+                        viewModel.didCopyBodyRequested(for: item)
+                    }
                 }
             }
         }
@@ -78,7 +84,9 @@ struct LogPreviewView: View {
     }
 
     private var filterTitle: String {
-        if viewModel.selectedFilters.isEmpty { return L10n.string("logs.filter_all") }
-        return L10n.format("logs.filter_tags_format", viewModel.selectedFilters.count)
+        if viewModel.selectedFilters
+            .isEmpty { return L10n.string("logs.filter_all") }
+        return L10n
+            .format("logs.filter_tags_format", viewModel.selectedFilters.count)
     }
 }

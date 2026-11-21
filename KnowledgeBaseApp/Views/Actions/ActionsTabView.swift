@@ -14,7 +14,8 @@ struct ActionsTabView: View {
                 if viewModel.isLoading, !viewModel.hasContent {
                     ProgressView("actions.loading")
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if let loadError = viewModel.loadError, !viewModel.hasContent {
+                } else if let loadError = viewModel.loadError,
+                    !viewModel.hasContent {
                     ContentUnavailableView(
                         "actions.could_not_load",
                         systemImage: "exclamationmark.triangle",
@@ -67,7 +68,9 @@ struct ActionsTabView: View {
         .task {
             await viewModel.loadIfNeeded()
         }
-        .onReceive(NotificationCenter.default.publisher(for: .kbAuthSessionDidChange)) { _ in
+        .onReceive(
+            NotificationCenter.default.publisher(for: .kbAuthSessionDidChange)
+        ) { _ in
             Task { await viewModel.reloadForAccountSwitch() }
         }
     }
@@ -157,7 +160,8 @@ final class ActionsTabViewModel {
         do {
             try await client.cancelQueryJob(id: id)
             if let jobsId = jobsDetail?.board.id {
-                jobsDetail = try await client.refreshBoard(id: jobsId, query: .all)
+                jobsDetail = try await client
+                    .refreshBoard(id: jobsId, query: .all)
             }
         } catch {
             loadError = error.localizedDescription
@@ -180,7 +184,8 @@ final class ActionsTabViewModel {
             let boards = try await client.fetchBoards()
             // Only fetch boards that the list actually returned — do not probe preferred
             // ids (404 on empty staging looked like a hard error in the UI).
-            let presetsId = boards.first { ActionsBoardIDs.isPresetsBoard($0.id) }?.id
+            let presetsId = boards
+                .first { ActionsBoardIDs.isPresetsBoard($0.id) }?.id
             let jobsId = boards.first { ActionsBoardIDs.isJobsBoard($0.id) }?.id
 
             async let presets = fetchDetailOptional(id: presetsId)

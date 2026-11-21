@@ -49,10 +49,14 @@ final class UserDefaultsListViewModelTests: XCTestCase {
 
         viewModel.searchText = ""
         viewModel.filterType = .unknown
-        XCTAssertTrue(viewModel.sections.flatMap(\.items).contains { $0.key == key })
+        XCTAssertTrue(viewModel.sections.flatMap(\.items).contains {
+            $0.key == key
+        })
 
         viewModel.filterType = .known
-        XCTAssertTrue(viewModel.sections.flatMap(\.items).contains { $0.knownKey != nil })
+        XCTAssertTrue(viewModel.sections.flatMap(\.items).contains {
+            $0.knownKey != nil
+        })
 
         viewModel.sortType = .key
         XCTAssertEqual(viewModel.sections.count, 1)
@@ -69,24 +73,30 @@ final class UserDefaultsListViewModelTests: XCTestCase {
         viewModel.didLoadView()
         viewModel.showSystemKeys = false
         XCTAssertFalse(
-            viewModel.sections.flatMap(\.items).contains { $0.key.hasPrefix("com.apple") }
+            viewModel.sections.flatMap(\.items)
+                .contains { $0.key.hasPrefix("com.apple") }
         )
 
         viewModel.showSystemKeys = true
         XCTAssertTrue(
-            viewModel.sections.flatMap(\.items).contains { $0.key.hasPrefix("com.apple") }
+            viewModel.sections.flatMap(\.items)
+                .contains { $0.key.hasPrefix("com.apple") }
         )
 
         if let section = viewModel.sections
             .first(where: { $0.items.contains { $0.key == userKey } }) {
-            let index = try XCTUnwrap(section.items.firstIndex { $0.key == userKey })
+            let index
+                = try XCTUnwrap(section.items.firstIndex { $0.key == userKey })
             viewModel.deleteItems(in: section, at: IndexSet(integer: index))
         }
         XCTAssertNil(storage.object(forKey: userKey))
     }
 
     func testFilterTypeNames() {
-        XCTAssertEqual(UserDefaultsListView.FilterType.all.name, L10n.string("ud.filter.all"))
+        XCTAssertEqual(
+            UserDefaultsListView.FilterType.all.name,
+            L10n.string("ud.filter.all")
+        )
         XCTAssertEqual(
             UserDefaultsListView.SortType.category.name,
             L10n.string("ud.sort.by_category")

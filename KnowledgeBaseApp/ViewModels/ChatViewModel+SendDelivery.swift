@@ -37,9 +37,13 @@ extension ChatViewModel {
             return true
         } catch {
             let partial = assistantReplyPhase.displayText
-            if await handleResumableStreamInterruption(error, partialText: partial) {
+            if await handleResumableStreamInterruption(
+                error,
+                partialText: partial
+            ) {
                 // Keep disk draft until we know the server accepted the user turn.
-                return userMessageAckedForCurrentSend || serverAcceptedCurrentSend()
+                return userMessageAckedForCurrentSend
+                    || serverAcceptedCurrentSend()
             }
             return await finishHardSendFailure(
                 error: error,
@@ -120,8 +124,12 @@ extension ChatViewModel {
             return true
         } catch {
             let partial = assistantReplyPhase.displayText
-            if await handleResumableStreamInterruption(error, partialText: partial) {
-                return userMessageAckedForCurrentSend || serverAcceptedCurrentSend()
+            if await handleResumableStreamInterruption(
+                error,
+                partialText: partial
+            ) {
+                return userMessageAckedForCurrentSend
+                    || serverAcceptedCurrentSend()
             }
             return await finishHardSendFailure(
                 error: error,
@@ -187,12 +195,17 @@ extension ChatViewModel {
             for clip in draft.voiceClips {
                 PendingVoiceStore.deleteRecording(at: clip.audioURL)
             }
-            ShareConversationIntentDonator.donate(sessionId: session.id, title: session.title)
+            ShareConversationIntentDonator
+                .donate(sessionId: session.id, title: session.title)
             return true
         } catch {
             let partial = assistantReplyPhase.displayText
-            if await handleResumableStreamInterruption(error, partialText: partial) {
-                return userMessageAckedForCurrentSend || serverAcceptedCurrentSend()
+            if await handleResumableStreamInterruption(
+                error,
+                partialText: partial
+            ) {
+                return userMessageAckedForCurrentSend
+                    || serverAcceptedCurrentSend()
             }
             return await finishHardSendFailure(
                 error: error,
@@ -249,10 +262,12 @@ extension ChatViewModel {
     }
 
     func offerPipelineErrorRetryIfNeeded(errorText: String? = nil) {
-        guard let assistant = messages.last, assistant.isPipelineErrorMessage else {
+        guard let assistant = messages.last,
+            assistant.isPipelineErrorMessage else {
             return
         }
-        guard let user = messages.last(where: { $0.role == .user }) else { return }
+        guard let user = messages
+            .last(where: { $0.role == .user }) else { return }
         let text = user.content.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         pendingSendRetry = FailedSendRetry(
@@ -262,7 +277,8 @@ extension ChatViewModel {
         )
     }
 
-    private func composedOptimisticPlaceholder(for draft: ChatComposerDraft) -> String {
+    private func composedOptimisticPlaceholder(for draft: ChatComposerDraft)
+        -> String {
         var parts: [String] = []
         if !draft.attachments.isEmpty {
             parts.append("📎 \(draft.attachments.count)")
@@ -273,7 +289,8 @@ extension ChatViewModel {
         return parts.joined(separator: " ")
     }
 
-    private func buildOptimisticMessage(from draft: ChatComposerDraft) -> KBMessage {
+    private func buildOptimisticMessage(from draft: ChatComposerDraft)
+        -> KBMessage {
         var attachments: [KBAttachment] = []
         for item in draft.attachments {
             attachments.append(
@@ -350,7 +367,11 @@ extension ChatViewModel {
         composerDraftStore.clear(sessionId: session.id)
     }
 
-    func sendAttachment(fileURL: URL, filename: String, mimeType: String) async {
+    func sendAttachment(
+        fileURL: URL,
+        filename: String,
+        mimeType: String
+    ) async {
         isSending = true
         errorMessage = nil
         scrollIntent = .none

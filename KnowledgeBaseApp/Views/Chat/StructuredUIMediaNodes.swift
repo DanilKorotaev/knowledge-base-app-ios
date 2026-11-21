@@ -22,7 +22,9 @@ struct StructuredUIImageNodeView: View {
                     .resizable()
                     .aspectRatio(contentMode: contentMode)
                     .frame(maxWidth: .infinity, maxHeight: 280)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    )
                     .onTapGesture { onFullscreen?(image) }
                     .accessibilityLabel(Text(node.alt ?? node.label ?? "Image"))
             } else if failed {
@@ -57,7 +59,9 @@ struct StructuredUIImageNodeView: View {
                 Image(systemName: systemName)
                     .foregroundStyle(.secondary)
             }
-            .accessibilityLabel(Text(node.alt ?? L10n.string("structured_ui.image_unavailable")))
+            .accessibilityLabel(
+                Text(node.alt ?? L10n.string("structured_ui.image_unavailable"))
+            )
     }
 
     private func load() async {
@@ -69,7 +73,8 @@ struct StructuredUIImageNodeView: View {
                 if await loadFromPublicURL(candidate) { return }
                 continue
             }
-            guard StructuredUIURLPolicy.isAllowedDownloadPath(candidate) else { continue }
+            guard StructuredUIURLPolicy
+                .isAllowedDownloadPath(candidate) else { continue }
             do {
                 let data = try await StructuredUIResourceFetcher
                     .fetchData(from: candidate, loader: loader)
@@ -86,10 +91,12 @@ struct StructuredUIImageNodeView: View {
     }
 
     private func loadFromPublicURL(_ raw: String) async -> Bool {
-        guard let url = StructuredUIURLPolicy.allowedHTTPURL(from: raw) else { return false }
+        guard let url = StructuredUIURLPolicy
+            .allowedHTTPURL(from: raw) else { return false }
         do {
             let (data, response) = try await URLSession.shared.data(from: url)
-            if let http = response as? HTTPURLResponse, !(200 ..< 300).contains(http.statusCode) {
+            if let http = response as? HTTPURLResponse,
+                !(200 ..< 300).contains(http.statusCode) {
                 return false
             }
             if let ui = UIImage(data: data) {
@@ -118,7 +125,10 @@ struct StructuredUILinkNodeView: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "link")
-                Text(node.label ?? node.url ?? L10n.string("structured_ui.link_fallback"))
+                Text(
+                    node.label ?? node.url ?? L10n
+                        .string("structured_ui.link_fallback")
+                )
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "arrow.up.right")
@@ -129,7 +139,9 @@ struct StructuredUILinkNodeView: View {
         }
         .buttonStyle(.bordered)
         .disabled(destination == nil)
-        .accessibilityLabel(node.label ?? L10n.string("structured_ui.link_fallback"))
+        .accessibilityLabel(
+            node.label ?? L10n.string("structured_ui.link_fallback")
+        )
     }
 }
 
@@ -149,13 +161,19 @@ struct StructuredUIFileNodeView: View {
                 Image(systemName: "doc.fill")
                     .foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(node.fileName ?? node.label ?? L10n.string("attachment.fallback_name"))
+                    Text(
+                        node.fileName ?? node.label ?? L10n
+                            .string("attachment.fallback_name")
+                    )
                         .font(.subheadline)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                     if let size = node.fileSize {
                         Text(
-                            ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+                            ByteCountFormatter.string(
+                                fromByteCount: Int64(size),
+                                countStyle: .file
+                            )
                         )
                             .font(.caption2)
                             .foregroundStyle(.secondary)
@@ -220,7 +238,8 @@ struct StructuredUIFileNodeView: View {
     }
 
     private var hasPreviewSource: Bool {
-        guard let primary = StructuredUIMediaPath.primary(from: node) else { return false }
+        guard let primary = StructuredUIMediaPath
+            .primary(from: node) else { return false }
         return StructuredUIURLPolicy.isAllowedDownloadPath(primary)
     }
 }

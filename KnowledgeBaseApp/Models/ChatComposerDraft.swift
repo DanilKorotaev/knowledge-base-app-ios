@@ -5,7 +5,8 @@ enum PendingAttachmentKind: String, Equatable, Codable {
     case video
     case file
 
-    static func infer(mimeType: String, filenameExtension: String? = nil) -> PendingAttachmentKind {
+    static func infer(mimeType: String, filenameExtension: String? = nil)
+        -> PendingAttachmentKind {
         let mime = mimeType.lowercased()
         if mime.hasPrefix("image/") { return .image }
         if mime.hasPrefix("video/") { return .video }
@@ -111,7 +112,8 @@ struct ChatComposerDraft: Equatable {
     var suggestedSessionTitle: String {
         let text = trimmedText
         if !text.isEmpty {
-            let firstLine = text.split(whereSeparator: \.isNewline).first.map(String.init) ?? text
+            let firstLine = text.split(whereSeparator: \.isNewline).first
+                .map(String.init) ?? text
             if firstLine.count <= 60 { return firstLine }
             return String(firstLine.prefix(57)) + "…"
         }
@@ -139,15 +141,19 @@ enum ChatComposerSendPlanner {
             return .textOnly(draft.trimmedText)
         }
 
-        if attachmentCount == 1 && voiceCount == 0 && draft.trimmedText.isEmpty {
+        if attachmentCount == 1 && voiceCount == 0
+            && draft.trimmedText.isEmpty {
             return .singleAttachment(draft.attachments[0])
         }
 
         if voiceCount == 1 && attachmentCount == 0 {
             let text = draft.trimmedText.isEmpty ? draft.voiceClips[0]
                 .transcriptionSegment : draft.trimmedText
-            guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                return .unsupported(L10n.string("composer.voice_transcription_failed"))
+            guard !text.trimmingCharacters(in: .whitespacesAndNewlines)
+                .isEmpty else {
+                return .unsupported(
+                    L10n.string("composer.voice_transcription_failed")
+                )
             }
             return .singleVoice(draft.voiceClips[0], text: text)
         }

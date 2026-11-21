@@ -8,7 +8,10 @@ final class TerminalSanitizerTests: XCTestCase {
     }
 
     func testStripEscapeSequences_removesOrphanCsiTail() {
-        XCTAssertEqual(TerminalSanitizer.stripEscapeSequences("Done.[?25h"), "Done.")
+        XCTAssertEqual(
+            TerminalSanitizer.stripEscapeSequences("Done.[?25h"),
+            "Done."
+        )
     }
 
     func testStripEscapeSequences_emptyString() {
@@ -17,6 +20,7 @@ final class TerminalSanitizerTests: XCTestCase {
 
     func testStripEscapeSequences_removesColorCodes() {
         let input = "Hi \u{1B}[31mthere\u{1B}[0m"
-        XCTAssertEqual(TerminalSanitizer.stripEscapeSequences(input), "Hi there")
+        XCTAssertEqual(TerminalSanitizer.stripEscapeSequences(input), "Hi "
+            + "there")
     }
 }

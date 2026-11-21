@@ -63,13 +63,15 @@ final class KBAppActionCenter {
     private func performNavigation(_ action: KBAppAction) {
         switch action.type {
         case "open_session":
-            guard let sessionId = action.sessionId?.trimmingCharacters(in: .whitespacesAndNewlines),
+            guard let sessionId = action.sessionId?
+                .trimmingCharacters(in: .whitespacesAndNewlines),
                   !sessionId.isEmpty
             else { return }
             pendingTab = .sessions
             pendingSessionId = sessionId
         case "open_board":
-            guard let boardId = action.boardId?.trimmingCharacters(in: .whitespacesAndNewlines),
+            guard let boardId = action.boardId?
+                .trimmingCharacters(in: .whitespacesAndNewlines),
                   !boardId.isEmpty
             else { return }
             pendingTab = .boards
@@ -77,8 +79,10 @@ final class KBAppActionCenter {
         case "open_tab":
             pendingTab = action.resolvedTab
         case "compose_camera":
-            let sessionId = action.sessionId?.trimmingCharacters(in: .whitespacesAndNewlines)
-            let message = action.message?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let sessionId = action.sessionId?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let message = action.message?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
             pendingComposeCamera = ComposeCameraRequest(
                 sessionId: (sessionId?.isEmpty == false) ? sessionId : nil,
                 message: (message?.isEmpty == false) ? message : nil
@@ -92,18 +96,22 @@ final class KBAppActionCenter {
     private func performPrompt(_ action: KBAppAction) {
         switch action.type {
         case "alert":
-            let title = action.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let message = action.message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let title = action.title?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let message = action.message?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             guard !title.isEmpty || !message.isEmpty else { return }
             pendingAlert = AlertRequest(
                 title: title.isEmpty ? L10n.string("common.ok") : title,
                 message: message
             )
         case "remote_ui":
-            guard let url = action.url?.trimmingCharacters(in: .whitespacesAndNewlines),
+            guard let url = action.url?
+                .trimmingCharacters(in: .whitespacesAndNewlines),
                   !url.isEmpty
             else { return }
-            let title = action.title?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let title = action.title?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
             pendingRemoteUI = RemoteUIRequest(
                 url: url,
                 title: (title?.isEmpty == false) ? title : nil

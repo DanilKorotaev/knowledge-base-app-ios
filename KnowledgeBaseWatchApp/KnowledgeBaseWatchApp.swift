@@ -10,8 +10,10 @@ struct KnowledgeBaseWatchApp: App {
                 WatchMainView(viewModel: viewModel)
             }
             .onOpenURL { url in
-                guard url.scheme == "knowledgebase", url.host == "record" else { return }
-                NotificationCenter.default.post(name: .watchStartRecordingImmediately, object: nil)
+                guard url.scheme == "knowledgebase", url
+                    .host == "record" else { return }
+                NotificationCenter.default
+                    .post(name: .watchStartRecordingImmediately, object: nil)
             }
         }
     }

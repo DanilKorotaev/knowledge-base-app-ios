@@ -32,18 +32,27 @@ struct UserDefaultsDetailView: View {
             }
         }
         .kbErrorAlert(error: $viewModel.error)
-        .kbSuccessAlert(isPresented: $viewModel.success, title: L10n.string("ud.value_updated"))
+        .kbSuccessAlert(
+            isPresented: $viewModel.success,
+            title: L10n.string("ud.value_updated")
+        )
         .onReceive(
-            NotificationCenter.default.publisher(for: .userDefaultsInspectorDidChange)
+            NotificationCenter.default
+                .publisher(for: .userDefaultsInspectorDidChange)
         ) { notification in
             guard let changedKey = notification
-                .userInfo?[UserDefaultsInspectorNotificationKeys.key] as? String else {
+                .userInfo?[
+                    UserDefaultsInspectorNotificationKeys.key
+                ] as? String else {
                 return
             }
             if changedKey == viewModel.key {
                 let action = notification
-                    .userInfo?[UserDefaultsInspectorNotificationKeys.action] as? String
-                if action == UserDefaultsInspectorChangeAction.deleted.rawValue {
+                    .userInfo?[
+                        UserDefaultsInspectorNotificationKeys.action
+                    ] as? String
+                if action == UserDefaultsInspectorChangeAction.deleted
+                    .rawValue {
                     dismiss()
                 } else {
                     viewModel.reload()
@@ -63,9 +72,15 @@ struct UserDefaultsDetailView: View {
     private var infoSection: some View {
         Section(header: Text("ud.info")) {
             fieldView(title: L10n.string("ud.field.key"), value: viewModel.key)
-            fieldView(title: L10n.string("ud.field.type"), value: viewModel.typeName)
+            fieldView(
+                title: L10n.string("ud.field.type"),
+                value: viewModel.typeName
+            )
             if let knownKey = viewModel.knownKey {
-                fieldView(title: L10n.string("ud.field.category"), value: knownKey.category.title)
+                fieldView(
+                    title: L10n.string("ud.field.category"),
+                    value: knownKey.category.title
+                )
                 fieldView(
                     title: L10n.string("ud.field.expected_type"),
                     value: knownKey.valueType.rawValue
@@ -117,7 +132,8 @@ struct UserDefaultsDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             SelectableValueTextView(
                 text: viewModel.valuePreviewText,
-                isMonospaced: viewModel.valueType == .json || (viewModel.valueType == .data
+                isMonospaced: viewModel.valueType == .json
+                    || (viewModel.valueType == .data
                     && viewModel.decodedDataAsJSON),
                 measuredHeight: $valueTextHeight
             )
@@ -167,7 +183,10 @@ struct UserDefaultsDetailView: View {
         .padding(.vertical, 5)
     }
 
-    private func copyButton(value: String, title: String = L10n.string("ud.copy")) -> some View {
+    private func copyButton(
+        value: String,
+        title: String = L10n.string("ud.copy")
+    ) -> some View {
         Button(action: {
             UIPasteboard.general.string = value
         }, label: {
@@ -192,7 +211,10 @@ private struct SelectableValueTextView: UIViewRepresentable {
         textView.textContainer.lineFragmentPadding = 0
         textView.textContainer.widthTracksTextView = true
         textView.textContainer.lineBreakMode = .byCharWrapping
-        textView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        textView.setContentCompressionResistancePriority(
+            .defaultLow,
+            for: .horizontal
+        )
         textView.adjustsFontForContentSizeCategory = true
         return textView
     }
@@ -209,7 +231,10 @@ private struct SelectableValueTextView: UIViewRepresentable {
 
         DispatchQueue.main.async {
             let fittingSize = uiView.sizeThatFits(
-                CGSize(width: uiView.bounds.width, height: .greatestFiniteMagnitude)
+                CGSize(
+                    width: uiView.bounds.width,
+                    height: .greatestFiniteMagnitude
+                )
             )
             let nextHeight = ceil(fittingSize.height)
             if nextHeight > 0, abs(measuredHeight - nextHeight) > 0.5 {

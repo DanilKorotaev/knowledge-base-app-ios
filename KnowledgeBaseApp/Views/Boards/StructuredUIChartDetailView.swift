@@ -48,8 +48,12 @@ struct StructuredUIChartDetailView: View {
     private var selectedPoint: StructuredUIChartDetailPoint? {
         if usesDates, let selectedDate {
             return points.min { lhs, rhs in
-                let ld = abs((lhs.date ?? .distantPast).timeIntervalSince(selectedDate))
-                let rd = abs((rhs.date ?? .distantPast).timeIntervalSince(selectedDate))
+                let ld = abs(
+                    (lhs.date ?? .distantPast).timeIntervalSince(selectedDate)
+                )
+                let rd = abs(
+                    (rhs.date ?? .distantPast).timeIntervalSince(selectedDate)
+                )
                 return ld < rd
             }
         }
@@ -61,7 +65,10 @@ struct StructuredUIChartDetailView: View {
             VStack(alignment: .leading, spacing: 12) {
                 selectionHeader
                 if points.isEmpty {
-                    ContentUnavailableView("—", systemImage: "chart.xyaxis.line")
+                    ContentUnavailableView(
+                        "—",
+                        systemImage: "chart.xyaxis.line"
+                    )
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if usesDates {
                     datedChart(height: max(320, geo.size.height - 120))
@@ -70,7 +77,11 @@ struct StructuredUIChartDetailView: View {
                 }
             }
             .padding()
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+            .frame(
+                width: geo.size.width,
+                height: geo.size.height,
+                alignment: .top
+            )
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
@@ -86,7 +97,8 @@ struct StructuredUIChartDetailView: View {
                 if fullSpanDays() > 60 {
                     visibleDays = 28
                 }
-                let leading = domain.upperBound.addingTimeInterval(-visibleDuration)
+                let leading = domain.upperBound
+                    .addingTimeInterval(-visibleDuration)
                 scrollPosition = max(leading, domain.lowerBound)
             }
             if selectedDate == nil {
@@ -150,7 +162,10 @@ struct StructuredUIChartDetailView: View {
                 AxisGridLine()
                 AxisValueLabel(collisionResolution: .greedy) {
                     if let date = value.as(Date.self) {
-                        Text(StructuredUIChartDisplay.compactAxisLabel(from: date))
+                        Text(
+                            StructuredUIChartDisplay
+                                .compactAxisLabel(from: date)
+                        )
                             .font(.caption2)
                     }
                 }
@@ -165,7 +180,8 @@ struct StructuredUIChartDetailView: View {
         .chartScrollPosition(x: $scrollPosition)
         .simultaneousGesture(zoomGesture)
         .onChange(of: selectedDate) { _, newValue in
-            guard let newValue, let nearest = nearestDatedPoint(to: newValue) else { return }
+            guard let newValue, let nearest
+                = nearestDatedPoint(to: newValue) else { return }
             if abs(nearest.date.timeIntervalSince(newValue)) > 1 {
                 selectedDate = nearest.date
             }
@@ -191,9 +207,12 @@ extension StructuredUIChartDetailView {
         }
     }
 
-    private func nearestDatedPoint(to date: Date) -> StructuredUIDatedChartPoint? {
+    private func nearestDatedPoint(to date: Date)
+        -> StructuredUIDatedChartPoint? {
         datedPoints.min {
-            abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date))
+            abs(
+                $0.date.timeIntervalSince(date)
+            ) < abs($1.date.timeIntervalSince(date))
         }
     }
 
@@ -214,7 +233,8 @@ extension StructuredUIChartDetailView {
 
     private func categoricalChart(height: CGFloat) -> some View {
         let labels = points.map(\.rawLabel)
-        let ticks = StructuredUIChartDisplay.sparseAxisValues(from: labels, count: 3)
+        let ticks = StructuredUIChartDisplay
+            .sparseAxisValues(from: labels, count: 3)
         let yDomain = visibleYDomain(for: points.map(\.value))
         return Chart(points) { point in
             LineMark(
@@ -252,12 +272,14 @@ extension StructuredUIChartDetailView {
         let end = start.addingTimeInterval(visibleDuration)
         let lo = max(start, domain.lowerBound)
         let hi = min(end, domain.upperBound)
-        let visible = datedPoints.filter { $0.date >= lo && $0.date <= hi }.map(\.value)
+        let visible = datedPoints.filter { $0.date >= lo && $0.date <= hi }
+            .map(\.value)
         return visible.isEmpty ? datedPoints.map(\.value) : visible
     }
 
     private func visibleYDomain(for values: [Double]) -> ClosedRange<Double> {
-        guard let minV = values.min(), let maxV = values.max() else { return 0...1 }
+        guard let minV = values.min(), let maxV
+            = values.max() else { return 0...1 }
         if abs(maxV - minV) < 1e-9 {
             let pad = max(abs(minV) * 0.05, 1)
             return (minV - pad)...(maxV + pad)
@@ -271,13 +293,18 @@ extension StructuredUIChartDetailView {
 
     private func fullSpanDays() -> Double {
         guard let domain = fullXDomain else { return visibleDays }
-        return max(domain.upperBound.timeIntervalSince(domain.lowerBound) / 86_400, 7)
+        return max(
+            domain.upperBound.timeIntervalSince(domain.lowerBound) / 86_400,
+            7
+        )
     }
 
-    static func points(from node: KBStructuredUINode) -> [StructuredUIChartDetailPoint] {
+    static func points(from node: KBStructuredUINode)
+        -> [StructuredUIChartDetailPoint] {
         (node.series ?? []).enumerated().compactMap { index, point in
             guard let value = point.y else { return nil }
-            let raw = point.x?.isEmpty == false ? (point.x ?? "") : "\(index + 1)"
+            let raw = point.x?.isEmpty == false
+                ? (point.x ?? "") : "\(index + 1)"
             return StructuredUIChartDetailPoint(
                 id: index,
                 rawLabel: raw,
@@ -368,7 +395,8 @@ enum StructuredUIChartDisplay {
     }
 
     /// First / middle / last (or fewer) labels so compact chart axes stay readable.
-    static func sparseAxisValues(from labels: [String], count: Int = 3) -> [String] {
+    static func sparseAxisValues(from labels: [String], count: Int = 3)
+        -> [String] {
         guard !labels.isEmpty else { return [] }
         let n = min(max(count, 1), labels.count)
         if n == 1 { return [labels[labels.count / 2]] }
@@ -376,7 +404,9 @@ enum StructuredUIChartDisplay {
         var out: [String] = []
         var seen = Set<String>()
         for i in 0..<n {
-            let idx = Int(round(Double(i) * Double(labels.count - 1) / Double(n - 1)))
+            let idx = Int(
+                round(Double(i) * Double(labels.count - 1) / Double(n - 1))
+            )
             let label = labels[idx]
             if seen.insert(label).inserted {
                 out.append(label)

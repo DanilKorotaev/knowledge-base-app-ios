@@ -14,7 +14,8 @@ struct SelectableLogTextView: UIViewRepresentable {
         textView.isScrollEnabled = true
         textView.backgroundColor = .clear
         textView.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
-        textView.textContainerInset = UIEdgeInsets(top: 12, left: 16, bottom: 12, right: 16)
+        textView.textContainerInset
+            = UIEdgeInsets(top: 12, left: 16, bottom: 12, right: 16)
         textView.textContainer.lineFragmentPadding = 0
         return textView
     }
@@ -52,7 +53,8 @@ struct SelectableLogTextView: UIViewRepresentable {
         let attributed = NSMutableAttributedString(
             string: text,
             attributes: [
-                .font: UIFont.monospacedSystemFont(ofSize: 12, weight: .regular),
+                .font: UIFont
+                    .monospacedSystemFont(ofSize: 12, weight: .regular),
                 .foregroundColor: UIColor.label
             ]
         )
@@ -83,12 +85,19 @@ struct SelectableLogTextView: UIViewRepresentable {
         var result: [NSRange] = []
         while true {
             let foundRange = source
-                .range(of: query, options: [.caseInsensitive], range: searchRange)
+                .range(
+                    of: query,
+                    options: [.caseInsensitive],
+                    range: searchRange
+                )
             if foundRange.location == NSNotFound { break }
             result.append(foundRange)
             let nextLocation = foundRange.location + foundRange.length
             if nextLocation >= source.length { break }
-            searchRange = NSRange(location: nextLocation, length: source.length - nextLocation)
+            searchRange = NSRange(
+                location: nextLocation,
+                length: source.length - nextLocation
+            )
         }
         return result
     }

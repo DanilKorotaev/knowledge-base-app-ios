@@ -46,7 +46,8 @@ final class UserDefaultsServiceTests: XCTestCase {
             queue: nil
         ) { notification in
             guard
-                let event = notification.userInfo?["event"] as? UserDefaultsServiceEvent,
+                let event = notification
+                    .userInfo?["event"] as? UserDefaultsServiceEvent,
                 event.key == key,
                 event.isWrite
             else {

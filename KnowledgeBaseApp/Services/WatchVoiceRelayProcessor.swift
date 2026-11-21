@@ -9,7 +9,8 @@ enum WatchVoiceRelayProcessor {
         chatClient: ChatAPIClientProtocol,
         sessionProvider: () async throws -> [KBSession]
     ) async throws -> String {
-        WatchRelayLogger.info("Relay processor start hintedSession=\(hintedSessionID ?? "nil")")
+        WatchRelayLogger.info("Relay processor start "
+            + "hintedSession=\(hintedSessionID ?? "nil")")
         let sessions = try await sessionProvider()
         let orderedIDs = sessions.map(\.id)
         WatchRelayLogger.info("Fetched \(sessions.count) session(s) for relay")
@@ -29,7 +30,8 @@ enum WatchVoiceRelayProcessor {
         }
 
         guard let sessionID = targetID else {
-            WatchRelayLogger.error("No target session — set voice default on iPhone")
+            WatchRelayLogger.error("No target session "
+                + "— set voice default on iPhone")
             throw WatchRelayError.noTargetSession
         }
         WatchRelayLogger.info("Relay target sessionId=\(sessionID)")
@@ -39,7 +41,8 @@ enum WatchVoiceRelayProcessor {
             audioURL: audioURL,
             clientTranscriptionId: UUID().uuidString
         )
-        let trimmed = transcription.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = transcription
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             WatchRelayLogger.error("Empty transcription")
             throw WatchRelayError.emptyTranscription
@@ -99,7 +102,8 @@ enum WatchVoiceRelayProcessor {
             }
         } catch {
             WatchRelayLogger.info(
-                "Stream interrupted, polling for persisted reply: \(error.localizedDescription)"
+                "Stream interrupted, polling for persisted "
+                    + "reply: \(error.localizedDescription)"
             )
             if let polled = try await pollAssistantReplyAfterVoice(
                 sessionId: sessionID,
@@ -107,7 +111,8 @@ enum WatchVoiceRelayProcessor {
                 baselineLastMessageId: baselineLastMessageId
             ) {
                 finalText = polled
-                WatchRelayLogger.info("Recovered reply via poll chars=\(polled.count)")
+                WatchRelayLogger.info("Recovered reply "
+                    + "via poll chars=\(polled.count)")
             } else {
                 throw error
             }

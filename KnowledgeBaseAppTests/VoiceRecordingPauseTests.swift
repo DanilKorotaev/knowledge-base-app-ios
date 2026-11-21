@@ -5,22 +5,36 @@ import XCTest
 final class VoiceRecordingSessionLogicTests: XCTestCase {
     func testAutoPauseOnlyWhenLockedAndRecording() {
         XCTAssertTrue(
-            VoiceRecordingSessionLogic.shouldAutoPauseOnBackground(isLocked: true, isPaused: false)
+            VoiceRecordingSessionLogic
+                .shouldAutoPauseOnBackground(isLocked: true, isPaused: false)
         )
         XCTAssertFalse(
-            VoiceRecordingSessionLogic.shouldAutoPauseOnBackground(isLocked: true, isPaused: true)
+            VoiceRecordingSessionLogic
+                .shouldAutoPauseOnBackground(isLocked: true, isPaused: true)
         )
         XCTAssertFalse(
-            VoiceRecordingSessionLogic.shouldAutoPauseOnBackground(isLocked: false, isPaused: false)
+            VoiceRecordingSessionLogic
+                .shouldAutoPauseOnBackground(isLocked: false, isPaused: false)
         )
     }
 
     func testManualPauseAndResumeGates() {
-        XCTAssertTrue(VoiceRecordingSessionLogic.canManualPause(isLocked: true, isPaused: false))
-        XCTAssertFalse(VoiceRecordingSessionLogic.canManualPause(isLocked: true, isPaused: true))
+        XCTAssertTrue(
+            VoiceRecordingSessionLogic
+                .canManualPause(isLocked: true, isPaused: false)
+        )
+        XCTAssertFalse(
+            VoiceRecordingSessionLogic
+                .canManualPause(isLocked: true, isPaused: true)
+        )
 
-        XCTAssertTrue(VoiceRecordingSessionLogic.canResume(isLocked: true, isPaused: true))
-        XCTAssertFalse(VoiceRecordingSessionLogic.canResume(isLocked: true, isPaused: false))
+        XCTAssertTrue(
+            VoiceRecordingSessionLogic.canResume(isLocked: true, isPaused: true)
+        )
+        XCTAssertFalse(
+            VoiceRecordingSessionLogic
+                .canResume(isLocked: true, isPaused: false)
+        )
     }
 
     func testFinishAllowedInLockedMode() {

@@ -16,16 +16,21 @@ enum UserDefaultsDebugValueCodec {
         return formatter
     }()
 
-    static func makeSnapshot(from rawValue: Any?) -> UserDefaultsInspectorValueSnapshot {
+    static func makeSnapshot(from rawValue: Any?)
+        -> UserDefaultsInspectorValueSnapshot {
         let valueType = detectType(rawValue)
-        let typeName = rawValue.map { String(describing: type(of: $0)) } ?? "nil"
+        let typeName = rawValue
+            .map { String(describing: type(of: $0)) } ?? "nil"
         switch valueType {
         case .bool:
             let boolValue = rawValue as? Bool ?? false
             return snapshot(
                 typeName: typeName,
                 valueType: valueType,
-                fields: SnapshotFields(stringValue: "\(boolValue)", boolValue: boolValue)
+                fields: SnapshotFields(
+                    stringValue: "\(boolValue)",
+                    boolValue: boolValue
+                )
             )
         case .integer, .double:
             let text = rawValue.map { "\($0)" } ?? ""
@@ -47,7 +52,11 @@ enum UserDefaultsDebugValueCodec {
                 fields: SnapshotFields(dateValue: rawValue as? Date ?? Date())
             )
         case .data:
-            return dataSnapshot(rawValue: rawValue, typeName: typeName, valueType: valueType)
+            return dataSnapshot(
+                rawValue: rawValue,
+                typeName: typeName,
+                valueType: valueType
+            )
         case .json:
             let normalized = prettyJSONWithMetadata(rawValue as Any)
             return snapshot(
@@ -74,7 +83,8 @@ enum UserDefaultsDebugValueCodec {
         var dateValue = Date()
         var dataSize = ""
         var decodedDataAsJSON = false
-        var archivedValuePaths: [String: UserDefaultsInspectorArchivedValueStrategy] = [:]
+        var archivedValuePaths:
+            [String: UserDefaultsInspectorArchivedValueStrategy] = [:]
     }
 
     private static func snapshot(
@@ -121,7 +131,8 @@ enum UserDefaultsDebugValueCodec {
         )
     }
 
-    static func makeStoredValue(for update: UserDefaultsInspectorUpdate) throws -> Any {
+    static func makeStoredValue(for update: UserDefaultsInspectorUpdate) throws
+        -> Any {
         switch update.valueType {
         case .bool:
             return update.boolValue
@@ -142,21 +153,27 @@ enum UserDefaultsDebugValueCodec {
         }
     }
 
-    private static func storedInteger(from update: UserDefaultsInspectorUpdate) throws -> Int {
+    private static func storedInteger(
+        from update: UserDefaultsInspectorUpdate
+    ) throws -> Int {
         guard let intVal = Int(update.stringValue) else {
             throw UserDefaultsInspectorServiceError.invalidNumber
         }
         return intVal
     }
 
-    private static func storedDouble(from update: UserDefaultsInspectorUpdate) throws -> Double {
+    private static func storedDouble(
+        from update: UserDefaultsInspectorUpdate
+    ) throws -> Double {
         guard let doubleVal = Double(update.stringValue) else {
             throw UserDefaultsInspectorServiceError.invalidNumber
         }
         return doubleVal
     }
 
-    private static func storedData(from update: UserDefaultsInspectorUpdate) throws -> Data {
+    private static func storedData(
+        from update: UserDefaultsInspectorUpdate
+    ) throws -> Data {
         guard update.decodedDataAsJSON else {
             throw UserDefaultsInspectorServiceError.dataNotEditable
         }
@@ -169,13 +186,16 @@ enum UserDefaultsDebugValueCodec {
             to: jsonObject,
             archivedValuePaths: update.archivedValuePaths
         )
-        guard let serialized = try? JSONSerialization.data(withJSONObject: transformed) else {
+        guard let serialized = try? JSONSerialization
+            .data(withJSONObject: transformed) else {
             throw UserDefaultsInspectorServiceError.invalidJSON
         }
         return serialized
     }
 
-    private static func storedJSON(from update: UserDefaultsInspectorUpdate) throws -> Any {
+    private static func storedJSON(
+        from update: UserDefaultsInspectorUpdate
+    ) throws -> Any {
         guard let data = update.stringValue.data(using: .utf8),
               let jsonObject = try? JSONSerialization.jsonObject(with: data)
         else {
@@ -191,7 +211,8 @@ enum UserDefaultsDebugValueCodec {
         guard let value else {
             return .unknown
         }
-        if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() {
+        if let number = value as? NSNumber,
+            CFGetTypeID(number) == CFBooleanGetTypeID() {
             return .bool
         }
         switch value {
@@ -200,7 +221,8 @@ enum UserDefaultsDebugValueCodec {
         case is String: return .string
         case is Date: return .date
         case is Data: return .data
-        case is [Any], is [String: Any], is NSArray, is NSDictionary: return .json
+        case is [Any], is [String: Any], is NSArray, is NSDictionary:
+            return .json
         default: return .unknown
         }
     }
@@ -209,11 +231,14 @@ enum UserDefaultsDebugValueCodec {
 
     private struct PrettyJSONResult {
         let pretty: String
-        let archivedValuePaths: [String: UserDefaultsInspectorArchivedValueStrategy]
+        let archivedValuePaths:
+            [String: UserDefaultsInspectorArchivedValueStrategy]
     }
 
-    private static func prettyJSONWithMetadata(_ value: Any) -> PrettyJSONResult {
-        var archivedValuePaths: [String: UserDefaultsInspectorArchivedValueStrategy] = [:]
+    private static func prettyJSONWithMetadata(_ value: Any)
+        -> PrettyJSONResult {
+        var archivedValuePaths:
+            [String: UserDefaultsInspectorArchivedValueStrategy] = [:]
         guard let normalizedValue = normalizedJSONValue(
             from: value,
             path: "",
@@ -226,8 +251,14 @@ enum UserDefaultsDebugValueCodec {
               ),
               let string = String(data: data, encoding: .utf8)
         else {
-            return PrettyJSONResult(pretty: String(describing: value), archivedValuePaths: [:])
+            return PrettyJSONResult(
+                pretty: String(describing: value),
+                archivedValuePaths: [:]
+            )
         }
-        return PrettyJSONResult(pretty: string, archivedValuePaths: archivedValuePaths)
+        return PrettyJSONResult(
+            pretty: string,
+            archivedValuePaths: archivedValuePaths
+        )
     }
 }

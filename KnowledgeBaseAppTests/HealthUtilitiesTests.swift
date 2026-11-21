@@ -10,7 +10,9 @@ struct HealthUtilitiesTests {
         #expect(WorkoutTypeSlug.snakeCase(.walking) == "walking")
         #expect(
             WorkoutTypeSlug
-                .snakeCase(.traditionalStrengthTraining) == "traditional_strength_training"
+                .snakeCase(
+                    .traditionalStrengthTraining
+                ) == "traditional_strength_training"
         )
         #expect(WorkoutTypeSlug.snakeCase(.running) == "running")
         #expect(WorkoutTypeSlug.displayName(for: .walking) == "Walking")
@@ -29,11 +31,15 @@ struct HealthUtilitiesTests {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone.gmt
         let date = try #require(
-            CalendarDayFormatter.startOfDay(fromYyyyMMdd: "2026-03-01", calendar: calendar)
+            CalendarDayFormatter
+                .startOfDay(fromYyyyMMdd: "2026-03-01", calendar: calendar)
         )
         #expect(
             CalendarDayFormatter
-                .yyyyMMddLocalDay(containing: date, calendar: calendar) == "2026-03-01"
+                .yyyyMMddLocalDay(
+                    containing: date,
+                    calendar: calendar
+                ) == "2026-03-01"
         )
     }
 
@@ -81,7 +87,8 @@ struct HealthSyncViewModelTests {
         let healthKit = ViewModelHealthKitMock()
         let api = StubHealthAPIClient()
         api.settings = HealthUserSettings(healthDataRelative: "HealthData/test")
-        let viewModel = HealthSyncViewModel(healthKit: healthKit, apiClient: api)
+        let viewModel
+            = HealthSyncViewModel(healthKit: healthKit, apiClient: api)
 
         await viewModel.refresh()
 
@@ -93,7 +100,10 @@ struct HealthSyncViewModelTests {
     @Test("updateHealthFolder persists via API client")
     func updateHealthFolder() async {
         let api = StubHealthAPIClient()
-        let viewModel = HealthSyncViewModel(healthKit: ViewModelHealthKitMock(), apiClient: api)
+        let viewModel = HealthSyncViewModel(
+            healthKit: ViewModelHealthKitMock(),
+            apiClient: api
+        )
 
         await viewModel.updateHealthFolder("HealthData/new")
 
@@ -109,7 +119,8 @@ private final class ViewModelHealthKitMock: HealthKitServiceProtocol {
 
     func needsReadAuthorization() async -> Bool { false }
 
-    func dailyAggregationInput(for date: Date) async throws -> DailyAggregationInput {
+    func dailyAggregationInput(for date: Date) async throws
+        -> DailyAggregationInput {
         DailyAggregationInput(
             date: "2026-03-01",
             steps: 100,
@@ -130,12 +141,15 @@ private final class ViewModelHealthKitMock: HealthKitServiceProtocol {
         )
     }
 
-    func makeDailyHealthData(from input: DailyAggregationInput) -> DailyHealthData {
-        HealthKitService(healthStore: HealthStoreMock()).makeDailyHealthData(from: input)
+    func makeDailyHealthData(from input: DailyAggregationInput)
+        -> DailyHealthData {
+        HealthKitService(healthStore: HealthStoreMock())
+            .makeDailyHealthData(from: input)
     }
 
     func makeWorkoutData(from input: WorkoutAggregationInput) -> WorkoutData {
-        HealthKitService(healthStore: HealthStoreMock()).makeWorkoutData(from: input)
+        HealthKitService(healthStore: HealthStoreMock())
+            .makeWorkoutData(from: input)
     }
 
     func fetchWorkoutsIncremental(
@@ -146,7 +160,8 @@ private final class ViewModelHealthKitMock: HealthKitServiceProtocol {
     }
 }
 
-private final class HealthStoreMock: HealthStoreProtocol, DailyHealthKitDataProviding {
+private final class HealthStoreMock:
+    HealthStoreProtocol, DailyHealthKitDataProviding {
     var isHealthDataAvailable = true
 
     func requestAuthorization(

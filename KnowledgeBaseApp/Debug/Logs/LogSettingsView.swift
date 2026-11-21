@@ -34,7 +34,9 @@ final class LogSettingsViewModel: ObservableObject {
     }
 
     @Published var isCrashlyticsLoggingEnabled: Bool {
-        didSet { settings.isCrashlyticsLoggingEnabled = isCrashlyticsLoggingEnabled }
+        didSet {
+            settings.isCrashlyticsLoggingEnabled = isCrashlyticsLoggingEnabled
+        }
     }
 
     @Published var isDebugLogger: Bool {
@@ -53,7 +55,10 @@ final class LogSettingsViewModel: ObservableObject {
         didSet {
             let clamped = min(
                 KBLoggerSettings.maxMaxHTTPBodyLogBytes,
-                max(KBLoggerSettings.minMaxHTTPBodyLogBytes, maxHTTPBodyLogBytes)
+                max(
+                    KBLoggerSettings.minMaxHTTPBodyLogBytes,
+                    maxHTTPBodyLogBytes
+                )
             )
             if clamped != maxHTTPBodyLogBytes {
                 maxHTTPBodyLogBytes = clamped
@@ -64,13 +69,16 @@ final class LogSettingsViewModel: ObservableObject {
     }
 
     @Published var isShakeToSendLogsEnabled: Bool {
-        didSet { quickActions.isShakeToSendLogsEnabled = isShakeToSendLogsEnabled }
+        didSet {
+            quickActions.isShakeToSendLogsEnabled = isShakeToSendLogsEnabled
+        }
     }
 
     @Published var fileStorageCapability: Int {
         didSet {
             do {
-                try LogFilesProvider.shared.setMaxFileToStorage(fileStorageCapability)
+                try LogFilesProvider.shared
+                    .setMaxFileToStorage(fileStorageCapability)
             } catch {
                 fileStorageCapability = oldValue
             }
@@ -90,7 +98,8 @@ final class LogSettingsViewModel: ObservableObject {
     }
 
     func httpBodyLimitLabel(_ bytes: Int) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .memory)
+        ByteCountFormatter
+            .string(fromByteCount: Int64(bytes), countStyle: .memory)
     }
 }
 
@@ -99,8 +108,14 @@ struct LogSettingsView: View {
 
     var body: some View {
         Form {
-            Toggle("logs.logging_into_file", isOn: $viewModel.isFileLoggerEnabled)
-            Toggle("logs.upload_after_crash", isOn: $viewModel.isCrashLogUploadEnabled)
+            Toggle(
+                "logs.logging_into_file",
+                isOn: $viewModel.isFileLoggerEnabled
+            )
+            Toggle(
+                "logs.upload_after_crash",
+                isOn: $viewModel.isCrashLogUploadEnabled
+            )
             Section {
                 Toggle(
                     "logs.logging_into_crashlytics",
@@ -113,10 +128,16 @@ struct LogSettingsView: View {
             Toggle("logs.verbose_network", isOn: $viewModel.isVerboseLog)
 
             Section {
-                Toggle("logs.truncate_http_bodies", isOn: $viewModel.truncateLargeHTTPBodies)
+                Toggle(
+                    "logs.truncate_http_bodies",
+                    isOn: $viewModel.truncateLargeHTTPBodies
+                )
                 if viewModel.truncateLargeHTTPBodies {
                     Picker(selection: $viewModel.maxHTTPBodyLogBytes) {
-                        ForEach(viewModel.httpBodyLimitChoices, id: \.self) { value in
+                        ForEach(
+                            viewModel.httpBodyLimitChoices,
+                            id: \.self
+                        ) { value in
                             Text(viewModel.httpBodyLimitLabel(value)).tag(value)
                         }
                     } label: {
@@ -127,7 +148,10 @@ struct LogSettingsView: View {
                 Text("logs.truncate_http_bodies_footer")
             }
 
-            Toggle("logs.shake_to_send", isOn: $viewModel.isShakeToSendLogsEnabled)
+            Toggle(
+                "logs.shake_to_send",
+                isOn: $viewModel.isShakeToSendLogsEnabled
+            )
 
             Text("logs.shake_hint")
                 .font(.caption)
@@ -142,7 +166,11 @@ struct LogSettingsView: View {
             }
 
             NavigationLink("logs.tags") {
-                LogTagsView(viewModel: LogTagsViewModel(tagsProvider: KBLoggerTagsProvider.shared))
+                LogTagsView(
+                    viewModel: LogTagsViewModel(
+                        tagsProvider: KBLoggerTagsProvider.shared
+                    )
+                )
             }
         }
         .navigationTitle("logs.settings")

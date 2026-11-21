@@ -21,7 +21,10 @@ final class URLMIMETypeTests: XCTestCase {
             ("unknown.bin", "application/octet-stream")
         ]
         for (name, expected) in cases {
-            XCTAssertEqual(URL(fileURLWithPath: "/tmp/\(name)").kbPreferredMIMEType, expected)
+            XCTAssertEqual(
+                URL(fileURLWithPath: "/tmp/\(name)").kbPreferredMIMEType,
+                expected
+            )
         }
     }
 }

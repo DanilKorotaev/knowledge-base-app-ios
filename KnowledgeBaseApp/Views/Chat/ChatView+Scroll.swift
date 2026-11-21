@@ -15,7 +15,10 @@ extension ChatView {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
             isChatScrollReady = true
             let ms = Int((CFAbsoluteTimeGetCurrent() - armedAt) * 1_000)
-            ChatOpenLogger.initialLayoutReady(sessionId: viewModel.session.id, milliseconds: ms)
+            ChatOpenLogger.initialLayoutReady(
+                sessionId: viewModel.session.id,
+                milliseconds: ms
+            )
             ChatPaginationLogger.scrollArmed(afterSeconds: 0.4)
             if let sample = latestScrollSample, sample.isNearOldestEdge {
                 userHasScrolled = true
@@ -26,7 +29,9 @@ extension ChatView {
 
     /// With a plain `VStack`, `onAppear` on bubbles fires once at layout — not when scrolling to the top.
     /// Use scroll geometry (near oldest edge) as the primary load-older trigger.
-    func considerPaginationFromScrollGeometry(_ sample: ScrollPaginationSample) {
+    func considerPaginationFromScrollGeometry(
+        _ sample: ScrollPaginationSample
+    ) {
         guard sample.isNearOldestEdge else { return }
         guard isChatScrollReady else { return }
         userHasScrolled = true
@@ -34,12 +39,15 @@ extension ChatView {
     }
 
     func schedulePostSettlePaginationCheck() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.paginationSettleDelay + 0.05) {
-            guard isChatScrollReady, userHasScrolled else { return }
-            guard Date() >= suppressPaginationUntil else { return }
-            guard latestScrollSample?.isNearOldestEdge == true else { return }
-            requestOlderMessagesIfNeeded(source: "post-settle")
-        }
+        DispatchQueue.main
+            .asyncAfter(deadline: .now() + Self.paginationSettleDelay + 0.05) {
+                guard isChatScrollReady, userHasScrolled else { return }
+                guard Date() >= suppressPaginationUntil else { return }
+                guard latestScrollSample?.isNearOldestEdge == true else {
+                    return
+                }
+                requestOlderMessagesIfNeeded(source: "post-settle")
+            }
     }
 
     func topLoadSentinelDidAppear() {
@@ -49,13 +57,18 @@ extension ChatView {
 
     func oldestMessageDidAppear(_ messageId: String) {
         let firstId = viewModel.messages.first?.id
-        ChatPaginationLogger.oldestMessageAppeared(messageId: messageId, firstMessageId: firstId)
+        ChatPaginationLogger.oldestMessageAppeared(
+            messageId: messageId,
+            firstMessageId: firstId
+        )
         guard isChatScrollReady else {
-            ChatPaginationLogger.requestBlocked("isChatScrollReady=false", context: "onAppear")
+            ChatPaginationLogger
+                .requestBlocked("isChatScrollReady=false", context: "onAppear")
             return
         }
         guard userHasScrolled else {
-            ChatPaginationLogger.requestBlocked("userHasScrolled=false", context: "onAppear")
+            ChatPaginationLogger
+                .requestBlocked("userHasScrolled=false", context: "onAppear")
             return
         }
         guard messageId == firstId else { return }
@@ -64,19 +77,23 @@ extension ChatView {
 
     func requestOlderMessagesIfNeeded(source: String) {
         if Date() < suppressPaginationUntil {
-            ChatPaginationLogger.requestBlocked("pagination settle window", context: source)
+            ChatPaginationLogger.requestBlocked("pagination "
+                + "settle window", context: source)
             return
         }
         if !viewModel.hasMoreOlder {
-            ChatPaginationLogger.requestBlocked("hasMoreOlder=false", context: source)
+            ChatPaginationLogger
+                .requestBlocked("hasMoreOlder=false", context: source)
             return
         }
         if viewModel.isLoadingOlder {
-            ChatPaginationLogger.requestBlocked("isLoadingOlder=true", context: source)
+            ChatPaginationLogger
+                .requestBlocked("isLoadingOlder=true", context: source)
             return
         }
         if viewModel.isLoading {
-            ChatPaginationLogger.requestBlocked("isLoading=true", context: source)
+            ChatPaginationLogger
+                .requestBlocked("isLoading=true", context: source)
             return
         }
         ChatPaginationLogger.requestStarted(

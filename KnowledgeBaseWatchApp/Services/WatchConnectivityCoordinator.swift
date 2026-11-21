@@ -41,7 +41,11 @@ final class WatchConnectivityCoordinator: NSObject, WCSessionDelegate {
         }
     }
 
-    func sendVoiceRecording(fileURL: URL, recordingID: String, sessionID: String?) {
+    func sendVoiceRecording(
+        fileURL: URL,
+        recordingID: String,
+        sessionID: String?
+    ) {
         activateIfNeeded()
         let session = WCSession.default
 
@@ -55,25 +59,31 @@ final class WatchConnectivityCoordinator: NSObject, WCSessionDelegate {
 
         if session.isReachable {
             var wakeMetadata = metadata
-            wakeMetadata[WatchConnectivityKeys.messageType] = WatchConnectivityKeys.voiceQueryWake
+            wakeMetadata[WatchConnectivityKeys.messageType]
+                = WatchConnectivityKeys.voiceQueryWake
             session.sendMessage(
                 wakeMetadata,
                 replyHandler: { _ in
-                    WatchRelayLog.info("iPhone ack wake recordingId=\(recordingID)")
+                    WatchRelayLog.info("iPhone ack wake "
+                        + "recordingId=\(recordingID)")
                 },
                 errorHandler: { error in
-                    WatchRelayLog.error("sendMessage wake failed recordingId=\(recordingID): "
+                    WatchRelayLog.error("sendMessage wake "
+                        + "failed recordingId=\(recordingID): "
                         + "\(error.localizedDescription)")
                 }
             )
-            WatchRelayLog.info("sendMessage wake queued recordingId=\(recordingID)")
+            WatchRelayLog.info("sendMessage wake "
+                + "queued recordingId=\(recordingID)")
         }
 
         session.transferFile(fileURL, metadata: metadata)
         outgoingTransferURLs.insert(fileURL)
         WatchRelayLog.info(
-            "transferFile queued recordingId=\(recordingID) sessionId=\(sessionID ?? "nil") "
-                + "reachable=\(session.isReachable) activation=\(session.activationState.rawValue) "
+            "transferFile queued recordingId=\(recordingID) "
+                + "sessionId=\(sessionID ?? "nil") "
+                + "reachable=\(session.isReachable) "
+                    + "activation=\(session.activationState.rawValue) "
                 + "path=\(fileURL.lastPathComponent)"
         )
     }
@@ -100,7 +110,8 @@ final class WatchConnectivityCoordinator: NSObject, WCSessionDelegate {
             let session = WCSession.default
             guard session.activationState == .activated else { return }
             session.transferUserInfo([
-                WatchConnectivityKeys.messageType: WatchConnectivityKeys.watchLog,
+                WatchConnectivityKeys.messageType:
+                    WatchConnectivityKeys.watchLog,
                 WatchConnectivityKeys.logLine: line,
                 WatchConnectivityKeys.logTimestamp: Date().timeIntervalSince1970
             ])
@@ -110,7 +121,11 @@ final class WatchConnectivityCoordinator: NSObject, WCSessionDelegate {
     private func refreshFromSession(_ session: WCSession) {
         activationState = session.activationState
         isPhoneReachable = session.isReachable
-        applyVoiceContext(WatchVoiceContext(applicationContext: session.receivedApplicationContext))
+        applyVoiceContext(
+            WatchVoiceContext(
+                applicationContext: session.receivedApplicationContext
+            )
+        )
     }
 
     private func applyVoiceContext(_ newContext: WatchVoiceContext) {
@@ -126,9 +141,11 @@ final class WatchConnectivityCoordinator: NSObject, WCSessionDelegate {
         Task { @MainActor in
             self.activationState = activationState
             if let error {
-                WatchRelayLog.error("WCSession activation failed: \(error.localizedDescription)")
+                WatchRelayLog.error("WCSession activation "
+                    + "failed: \(error.localizedDescription)")
             } else {
-                WatchRelayLog.info("WCSession activated state=\(activationState.rawValue) "
+                WatchRelayLog.info("WCSession activated "
+                    + "state=\(activationState.rawValue) "
                     + "reachable=\(session.isReachable)")
             }
             refreshFromSession(session)
@@ -138,7 +155,8 @@ final class WatchConnectivityCoordinator: NSObject, WCSessionDelegate {
     nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
         Task { @MainActor in
             isPhoneReachable = session.isReachable
-            WatchRelayLog.info("iPhone reachability changed reachable=\(session.isReachable)")
+            WatchRelayLog.info("iPhone reachability "
+                + "changed reachable=\(session.isReachable)")
             onReachabilityDidChange?(session.isReachable)
         }
     }
@@ -148,11 +166,15 @@ final class WatchConnectivityCoordinator: NSObject, WCSessionDelegate {
         didReceiveApplicationContext applicationContext: [String: Any]
     ) {
         Task { @MainActor in
-            applyVoiceContext(WatchVoiceContext(applicationContext: applicationContext))
+            applyVoiceContext(
+                WatchVoiceContext(applicationContext: applicationContext)
+            )
             let status = voiceContext.relayStatus?.rawValue ?? "nil"
-            WatchRelayLog.info("Received application context relayStatus=\(status) "
+            WatchRelayLog.info("Received application "
+                + "context relayStatus=\(status) "
                 + "sessionId=\(voiceContext.sessionID ?? "nil")")
-            if voiceContext.relayStatus == .success || voiceContext.relayStatus == .error {
+            if voiceContext.relayStatus == .success
+                || voiceContext.relayStatus == .error {
                 purgeTransferredAudioFiles()
             }
         }
@@ -173,15 +195,18 @@ final class WatchConnectivityCoordinator: NSObject, WCSessionDelegate {
         Task { @MainActor in
             let url = fileTransfer.file.fileURL
             let recordingID = fileTransfer.file
-                .metadata?[WatchConnectivityKeys.recordingID] as? String ?? "unknown"
+                .metadata?[WatchConnectivityKeys.recordingID] as? String
+                    ?? "unknown"
             if let error {
                 outgoingTransferURLs.remove(url)
                 try? FileManager.default.removeItem(at: url)
                 WatchRelayLog.error("transferFile "
-                    + "failed recordingId=\(recordingID): \(error.localizedDescription)")
+                    + "failed recordingId=\(recordingID): "
+                        + "\(error.localizedDescription)")
             } else {
                 WatchRelayLog.info("transferFile "
-                    + "completed recordingId=\(recordingID) — keeping file until relay ack")
+                    + "completed recordingId=\(recordingID) "
+                        + "— keeping file until relay ack")
             }
         }
     }
@@ -194,7 +219,11 @@ final class WatchConnectivityCoordinator {
     var voiceContext = WatchVoiceContext(applicationContext: [:])
     var isPhoneReachable = false
     func activateIfNeeded() {}
-    func sendVoiceRecording(fileURL: URL, recordingID: String, sessionID: String?) {}
+    func sendVoiceRecording(
+        fileURL: URL,
+        recordingID: String,
+        sessionID: String?
+    ) {}
     func flushPendingRecordings(_ recordings: [WatchPendingRecording]) {}
 }
 #endif

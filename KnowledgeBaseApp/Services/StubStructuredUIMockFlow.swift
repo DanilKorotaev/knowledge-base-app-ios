@@ -69,10 +69,26 @@ enum StubStructuredUIMockFlow {
                 id: "root",
                 children: [
                     node(type: "text", id: "title", text: "Choose an action"),
-                    node(type: "text", id: "subtitle", text: "Mock structured UI flow (MVP)."),
-                    node(type: "button", id: "btn_yes", label: "Yes", actionId: "confirm_yes"),
-                    node(type: "button", id: "btn_no", label: "No", actionId: "confirm_no"),
-                    node(type: "button", id: "btn_form", label: "Open form", actionId: "open_form")
+                    node(type: "text", id: "subtitle", text: "Mock "
+                        + "structured UI flow (MVP)."),
+                    node(
+                        type: "button",
+                        id: "btn_yes",
+                        label: "Yes",
+                        actionId: "confirm_yes"
+                    ),
+                    node(
+                        type: "button",
+                        id: "btn_no",
+                        label: "No",
+                        actionId: "confirm_no"
+                    ),
+                    node(
+                        type: "button",
+                        id: "btn_form",
+                        label: "Open form",
+                        actionId: "open_form"
+                    )
                 ]
             )
         )
@@ -134,7 +150,8 @@ enum StubStructuredUIMockFlow {
         )
     }
 
-    private static func formSubmittedScreen(summary: String) -> KBStructuredUIDocument {
+    private static func formSubmittedScreen(summary: String)
+        -> KBStructuredUIDocument {
         screenDocument(
             root: node(
                 type: "vstack",
@@ -142,7 +159,12 @@ enum StubStructuredUIMockFlow {
                 children: [
                     node(type: "text", id: "title", text: "Submitted"),
                     node(type: "text", id: "body", text: summary),
-                    node(type: "button", id: "btn_done", label: "Done", actionId: "done")
+                    node(
+                        type: "button",
+                        id: "btn_done",
+                        label: "Done",
+                        actionId: "done"
+                    )
                 ]
             )
         )
@@ -155,8 +177,14 @@ enum StubStructuredUIMockFlow {
                 id: "root",
                 children: [
                     node(type: "text", id: "title", text: "Confirmed"),
-                    node(type: "text", id: "body", text: "You chose Yes. Tap Done to finish."),
-                    node(type: "button", id: "btn_done", label: "Done", actionId: "done")
+                    node(type: "text", id: "body", text: "You "
+                        + "chose Yes. Tap Done to finish."),
+                    node(
+                        type: "button",
+                        id: "btn_done",
+                        label: "Done",
+                        actionId: "done"
+                    )
                 ]
             )
         )
@@ -169,8 +197,14 @@ enum StubStructuredUIMockFlow {
                 id: "root",
                 children: [
                     node(type: "text", id: "title", text: "Declined"),
-                    node(type: "text", id: "body", text: "You chose No. Tap Done to finish."),
-                    node(type: "button", id: "btn_done", label: "Done", actionId: "done")
+                    node(type: "text", id: "body", text: "You "
+                        + "chose No. Tap Done to finish."),
+                    node(
+                        type: "button",
+                        id: "btn_done",
+                        label: "Done",
+                        actionId: "done"
+                    )
                 ]
             )
         )
@@ -202,8 +236,11 @@ enum StubStructuredUIMockFlow {
             )
         )
     }
+}
 
-    private static func screenDocument(root: KBStructuredUINode) -> KBStructuredUIDocument {
+extension StubStructuredUIMockFlow {
+    private static func screenDocument(root: KBStructuredUINode)
+        -> KBStructuredUIDocument {
         KBStructuredUIDocument(schemaVersion: 1, screen: root)
     }
 

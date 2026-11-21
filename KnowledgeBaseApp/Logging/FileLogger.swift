@@ -37,7 +37,8 @@ final class FileLogger: Logger, @unchecked Sendable {
     }
 
     private func writer() -> FileBatchWriter? {
-        guard let url = fileProvider.currentSessionLogFilePath else { return nil }
+        guard let url = fileProvider
+            .currentSessionLogFilePath else { return nil }
         lock.lock()
         defer { lock.unlock() }
         if cachedWriterURL != url {
@@ -46,14 +47,19 @@ final class FileLogger: Logger, @unchecked Sendable {
             cachedWriter = created
             cachedWriterURL = url
             if Self.fileIsEmpty(url) {
-                created.write(LogFileHeader.current(sessionId: LogSession.shared.id) + "\n")
+                created
+                    .write(
+                        LogFileHeader
+                            .current(sessionId: LogSession.shared.id) + "\n"
+                    )
             }
         }
         return cachedWriter
     }
 
     private static func fileIsEmpty(_ url: URL) -> Bool {
-        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+        guard let attributes = try? FileManager.default
+            .attributesOfItem(atPath: url.path),
               let size = attributes[.size] as? NSNumber else {
             return true
         }

@@ -63,7 +63,8 @@ final class BoardsViewModel {
         updated.move(fromOffsets: source, toOffset: destination)
         boards = updated
         do {
-            boards = try await client.reorderBoards(orderedIds: updated.map(\.id))
+            boards = try await client
+                .reorderBoards(orderedIds: updated.map(\.id))
         } catch {
             await reload()
         }
@@ -143,7 +144,8 @@ enum BoardPeriodSelection: Equatable, Hashable {
     /// Legacy accessor used by older call sites.
     var queryValue: String? { query.period }
 
-    private static func isoDay(_ date: Date, calendar: Calendar = .current) -> String {
+    private static func isoDay(_ date: Date, calendar: Calendar = .current)
+        -> String {
         let comps = calendar.dateComponents([.year, .month, .day], from: date)
         return String(
             format: "%04d-%02d-%02d",
@@ -171,14 +173,16 @@ enum BoardPeriodSelection: Equatable, Hashable {
         return .range(from: start, to: end)
     }
 
-    static func == (lhs: BoardPeriodSelection, rhs: BoardPeriodSelection) -> Bool {
+    static func == (lhs: BoardPeriodSelection, rhs: BoardPeriodSelection)
+        -> Bool {
         switch (lhs, rhs) {
         case (.all, .all):
             return true
         case let (.month(ly, lm), .month(ry, rm)):
             return ly == ry && lm == rm
         case let (.range(lf, lt), .range(rf, rt)):
-            return Self.isoDay(lf) == Self.isoDay(rf) && Self.isoDay(lt) == Self.isoDay(rt)
+            return Self.isoDay(lf) == Self.isoDay(rf)
+                && Self.isoDay(lt) == Self.isoDay(rt)
         default:
             return false
         }
@@ -199,7 +203,8 @@ enum BoardPeriodSelection: Equatable, Hashable {
         }
     }
 
-    func shifting(byMonths delta: Int, calendar: Calendar = .current) -> BoardPeriodSelection {
+    func shifting(byMonths delta: Int, calendar: Calendar = .current)
+        -> BoardPeriodSelection {
         switch self {
         case .all, .range:
             return Self.currentMonth(calendar: calendar)
@@ -210,7 +215,8 @@ enum BoardPeriodSelection: Equatable, Hashable {
             comps.month = month
             comps.day = 1
             guard let base = calendar.date(from: comps),
-                  let shifted = calendar.date(byAdding: .month, value: delta, to: base)
+                  let shifted = calendar
+                      .date(byAdding: .month, value: delta, to: base)
             else {
                 return self
             }
@@ -272,7 +278,8 @@ final class BoardDetailViewModel {
     }
 
     /// Current month and the five previous months for the period menu.
-    func recentMonthOptions(calendar: Calendar = .current) -> [BoardPeriodSelection] {
+    func recentMonthOptions(calendar: Calendar = .current)
+        -> [BoardPeriodSelection] {
         let current = BoardPeriodSelection.currentMonth(calendar: calendar)
         return (0 ..< 6).compactMap { offset in
             current.shifting(byMonths: -offset, calendar: calendar)
@@ -285,7 +292,8 @@ final class BoardDetailViewModel {
         defer { isLoading = false }
 
         do {
-            detail = try await client.fetchBoard(id: boardId, query: period.query)
+            detail = try await client
+                .fetchBoard(id: boardId, query: period.query)
         } catch {
             if detail == nil {
                 loadError = error.localizedDescription
@@ -299,7 +307,8 @@ final class BoardDetailViewModel {
         defer { isRefreshing = false }
 
         do {
-            detail = try await client.refreshBoard(id: boardId, query: period.query)
+            detail = try await client
+                .refreshBoard(id: boardId, query: period.query)
         } catch {
             if detail == nil {
                 loadError = error.localizedDescription
@@ -312,7 +321,8 @@ final class BoardDetailViewModel {
         defer { isCancellingJob = false }
         do {
             try await client.cancelQueryJob(id: id)
-            detail = try await client.refreshBoard(id: boardId, query: period.query)
+            detail = try await client
+                .refreshBoard(id: boardId, query: period.query)
         } catch {
             loadError = error.localizedDescription
         }

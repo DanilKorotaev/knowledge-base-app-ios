@@ -43,6 +43,13 @@ struct ChatView: View {
     }
 
     var body: some View {
+        chatRoot
+    }
+}
+
+extension ChatView {
+    @ViewBuilder
+    private var chatRoot: some View {
         VStack(spacing: 0) {
             if viewModel.syncStatus.showsBanner {
                 SyncStatusBannerView(status: viewModel.syncStatus)
@@ -58,7 +65,10 @@ struct ChatView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            ChatComposerView(viewModel: viewModel, voiceViewModel: voiceViewModel)
+            ChatComposerView(
+                viewModel: viewModel,
+                voiceViewModel: voiceViewModel
+            )
                 .background(Color(.systemBackground))
         }
         .hidesTabBarWhenPushed()
@@ -102,12 +112,17 @@ struct ChatView: View {
                     } label: {
                         Label("chat.share", systemImage: "square.and.arrow.up")
                     }
-                    .disabled(viewModel.session.isLocalDraft || isCreatingShareLink)
+                    .disabled(
+                        viewModel.session.isLocalDraft || isCreatingShareLink
+                    )
 
                     Button {
                         showChangedFiles = true
                     } label: {
-                        Label("files.changed_title", systemImage: "doc.text.magnifyingglass")
+                        Label(
+                            "files.changed_title",
+                            systemImage: "doc.text.magnifyingglass"
+                        )
                     }
                     .disabled(viewModel.session.isLocalDraft)
 
@@ -161,7 +176,8 @@ struct ChatView: View {
         .navigationDestination(isPresented: $showChangedFiles) {
             ChangedFilesView(
                 filesClient: filesClient,
-                sessionId: viewModel.session.isLocalDraft ? nil : viewModel.session.id
+                sessionId: viewModel.session.isLocalDraft
+                    ? nil : viewModel.session.id
             )
         }
         .sheet(isPresented: Binding(
@@ -173,7 +189,8 @@ struct ChatView: View {
             }
         }
         .task(id: viewModel.session.id) {
-            ChatPaginationLogger.sessionTaskStarted(sessionId: viewModel.session.id)
+            ChatPaginationLogger
+                .sessionTaskStarted(sessionId: viewModel.session.id)
             resetChatScrollState()
             await viewModel.load()
             guard !viewModel.messages.isEmpty else { return }
@@ -182,7 +199,8 @@ struct ChatView: View {
         .onReceive(
             NotificationCenter.default.publisher(for: .kbSessionThreadDidChange)
         ) { notification in
-            guard let sid = notification.userInfo?[KBNotificationUserInfoKey.sessionId] as? String,
+            guard let sid = notification
+                .userInfo?[KBNotificationUserInfoKey.sessionId] as? String,
                   sid == viewModel.session.id,
                   !viewModel.isSending else { return }
             Task {
@@ -191,21 +209,30 @@ struct ChatView: View {
             }
         }
         .onReceive(
-            NotificationCenter.default.publisher(for: AssistantReplyPhaseNotification.name)
+            NotificationCenter.default
+                .publisher(for: AssistantReplyPhaseNotification.name)
         ) { notification in
-            guard let parsed = AssistantReplyPhaseNotification.parse(notification),
+            guard let parsed = AssistantReplyPhaseNotification
+                .parse(notification),
                   parsed.sessionId == viewModel.session.id else { return }
-            viewModel.applyExternalAssistantPhase(parsed.phase, activityLabel: parsed.activityLabel)
+            viewModel.applyExternalAssistantPhase(
+                parsed.phase,
+                activityLabel: parsed.activityLabel
+            )
         }
         .onAppear {
             bindVoiceRoutingToCurrentSession()
-            DebugQuickActionsController.shared.registerChatLogAttachHandler { url in
-                viewModel.attachDebugLogFile(from: url)
-            }
+            DebugQuickActionsController.shared
+                .registerChatLogAttachHandler { url in
+                    viewModel.attachDebugLogFile(from: url)
+                }
             if let pending = voiceRouting.pendingComposerVoice,
                pending.sessionId == viewModel.session.id {
                 voiceRouting.pendingComposerVoice = nil
-                Task { await viewModel.enqueueVoiceRecording(audioURL: pending.audioURL) }
+                Task {
+                    await viewModel
+                        .enqueueVoiceRecording(audioURL: pending.audioURL)
+                }
             }
         }
         .onChange(of: viewModel.session.id) { _, _ in
@@ -234,17 +261,22 @@ struct ChatView: View {
             }
         }
         .onAppear {
-            ChatSessionFocusTracker.shared.setFocusedSessionId(viewModel.session.id)
+            ChatSessionFocusTracker.shared
+                .setFocusedSessionId(viewModel.session.id)
             Task { await viewModel.resumeAwaitingReplyIfNeeded() }
         }
         .onDisappear {
             viewModel.persistComposerDraftNow()
-            if ChatSessionFocusTracker.shared.focusedSessionId == viewModel.session.id {
+            if ChatSessionFocusTracker.shared.focusedSessionId == viewModel
+                .session.id {
                 ChatSessionFocusTracker.shared.setFocusedSessionId(nil)
             }
         }
         .alert("chat.alert_title", isPresented: Binding(
-            get: { viewModel.errorMessage != nil && viewModel.pendingSendRetry == nil },
+            get: {
+                viewModel.errorMessage != nil
+                    && viewModel.pendingSendRetry == nil
+            },
             set: { if !$0 { viewModel.clearError() } }
         )) {
             Button("common.ok", role: .cancel) {
@@ -279,17 +311,22 @@ extension ChatView {
 
                     ForEach(viewModel.messages) { message in
                         VStack(
-                            alignment: message.role == .user ? .trailing : .leading,
+                            alignment: message.role == .user
+                                ? .trailing : .leading,
                             spacing: 6
                         ) {
                             RichMessageBubbleView(
                                 message: message,
                                 attachmentLoader: attachmentLoader,
-                                isStructuredUISending: viewModel.isSendingUIEvent
-                                    && message.id == viewModel.activeStructuredUIMessageId,
+                                isStructuredUISending:
+                                    viewModel.isSendingUIEvent
+                                    && message.id == viewModel
+                                        .activeStructuredUIMessageId,
                                 showsStructuredUI: true,
-                                isStructuredUIInteractive: viewModel.structuredUIPreferenceEnabled
-                                    && message.id == viewModel.activeStructuredUIMessageId
+                                isStructuredUIInteractive: viewModel
+                                    .structuredUIPreferenceEnabled
+                                    && message.id == viewModel
+                                        .activeStructuredUIMessageId
                             ) { actionId, componentId, values in
                                 Task {
                                     await viewModel.sendStructuredUIEvent(
@@ -301,7 +338,8 @@ extension ChatView {
                             }
                             if viewModel.shouldShowSendRetry(for: message) {
                                 MessageSendRetryBar(
-                                    errorText: viewModel.pendingSendRetry?.errorDescription,
+                                    errorText: viewModel.pendingSendRetry?
+                                        .errorDescription,
                                     isBusy: viewModel.isSending
                                 ) {
                                     Task { await viewModel.retryFailedSend() }
@@ -337,7 +375,9 @@ extension ChatView {
             .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             .defaultScrollAnchor(.bottom)
             .scrollDismissesKeyboard(.interactively)
-            .onScrollGeometryChange(for: ScrollPaginationSample.self) { geometry in
+            .onScrollGeometryChange(
+                for: ScrollPaginationSample.self
+            ) { geometry in
                 ScrollPaginationSample(geometry: geometry)
             } action: { _, current in
                 latestScrollSample = current
@@ -345,14 +385,20 @@ extension ChatView {
                 considerPaginationFromScrollGeometry(current)
             }
             .onScrollPhaseChange { _, newPhase, _ in
-                if newPhase == .interacting || newPhase == .decelerating || newPhase == .tracking {
+                if newPhase == .interacting || newPhase ==
+                    .decelerating || newPhase == .tracking {
                     userHasScrolled = true
                 }
             }
-            .onChange(of: viewModel.isLoadingOlder) { wasLoadingOlder, isLoadingOlder in
+            .onChange(
+                of: viewModel.isLoadingOlder
+            ) { wasLoadingOlder, isLoadingOlder in
                 guard wasLoadingOlder, !isLoadingOlder else { return }
-                suppressPaginationUntil = Date().addingTimeInterval(Self.paginationSettleDelay)
-                ChatPaginationLogger.paginationSuppressed(untilSeconds: Self.paginationSettleDelay)
+                suppressPaginationUntil = Date()
+                    .addingTimeInterval(Self.paginationSettleDelay)
+                ChatPaginationLogger.paginationSuppressed(
+                    untilSeconds: Self.paginationSettleDelay
+                )
                 schedulePostSettlePaginationCheck()
             }
             .onChange(of: viewModel.scrollIntent) { _, intent in
@@ -374,17 +420,23 @@ extension ChatView {
         case .idle:
             EmptyView()
         case .waiting:
-            AssistantPendingBubbleView(activityLabel: viewModel.cursorActivityLabel)
+            AssistantPendingBubbleView(
+                activityLabel: viewModel.cursorActivityLabel
+            )
                 .id("__kb_assistant_waiting__")
         case .streaming(let text) where text.isEmpty:
-            AssistantPendingBubbleView(activityLabel: viewModel.cursorActivityLabel)
+            AssistantPendingBubbleView(
+                activityLabel: viewModel.cursorActivityLabel
+            )
                 .id("__kb_assistant_streaming_empty__")
         case .streaming(let text), .finalizing(let text):
             StreamingAssistantBubbleView(
                 text: text,
-                showsTypingIndicator: viewModel.assistantReplyPhase.showsTypingIndicator,
+                showsTypingIndicator: viewModel.assistantReplyPhase
+                    .showsTypingIndicator,
                 isFinishing: {
-                    if case .finalizing = viewModel.assistantReplyPhase { return true }
+                    if case .finalizing = viewModel
+                        .assistantReplyPhase { return true }
                     return false
                 }(),
                 onRevealedGrowth: { viewModel.scrollIntent = .scrollToBottom },
@@ -406,11 +458,20 @@ struct MessageBubbleView: View {
 #Preview {
     NavigationStack {
         ChatView(
-            session: KBSession(id: "demo-session", title: "Demo", messageCount: 0, updatedAt: nil),
+            session: KBSession(
+                id: "demo-session",
+                title: "Demo",
+                messageCount: 0,
+                updatedAt: nil
+            ),
             chatClient: StubChatAPIClient(store: InMemoryKBStore()),
             attachmentLoader: StubAttachmentLoader()
         )
     }
     .environment(VoiceRoutingContext())
-    .environment(VoiceRecordingViewModel(chatClient: StubChatAPIClient(store: InMemoryKBStore())))
+    .environment(
+        VoiceRecordingViewModel(
+            chatClient: StubChatAPIClient(store: InMemoryKBStore())
+        )
+    )
 }

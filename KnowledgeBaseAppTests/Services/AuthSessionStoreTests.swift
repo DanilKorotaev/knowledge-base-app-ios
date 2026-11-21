@@ -21,7 +21,8 @@ final class AuthSessionStoreTests: XCTestCase {
     func testJwtSubjectUserId() {
         // {"sub":"42","typ":"access"} — unsigned payload for unit test only
         let header = Data(#"{"alg":"none"}"#.utf8).base64URLEncodedString()
-        let payload = Data(#"{"sub":"42","typ":"access"}"#.utf8).base64URLEncodedString()
+        let payload = Data(#"{"sub":"42","typ":"access"}"#.utf8)
+            .base64URLEncodedString()
         let token = "\(header).\(payload).sig"
         XCTAssertEqual(AuthSessionStore.jwtSubjectUserId(token), 42)
     }
@@ -31,29 +32,47 @@ final class AuthSessionStoreTests: XCTestCase {
         let past = Int(Date().timeIntervalSince1970) - 120
         let future = Int(Date().timeIntervalSince1970) + 3_600
         let near = Int(Date().timeIntervalSince1970) + 30
-        let expiredPayload = Data(#"{"sub":"1","exp":\#(past)}"#.utf8).base64URLEncodedString()
-        let freshPayload = Data(#"{"sub":"1","exp":\#(future)}"#.utf8).base64URLEncodedString()
-        let nearPayload = Data(#"{"sub":"1","exp":\#(near)}"#.utf8).base64URLEncodedString()
+        let expiredPayload = Data(#"{"sub":"1","exp":\#(past)}"#.utf8)
+            .base64URLEncodedString()
+        let freshPayload = Data(#"{"sub":"1","exp":\#(future)}"#.utf8)
+            .base64URLEncodedString()
+        let nearPayload = Data(#"{"sub":"1","exp":\#(near)}"#.utf8)
+            .base64URLEncodedString()
         let noExpPayload = Data(#"{"sub":"1"}"#.utf8).base64URLEncodedString()
         XCTAssertTrue(
             AuthSessionStore
-                .jwtIsExpiredOrNearExpiry("\(header).\(expiredPayload).sig", skewSeconds: 60)
+                .jwtIsExpiredOrNearExpiry(
+                    "\(header).\(expiredPayload).sig",
+                    skewSeconds: 60
+                )
         )
         XCTAssertFalse(
             AuthSessionStore
-                .jwtIsExpiredOrNearExpiry("\(header).\(freshPayload).sig", skewSeconds: 60)
+                .jwtIsExpiredOrNearExpiry(
+                    "\(header).\(freshPayload).sig",
+                    skewSeconds: 60
+                )
         )
         XCTAssertTrue(
             AuthSessionStore
-                .jwtIsExpiredOrNearExpiry("\(header).\(nearPayload).sig", skewSeconds: 60),
+                .jwtIsExpiredOrNearExpiry(
+                    "\(header).\(nearPayload).sig",
+                    skewSeconds: 60
+                ),
             "exp within skew should force refresh"
         )
         XCTAssertTrue(
             AuthSessionStore
-                .jwtIsExpiredOrNearExpiry("\(header).\(noExpPayload).sig", skewSeconds: 60),
+                .jwtIsExpiredOrNearExpiry(
+                    "\(header).\(noExpPayload).sig",
+                    skewSeconds: 60
+                ),
             "missing exp is treated as expired"
         )
-        XCTAssertTrue(AuthSessionStore.jwtIsExpiredOrNearExpiry("not-a-jwt", skewSeconds: 60))
+        XCTAssertTrue(
+            AuthSessionStore
+                .jwtIsExpiredOrNearExpiry("not-a-jwt", skewSeconds: 60)
+        )
     }
 
     func testApplyAccessTokenOnlyClearsRefresh() async {
@@ -113,20 +132,23 @@ final class AuthSessionStoreTests: XCTestCase {
                 )
             )
         }
-        await AuthSessionStore.shared.invalidateLocalSession(reason: "unit-test")
+        await AuthSessionStore.shared
+            .invalidateLocalSession(reason: "unit-test")
         await MainActor.run {
             XCTAssertFalse(AuthSessionStore.shared.isAuthenticated)
             XCTAssertNil(KeychainTokenStore.token())
             XCTAssertNil(KeychainTokenStore.refreshToken())
         }
         // Idempotent when already signed out
-        await AuthSessionStore.shared.invalidateLocalSession(reason: "unit-test-again")
+        await AuthSessionStore.shared
+            .invalidateLocalSession(reason: "unit-test-again")
     }
 
     func testEnsureFreshAccessTokenNoOpWhenFresh() async {
         let header = Data(#"{"alg":"none"}"#.utf8).base64URLEncodedString()
         let future = Int(Date().timeIntervalSince1970) + 7_200
-        let payload = Data(#"{"sub":"9","exp":\#(future)}"#.utf8).base64URLEncodedString()
+        let payload = Data(#"{"sub":"9","exp":\#(future)}"#.utf8)
+            .base64URLEncodedString()
         let access = "\(header).\(payload).sig"
         let user = AuthUserDTO(
             id: 9,
@@ -161,6 +183,17 @@ final class AuthSessionStoreTests: XCTestCase {
 }
 
 extension AuthSessionStoreTests {
+    private func seedAccountMarkers(rootA: URL, rootB: URL) {
+        try? FileManager.default
+            .createDirectory(at: rootA, withIntermediateDirectories: true)
+        try? FileManager.default
+            .createDirectory(at: rootB, withIntermediateDirectories: true)
+        try? Data("a".utf8)
+            .write(to: rootA.appendingPathComponent("marker.txt"))
+        try? Data("b".utf8)
+            .write(to: rootB.appendingPathComponent("marker.txt"))
+    }
+
     func testApplyTokensPersistsKeychainAndUser() async {
         let user = AuthUserDTO(
             id: 9,
@@ -186,7 +219,10 @@ extension AuthSessionStoreTests {
             XCTAssertTrue(AuthSessionStore.shared.isAuthenticated)
             XCTAssertEqual(AuthSessionStore.shared.currentUser?.login, "bob")
             XCTAssertEqual(KeychainTokenStore.token(), tokens.accessToken)
-            XCTAssertEqual(KeychainTokenStore.refreshToken(), tokens.refreshToken)
+            XCTAssertEqual(
+                KeychainTokenStore.refreshToken(),
+                tokens.refreshToken
+            )
         }
         await AuthSessionStore.shared.clear(logoutRemote: false)
         await MainActor.run {
@@ -225,17 +261,21 @@ extension AuthSessionStoreTests {
 
     func testSignOutWipesOnlyThatAccountOfflineCache() async {
         let base = URL(string: "https://cache-test.example.com")!
-        AppConfiguration.setUserString(base.absoluteString, for: AppConfiguration.Keys.apiBaseURL)
+        AppConfiguration.setUserString(
+            base.absoluteString,
+            for: AppConfiguration.Keys.apiBaseURL
+        )
 
         let rootA = OfflineCacheScope.storeRoot(apiBaseURL: base, userId: 11)
         let rootB = OfflineCacheScope.storeRoot(apiBaseURL: base, userId: 22)
-        try? FileManager.default.createDirectory(at: rootA, withIntermediateDirectories: true)
-        try? FileManager.default.createDirectory(at: rootB, withIntermediateDirectories: true)
-        try? Data("a".utf8).write(to: rootA.appendingPathComponent("marker.txt"))
-        try? Data("b".utf8).write(to: rootB.appendingPathComponent("marker.txt"))
+        seedAccountMarkers(rootA: rootA, rootB: rootB)
         defer {
-            try? FileManager.default.removeItem(at: OfflineCacheScope.applicationSupportRoot()
-                .appendingPathComponent(OfflineCacheScope.hostKey(from: base), isDirectory: true))
+            try? FileManager.default.removeItem(
+                at: OfflineCacheScope.applicationSupportRoot()
+                .appendingPathComponent(
+                    OfflineCacheScope.hostKey(from: base),
+                    isDirectory: true
+                ))
         }
 
         let userA = authUser(id: 11, login: "alice-cache")
@@ -266,22 +306,32 @@ extension AuthSessionStoreTests {
         }
 
         // Switch back to alice, then sign her out — only her cache directory should vanish.
-        let aliceId = SavedAccount.makeId(apiBaseURL: base.absoluteString, userId: 11)
+        let aliceId = SavedAccount
+            .makeId(apiBaseURL: base.absoluteString, userId: 11)
         await AuthSessionStore.shared.switchToAccount(id: aliceId)
         XCTAssertTrue(
-            FileManager.default.fileExists(atPath: rootA.appendingPathComponent("marker.txt").path)
+            FileManager.default.fileExists(
+                atPath: rootA.appendingPathComponent("marker.txt").path
+            )
         )
         XCTAssertTrue(
-            FileManager.default.fileExists(atPath: rootB.appendingPathComponent("marker.txt").path)
+            FileManager.default.fileExists(
+                atPath: rootB.appendingPathComponent("marker.txt").path
+            )
         )
 
         await AuthSessionStore.shared.clear(logoutRemote: false)
         XCTAssertFalse(FileManager.default.fileExists(atPath: rootA.path))
         XCTAssertTrue(
-            FileManager.default.fileExists(atPath: rootB.appendingPathComponent("marker.txt").path)
+            FileManager.default.fileExists(
+                atPath: rootB.appendingPathComponent("marker.txt").path
+            )
         )
         await MainActor.run {
-            XCTAssertEqual(AuthSessionStore.shared.currentUser?.login, "bob-cache")
+            XCTAssertEqual(
+                AuthSessionStore.shared.currentUser?.login,
+                "bob-cache"
+            )
         }
         await AuthSessionStore.shared.clear(logoutRemote: false)
     }

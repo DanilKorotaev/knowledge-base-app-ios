@@ -11,7 +11,8 @@ struct RichMessageBubbleView: View {
     var showsStructuredUI: Bool = true
     /// When false, panel is visible but not tappable (history / preference off).
     var isStructuredUIInteractive: Bool = true
-    var onStructuredUIAction: ((String, String, [String: StructuredUIFormValue]?) -> Void)?
+    var onStructuredUIAction:
+        ((String, String, [String: StructuredUIFormValue]?) -> Void)?
 
     @State private var fullscreenImage: IdentifiableImage?
     @State private var copySheetText: IdentifiableCopyText?
@@ -30,10 +31,14 @@ struct RichMessageBubbleView: View {
             if message.role == .user {
                 Spacer(minLength: 16)
             }
-            VStack(alignment: message.role == .user ? .trailing : .leading, spacing: 4) {
+            VStack(
+                alignment: message.role == .user ? .trailing : .leading,
+                spacing: 4
+            ) {
                 messageContent
                     .frame(
-                        maxWidth: message.role == .assistant ? .infinity : Self.maxBubbleWidth,
+                        maxWidth: message.role == .assistant
+                            ? .infinity : Self.maxBubbleWidth,
                         alignment: message.role == .user ? .trailing : .leading
                     )
                 if let metadataText {
@@ -46,23 +51,34 @@ struct RichMessageBubbleView: View {
                 Spacer(minLength: 16)
             }
         }
-        .frame(maxWidth: .infinity, alignment: message.role == .user ? .trailing : .leading)
+        .frame(
+            maxWidth: .infinity,
+            alignment: message.role == .user ? .trailing : .leading
+        )
         .contentShape(Rectangle())
-        .accessibilityIdentifier("chat.message.\(message.role.rawValue).\(message.id)")
+        .accessibilityIdentifier(
+            "chat.message.\(message.role.rawValue).\(message.id)"
+        )
         .accessibilityElement(children: .contain)
         .contextMenu {
             if MessageCopyContent.text(for: message) != nil {
                 Button {
                     _ = MessageCopyContent.copyToPasteboard(message)
                 } label: {
-                    Label(L10n.string("chat.copy_all"), systemImage: "doc.on.doc")
+                    Label(
+                        L10n.string("chat.copy_all"),
+                        systemImage: "doc.on.doc"
+                    )
                 }
                 Button {
                     if let text = MessageCopyContent.text(for: message) {
                         copySheetText = IdentifiableCopyText(text: text)
                     }
                 } label: {
-                    Label(L10n.string("chat.open_to_copy"), systemImage: "text.viewfinder")
+                    Label(
+                        L10n.string("chat.open_to_copy"),
+                        systemImage: "text.viewfinder"
+                    )
                 }
             }
         }
@@ -142,10 +158,15 @@ struct RichMessageBubbleView: View {
             }
         }
         .padding(message.role == .user ? 12 : 0)
-        .background(message.role == .user ? Color.accentColor.opacity(0.22) : Color.clear)
+        .background(
+            message.role == .user
+                ? Color.accentColor.opacity(0.22) : Color.clear
+        )
         .clipShape(
             message.role == .user
-                ? AnyShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                ? AnyShape(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                )
                 : AnyShape(Rectangle())
         )
     }
@@ -164,12 +185,14 @@ struct RichMessageBubbleView: View {
            let assistantResponseTime,
            assistantResponseTime.isFinite,
            assistantResponseTime >= 0 {
-            value += " · \(Self.formatAssistantResponseTime(assistantResponseTime))"
+            value += " · "
+                + "\(Self.formatAssistantResponseTime(assistantResponseTime))"
         }
         return value
     }
 
-    private static func formatAssistantResponseTime(_ seconds: TimeInterval) -> String {
+    private static func formatAssistantResponseTime(_ seconds: TimeInterval)
+        -> String {
         if seconds < 60 {
             return String(format: "%.1fs", seconds)
         }
@@ -177,7 +200,8 @@ struct RichMessageBubbleView: View {
         formatter.unitsStyle = .abbreviated
         formatter.allowedUnits = [.minute, .second]
         formatter.zeroFormattingBehavior = [.dropLeading]
-        return formatter.string(from: seconds) ?? String(format: "%.1fs", seconds)
+        return formatter.string(from: seconds)
+            ?? String(format: "%.1fs", seconds)
     }
 }
 
@@ -225,7 +249,9 @@ private struct ChangedFilesListView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(titleKey))
-            .accessibilityValue(Text(isExpanded ? "common.expanded" : "common.collapsed"))
+            .accessibilityValue(
+                Text(isExpanded ? "common.expanded" : "common.collapsed")
+            )
             .accessibilityHint(Text("chat.changed_files_a11y_hint"))
 
             if isExpanded {
@@ -254,11 +280,18 @@ private struct ChangedFilesListView: View {
                             .padding(.horizontal, 8)
                             .padding(.vertical, 6)
                             .background(Color.secondary.opacity(0.08))
-                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .clipShape(
+                                RoundedRectangle(
+                                    cornerRadius: 8,
+                                    style: .continuous
+                                )
+                            )
                         }
                         .buttonStyle(.plain)
                         .disabled(openingFileId != nil)
-                        .accessibilityHint(Text("chat.open_file_in_nextcloud_a11y"))
+                        .accessibilityHint(
+                            Text("chat.open_file_in_nextcloud_a11y")
+                        )
                     }
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))

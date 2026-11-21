@@ -15,7 +15,8 @@ enum ShareConfiguration {
     }
 
     static func authToken() -> String? {
-        KeychainTokenStore.token()?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+        KeychainTokenStore.token()?
+            .trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
     }
 }
 

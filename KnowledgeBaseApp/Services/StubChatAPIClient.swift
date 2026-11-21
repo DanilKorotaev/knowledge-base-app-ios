@@ -68,7 +68,8 @@ struct StubChatAPIClient: ChatAPIClientProtocol {
         useKnowledgeBase: Bool
     ) async throws -> [KBMessage] {
         let size = (
-            try? FileManager.default.attributesOfItem(atPath: fileURL.path)[.size] as? NSNumber
+            try? FileManager.default
+                .attributesOfItem(atPath: fileURL.path)[.size] as? NSNumber
         )?.int64Value
             ?? 0
         var list = store.messages(for: sessionId)
@@ -85,7 +86,8 @@ struct StubChatAPIClient: ChatAPIClientProtocol {
             id: UUID().uuidString,
             role: .assistant,
             content: "Stub "
-                + "attachment (\(kb)): would upload \(filename) (\(mimeType)) to KB App API.",
+                + "attachment (\(kb)): would upload "
+                    + "\(filename) (\(mimeType)) to KB App API.",
             createdAt: Date()
         )
         list.append(assistant)
@@ -98,7 +100,8 @@ struct StubChatAPIClient: ChatAPIClientProtocol {
         clientTranscriptionId: String?
     ) async throws -> String {
         _ = clientTranscriptionId
-        let attributes = try? FileManager.default.attributesOfItem(atPath: audioFileURL.path)
+        let attributes = try? FileManager.default
+            .attributesOfItem(atPath: audioFileURL.path)
         let size = (attributes?[.size] as? NSNumber)?.int64Value ?? 0
         try await Task.sleep(nanoseconds: 200_000_000)
         return "Stub Whisper transcription (\(size) bytes)"
@@ -110,10 +113,12 @@ struct StubChatAPIClient: ChatAPIClientProtocol {
         transcriptionHint: String,
         useKnowledgeBase: Bool
     ) async throws -> VoiceRecordingSendResult {
-        let attributes = try? FileManager.default.attributesOfItem(atPath: audioFileURL.path)
+        let attributes = try? FileManager.default
+            .attributesOfItem(atPath: audioFileURL.path)
         let size = (attributes?[.size] as? NSNumber)?.int64Value ?? 0
         var list = store.messages(for: sessionId)
-        let hint = transcriptionHint.trimmingCharacters(in: .whitespacesAndNewlines)
+        let hint = transcriptionHint
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         let userLine = hint.isEmpty
             ? "🎤 Voice (\(size) bytes)"
             : "🎤 Voice: \(hint)"
@@ -129,12 +134,14 @@ struct StubChatAPIClient: ChatAPIClientProtocol {
         let assistant = KBMessage(
             id: UUID().uuidString,
             role: .assistant,
-            content: "Stub voice reply (\(kb)): would call POST /api/query/voice for this session.",
+            content: "Stub voice reply (\(kb)): would call "
+                + "POST /api/query/voice for this session.",
             createdAt: Date()
         )
         list.append(assistant)
         store.replaceMessages(list, sessionId: sessionId)
-        let stubASR = hint.isEmpty ? "Stub Whisper transcription (\(size) bytes)" : nil
+        let stubASR = hint.isEmpty ? "Stub Whisper "
+            + "transcription (\(size) bytes)" : nil
         return VoiceRecordingSendResult(messages: list, transcription: stubASR)
     }
 }
@@ -152,7 +159,8 @@ extension StubChatAPIClient {
         }
 
         let size = (
-            try? FileManager.default.attributesOfItem(atPath: audioFileURL.path)[.size] as? NSNumber
+            try? FileManager.default
+                .attributesOfItem(atPath: audioFileURL.path)[.size] as? NSNumber
         )?.intValue
             ?? 0
         var list = store.messages(for: sessionId)
@@ -227,7 +235,8 @@ extension StubChatAPIClient {
         return AsyncThrowingStream { continuation in
             Task {
                 if streamInitialDelayNanoseconds > 0 {
-                    try? await Task.sleep(nanoseconds: streamInitialDelayNanoseconds)
+                    try? await Task
+                        .sleep(nanoseconds: streamInitialDelayNanoseconds)
                 }
                 let parts = fullReply.components(separatedBy: " ")
                 for (index, part) in parts.enumerated() {
@@ -255,7 +264,8 @@ extension StubChatAPIClient {
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         let summary = draft.trimmedText.isEmpty
-            ? "Compose: \(draft.attachments.count) files, \(draft.voiceClips.count) voice"
+            ? "Compose: \(draft.attachments.count) "
+                + "files, \(draft.voiceClips.count) voice"
             : draft.trimmedText
         return try await streamTextMessage(
             sessionId: sessionId,
@@ -278,7 +288,9 @@ extension StubChatAPIClient {
         )
         var list = store.messages(for: sessionId)
         if let values, !values.isEmpty,
-           let index = list.lastIndex(where: { $0.role == .assistant && $0.structuredUI != nil }),
+           let index = list.lastIndex(where: {
+               $0.role == .assistant && $0.structuredUI != nil
+           }),
            let document = list[index].structuredUI {
             let previous = list[index]
             list[index] = KBMessage(
@@ -291,7 +303,8 @@ extension StubChatAPIClient {
                 transcription: previous.transcription,
                 relatedChangedFiles: previous.relatedChangedFiles,
                 relatedChangedFilesSource: previous.relatedChangedFilesSource,
-                structuredUI: StructuredUIFormDraft.applying(values, to: document)
+                structuredUI: StructuredUIFormDraft
+                    .applying(values, to: document)
             )
         }
         if let userContent = result.userContent {

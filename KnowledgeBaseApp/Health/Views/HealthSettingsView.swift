@@ -32,7 +32,8 @@ struct HealthSettingsView: View {
             Section {
                 LabeledContent("health.settings.availability") {
                     Text(
-                        viewModel.isHealthDataAvailable ? "health.settings.available"
+                        viewModel.isHealthDataAvailable
+                            ? "health.settings.available"
                             : "health.settings.unavailable"
                     )
                 }

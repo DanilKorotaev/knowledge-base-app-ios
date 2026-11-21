@@ -3,7 +3,8 @@ import Foundation
 
 // Test doubles for ChatViewModelTests. Kept out of that file so it stays under the file-length cap.
 @MainActor
-final class ChatViewModelTestsMemoryInFlightStore: InFlightReplyStoreProtocol, @unchecked Sendable {
+final class ChatViewModelTestsMemoryInFlightStore:
+    InFlightReplyStoreProtocol, @unchecked Sendable {
     var map: [String: InFlightReplyState] = [:]
 
     func load(sessionId: String) -> InFlightReplyState? { map[sessionId] }
@@ -155,7 +156,8 @@ final class ActivityStreamChatAPIClient: ChatAPIClientProtocol {
 }
 
 /// Returns user-only history on the first fetch, then appends an assistant reply (simulates late server persistence).
-final class DelayedAssistantReplyChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
+final class DelayedAssistantReplyChatAPIClient:
+    ChatAPIClientProtocol, @unchecked Sendable {
     let store: InMemoryKBStore
     private var fetchCount = 0
     private let lock = NSLock()

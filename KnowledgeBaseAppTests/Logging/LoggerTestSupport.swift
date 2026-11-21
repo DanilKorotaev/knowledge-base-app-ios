@@ -10,7 +10,8 @@ final class MockLoggerSettings: LoggerSettingsProviderDescription {
     var maxHTTPBodyLogBytes = 4_096
 }
 
-final class MockExcludedLoggerTagsProvider: ExcludedLoggerTagsProviderDescription {
+final class MockExcludedLoggerTagsProvider:
+    ExcludedLoggerTagsProviderDescription {
     var excludedTags: Set<LoggerTag> = []
 }
 
@@ -26,7 +27,13 @@ final class CapturingLogger: Logger {
     func log(_ message: Any?, level: LogLevel, buildLevel: LogBuildLevel) {
         guard let message else { return }
         entries
-            .append(CapturedLogEntry(message: "\(message)", level: level, buildLevel: buildLevel))
+            .append(
+                CapturedLogEntry(
+                    message: "\(message)",
+                    level: level,
+                    buildLevel: buildLevel
+                )
+            )
     }
 
     func tag(_ tag: LoggerTag) -> Logger { self }

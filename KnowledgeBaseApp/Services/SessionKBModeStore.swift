@@ -17,7 +17,8 @@ final class SessionKBModeStore: SessionKBModeStoreProtocol {
     private let storageKey = UserDefaultsKey("kb.sessions.use_knowledge_base")
 
     init(
-        userDefaults: UserDefaultsServiceDescription = UserDefaultsService.shared,
+        userDefaults: UserDefaultsServiceDescription
+            = UserDefaultsService.shared,
         sharedSuite: UserDefaults? = AppGroupContainer.sharedDefaults
     ) {
         self.userDefaults = userDefaults
@@ -55,7 +56,8 @@ final class SessionKBModeStore: SessionKBModeStoreProtocol {
     private func dictionary() -> [String: Bool] {
         if let data = sharedSuite?.data(forKey: storageKey.rawValue)
             ?? (userDefaults.object(forKey: storageKey) as? Data) {
-            return (try? JSONDecoder().decode([String: Bool].self, from: data)) ?? [:]
+            return (try? JSONDecoder().decode([String: Bool].self, from: data))
+                ?? [:]
         }
         return [:]
     }
@@ -68,7 +70,9 @@ final class SessionKBModeStore: SessionKBModeStoreProtocol {
 }
 
 extension KBSession {
-    func kbModeSubtitle(store: SessionKBModeStoreProtocol = SessionKBModeStore.shared) -> String {
+    func kbModeSubtitle(
+        store: SessionKBModeStoreProtocol = SessionKBModeStore.shared
+    ) -> String {
         store.useKnowledgeBase(for: self)
             ? L10n.string("session.kb_mode_on")
             : L10n.string("session.kb_mode_off")

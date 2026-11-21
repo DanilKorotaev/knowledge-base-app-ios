@@ -1,7 +1,8 @@
 import Foundation
 @testable import KnowledgeBaseApp
 
-final class MockUserDefaultsServiceSettings: UserDefaultsServiceSettingsDescription {
+final class MockUserDefaultsServiceSettings:
+    UserDefaultsServiceSettingsDescription {
     var isVerboseLoggingEnabled = false
     var ignoredAddOrUpdateKeys: [String] = []
 
@@ -11,10 +12,12 @@ final class MockUserDefaultsServiceSettings: UserDefaultsServiceSettingsDescript
 }
 
 enum UserDefaultsTestSupport {
-    static func makeIsolatedStorage() -> (suiteName: String, storage: UserDefaults) {
+    static func makeIsolatedStorage()
+        -> (suiteName: String, storage: UserDefaults) {
         let suiteName = "kb.tests.\(UUID().uuidString)"
         guard let storage = UserDefaults(suiteName: suiteName) else {
-            preconditionFailure("Failed to create UserDefaults suite \(suiteName)")
+            preconditionFailure("Failed to create "
+                + "UserDefaults suite \(suiteName)")
         }
         return (suiteName, storage)
     }

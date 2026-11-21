@@ -4,9 +4,11 @@ import XCTest
 final class KBAppAPIErrorMessageTests: XCTestCase {
     func testParseEnvelopePrefersMessage() {
         let data = Data("""
-        {"error":{"code":"NOT_FOUND","message":"Session missing","detail":"id=1"}}
+        {"error":{"code":"NOT_FOUND", "message":"Session missing",
+        "detail":"id=1"}}
         """.utf8)
-        XCTAssertEqual(KBAppAPIErrorMessage.parse(from: data), "Session missing")
+        XCTAssertEqual(KBAppAPIErrorMessage.parse(from: data), "Session "
+            + "missing")
     }
 
     func testParseEnvelopeFallsBackToDetail() {
@@ -18,7 +20,8 @@ final class KBAppAPIErrorMessageTests: XCTestCase {
 
     func testParseRawBodyWhenNotJSON() {
         let data = Data("plain text error".utf8)
-        XCTAssertEqual(KBAppAPIErrorMessage.parse(from: data), "plain text error")
+        XCTAssertEqual(KBAppAPIErrorMessage.parse(from: data), "plain "
+            + "text error")
     }
 
     func testParseReturnsNilForEmptyData() {
@@ -31,17 +34,21 @@ final class KBAppAPIErrorMessageTests: XCTestCase {
             String(localized: "auth.error_missing_api_url")
         )
         XCTAssertEqual(
-            KnowledgeBaseAPIError.invalidResponse(statusCode: 503, apiMessage: "down")
+            KnowledgeBaseAPIError
+                .invalidResponse(statusCode: 503, apiMessage: "down")
                 .errorDescription,
             "down"
         )
         XCTAssertEqual(
-            KnowledgeBaseAPIError.invalidResponse(statusCode: 500, apiMessage: nil)
+            KnowledgeBaseAPIError
+                .invalidResponse(statusCode: 500, apiMessage: nil)
                 .errorDescription,
             "\(String(localized: "network.request_failed")) (HTTP 500)"
         )
         XCTAssertEqual(
-            KnowledgeBaseAPIError.invalidResponse(statusCode: -1, apiMessage: nil).errorDescription,
+            KnowledgeBaseAPIError
+                .invalidResponse(statusCode: -1, apiMessage: nil)
+                .errorDescription,
             String(localized: "network.invalid_response")
         )
         XCTAssertEqual(
@@ -59,7 +66,8 @@ final class KBAppAPIErrorMessageTests: XCTestCase {
 
     func testFilesAPIErrorDescriptions() {
         XCTAssertEqual(
-            FilesAPIError.invalidResponse(statusCode: 400, apiMessage: "nope").errorDescription,
+            FilesAPIError.invalidResponse(statusCode: 400, apiMessage: "nope")
+                .errorDescription,
             "nope"
         )
         XCTAssertEqual(
@@ -67,7 +75,8 @@ final class KBAppAPIErrorMessageTests: XCTestCase {
             String(localized: "network.decoding_failed")
         )
         XCTAssertEqual(
-            FilesAPIError.invalidResponse(statusCode: 403, apiMessage: "forbidden")
+            FilesAPIError
+                .invalidResponse(statusCode: 403, apiMessage: "forbidden")
                 .errorDescription,
             String(localized: "auth.session_expired")
         )
@@ -87,11 +96,13 @@ final class KBAppAPIErrorMessageTests: XCTestCase {
             String(localized: "network.decoding_failed")
         )
         XCTAssertEqual(
-            BoardsAPIError.invalidResponse(statusCode: 500, apiMessage: nil).errorDescription,
+            BoardsAPIError.invalidResponse(statusCode: 500, apiMessage: nil)
+                .errorDescription,
             "\(String(localized: "boards.error.generic")) (HTTP 500)"
         )
         XCTAssertEqual(
-            BoardsAPIError.invalidResponse(statusCode: 502, apiMessage: "upstream")
+            BoardsAPIError
+                .invalidResponse(statusCode: 502, apiMessage: "upstream")
                 .errorDescription,
             "upstream"
         )

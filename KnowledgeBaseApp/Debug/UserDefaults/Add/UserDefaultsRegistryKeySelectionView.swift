@@ -11,7 +11,8 @@ import SwiftUI
 struct UserDefaultsRegistryKeySelectionView: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var selectedKey: KnownUserDefaultsKey?
-    let groupedKeys: [(category: UserDefaultsKeyCategory, keys: [KnownUserDefaultsKey])]
+    let groupedKeys:
+        [(category: UserDefaultsKeyCategory, keys: [KnownUserDefaultsKey])]
 
     @State private var searchText = ""
 
@@ -86,7 +87,10 @@ struct UserDefaultsRegistryKeySelectionView: View {
         }
         .navigationTitle("ud.select_key_title")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic))
+        .searchable(
+            text: $searchText,
+            placement: .navigationBarDrawer(displayMode: .automatic)
+        )
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
     }

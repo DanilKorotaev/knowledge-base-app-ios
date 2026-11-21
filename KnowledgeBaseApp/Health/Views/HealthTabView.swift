@@ -54,46 +54,24 @@ struct HealthTabView: View {
     }
 
     @ViewBuilder
-    private var todaySection: some View {
-        Section {
-            if let preview = viewModel.todayPreview {
-                TodayPreviewSection(data: preview)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-            } else if case .loadingPreview = viewModel.phase {
-                ProgressView("health.loading_preview")
-            } else if viewModel.needsHealthAuthorization {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("health.authorization.prompt")
-                        .foregroundStyle(.secondary)
-                        .font(.subheadline)
-                    Button("health.request_access") {
-                        Task { await viewModel.requestAuthorization() }
-                    }
-                }
-            } else {
-                Text("health.sync.no_preview")
-                    .foregroundStyle(.secondary)
-            }
-        } header: {
-            Text("health.section.today")
-        }
-    }
-
-    @ViewBuilder
     private var workoutsStatusSection: some View {
         Section {
             LabeledContent("health.workouts.status") {
                 Text(
-                    viewModel.workoutsAreOnServer ? "health.workouts.status.synced"
+                    viewModel.workoutsAreOnServer
+                        ? "health.workouts.status.synced"
                         : "health.workouts.status.pending"
                 )
             }
-            if let lastSyncedAt = viewModel.lastSyncedAt, viewModel.workoutsAreOnServer {
+            if let lastSyncedAt = viewModel.lastSyncedAt,
+                viewModel.workoutsAreOnServer {
                 LabeledContent("health.workouts.last_sync") {
                     Text(
                         lastSyncedAt.formatted(
-                            Date.FormatStyle(date: .abbreviated, time: .shortened)
+                            Date.FormatStyle(
+                                date: .abbreviated,
+                                time: .shortened
+                            )
                                 .locale(AppLanguageStore.shared.resolvedLocale)
                         )
                     )
@@ -111,7 +89,10 @@ struct HealthTabView: View {
         Section {
             if let state = viewModel.remoteSyncState {
                 if let backfill = state.dailyBackfillOldestCompleted {
-                    LabeledContent("health.sync.history_through", value: backfill)
+                    LabeledContent(
+                        "health.sync.history_through",
+                        value: backfill
+                    )
                 } else {
                     Text("health.daily.status.none")
                         .foregroundStyle(.secondary)
@@ -158,7 +139,8 @@ struct HealthTabView: View {
             Text("health.section.quick_sync")
         } footer: {
             if viewModel.isBusy && viewModel.activeOperation == .recent,
-               let stageFooter = viewModel.syncStageFooterText(for: viewModel.phase) {
+               let stageFooter = viewModel
+                   .syncStageFooterText(for: viewModel.phase) {
                 Text(stageFooter)
             } else {
                 Text("health.sync.recent_footer")
@@ -181,7 +163,10 @@ struct HealthTabView: View {
                 in: viewModel.historyRangeStart...Date(),
                 displayedComponents: .date
             )
-            Toggle("health.history.reexport_all", isOn: $viewModel.forceDailyHistoryReexport)
+            Toggle(
+                "health.history.reexport_all",
+                isOn: $viewModel.forceDailyHistoryReexport
+            )
             Button {
                 viewModel.syncHistoryRange()
             } label: {
@@ -199,7 +184,8 @@ struct HealthTabView: View {
             Text("health.section.history")
         } footer: {
             if viewModel.isBusy && viewModel.activeOperation == .history,
-               let stageFooter = viewModel.syncStageFooterText(for: viewModel.phase) {
+               let stageFooter = viewModel
+                   .syncStageFooterText(for: viewModel.phase) {
                 Text(stageFooter)
             } else {
                 Text("health.history.footer")
@@ -222,7 +208,10 @@ struct HealthTabView: View {
                 in: viewModel.archiveRangeStart...Date(),
                 displayedComponents: .date
             )
-            Toggle("health.archive.include_workouts", isOn: $viewModel.archiveIncludesWorkouts)
+            Toggle(
+                "health.archive.include_workouts",
+                isOn: $viewModel.archiveIncludesWorkouts
+            )
             Button {
                 Task { await viewModel.exportArchive() }
             } label: {
@@ -240,11 +229,41 @@ struct HealthTabView: View {
             Text("health.section.archive")
         } footer: {
             if viewModel.isBusy && viewModel.activeOperation == .archive,
-               let stageFooter = viewModel.syncStageFooterText(for: viewModel.phase) {
+               let stageFooter = viewModel
+                   .syncStageFooterText(for: viewModel.phase) {
                 Text(stageFooter)
             } else {
                 Text("health.archive.footer")
             }
+        }
+    }
+}
+
+extension HealthTabView {
+    @ViewBuilder
+    private var todaySection: some View {
+        Section {
+            if let preview = viewModel.todayPreview {
+                TodayPreviewSection(data: preview)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            } else if case .loadingPreview = viewModel.phase {
+                ProgressView("health.loading_preview")
+            } else if viewModel.needsHealthAuthorization {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("health.authorization.prompt")
+                        .foregroundStyle(.secondary)
+                        .font(.subheadline)
+                    Button("health.request_access") {
+                        Task { await viewModel.requestAuthorization() }
+                    }
+                }
+            } else {
+                Text("health.sync.no_preview")
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("health.section.today")
         }
     }
 }

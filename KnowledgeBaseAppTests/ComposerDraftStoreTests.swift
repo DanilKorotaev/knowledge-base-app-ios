@@ -7,7 +7,10 @@ final class ComposerDraftStoreTests: XCTestCase {
 
     override func setUpWithError() throws {
         tempRoot = FileManager.default.temporaryDirectory
-            .appendingPathComponent("composer-draft-store-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent(
+                "composer-draft-store-\(UUID().uuidString)",
+                isDirectory: true
+            )
         store = ComposerDraftStore(baseURL: tempRoot)
     }
 
@@ -33,7 +36,11 @@ final class ComposerDraftStoreTests: XCTestCase {
         ]
 
         let saved = try XCTUnwrap(
-            store.save(sessionId: sessionId, draft: draft, pendingVoiceCaptures: pending)
+            store.save(
+                sessionId: sessionId,
+                draft: draft,
+                pendingVoiceCaptures: pending
+            )
         )
         let loaded = try XCTUnwrap(store.load(sessionId: sessionId))
 
@@ -41,7 +48,8 @@ final class ComposerDraftStoreTests: XCTestCase {
         XCTAssertEqual(loaded.draft.voiceClips.count, 1)
         XCTAssertEqual(loaded.pendingVoiceCaptures.count, 1)
         XCTAssertTrue(
-            FileManager.default.fileExists(atPath: loaded.draft.voiceClips[0].audioURL.path)
+            FileManager.default
+                .fileExists(atPath: loaded.draft.voiceClips[0].audioURL.path)
         )
     }
 
@@ -50,7 +58,8 @@ final class ComposerDraftStoreTests: XCTestCase {
         var draft = ChatComposerDraft()
         draft.text = "temp"
 
-        _ = store.save(sessionId: sessionId, draft: draft, pendingVoiceCaptures: [])
+        _ = store
+            .save(sessionId: sessionId, draft: draft, pendingVoiceCaptures: [])
         XCTAssertNotNil(store.load(sessionId: sessionId))
 
         store.clear(sessionId: sessionId)
@@ -61,7 +70,8 @@ final class ComposerDraftStoreTests: XCTestCase {
         let localId = KBSession.localDraftIDPrefix + UUID().uuidString
         var local = ChatComposerDraft()
         local.text = "Свайп назад сохраняет"
-        _ = store.save(sessionId: localId, draft: local, pendingVoiceCaptures: [])
+        _ = store
+            .save(sessionId: localId, draft: local, pendingVoiceCaptures: [])
 
         var server = ChatComposerDraft()
         server.text = "обычная сессия"
@@ -69,7 +79,11 @@ final class ComposerDraftStoreTests: XCTestCase {
 
         let emptyLocal = KBSession.localDraftIDPrefix + UUID().uuidString
         // Empty save clears — should not appear
-        _ = store.save(sessionId: emptyLocal, draft: ChatComposerDraft(), pendingVoiceCaptures: [])
+        _ = store.save(
+            sessionId: emptyLocal,
+            draft: ChatComposerDraft(),
+            pendingVoiceCaptures: []
+        )
 
         let listed = store.listNonEmptyLocalDrafts()
         XCTAssertEqual(listed.map(\.sessionId), [localId])
@@ -80,10 +94,17 @@ final class ComposerDraftStoreTests: XCTestCase {
         let sessionId = "session-empty"
         var draft = ChatComposerDraft()
         draft.text = "x"
-        _ = store.save(sessionId: sessionId, draft: draft, pendingVoiceCaptures: [])
+        _ = store
+            .save(sessionId: sessionId, draft: draft, pendingVoiceCaptures: [])
 
         draft.text = ""
-        XCTAssertNil(store.save(sessionId: sessionId, draft: draft, pendingVoiceCaptures: []))
+        XCTAssertNil(
+            store.save(
+                sessionId: sessionId,
+                draft: draft,
+                pendingVoiceCaptures: []
+            )
+        )
         XCTAssertNil(store.load(sessionId: sessionId))
     }
 
@@ -91,7 +112,8 @@ final class ComposerDraftStoreTests: XCTestCase {
         let sessionId = "session-merge"
         var first = ChatComposerDraft()
         first.text = "Hello"
-        _ = store.save(sessionId: sessionId, draft: first, pendingVoiceCaptures: [])
+        _ = store
+            .save(sessionId: sessionId, draft: first, pendingVoiceCaptures: [])
 
         let fileA = tempRoot.appendingPathComponent("a.pdf")
         try Data("pdf-a".utf8).write(to: fileA)
@@ -104,7 +126,11 @@ final class ComposerDraftStoreTests: XCTestCase {
         )
 
         let merged = try XCTUnwrap(
-            store.merge(sessionId: sessionId, text: "World", attachments: [attachmentA])
+            store.merge(
+                sessionId: sessionId,
+                text: "World",
+                attachments: [attachmentA]
+            )
         )
         XCTAssertEqual(merged.draft.text, "Hello\nWorld")
         XCTAssertEqual(merged.draft.attachments.count, 1)
@@ -120,10 +146,17 @@ final class ComposerDraftStoreTests: XCTestCase {
             fileSize: 3
         )
         let again = try XCTUnwrap(
-            store.merge(sessionId: sessionId, text: nil, attachments: [attachmentB])
+            store.merge(
+                sessionId: sessionId,
+                text: nil,
+                attachments: [attachmentB]
+            )
         )
         XCTAssertEqual(again.draft.text, "Hello\nWorld")
-        XCTAssertEqual(again.draft.attachments.map(\.filename), ["a.pdf", "b.png"])
+        XCTAssertEqual(
+            again.draft.attachments.map(\.filename),
+            ["a.pdf", "b.png"]
+        )
     }
 
     func testMergeStopsAtAttachmentLimit() throws {
@@ -144,7 +177,8 @@ final class ComposerDraftStoreTests: XCTestCase {
         }
         var draft = ChatComposerDraft()
         draft.attachments = attachments
-        _ = store.save(sessionId: sessionId, draft: draft, pendingVoiceCaptures: [])
+        _ = store
+            .save(sessionId: sessionId, draft: draft, pendingVoiceCaptures: [])
 
         let extra = tempRoot.appendingPathComponent("extra.bin")
         try Data("y".utf8).write(to: extra)
@@ -163,7 +197,10 @@ final class ComposerDraftStoreTests: XCTestCase {
                 ]
             )
         )
-        XCTAssertEqual(merged.draft.attachments.count, ComposerAttachmentLimits.maxFileAttachments)
+        XCTAssertEqual(
+            merged.draft.attachments.count,
+            ComposerAttachmentLimits.maxFileAttachments
+        )
         XCTAssertEqual(merged.draft.text, "note")
     }
 }
@@ -206,9 +243,14 @@ final class AppGroupComposerDraftMigrationTests: XCTestCase {
         )
         defer { try? fm.removeItem(at: root) }
 
-        let destination = root.appendingPathComponent("KBComposerDrafts", isDirectory: true)
-        let legacy = root.appendingPathComponent("Legacy/KBComposerDrafts", isDirectory: true)
-        try fm.createDirectory(at: destination, withIntermediateDirectories: true)
+        let destination = root
+            .appendingPathComponent("KBComposerDrafts", isDirectory: true)
+        let legacy = root.appendingPathComponent(
+            "Legacy/KBComposerDrafts",
+            isDirectory: true
+        )
+        try fm
+            .createDirectory(at: destination, withIntermediateDirectories: true)
         try fm.createDirectory(
             at: legacy.appendingPathComponent("session1", isDirectory: true),
             withIntermediateDirectories: true
@@ -223,11 +265,15 @@ final class AppGroupComposerDraftMigrationTests: XCTestCase {
             legacyRoot: legacy
         )
         XCTAssertTrue(
-            fm.fileExists(atPath: destination.appendingPathComponent("session1/manifest.json").path)
+            fm.fileExists(
+                atPath: destination
+                    .appendingPathComponent("session1/manifest.json").path
+            )
         )
         XCTAssertTrue(
             fm.fileExists(
-                atPath: destination.appendingPathComponent(".migrated-from-app-support").path
+                atPath: destination
+                    .appendingPathComponent(".migrated-from-app-support").path
             )
         )
 
@@ -237,7 +283,11 @@ final class AppGroupComposerDraftMigrationTests: XCTestCase {
             fileManager: fm,
             legacyRoot: legacy
         )
-        XCTAssertFalse(fm.fileExists(atPath: destination.appendingPathComponent("session1").path))
+        XCTAssertFalse(
+            fm.fileExists(
+                atPath: destination.appendingPathComponent("session1").path
+            )
+        )
     }
 }
 
@@ -245,16 +295,26 @@ final class AppGroupComposerDraftMigrationTests: XCTestCase {
 final class ChatViewModelComposerDraftTests: XCTestCase {
     func testRestoresDraftOnInit() throws {
         let storeRoot = FileManager.default.temporaryDirectory
-            .appendingPathComponent("composer-draft-vm-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent(
+                "composer-draft-vm-\(UUID().uuidString)",
+                isDirectory: true
+            )
         let draftStore = ComposerDraftStore(baseURL: storeRoot)
         defer { try? FileManager.default.removeItem(at: storeRoot) }
 
-        let session = KBSession(id: "draft-session", title: "Chat", messageCount: 0, updatedAt: nil)
+        let session = KBSession(
+            id: "draft-session",
+            title: "Chat",
+            messageCount: 0,
+            updatedAt: nil
+        )
         var draft = ChatComposerDraft()
         draft.text = "Несохранённое сообщение"
-        _ = draftStore.save(sessionId: session.id, draft: draft, pendingVoiceCaptures: [])
+        _ = draftStore
+            .save(sessionId: session.id, draft: draft, pendingVoiceCaptures: [])
 
-        let client = InMemoryChatAPIClient(store: InMemoryKBStore(demoSession: false))
+        let client
+            = InMemoryChatAPIClient(store: InMemoryKBStore(demoSession: false))
         let viewModel = ChatViewModel(
             session: session,
             client: client,
@@ -266,12 +326,20 @@ final class ChatViewModelComposerDraftTests: XCTestCase {
 
     func testClearsDraftAfterSuccessfulSend() async throws {
         let storeRoot = FileManager.default.temporaryDirectory
-            .appendingPathComponent("composer-draft-send-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent(
+                "composer-draft-send-\(UUID().uuidString)",
+                isDirectory: true
+            )
         let draftStore = ComposerDraftStore(baseURL: storeRoot)
         defer { try? FileManager.default.removeItem(at: storeRoot) }
 
         let kbStore = InMemoryKBStore(demoSession: false)
-        let session = KBSession(id: "send-session", title: "Chat", messageCount: 0, updatedAt: nil)
+        let session = KBSession(
+            id: "send-session",
+            title: "Chat",
+            messageCount: 0,
+            updatedAt: nil
+        )
         let client = InMemoryChatAPIClient(store: kbStore)
         let viewModel = ChatViewModel(
             session: session,
@@ -306,14 +374,18 @@ final class ChatViewModelComposerDraftTests: XCTestCase {
             messageCount: 0,
             updatedAt: nil
         )
-        let client = SlowStreamChatAPIClient(store: kbStore, delayNanoseconds: 500_000_000)
+        let client = SlowStreamChatAPIClient(
+            store: kbStore,
+            delayNanoseconds: 500_000_000
+        )
         let viewModel = ChatViewModel(
             session: session,
             client: client,
             composerDraftStore: draftStore
         )
         viewModel.composerDraft.voiceClips = [
-            PendingVoiceClip(audioURL: audio, transcriptionSegment: "Проверка черновика")
+            PendingVoiceClip(audioURL: audio, transcriptionSegment: "Проверка "
+                + "черновика")
         ]
         viewModel.composerDraft.appendTranscription("Проверка черновика")
         viewModel.persistComposerDraftNow()
@@ -332,7 +404,10 @@ final class ChatViewModelComposerDraftTests: XCTestCase {
 
     func testFailedSendKeepsDraftStoreFilesForRetry() async throws {
         let storeRoot = FileManager.default.temporaryDirectory
-            .appendingPathComponent("composer-draft-fail-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent(
+                "composer-draft-fail-\(UUID().uuidString)",
+                isDirectory: true
+            )
         let draftStore = ComposerDraftStore(baseURL: storeRoot)
         defer { try? FileManager.default.removeItem(at: storeRoot) }
 
@@ -340,7 +415,12 @@ final class ChatViewModelComposerDraftTests: XCTestCase {
         try Data("audio".utf8).write(to: audio)
 
         let kbStore = InMemoryKBStore(demoSession: false)
-        let session = KBSession(id: "fail-session", title: "Chat", messageCount: 0, updatedAt: nil)
+        let session = KBSession(
+            id: "fail-session",
+            title: "Chat",
+            messageCount: 0,
+            updatedAt: nil
+        )
         let client = FailingStreamChatAPIClient(store: kbStore)
         let viewModel = ChatViewModel(
             session: session,
@@ -358,12 +438,15 @@ final class ChatViewModelComposerDraftTests: XCTestCase {
         let loaded = try XCTUnwrap(draftStore.load(sessionId: session.id))
         XCTAssertEqual(loaded.draft.voiceClips.count, 1)
         XCTAssertTrue(
-            FileManager.default.fileExists(atPath: loaded.draft.voiceClips[0].audioURL.path)
+            FileManager.default
+                .fileExists(atPath: loaded.draft.voiceClips[0].audioURL.path)
         )
         XCTAssertTrue(viewModel.composerDraft.trimmedText.isEmpty)
         XCTAssertTrue(viewModel.composerDraft.voiceClips.isEmpty)
         XCTAssertNotNil(viewModel.pendingSendRetry)
         // Optimistic bubble stays so Retry has an anchor.
-        XCTAssertTrue(viewModel.messages.contains { $0.id.hasPrefix("kb-optimistic-") })
+        XCTAssertTrue(viewModel.messages.contains {
+            $0.id.hasPrefix("kb-optimistic-")
+        })
     }
 }

@@ -5,9 +5,13 @@ import UIKit
 
 @MainActor
 enum ViewCoverageHost {
-    static func render<V: View>(_ view: V, settleNanoseconds: UInt64 = 30_000_000) async {
+    static func render<V: View>(
+        _ view: V,
+        settleNanoseconds: UInt64 = 30_000_000
+    ) async {
         let host = UIHostingController(rootView: view)
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let window
+            = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         window.rootViewController = host
         window.makeKeyAndVisible()
         host.view.frame = window.bounds
@@ -25,7 +29,10 @@ struct BoardsViewCoverageTests {
     @Test("render boards list cells and detail")
     func renderBoards() async {
         await ViewCoverageHost
-            .render(BoardsTabView(client: StubBoardsAPIClient()), settleNanoseconds: 120_000_000)
+            .render(
+                BoardsTabView(client: StubBoardsAPIClient()),
+                settleNanoseconds: 120_000_000
+            )
 
         for board in DemoBoardsCatalog.boards() {
             await ViewCoverageHost.render(BoardListCellView(board: board))
@@ -36,7 +43,8 @@ struct BoardsViewCoverageTests {
                 board: KBBoard(
                     id: "warn",
                     title: "Warn",
-                    listCell: KBBoardListCell(statusText: "down", statusTone: "warn")
+                    listCell:
+                        KBBoardListCell(statusText: "down", statusTone: "warn")
                 )
             )
         )
@@ -45,7 +53,8 @@ struct BoardsViewCoverageTests {
                 board: KBBoard(
                     id: "err",
                     title: "Err",
-                    listCell: KBBoardListCell(statusText: "fail", statusTone: "error")
+                    listCell:
+                        KBBoardListCell(statusText: "fail", statusTone: "error")
                 )
             )
         )
@@ -54,14 +63,18 @@ struct BoardsViewCoverageTests {
                 board: KBBoard(
                     id: "ok",
                     title: "Ok",
-                    listCell: KBBoardListCell(statusText: "up", statusTone: "success")
+                    listCell:
+                        KBBoardListCell(statusText: "up", statusTone: "success")
                 )
             )
         )
 
         await ViewCoverageHost.render(
             NavigationStack {
-                BoardDetailView(boardId: DemoBoardsCatalog.demoKPIId, client: StubBoardsAPIClient())
+                BoardDetailView(
+                    boardId: DemoBoardsCatalog.demoKPIId,
+                    client: StubBoardsAPIClient()
+                )
             },
             settleNanoseconds: 150_000_000
         )
@@ -76,7 +89,10 @@ struct BoardsViewCoverageTests {
         )
         await ViewCoverageHost.render(
             NavigationStack {
-                BoardDetailView(boardId: "missing", client: StubBoardsAPIClient())
+                BoardDetailView(
+                    boardId: "missing",
+                    client: StubBoardsAPIClient()
+                )
             },
             settleNanoseconds: 100_000_000
         )
@@ -86,11 +102,18 @@ struct BoardsViewCoverageTests {
     func renderNodes() async {
         await ViewCoverageHost.render(
             StructuredUIMetricNodeView(
-                node: KBStructuredUINode(type: "metric", id: "m", text: "42", label: "Total")
+                node: KBStructuredUINode(
+                    type: "metric",
+                    id: "m",
+                    text: "42",
+                    label: "Total"
+                )
             )
         )
         await ViewCoverageHost.render(
-            StructuredUIMetricNodeView(node: KBStructuredUINode(type: "metric", id: "m2"))
+            StructuredUIMetricNodeView(
+                node: KBStructuredUINode(type: "metric", id: "m2")
+            )
         )
         await ViewCoverageHost.render(
             StructuredUITableNodeView(
@@ -107,10 +130,14 @@ struct BoardsViewCoverageTests {
             )
         )
         await ViewCoverageHost.render(
-            StructuredUITableNodeView(node: KBStructuredUINode(type: "table", id: "empty"))
+            StructuredUITableNodeView(
+                node: KBStructuredUINode(type: "table", id: "empty")
+            )
         )
 
-        if let document = DemoBoardsCatalog.detail(id: DemoBoardsCatalog.demoKPIId)?.document {
+        if let document = DemoBoardsCatalog.detail(
+            id: DemoBoardsCatalog.demoKPIId
+        )?.document {
             await ViewCoverageHost.render(
                 StructuredUIPanelView(
                     document: document,

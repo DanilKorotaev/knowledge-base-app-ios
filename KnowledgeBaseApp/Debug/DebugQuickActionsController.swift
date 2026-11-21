@@ -12,7 +12,8 @@ final class DebugQuickActionsController {
 
     var isShakeToSendLogsEnabled: Bool {
         didSet {
-            UserDefaultsService.shared.set(isShakeToSendLogsEnabled, forKey: Self.shakeToSendKey)
+            UserDefaultsService.shared
+                .set(isShakeToSendLogsEnabled, forKey: Self.shakeToSendKey)
         }
     }
 
@@ -23,8 +24,10 @@ final class DebugQuickActionsController {
     private var chatAttachHandler: ((URL) async -> Bool)?
 
     private init() {
-        isShakeToSendLogsEnabled =
-            (UserDefaultsService.shared.object(forKey: Self.shakeToSendKey) as? Bool) ?? false
+        let stored = UserDefaultsService.shared.object(
+            forKey: Self.shakeToSendKey
+        )
+        isShakeToSendLogsEnabled = (stored as? Bool) ?? false
     }
 
     func registerChatLogAttachHandler(_ handler: ((URL) async -> Bool)?) {
@@ -81,7 +84,8 @@ final class DebugQuickActionsController {
 
         let ok = await handler(dest)
         if ok {
-            statusMessage = L10n.format("debug.log_attached_format", dest.lastPathComponent)
+            statusMessage = L10n
+                .format("debug.log_attached_format", dest.lastPathComponent)
         } else {
             try? FileManager.default.removeItem(at: dest)
         }
@@ -100,7 +104,8 @@ final class DebugQuickActionsController {
         to dest: URL,
         maxBytes: Int64
     ) throws {
-        let attrs = try FileManager.default.attributesOfItem(atPath: source.path)
+        let attrs = try FileManager.default
+            .attributesOfItem(atPath: source.path)
         let size = (attrs[.size] as? NSNumber)?.int64Value ?? 0
         if size <= maxBytes {
             try FileManager.default.copyItem(at: source, to: dest)

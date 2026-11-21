@@ -11,7 +11,14 @@ final class WatchVoiceRelayProcessorTests: XCTestCase {
     }
 
     private func makeSessions(ids: [String] = ["125"]) -> [KBSession] {
-        ids.map { KBSession(id: $0, title: "Session \($0)", messageCount: 0, updatedAt: nil) }
+        ids.map { id in
+            KBSession(
+                id: id,
+                title: "Session \(id)",
+                messageCount: 0,
+                updatedAt: nil
+            )
+        }
     }
 
     func testProcess_successWithHintedSession_stripsAnsi() async throws {
@@ -37,7 +44,10 @@ final class WatchVoiceRelayProcessorTests: XCTestCase {
         let audioURL = try makeAudioFile()
         defer { try? FileManager.default.removeItem(at: audioURL) }
 
-        let client = RelayWatchChatAPIClient(transcription: "ping", streamReply: "pong")
+        let client = RelayWatchChatAPIClient(
+            transcription: "ping",
+            streamReply: "pong"
+        )
         let preview = try await WatchVoiceRelayProcessor.process(
             audioURL: audioURL,
             hintedSessionID: nil,
@@ -51,7 +61,10 @@ final class WatchVoiceRelayProcessorTests: XCTestCase {
         let audioURL = try makeAudioFile()
         defer { try? FileManager.default.removeItem(at: audioURL) }
 
-        let client = RelayWatchChatAPIClient(transcription: "ping", streamReply: "alpha-reply")
+        let client = RelayWatchChatAPIClient(
+            transcription: "ping",
+            streamReply: "alpha-reply"
+        )
         let preview = try await WatchVoiceRelayProcessor.process(
             audioURL: audioURL,
             hintedSessionID: "",
@@ -65,7 +78,10 @@ final class WatchVoiceRelayProcessorTests: XCTestCase {
         let audioURL = try makeAudioFile()
         defer { try? FileManager.default.removeItem(at: audioURL) }
 
-        let client = RelayWatchChatAPIClient(transcription: "ping", streamReply: "unused")
+        let client = RelayWatchChatAPIClient(
+            transcription: "ping",
+            streamReply: "unused"
+        )
 
         do {
             _ = try await WatchVoiceRelayProcessor.process(
@@ -78,7 +94,8 @@ final class WatchVoiceRelayProcessorTests: XCTestCase {
             guard case .noTargetSession = error else {
                 return XCTFail("expected noTargetSession, got \(error)")
             }
-            XCTAssertEqual(error.errorDescription, "Set a voice default session on iPhone.")
+            XCTAssertEqual(error.errorDescription, "Set "
+                + "a voice default session on iPhone.")
         }
     }
 
@@ -86,7 +103,10 @@ final class WatchVoiceRelayProcessorTests: XCTestCase {
         let audioURL = try makeAudioFile()
         defer { try? FileManager.default.removeItem(at: audioURL) }
 
-        let client = RelayWatchChatAPIClient(transcription: "   \n", streamReply: "unused")
+        let client = RelayWatchChatAPIClient(
+            transcription: "   \n",
+            streamReply: "unused"
+        )
 
         do {
             _ = try await WatchVoiceRelayProcessor.process(
@@ -99,7 +119,8 @@ final class WatchVoiceRelayProcessorTests: XCTestCase {
             guard case .emptyTranscription = error else {
                 return XCTFail("expected emptyTranscription, got \(error)")
             }
-            XCTAssertEqual(error.errorDescription, "Could not transcribe the recording.")
+            XCTAssertEqual(error.errorDescription, "Could "
+                + "not transcribe the recording.")
         }
     }
 
@@ -108,7 +129,10 @@ final class WatchVoiceRelayProcessorTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: audioURL) }
 
         let longReply = String(repeating: "x", count: 250)
-        let client = RelayWatchChatAPIClient(transcription: "go", streamReply: longReply)
+        let client = RelayWatchChatAPIClient(
+            transcription: "go",
+            streamReply: longReply
+        )
 
         let preview = try await WatchVoiceRelayProcessor.process(
             audioURL: audioURL,
@@ -202,7 +226,12 @@ private final class RelayWatchChatAPIClient: ChatAPIClientProtocol {
         if let polledAssistantReply {
             return KBMessagesPage(
                 messages: [
-                    KBMessage(id: "803", role: .user, content: transcription, createdAt: nil),
+                    KBMessage(
+                        id: "803",
+                        role: .user,
+                        content: transcription,
+                        createdAt: nil
+                    ),
                     KBMessage(
                         id: "804",
                         role: .assistant,

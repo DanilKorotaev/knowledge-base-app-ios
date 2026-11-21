@@ -4,7 +4,10 @@ import XCTest
 final class UserDefaultsDebugValueCodecTests: XCTestCase {
     func testDetectTypeBool() {
         XCTAssertEqual(UserDefaultsDebugValueCodec.detectType(true), .bool)
-        XCTAssertEqual(UserDefaultsDebugValueCodec.detectType(NSNumber(value: true)), .bool)
+        XCTAssertEqual(
+            UserDefaultsDebugValueCodec.detectType(NSNumber(value: true)),
+            .bool
+        )
     }
 
     func testDetectTypeIntegerAndString() {
@@ -14,7 +17,10 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
 
     func testDetectTypeJSON() {
         XCTAssertEqual(UserDefaultsDebugValueCodec.detectType(["a": 1]), .json)
-        XCTAssertEqual(UserDefaultsDebugValueCodec.detectType(["x", "y"]), .json)
+        XCTAssertEqual(
+            UserDefaultsDebugValueCodec.detectType(["x", "y"]),
+            .json
+        )
     }
 
     func testMakeSnapshotBool() {
@@ -33,7 +39,8 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
             decodedDataAsJSON: false,
             archivedValuePaths: [:]
         )
-        let stored = try UserDefaultsDebugValueCodec.makeStoredValue(for: update)
+        let stored = try UserDefaultsDebugValueCodec
+            .makeStoredValue(for: update)
         XCTAssertEqual(stored as? Bool, true)
     }
 
@@ -46,7 +53,8 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
             decodedDataAsJSON: false,
             archivedValuePaths: [:]
         )
-        let stored = try UserDefaultsDebugValueCodec.makeStoredValue(for: update)
+        let stored = try UserDefaultsDebugValueCodec
+            .makeStoredValue(for: update)
         XCTAssertEqual(stored as? Int, 42)
     }
 
@@ -62,7 +70,8 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
         XCTAssertThrowsError(
             try UserDefaultsDebugValueCodec.makeStoredValue(for: update)
         ) { error in
-            guard case UserDefaultsInspectorServiceError.invalidNumber = error else {
+            guard case UserDefaultsInspectorServiceError
+                .invalidNumber = error else {
                 return XCTFail("Expected invalidNumber, got \(error)")
             }
         }
@@ -80,14 +89,16 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
             decodedDataAsJSON: false,
             archivedValuePaths: [:]
         )
-        let stored = try UserDefaultsDebugValueCodec.makeStoredValue(for: update)
+        let stored = try UserDefaultsDebugValueCodec
+            .makeStoredValue(for: update)
         let dict = stored as? [String: Any]
         XCTAssertEqual(dict?["name"] as? String, "kb")
         XCTAssertEqual(dict?["count"] as? Int, 2)
     }
 
     func testJSONSnapshotContainsPrettyPrintedKeys() {
-        let snapshot = UserDefaultsDebugValueCodec.makeSnapshot(from: ["z": 1, "a": 2])
+        let snapshot = UserDefaultsDebugValueCodec
+            .makeSnapshot(from: ["z": 1, "a": 2])
         XCTAssertEqual(snapshot.valueType, .json)
         XCTAssertTrue(snapshot.stringValue.contains("\"a\""))
         XCTAssertTrue(snapshot.stringValue.contains("\"z\""))
@@ -97,7 +108,10 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
         XCTAssertEqual(UserDefaultsDebugValueCodec.detectType(nil), .unknown)
         XCTAssertEqual(UserDefaultsDebugValueCodec.detectType(Date()), .date)
         XCTAssertEqual(UserDefaultsDebugValueCodec.detectType(3.14), .double)
-        XCTAssertEqual(UserDefaultsDebugValueCodec.detectType(Data([1, 2, 3])), .data)
+        XCTAssertEqual(
+            UserDefaultsDebugValueCodec.detectType(Data([1, 2, 3])),
+            .data
+        )
     }
 
     func testMakeSnapshotDateAndDouble() {
@@ -120,7 +134,8 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
     }
 
     func testMakeSnapshotOpaqueDataShowsSize() {
-        let snapshot = UserDefaultsDebugValueCodec.makeSnapshot(from: Data([0x00, 0xFF]))
+        let snapshot = UserDefaultsDebugValueCodec
+            .makeSnapshot(from: Data([0x00, 0xFF]))
         XCTAssertEqual(snapshot.valueType, .data)
         XCTAssertFalse(snapshot.decodedDataAsJSON)
         XCTAssertTrue(snapshot.dataSize.contains("bytes"))
@@ -137,7 +152,8 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
             archivedValuePaths: [:]
         )
         XCTAssertEqual(
-            try UserDefaultsDebugValueCodec.makeStoredValue(for: dateUpdate) as? Date,
+            try UserDefaultsDebugValueCodec
+                .makeStoredValue(for: dateUpdate) as? Date,
             date
         )
 
@@ -150,7 +166,8 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
             archivedValuePaths: [:]
         )
         XCTAssertEqual(
-            try UserDefaultsDebugValueCodec.makeStoredValue(for: doubleUpdate) as? Double,
+            try UserDefaultsDebugValueCodec
+                .makeStoredValue(for: doubleUpdate) as? Double,
             3.5
         )
     }
@@ -167,7 +184,8 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
         XCTAssertThrowsError(
             try UserDefaultsDebugValueCodec.makeStoredValue(for: update)
         ) { error in
-            guard case UserDefaultsInspectorServiceError.dataNotEditable = error else {
+            guard case UserDefaultsInspectorServiceError
+                .dataNotEditable = error else {
                 XCTFail("expected dataNotEditable")
                 return
             }
@@ -186,14 +204,16 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
         XCTAssertThrowsError(
             try UserDefaultsDebugValueCodec.makeStoredValue(for: update)
         ) { error in
-            guard case UserDefaultsInspectorServiceError.invalidJSON = error else {
+            guard case UserDefaultsInspectorServiceError
+                .invalidJSON = error else {
                 return XCTFail("expected invalidJSON, got \(error)")
             }
         }
     }
 
     func testNSArraySnapshot() {
-        let snapshot = UserDefaultsDebugValueCodec.makeSnapshot(from: ["a", "b"] as NSArray)
+        let snapshot = UserDefaultsDebugValueCodec
+            .makeSnapshot(from: ["a", "b"] as NSArray)
         XCTAssertEqual(snapshot.valueType, .json)
         XCTAssertTrue(snapshot.stringValue.contains("a"))
     }
@@ -223,12 +243,18 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
             format: .binary,
             options: 0
         )
-        let fromPlist = UserDefaultsDebugValueCodec.makeSnapshot(from: ["file": plist])
+        let fromPlist = UserDefaultsDebugValueCodec
+            .makeSnapshot(from: ["file": plist])
         XCTAssertEqual(fromPlist.valueType, .json)
-        XCTAssertEqual(fromPlist.archivedValuePaths["file"]?.displayName, "PropertyList")
+        XCTAssertEqual(
+            fromPlist.archivedValuePaths["file"]?.displayName,
+            "PropertyList"
+        )
         XCTAssertTrue(fromPlist.stringValue.contains("value"))
     }
+}
 
+extension UserDefaultsDebugValueCodecTests {
     func testMakeStoredValueStringAndUnknown() throws {
         let stringUpdate = UserDefaultsInspectorUpdate(
             valueType: .string,
@@ -239,7 +265,8 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
             archivedValuePaths: [:]
         )
         XCTAssertEqual(
-            try UserDefaultsDebugValueCodec.makeStoredValue(for: stringUpdate) as? String,
+            try UserDefaultsDebugValueCodec
+                .makeStoredValue(for: stringUpdate) as? String,
             "note"
         )
 
@@ -252,7 +279,8 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
             archivedValuePaths: [:]
         )
         XCTAssertEqual(
-            try UserDefaultsDebugValueCodec.makeStoredValue(for: unknown) as? String,
+            try UserDefaultsDebugValueCodec
+                .makeStoredValue(for: unknown) as? String,
             "raw"
         )
     }

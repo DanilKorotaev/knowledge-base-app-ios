@@ -13,7 +13,8 @@ struct StructuredUIListRowNodeView: View {
 
     private var title: String { node.label ?? node.text ?? "" }
     private var subtitle: String? {
-        guard let text = node.text, !text.isEmpty, node.label != nil else { return nil }
+        guard let text = node.text, !text.isEmpty, node
+            .label != nil else { return nil }
         return text
     }
 
@@ -55,31 +56,43 @@ struct StructuredUIListRowNodeView: View {
                 rowLabel
             }
             .buttonStyle(.plain)
-            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+            .listRowInsets(
+                EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
+            )
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                 ForEach(rowActions) { item in
-                    Button(role: item.role == "destructive" ? .destructive : nil) {
+                    Button(
+                        role: item.role == "destructive" ? .destructive : nil
+                    ) {
                         activateSecondary(item)
                     } label: {
                         Label(
                             item.label,
                             systemImage: item.systemImage
-                                ?? (item.role == "destructive" ? "trash" : "ellipsis")
+                                ?? (
+                                    item.role == "destructive"
+                                        ? "trash" : "ellipsis"
+                                )
                         )
                     }
                 }
             }
             .contextMenu {
                 ForEach(rowActions) { item in
-                    Button(role: item.role == "destructive" ? .destructive : nil) {
+                    Button(
+                        role: item.role == "destructive" ? .destructive : nil
+                    ) {
                         activateSecondary(item)
                     } label: {
                         Label(
                             item.label,
                             systemImage: item.systemImage
-                                ?? (item.role == "destructive" ? "trash" : "ellipsis")
+                                ?? (
+                                    item.role == "destructive"
+                                        ? "trash" : "ellipsis"
+                                )
                         )
                     }
                 }
@@ -128,7 +141,9 @@ struct StructuredUIListRowNodeView: View {
                 .resizable()
                 .scaledToFill()
                 .frame(width: 36, height: 36)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .clipShape(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                )
         } else if let system = node.systemImage, !system.isEmpty {
             Image(systemName: system)
                 .font(.title3)
@@ -167,10 +182,12 @@ struct StructuredUIListRowNodeView: View {
 
     private func loadRemoteImage() async {
         guard let raw = node.url, !raw.isEmpty else { return }
-        guard let url = StructuredUIURLPolicy.allowedHTTPURL(from: raw) else { return }
+        guard let url = StructuredUIURLPolicy
+            .allowedHTTPURL(from: raw) else { return }
         do {
             let (data, response) = try await URLSession.shared.data(from: url)
-            if let http = response as? HTTPURLResponse, !(200 ..< 300).contains(http.statusCode) {
+            if let http = response as? HTTPURLResponse,
+                !(200 ..< 300).contains(http.statusCode) {
                 return
             }
             if let ui = UIImage(data: data) {

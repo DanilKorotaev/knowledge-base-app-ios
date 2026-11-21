@@ -24,15 +24,18 @@ final class ActionsTabViewModelTests: XCTestCase {
 }
 
 /// Boards list without actions/presets boards (staging-like).
-private final class EmptyBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Sendable {
+private final class EmptyBoardsAPIClient:
+    BoardsAPIClientProtocol, @unchecked Sendable {
     func fetchBoards() async throws -> [KBBoard] { [] }
 
-    func fetchBoard(id: String, query: BoardPeriodQuery) async throws -> KBBoardDetail {
+    func fetchBoard(id: String, query: BoardPeriodQuery) async throws
+        -> KBBoardDetail {
         _ = query
         throw BoardsAPIError.notFound
     }
 
-    func refreshBoard(id: String, query: BoardPeriodQuery) async throws -> KBBoardDetail {
+    func refreshBoard(id: String, query: BoardPeriodQuery) async throws
+        -> KBBoardDetail {
         try await fetchBoard(id: id, query: query)
     }
 }

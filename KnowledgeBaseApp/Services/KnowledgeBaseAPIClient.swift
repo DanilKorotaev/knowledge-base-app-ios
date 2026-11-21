@@ -12,14 +12,20 @@ protocol KnowledgeBaseAPIClientProtocol: Sendable {
     func fetchSessions() async throws -> [KBSession]
     func fetchArchivedSessions() async throws -> [KBSession]
     func searchSessions(query: String) async throws -> [KBSession]
-    func createSession(title: String, useKnowledgeBase: Bool) async throws -> KBSession
+    func createSession(title: String, useKnowledgeBase: Bool) async throws
+        -> KBSession
     func deleteSession(id: String) async throws
     func archiveSession(id: String) async throws -> KBSession
     func restoreSession(id: String) async throws -> KBSession
     func updateSession(id: String, title: String) async throws -> KBSession
-    func createSessionShare(sessionId: String, ttlDays: Int?) async throws -> SessionShareLink
+    func createSessionShare(sessionId: String, ttlDays: Int?) async throws
+        -> SessionShareLink
     func revokeSessionShare(sessionId: String) async throws
-    func registerDevice(token: String, apnsEnvironment: String, appVersion: String?) async throws
+    func registerDevice(
+        token: String,
+        apnsEnvironment: String,
+        appVersion: String?
+    ) async throws
     func unregisterDevice(token: String) async throws
 }
 
@@ -46,14 +52,19 @@ struct StubKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol {
     }
 
     func searchSessions(query: String) async throws -> [KBSession] {
-        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
         guard !q.isEmpty else { return store.sessionsSnapshot() }
         return store.sessionsSnapshot().filter { session in
-            session.title.lowercased().contains(q) || session.id.lowercased().contains(q)
+            session.title.lowercased().contains(q)
+                || session.id.lowercased().contains(q)
         }
     }
 
-    func createSession(title: String, useKnowledgeBase: Bool = true) async throws -> KBSession {
+    func createSession(
+        title: String,
+        useKnowledgeBase: Bool = true
+    ) async throws -> KBSession {
         store.createSession(title: title, useKnowledgeBase: useKnowledgeBase)
     }
 
@@ -73,12 +84,15 @@ struct StubKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             throw KnowledgeBaseAPIError
-                .invalidResponse(statusCode: 400, apiMessage: "Title cannot be empty")
+                .invalidResponse(statusCode: 400, apiMessage: "Title "
+                    + "cannot be empty")
         }
         store.updateSessionTitle(id: id, title: trimmed)
-        guard let session = store.sessionsSnapshot().first(where: { $0.id == id }) else {
+        guard let session = store.sessionsSnapshot()
+            .first(where: { $0.id == id }) else {
             throw KnowledgeBaseAPIError
-                .invalidResponse(statusCode: 404, apiMessage: "Session not found")
+                .invalidResponse(statusCode: 404, apiMessage: "Session "
+                    + "not found")
         }
         return session
     }
@@ -88,9 +102,11 @@ struct StubKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol {
         ttlDays: Int? = nil
     ) async throws -> SessionShareLink {
         _ = ttlDays
-        guard store.sessionsSnapshot().contains(where: { $0.id == sessionId }) else {
+        guard store.sessionsSnapshot()
+            .contains(where: { $0.id == sessionId }) else {
             throw KnowledgeBaseAPIError
-                .invalidResponse(statusCode: 404, apiMessage: "Session not found")
+                .invalidResponse(statusCode: 404, apiMessage: "Session "
+                    + "not found")
         }
         let token = UUID().uuidString.replacingOccurrences(of: "-", with: "")
         guard let url = URL(string: "https://example.invalid/share/\(token)") else {
@@ -104,27 +120,35 @@ struct StubKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol {
     }
 
     func revokeSessionShare(sessionId: String) async throws {
-        guard store.sessionsSnapshot().contains(where: { $0.id == sessionId }) else {
+        guard store.sessionsSnapshot()
+            .contains(where: { $0.id == sessionId }) else {
             throw KnowledgeBaseAPIError
-                .invalidResponse(statusCode: 404, apiMessage: "Session not found")
+                .invalidResponse(statusCode: 404, apiMessage: "Session "
+                    + "not found")
         }
     }
 
-    func registerDevice(token: String, apnsEnvironment: String, appVersion: String?) async throws {}
+    func registerDevice(
+        token: String,
+        apnsEnvironment: String,
+        appVersion: String?
+    ) async throws {}
 
     func unregisterDevice(token: String) async throws {}
 }
 
 /// Remote client via Alamofire (`KBHTTPTransport`): auth headers + request/response logging.
 /// Paths and JSON: `docs/KB_APP_API_CONTRACT.md` (OpenAPI subset in `docs/openapi/kb-app-api.yaml`).
-final class URLSessionKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol, @unchecked Sendable {
+final class URLSessionKnowledgeBaseAPIClient:
+    KnowledgeBaseAPIClientProtocol, @unchecked Sendable {
     private let fallbackBaseURL: URL
     /// Shared with Chat / Files / attachment extensions in sibling files.
     let transport: KBHTTPTransport
 
     /// Live API base — follows account switch when `AppConfiguration` base URL changes.
     var baseURL: URL {
-        AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL) ?? fallbackBaseURL
+        AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL)
+            ?? fallbackBaseURL
     }
 
     init(
@@ -144,7 +168,8 @@ final class URLSessionKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol, @u
     convenience init?() {
         guard let base = AppConfiguration
             .url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
-        let token = AppConfiguration.string(for: AppConfiguration.Keys.authToken)
+        let token = AppConfiguration
+            .string(for: AppConfiguration.Keys.authToken)
         self.init(baseURL: base, authToken: token)
     }
 
@@ -155,7 +180,8 @@ final class URLSessionKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol, @u
         var total = 0
 
         while true {
-            let batch = try await fetchSessionsPage(page: page, perPage: perPage)
+            let batch
+                = try await fetchSessionsPage(page: page, perPage: perPage)
             if page == 1 {
                 total = batch.total
             }
@@ -182,7 +208,8 @@ final class URLSessionKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol, @u
             throw KnowledgeBaseAPIError.missingBaseURL
         }
         components.queryItems = [URLQueryItem(name: "q", value: trimmed)]
-        guard let url = components.url else { throw KnowledgeBaseAPIError.missingBaseURL }
+        guard let url = components
+            .url else { throw KnowledgeBaseAPIError.missingBaseURL }
 
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
@@ -208,7 +235,8 @@ final class URLSessionKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol, @u
             URLQueryItem(name: "page", value: String(page)),
             URLQueryItem(name: "per_page", value: String(perPage))
         ]
-        guard let url = components.url else { throw KnowledgeBaseAPIError.missingBaseURL }
+        guard let url = components
+            .url else { throw KnowledgeBaseAPIError.missingBaseURL }
 
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
@@ -234,7 +262,10 @@ final class URLSessionKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol, @u
         return payload.items ?? payload.sessions ?? []
     }
 
-    func createSession(title: String, useKnowledgeBase: Bool = true) async throws -> KBSession {
+    func createSession(
+        title: String,
+        useKnowledgeBase: Bool = true
+    ) async throws -> KBSession {
         let url = baseURL.appendingPathComponent("api/sessions")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -266,7 +297,8 @@ final class URLSessionKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol, @u
         if let session = try? decoder.decode(KBSession.self, from: data) {
             return session
         }
-        if let env = try? decoder.decode(Envelope.self, from: data), let session = env.session {
+        if let env = try? decoder.decode(Envelope.self, from: data),
+            let session = env.session {
             return session
         }
         throw KnowledgeBaseAPIError.decodingFailed
@@ -289,14 +321,16 @@ extension URLSessionKnowledgeBaseAPIClient {
             .appendingPathComponent("api")
             .appendingPathComponent("sessions")
             .appendingPathComponent("archived")
-        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+        guard var components
+            = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
             throw KnowledgeBaseAPIError.missingBaseURL
         }
         components.queryItems = [
             URLQueryItem(name: "page", value: "1"),
             URLQueryItem(name: "per_page", value: "100")
         ]
-        guard let requestURL = components.url else { throw KnowledgeBaseAPIError.missingBaseURL }
+        guard let requestURL = components
+            .url else { throw KnowledgeBaseAPIError.missingBaseURL }
         var request = URLRequest(url: requestURL)
         request.httpMethod = "GET"
         let data = try await performData(request)
@@ -322,7 +356,8 @@ extension URLSessionKnowledgeBaseAPIClient {
         try await postSessionAction(id: id, action: "restore")
     }
 
-    private func postSessionAction(id: String, action: String) async throws -> KBSession {
+    private func postSessionAction(id: String, action: String) async throws
+        -> KBSession {
         let url = baseURL
             .appendingPathComponent("api")
             .appendingPathComponent("sessions")
@@ -336,7 +371,8 @@ extension URLSessionKnowledgeBaseAPIClient {
         struct Envelope: Codable {
             let session: KBSession?
         }
-        if let env = try? decoder.decode(Envelope.self, from: data), let session = env.session {
+        if let env = try? decoder.decode(Envelope.self, from: data),
+            let session = env.session {
             return session
         }
         if let session = try? decoder.decode(KBSession.self, from: data) {
@@ -369,7 +405,8 @@ extension URLSessionKnowledgeBaseAPIClient {
             let session: KBSession?
         }
 
-        if let env = try? decoder.decode(Envelope.self, from: data), let session = env.session {
+        if let env = try? decoder.decode(Envelope.self, from: data),
+            let session = env.session {
             return session
         }
         if let session = try? decoder.decode(KBSession.self, from: data) {
@@ -416,7 +453,11 @@ extension URLSessionKnowledgeBaseAPIClient {
             throw KnowledgeBaseAPIError.decodingFailed
         }
         let apiURL = payload.apiURL.flatMap(URL.init(string:))
-        return SessionShareLink(shareURL: shareURL, apiURL: apiURL, expiresAt: payload.expiresAt)
+        return SessionShareLink(
+            shareURL: shareURL,
+            apiURL: apiURL,
+            expiresAt: payload.expiresAt
+        )
     }
 
     func revokeSessionShare(sessionId: String) async throws {
@@ -425,41 +466,6 @@ extension URLSessionKnowledgeBaseAPIClient {
             .appendingPathComponent("sessions")
             .appendingPathComponent(sessionId)
             .appendingPathComponent("share")
-        var request = URLRequest(url: url)
-        request.httpMethod = "DELETE"
-        _ = try await performData(request)
-    }
-
-    func registerDevice(token: String, apnsEnvironment: String, appVersion: String?) async throws {
-        let url = baseURL.appendingPathComponent("api").appendingPathComponent("devices")
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-
-        struct Body: Encodable {
-            let device_token: String
-            let platform: String
-            let apns_environment: String
-            let app_version: String?
-        }
-
-        request.httpBody = try JSONEncoder().encode(
-            Body(
-                device_token: token,
-                platform: "ios",
-                apns_environment: apnsEnvironment,
-                app_version: appVersion
-            )
-        )
-        _ = try await performData(request)
-    }
-
-    func unregisterDevice(token: String) async throws {
-        let encoded = token.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? token
-        let url = baseURL
-            .appendingPathComponent("api")
-            .appendingPathComponent("devices")
-            .appendingPathComponent(encoded)
         var request = URLRequest(url: url)
         request.httpMethod = "DELETE"
         _ = try await performData(request)

@@ -46,7 +46,8 @@ struct MainView: View {
     @Environment(\.scenePhase) var scenePhase
 
     init(
-        apiClient: KnowledgeBaseAPIClientProtocol = MainView.makeSessionClient(),
+        apiClient: KnowledgeBaseAPIClientProtocol
+            = MainView.makeSessionClient(),
         chatClient: ChatAPIClientProtocol = MainView.makeChatClient(),
         filesClient: FilesAPIClientProtocol = MainView.makeFilesClient(),
         attachmentLoader: KBAttachmentLoaderProtocol? = nil,
@@ -58,10 +59,13 @@ struct MainView: View {
         self.chatClient = chatClient
         self.filesClient = filesClient
         self.sessionCache = sessionCache
-        self.attachmentLoader = attachmentLoader ?? MainView.makeAttachmentLoader()
+        self.attachmentLoader = attachmentLoader
+            ?? MainView.makeAttachmentLoader()
         self._deepLinkVoiceRecording = deepLinkVoiceRecording
         self._deepLinkSessionId = deepLinkSessionId
-        _voiceViewModel = State(initialValue: VoiceRecordingViewModel(chatClient: chatClient))
+        _voiceViewModel = State(
+            initialValue: VoiceRecordingViewModel(chatClient: chatClient)
+        )
     }
 
     var body: some View {
@@ -70,7 +74,10 @@ struct MainView: View {
                 mainListWithDebugChrome
                     // Hide tab bar from the stack root as soon as path is non-empty so the
                     // bar animates away with the push (destination-only hide is too late).
-                    .toolbar(navigationPath.isEmpty ? .automatic : .hidden, for: .tabBar)
+                    .toolbar(
+                        navigationPath.isEmpty ? .automatic : .hidden,
+                        for: .tabBar
+                    )
                     .navigationDestination(for: KBSession.self) { session in
                         ChatView(
                             session: session,
@@ -117,7 +124,10 @@ struct MainView: View {
 
             NavigationStack(path: $settingsPath) {
                 SettingsView()
-                    .toolbar(settingsPath.isEmpty ? .automatic : .hidden, for: .tabBar)
+                    .toolbar(
+                        settingsPath.isEmpty ? .automatic : .hidden,
+                        for: .tabBar
+                    )
                     .navigationDestination(for: SettingsRoute.self) { route in
                         switch route {
                         case .offlineCache:
@@ -174,7 +184,10 @@ struct MainView: View {
             }
             appActions.pendingTab = nil
         }
-        .onChange(of: appActions.pendingSessionId, initial: true) { _, sessionId in
+        .onChange(
+            of: appActions.pendingSessionId,
+            initial: true
+        ) { _, sessionId in
             guard let sessionId else { return }
             selectedTab = .sessions
             Task { @MainActor in
@@ -242,7 +255,9 @@ struct MainView: View {
         }
         return StubKnowledgeBaseAPIClient(store: stubStore)
     }
+}
 
+extension MainView {
     private static func makeChatClient() -> ChatAPIClientProtocol {
         if let remote = remoteBundle() {
             return remote
@@ -258,8 +273,12 @@ struct MainView: View {
     }
 
     private static func makeAttachmentLoader() -> KBAttachmentLoaderProtocol? {
-        let inner: KBAttachmentLoaderProtocol = remoteBundle() ?? StubAttachmentLoader()
-        return CachingAttachmentLoader(inner: inner, cache: FileAttachmentDiskCache.shared)
+        let inner: KBAttachmentLoaderProtocol
+            = remoteBundle() ?? StubAttachmentLoader()
+        return CachingAttachmentLoader(
+            inner: inner,
+            cache: FileAttachmentDiskCache.shared
+        )
     }
 }
 

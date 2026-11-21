@@ -24,7 +24,8 @@ extension ChatViewModel {
         let cacheStarted = CFAbsoluteTimeGetCurrent()
         await bootstrapFromCacheIfNeeded()
         if !messages.isEmpty {
-            let cacheMs = Int((CFAbsoluteTimeGetCurrent() - cacheStarted) * 1_000)
+            let cacheMs
+                = Int((CFAbsoluteTimeGetCurrent() - cacheStarted) * 1_000)
             ChatOpenLogger.cacheBootstrapFinished(
                 sessionId: session.id,
                 messageCount: messages.count,
@@ -41,7 +42,10 @@ extension ChatViewModel {
         scrollIntent = .none
         ChatPaginationLogger.initialLoadStarted(sessionId: session.id)
         defer { isLoading = false }
-        await refreshFromNetwork(hadLocalData: hadCachedMessages, kind: "initial")
+        await refreshFromNetwork(
+            hadLocalData: hadCachedMessages,
+            kind: "initial"
+        )
         let loadMs = Int((CFAbsoluteTimeGetCurrent() - loadStarted) * 1_000)
         ChatOpenLogger.networkLoadFinished(
             sessionId: session.id,
@@ -66,7 +70,8 @@ extension ChatViewModel {
         guard NetworkPathMonitor.shared.isOnline else {
             if hadLocalData {
                 syncStatus = .offline(
-                    lastSyncedAt: messageCache.lastSyncedAt(sessionId: session.id)
+                    lastSyncedAt: messageCache
+                        .lastSyncedAt(sessionId: session.id)
                 )
                 ChatPaginationLogger.loadSkippedOffline(kind)
             } else {
@@ -78,7 +83,8 @@ extension ChatViewModel {
         }
 
         do {
-            let limit = refreshFetchLimit(kind: kind, hadLocalData: hadLocalData)
+            let limit
+                = refreshFetchLimit(kind: kind, hadLocalData: hadLocalData)
             let page = try await client.fetchMessagesPage(
                 sessionId: session.id,
                 limit: limit,
@@ -90,7 +96,8 @@ extension ChatViewModel {
                 kind: kind == "initial" ? "initial" : "reloadLatest"
             )
             syncStatus = .upToDate(
-                lastSyncedAt: messageCache.lastSyncedAt(sessionId: session.id) ?? Date()
+                lastSyncedAt: messageCache
+                    .lastSyncedAt(sessionId: session.id) ?? Date()
             )
         } catch {
             let lastSynced = messageCache.lastSyncedAt(sessionId: session.id)
@@ -108,7 +115,8 @@ extension ChatViewModel {
                     isPathOnline: NetworkPathMonitor.shared.isOnline
                 )
             }
-            ChatPaginationLogger.loadFailed(kind, error: error.localizedDescription)
+            ChatPaginationLogger
+                .loadFailed(kind, error: error.localizedDescription)
         }
     }
 
@@ -120,7 +128,11 @@ extension ChatViewModel {
             cache.loadWindow(sessionId: sessionId)
         }.value
         guard let cached, !cached.messages.isEmpty else { return }
-        apply(page: cached, requestedLimit: cached.messages.count, kind: "cache")
+        apply(
+            page: cached,
+            requestedLimit: cached.messages.count,
+            kind: "cache"
+        )
     }
 
     private func refreshFetchLimit(kind: String, hadLocalData: Bool) -> Int {
@@ -136,28 +148,42 @@ extension ChatViewModel {
     func loadOlder() async {
         if !hasMoreOlder {
             ChatPaginationLogger
-                .requestBlocked("hasMoreOlder=false", context: "viewModel.loadOlder")
+                .requestBlocked(
+                    "hasMoreOlder=false",
+                    context: "viewModel.loadOlder"
+                )
             return
         }
         if isLoadingOlder {
             ChatPaginationLogger
-                .requestBlocked("isLoadingOlder=true", context: "viewModel.loadOlder")
+                .requestBlocked(
+                    "isLoadingOlder=true",
+                    context: "viewModel.loadOlder"
+                )
             return
         }
         if isLoading {
-            ChatPaginationLogger.requestBlocked("isLoading=true", context: "viewModel.loadOlder")
+            ChatPaginationLogger.requestBlocked(
+                "isLoading=true",
+                context: "viewModel.loadOlder"
+            )
             return
         }
         guard let anchorId = messages.first?.id else {
             ChatPaginationLogger
-                .requestBlocked("messages.first=nil", context: "viewModel.loadOlder")
+                .requestBlocked(
+                    "messages.first=nil",
+                    context: "viewModel.loadOlder"
+                )
             return
         }
         guard NetworkPathMonitor.shared.isOnline else {
             if loadOlderFromCacheIfPossible() {
                 return
             }
-            syncStatus = .offline(lastSyncedAt: messageCache.lastSyncedAt(sessionId: session.id))
+            syncStatus = .offline(
+                lastSyncedAt: messageCache.lastSyncedAt(sessionId: session.id)
+            )
             ChatPaginationLogger.loadSkippedOffline("older")
             return
         }
@@ -172,7 +198,8 @@ extension ChatViewModel {
             guard !page.messages.isEmpty else {
                 hasMoreOlder = false
                 ChatPaginationLogger
-                    .requestBlocked("empty page from API", context: "viewModel.loadOlder")
+                    .requestBlocked("empty page from "
+                        + "API", context: "viewModel.loadOlder")
                 return
             }
             let older = clamp(page.messages, to: Self.pageSize)
@@ -181,23 +208,34 @@ extension ChatViewModel {
             hasMoreOlder = page.hasMoreOlder
             scrollIntent = .preserve(messageId: anchorId)
             persistMessageWindow()
-            ChatPaginationLogger.pageApplied(
-                kind: "older",
-                messageIds: page.messages.map(\.id),
-                total: page.total,
-                hasMoreOlder: page.hasMoreOlder,
-                windowCount: messages.count
-            )
+            logOlderPageApplied(page)
         } catch {
-            if SyncNetworkError.isOffline(error) || !NetworkPathMonitor.shared.isOnline {
-                syncStatus = .offline(
-                    lastSyncedAt: messageCache.lastSyncedAt(sessionId: session.id)
-                )
-                ChatPaginationLogger.loadSkippedOffline("older")
-            } else {
-                errorMessage = error.localizedDescription
-                ChatPaginationLogger.loadFailed("older", error: error.localizedDescription)
-            }
+            handleLoadOlderFailure(error)
+        }
+    }
+
+    private func logOlderPageApplied(_ page: KBMessagesPage) {
+        ChatPaginationLogger.pageApplied(
+            kind: "older",
+            messageIds: page.messages.map(\.id),
+            total: page.total,
+            hasMoreOlder: page.hasMoreOlder,
+            windowCount: messages.count
+        )
+    }
+
+    private func handleLoadOlderFailure(_ error: Error) {
+        if SyncNetworkError.isOffline(error)
+            || !NetworkPathMonitor.shared.isOnline {
+            syncStatus = .offline(
+                lastSyncedAt: messageCache
+                    .lastSyncedAt(sessionId: session.id)
+            )
+            ChatPaginationLogger.loadSkippedOffline("older")
+        } else {
+            errorMessage = error.localizedDescription
+            ChatPaginationLogger
+                .loadFailed("older", error: error.localizedDescription)
         }
     }
 
@@ -239,7 +277,8 @@ extension ChatViewModel {
     private func loadOlderFromCacheIfPossible() -> Bool {
         guard let cached = messageCache.loadWindow(sessionId: session.id),
               let anchorId = messages.first?.id,
-              let anchorIndex = cached.messages.firstIndex(where: { $0.id == anchorId }),
+              let anchorIndex = cached.messages
+                  .firstIndex(where: { $0.id == anchorId }),
               anchorIndex > 0 else {
             return false
         }
@@ -247,7 +286,8 @@ extension ChatViewModel {
         let older = Array(cached.messages[..<anchorIndex])
         messages = older + messages
         totalCount = cached.total
-        hasMoreOlder = messages.first?.id != cached.messages.first?.id || cached.hasMoreOlder
+        hasMoreOlder = messages.first?.id != cached.messages.first?.id
+            || cached.hasMoreOlder
         scrollIntent = .preserve(messageId: anchorId)
         ChatPaginationLogger.pageApplied(
             kind: "older-cache",
@@ -259,7 +299,8 @@ extension ChatViewModel {
         return true
     }
 
-    private func mergeOlderLoadedMessages(with fetched: [KBMessage]) -> [KBMessage] {
+    private func mergeOlderLoadedMessages(with fetched: [KBMessage])
+        -> [KBMessage] {
         let fetchedIds = Set(fetched.map(\.id))
         let olderLoaded = messages.filter { message in
             if message.id.hasPrefix("kb-optimistic-") {
@@ -276,7 +317,9 @@ extension ChatViewModel {
         in fetched: [KBMessage]
     ) -> Bool {
         if let clientId = optimistic.clientMessageId,
-           fetched.contains(where: { $0.role == .user && $0.clientMessageId == clientId }) {
+           fetched.contains(where: {
+               $0.role == .user && $0.clientMessageId == clientId
+           }) {
             return true
         }
         if fetched.contains(where: { $0.id == optimistic.id }) {
@@ -295,11 +338,14 @@ extension ChatViewModel {
         }
     }
 
-    private func mergedMessagesForPersistence(_ inMemory: [KBMessage]) -> [KBMessage] {
+    private func mergedMessagesForPersistence(_ inMemory: [KBMessage])
+        -> [KBMessage] {
         guard let cached = messageCache.loadWindow(sessionId: session.id) else {
             return inMemory
         }
-        var byId = Dictionary(uniqueKeysWithValues: cached.messages.map { ($0.id, $0) })
+        var byId = Dictionary(
+            uniqueKeysWithValues: cached.messages.map { ($0.id, $0) }
+        )
         for message in inMemory {
             byId[message.id] = message
         }

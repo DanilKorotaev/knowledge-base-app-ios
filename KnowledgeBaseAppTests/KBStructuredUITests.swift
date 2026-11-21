@@ -17,7 +17,8 @@ final class KBStructuredUITests: XCTestCase {
         }
         """.utf8)
 
-        let document = try JSONDecoder().decode(KBStructuredUIDocument.self, from: json)
+        let document = try JSONDecoder()
+            .decode(KBStructuredUIDocument.self, from: json)
         XCTAssertEqual(document.schemaVersion, 1)
         XCTAssertEqual(document.screen.type, "vstack")
         XCTAssertEqual(document.screen.supportedChildren.count, 2)
@@ -36,7 +37,8 @@ final class KBStructuredUITests: XCTestCase {
               "type": "vstack",
               "id": "root",
               "children": [
-                {"type": "button", "id": "btn_yes", "label": "Yes", "action_id": "confirm_yes"}
+                {"type": "button", "id": "btn_yes", "label": "Yes",
+                "action_id": "confirm_yes"}
               ]
             }
           }
@@ -67,11 +69,13 @@ final class KBStructuredUITests: XCTestCase {
     }
 
     func testStubMockFlowStart() {
-        let result = StubStructuredUIMockFlow.apply(actionId: "start", componentId: "bootstrap")
+        let result = StubStructuredUIMockFlow
+            .apply(actionId: "start", componentId: "bootstrap")
         XCTAssertNil(result.userContent)
         XCTAssertEqual(result.screen.screen.type, "vstack")
         XCTAssertEqual(
-            result.screen.screen.supportedChildren.filter { $0.type == "button" }.count,
+            result.screen.screen.supportedChildren
+                .filter { $0.type == "button" }.count,
             3
         )
     }
@@ -91,13 +95,15 @@ final class KBStructuredUITests: XCTestCase {
         XCTAssertEqual(result.userContent, "[UI] "
             + "note=hi; notify=true; theme=dark; topics=[ios,bot]")
         XCTAssertEqual(
-            result.screen.screen.supportedChildren.first { $0.type == "text" }?.text,
+            result.screen.screen.supportedChildren.first { $0.type == "text" }?
+                .text,
             "Submitted"
         )
     }
 
     func testFormDraftSeedFromDocument() {
-        let open = StubStructuredUIMockFlow.apply(actionId: "open_form", componentId: "btn_form")
+        let open = StubStructuredUIMockFlow
+            .apply(actionId: "open_form", componentId: "btn_form")
         let seeded = StructuredUIFormDraft.seed(from: open.screen)
         XCTAssertEqual(seeded["notify"], .bool(true))
         XCTAssertEqual(seeded["theme"], .string("system"))
@@ -147,9 +153,13 @@ final class KBStructuredUITests: XCTestCase {
         }
         """.utf8)
 
-        let document = try JSONDecoder().decode(KBStructuredUIDocument.self, from: json)
+        let document = try JSONDecoder()
+            .decode(KBStructuredUIDocument.self, from: json)
         let types = document.screen.supportedChildren.map(\.type)
-        XCTAssertEqual(types, ["text", "divider", "image", "image", "link", "file"])
+        XCTAssertEqual(
+            types,
+            ["text", "divider", "image", "image", "link", "file"]
+        )
         XCTAssertEqual(document.screen.supportedChildren[2].url, "https://example.com/a.png")
         XCTAssertEqual(document.screen.supportedChildren[2].alt, "Sample")
         XCTAssertEqual(
@@ -157,21 +167,36 @@ final class KBStructuredUITests: XCTestCase {
             "/api/attachments/1/download"
         )
         XCTAssertEqual(document.screen.supportedChildren[4].label, "Docs")
-        XCTAssertEqual(document.screen.supportedChildren[5].fileName, "notes.pdf")
+        XCTAssertEqual(
+            document.screen.supportedChildren[5].fileName,
+            "notes.pdf"
+        )
         XCTAssertEqual(document.screen.supportedChildren[5].fileSize, 2_048)
-        XCTAssertTrue(document.screen.supportedChildren.allSatisfy(\.isSupported))
+        XCTAssertTrue(
+            document.screen.supportedChildren.allSatisfy(\.isSupported)
+        )
     }
 
     func testURLPolicyAllowsHTTPSAndRejectsJavascript() {
         XCTAssertNotNil(StructuredUIURLPolicy.allowedHTTPURL(from: "https://example.com/a"))
         XCTAssertNotNil(StructuredUIURLPolicy.allowedHTTPURL(from: "http://127.0.0.1:8091/x"))
-        XCTAssertNil(StructuredUIURLPolicy.allowedHTTPURL(from: "javascript:alert(1)"))
+        XCTAssertNil(
+            StructuredUIURLPolicy.allowedHTTPURL(from: "javascript:alert(1)")
+        )
         XCTAssertNil(StructuredUIURLPolicy.allowedHTTPURL(from: "file:///etc/passwd"))
         XCTAssertNil(StructuredUIURLPolicy.allowedHTTPURL(from: "kbapp://open"))
-        XCTAssertTrue(StructuredUIURLPolicy.isAllowedDownloadPath("/api/attachments/1/download"))
-        XCTAssertTrue(StructuredUIURLPolicy.isAllowedDownloadPath("api/sessions/1/attachments/2"))
+        XCTAssertTrue(
+            StructuredUIURLPolicy
+                .isAllowedDownloadPath("/api/attachments/1/download")
+        )
+        XCTAssertTrue(
+            StructuredUIURLPolicy
+                .isAllowedDownloadPath("api/sessions/1/attachments/2")
+        )
         XCTAssertFalse(StructuredUIURLPolicy.isAllowedDownloadPath("../secret"))
-        XCTAssertFalse(StructuredUIURLPolicy.isAllowedDownloadPath("javascript:alert(1)"))
+        XCTAssertFalse(
+            StructuredUIURLPolicy.isAllowedDownloadPath("javascript:alert(1)")
+        )
     }
 
     func testResourceFetcherUsesAuthOnlyForAPIHost() {
@@ -199,7 +224,8 @@ final class KBStructuredUITests: XCTestCase {
                 for: "/api/attachments/1/download",
                 loader: nil
             ),
-            "API paths still require the auth path so fetch throws missingLoader without a loader"
+            "API paths still require the auth path so fetch "
+                + "throws missingLoader without a loader"
         )
     }
 }
@@ -240,17 +266,21 @@ extension KBStructuredUITests {
                 "text": "Check the deadline."
               },
               {"type": "spacer", "id": "s1", "height": 12},
-              {"type": "progress", "id": "p1", "label": "Setup", "current": 2, "total": 5},
+              {"type": "progress", "id": "p1", "label": "Setup", "current": 2,
+              "total": 5},
               {"type": "progress", "id": "p2", "value": 0.75},
-              {"type": "date", "id": "due", "label": "Due", "value": "2026-08-28"},
+              {"type": "date", "id": "due", "label": "Due",
+              "value": "2026-08-28"},
               {"type": "time", "id": "at", "label": "At", "value": "14:30"},
               {
                 "type": "hstack",
                 "id": "actions",
                 "spacing": 8,
                 "children": [
-                  {"type": "button", "id": "no", "label": "No", "action_id": "decline"},
-                  {"type": "button", "id": "yes", "label": "Yes", "action_id": "accept",
+                  {"type": "button", "id": "no", "label": "No",
+                  "action_id": "decline"},
+                  {"type": "button", "id": "yes", "label": "Yes",
+                  "action_id": "accept",
                   "submit": true}
                 ]
               }
@@ -259,18 +289,36 @@ extension KBStructuredUITests {
         }
         """.utf8)
 
-        let document = try JSONDecoder().decode(KBStructuredUIDocument.self, from: json)
+        let document = try JSONDecoder()
+            .decode(KBStructuredUIDocument.self, from: json)
         let types = document.screen.supportedChildren.map(\.type)
         XCTAssertEqual(
             types,
-            ["callout", "spacer", "progress", "progress", "date", "time", "hstack"]
+            [
+                "callout",
+                "spacer",
+                "progress",
+                "progress",
+                "date",
+                "time",
+                "hstack"
+            ]
         )
         XCTAssertEqual(document.screen.supportedChildren[0].variant, "warning")
         XCTAssertEqual(document.screen.supportedChildren[2].current, 2)
         XCTAssertEqual(document.screen.supportedChildren[2].total, 5)
-        XCTAssertEqual(document.screen.supportedChildren[3].progressFraction, 0.75)
-        XCTAssertEqual(document.screen.supportedChildren[4].value, .string("2026-08-28"))
-        XCTAssertEqual(document.screen.supportedChildren[6].supportedChildren.count, 2)
+        XCTAssertEqual(
+            document.screen.supportedChildren[3].progressFraction,
+            0.75
+        )
+        XCTAssertEqual(
+            document.screen.supportedChildren[4].value,
+            .string("2026-08-28")
+        )
+        XCTAssertEqual(
+            document.screen.supportedChildren[6].supportedChildren.count,
+            2
+        )
         XCTAssertTrue(document.hasInteractiveControls)
     }
 
@@ -282,26 +330,36 @@ extension KBStructuredUITests {
             "type": "vstack",
             "id": "root",
             "children": [
-              {"type": "markdown", "id": "md", "text": "**Done**\\n- one\\n- two"},
+              {"type": "markdown", "id": "md",
+              "text": "**Done**\\n- one\\n- two"},
               {"type": "slider", "id": "volume", "label": "Volume", "min": 0,
               "max": 10, "value": 5},
-              {"type": "stepper", "id": "qty", "label": "Qty", "min": 1, "max": 5, "value": 2},
-              {"type": "confirm", "id": "del", "label": "Delete", "action_id": "delete",
+              {"type": "stepper", "id": "qty", "label": "Qty", "min": 1,
+              "max": 5, "value": 2},
+              {"type": "confirm", "id": "del", "label": "Delete",
+              "action_id": "delete",
               "text": "Cannot undo."}
             ]
           }
         }
         """.utf8)
 
-        let document = try JSONDecoder().decode(KBStructuredUIDocument.self, from: json)
+        let document = try JSONDecoder()
+            .decode(KBStructuredUIDocument.self, from: json)
         XCTAssertEqual(
             document.screen.supportedChildren.map(\.type),
             ["markdown", "slider", "stepper", "confirm"]
         )
         XCTAssertEqual(document.screen.supportedChildren[1].minimum, 0)
         XCTAssertEqual(document.screen.supportedChildren[1].maximum, 10)
-        XCTAssertEqual(document.screen.supportedChildren[1].value, StructuredUIFormValue.number(5))
-        XCTAssertEqual(document.screen.supportedChildren[2].value, StructuredUIFormValue.number(2))
+        XCTAssertEqual(
+            document.screen.supportedChildren[1].value,
+            StructuredUIFormValue.number(5)
+        )
+        XCTAssertEqual(
+            document.screen.supportedChildren[2].value,
+            StructuredUIFormValue.number(2)
+        )
         XCTAssertEqual(document.screen.supportedChildren[3].actionId, "delete")
     }
 
@@ -319,7 +377,12 @@ extension KBStructuredUITests {
                         minimum: 0,
                         maximum: 100
                     ),
-                    KBStructuredUINode(type: "stepper", id: "n", minimum: 1, maximum: 9)
+                    KBStructuredUINode(
+                        type: "stepper",
+                        id: "n",
+                        minimum: 1,
+                        maximum: 9
+                    )
                 ]
             )
         )
@@ -335,7 +398,11 @@ extension KBStructuredUITests {
                 type: "vstack",
                 id: "root",
                 children: [
-                    KBStructuredUINode(type: "date", id: "due", value: .string("2026-01-01")),
+                    KBStructuredUINode(
+                        type: "date",
+                        id: "due",
+                        value: .string("2026-01-01")
+                    ),
                     KBStructuredUINode(type: "time", id: "at")
                 ]
             )
@@ -346,7 +413,8 @@ extension KBStructuredUITests {
     }
 
     func testApplyingSubmittedValuesBakesIntoDocument() {
-        let open = StubStructuredUIMockFlow.apply(actionId: "open_form", componentId: "btn_form")
+        let open = StubStructuredUIMockFlow
+            .apply(actionId: "open_form", componentId: "btn_form")
         let submitted: [String: StructuredUIFormValue] = [
             "notify": .bool(false),
             "theme": .string("dark"),
@@ -384,7 +452,8 @@ extension KBStructuredUITests {
           }
         }
         """
-        let document = try JSONDecoder().decode(KBStructuredUIDocument.self, from: Data(json.utf8))
+        let document = try JSONDecoder()
+            .decode(KBStructuredUIDocument.self, from: Data(json.utf8))
         XCTAssertTrue(document.screen.isSupported)
         XCTAssertEqual(document.screen.type, "timer")
         let start = StructuredUITimerDisplay.startDate(from: document.screen)

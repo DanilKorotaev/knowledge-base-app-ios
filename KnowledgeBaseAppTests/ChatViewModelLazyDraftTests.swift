@@ -21,7 +21,8 @@ final class ChatViewModelLazyDraftTests: XCTestCase {
         XCTAssertEqual(store.sessionsSnapshot().count, 0)
     }
 
-    func testSendComposed_promotesDraftOnceAndCreatesServerSession() async throws {
+    func testSendComposed_promotesDraftOnceAndCreatesServerSession()
+        async throws {
         let store = InMemoryKBStore(demoSession: false)
         let client = StubChatAPIClient(store: store)
         let sessions = StubKnowledgeBaseAPIClient(store: store)
@@ -44,7 +45,8 @@ final class ChatViewModelLazyDraftTests: XCTestCase {
         XCTAssertNil(viewModel.errorMessage)
     }
 
-    func testEnsureServerSession_isIdempotentUnderConcurrentCalls() async throws {
+    func testEnsureServerSession_isIdempotentUnderConcurrentCalls()
+        async throws {
         let store = InMemoryKBStore(demoSession: false)
         let client = StubChatAPIClient(store: store)
         let sessions = StubKnowledgeBaseAPIClient(store: store)
@@ -55,15 +57,18 @@ final class ChatViewModelLazyDraftTests: XCTestCase {
         )
         let draft = ChatComposerDraft(text: "concurrent")
 
-        async let first: Void = viewModel.ensureServerSessionIfNeeded(using: draft)
-        async let second: Void = viewModel.ensureServerSessionIfNeeded(using: draft)
+        async let first: Void = viewModel
+            .ensureServerSessionIfNeeded(using: draft)
+        async let second: Void = viewModel
+            .ensureServerSessionIfNeeded(using: draft)
         _ = try await (first, second)
 
         XCTAssertEqual(store.sessionsSnapshot().count, 1)
         XCTAssertFalse(viewModel.session.isLocalDraft)
     }
 
-    func testSendComposed_withoutSessionCreator_setsErrorAndLeavesDraft() async {
+    func testSendComposed_withoutSessionCreator_setsErrorAndLeavesDraft()
+        async {
         let store = InMemoryKBStore(demoSession: false)
         let client = StubChatAPIClient(store: store)
         let viewModel = ChatViewModel(
@@ -83,9 +88,13 @@ final class ChatViewModelLazyDraftTests: XCTestCase {
 
     /// Regression: persist remaps voice into `draft:<uuid>/files/`, promote used to
     /// `clear` that folder before upload — first voice send then failed with a missing file.
-    func testSendComposed_voiceAfterDraftPersist_keepsAudioAliveThroughPromote() async throws {
+    func testSendComposed_voiceAfterDraftPersist_keepsAudioAliveThroughPromote()
+        async throws {
         let storeRoot = FileManager.default.temporaryDirectory
-            .appendingPathComponent("lazy-voice-promote-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent(
+                "lazy-voice-promote-\(UUID().uuidString)",
+                isDirectory: true
+            )
         let draftStore = ComposerDraftStore(baseURL: storeRoot)
         defer { try? FileManager.default.removeItem(at: storeRoot) }
 
@@ -104,13 +113,17 @@ final class ChatViewModelLazyDraftTests: XCTestCase {
             composerDraftStore: draftStore
         )
         viewModel.composerDraft.voiceClips = [
-            PendingVoiceClip(audioURL: audio, transcriptionSegment: "Начало фразы для заголовка")
+            PendingVoiceClip(audioURL: audio, transcriptionSegment: "Начало "
+                + "фразы для заголовка")
         ]
-        viewModel.composerDraft.appendTranscription("Начало фразы для заголовка")
+        viewModel.composerDraft.appendTranscription("Начало "
+            + "фразы для заголовка")
         viewModel.persistComposerDraftNow()
 
-        let remappedURL = try XCTUnwrap(viewModel.composerDraft.voiceClips.first?.audioURL)
-        let encodedId = draftId.addingPercentEncoding(withAllowedCharacters: .alphanumerics)
+        let remappedURL
+            = try XCTUnwrap(viewModel.composerDraft.voiceClips.first?.audioURL)
+        let encodedId = draftId
+            .addingPercentEncoding(withAllowedCharacters: .alphanumerics)
         XCTAssertTrue(remappedURL.path.contains(encodedId ?? draftId))
 
         await viewModel.sendComposed()
@@ -128,7 +141,8 @@ final class ChatViewModelLazyDraftTests: XCTestCase {
 
 /// Like Stub, but fails the way production does when promote deleted draft-store audio.
 @MainActor
-private final class FileRequiringVoiceChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
+private final class FileRequiringVoiceChatAPIClient:
+    ChatAPIClientProtocol, @unchecked Sendable {
     let store: InMemoryKBStore
     private(set) var lastVoiceURL: URL?
     private(set) var didReadVoiceBytes = false

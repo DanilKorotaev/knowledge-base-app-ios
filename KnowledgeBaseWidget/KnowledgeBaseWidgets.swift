@@ -13,7 +13,10 @@ struct QuickRecordProvider: TimelineProvider {
         QuickRecordEntry(date: Date())
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (QuickRecordEntry) -> Void) {
+    func getSnapshot(
+        in context: Context,
+        completion: @escaping (QuickRecordEntry) -> Void
+    ) {
         completion(QuickRecordEntry(date: Date()))
     }
 
@@ -30,10 +33,15 @@ struct QuickRecordWidget: Widget {
     let kind = "QuickRecordWidget"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: QuickRecordProvider()) { entry in
+        StaticConfiguration(
+            kind: kind,
+            provider: QuickRecordProvider()
+        ) { entry in
             QuickRecordWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName(LocalizedStringResource("widget.quick_record.title"))
+        .configurationDisplayName(
+            LocalizedStringResource("widget.quick_record.title")
+        )
         .description(LocalizedStringResource("widget.quick_record.description"))
         .supportedFamilies([.systemSmall, .accessoryCircular])
     }
@@ -84,11 +92,17 @@ struct SessionProvider: TimelineProvider {
         SessionEntry(date: Date())
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (SessionEntry) -> Void) {
+    func getSnapshot(
+        in context: Context,
+        completion: @escaping (SessionEntry) -> Void
+    ) {
         completion(SessionEntry(date: Date()))
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<SessionEntry>) -> Void) {
+    func getTimeline(
+        in context: Context,
+        completion: @escaping (Timeline<SessionEntry>) -> Void
+    ) {
         let entry = SessionEntry(date: Date())
         completion(Timeline(entries: [entry], policy: .never))
     }
@@ -101,8 +115,12 @@ struct CurrentSessionWidget: Widget {
         StaticConfiguration(kind: kind, provider: SessionProvider()) { entry in
             SessionWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName(LocalizedStringResource("widget.current_session.title"))
-        .description(LocalizedStringResource("widget.current_session.description"))
+        .configurationDisplayName(
+            LocalizedStringResource("widget.current_session.title")
+        )
+        .description(
+            LocalizedStringResource("widget.current_session.description")
+        )
         .supportedFamilies([.systemMedium])
     }
 }

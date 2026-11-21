@@ -15,45 +15,64 @@ enum ChatPaginationLogger {
     }
 
     static func scrollArmed(afterSeconds: Double) {
-        logger.debugInfo("[pagination] scroll armed (older loads allowed after \(afterSeconds)s)")
+        logger.debugInfo("[pagination] scroll armed (older "
+            + "loads allowed after \(afterSeconds)s)")
     }
 
-    static func scrollSample(_ sample: ScrollPaginationSample, force: Bool = false) {
+    static func scrollSample(
+        _ sample: ScrollPaginationSample,
+        force: Bool = false
+    ) {
         let now = CFAbsoluteTimeGetCurrent()
-        guard force || now - lastGeometryLogTime >= geometryLogInterval else { return }
+        guard force
+            || now - lastGeometryLogTime >= geometryLogInterval else { return }
         lastGeometryLogTime = now
-        logger.debugInfo("[pagination] geometry \(sample.snapshot) edge=\(sample.isNearOldestEdge)")
+        logger.debugInfo("[pagination] geometry "
+            + "\(sample.snapshot) edge=\(sample.isNearOldestEdge)")
     }
 
-    static func oldestEdgeTransition(wasNear: Bool, isNear: Bool, geometrySnapshot: String) {
+    static func oldestEdgeTransition(
+        wasNear: Bool,
+        isNear: Bool,
+        geometrySnapshot: String
+    ) {
         logger.debugInfo(
-            "[pagination] oldest-edge transition was=\(wasNear) now=\(isNear) | \(geometrySnapshot)"
+            "[pagination] oldest-edge transition was=\(wasNear) "
+                + "now=\(isNear) | \(geometrySnapshot)"
         )
     }
 
-    static func oldestMessageAppeared(messageId: String, firstMessageId: String?) {
+    static func oldestMessageAppeared(
+        messageId: String,
+        firstMessageId: String?
+    ) {
         logger.debugInfo(
             "[pagination] "
-                + "oldest bubble onAppear id=\(messageId) firstLoaded=\(firstMessageId ?? "nil") "
+                + "oldest bubble onAppear id=\(messageId) "
+                    + "firstLoaded=\(firstMessageId ?? "nil") "
                 + "matchesFirst=\(messageId == firstMessageId)"
         )
     }
 
     static func scrollIntent(_ intent: ChatScrollIntent) {
-        logger.debugInfo("[pagination] scroll intent \(String(describing: intent))")
+        logger.debugInfo("[pagination] scroll "
+            + "intent \(String(describing: intent))")
     }
 
     static func paginationSuppressed(untilSeconds: TimeInterval) {
-        logger.debugInfo("[pagination] suppress auto-load for \(untilSeconds)s after prepend")
+        logger.debugInfo("[pagination] suppress auto-load "
+            + "for \(untilSeconds)s after prepend")
     }
 
     static func requestBlocked(_ reason: String, context: String) {
-        logger.warning("[pagination] load older BLOCKED (\(context)): \(reason)")
+        logger.warning("[pagination] load older "
+            + "BLOCKED (\(context)): \(reason)")
     }
 
     static func requestStarted(source: String, anchorId: String?) {
         logger
-            .debugInfo("[pagination] load older START source=\(source) before=\(anchorId ?? "nil")")
+            .debugInfo("[pagination] load older START "
+                + "source=\(source) before=\(anchorId ?? "nil")")
     }
 
     static func initialLoadStarted(sessionId: String) {
@@ -69,7 +88,8 @@ enum ChatPaginationLogger {
     ) {
         let ids = messageIds.joined(separator: ",")
         logger.debugInfo(
-            "[pagination] \(kind) applied ids=[\(ids)] total=\(total) hasMoreOlder=\(hasMoreOlder) "
+            "[pagination] \(kind) applied ids=[\(ids)] "
+                + "total=\(total) hasMoreOlder=\(hasMoreOlder) "
                 + "window=\(windowCount)"
         )
     }
@@ -83,10 +103,12 @@ enum ChatPaginationLogger {
     }
 
     static func streamingDelta(index: Int, deltaChars: Int, totalChars: Int) {
-        logger.debugInfo("[streaming] delta #\(index) +\(deltaChars) total=\(totalChars)")
+        logger.debugInfo("[streaming] delta #\(index) "
+            + "+\(deltaChars) total=\(totalChars)")
     }
 
     static func streamingFinished(chunks: Int, totalChars: Int) {
-        logger.debugInfo("[streaming] done chunks=\(chunks) total=\(totalChars)")
+        logger.debugInfo("[streaming] done "
+            + "chunks=\(chunks) total=\(totalChars)")
     }
 }

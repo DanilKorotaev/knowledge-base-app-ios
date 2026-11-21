@@ -22,7 +22,8 @@ struct HealthAPIClientTests {
         MockURLProtocol.requestHandler = { request in
             #expect(request.url?.path.hasSuffix("/api/me/settings") == true)
             #expect(request.httpMethod == "GET")
-            let body = Data(#"{"health_data_relative":"HealthData/custom"}"#.utf8)
+            let body
+                = Data(#"{"health_data_relative":"HealthData/custom"}"#.utf8)
             let url = try #require(request.url)
             let response = try #require(HTTPURLResponse(
                 url: url,
@@ -62,10 +63,12 @@ struct HealthAPIClientTests {
         let (client, _) = makeClient()
         MockURLProtocol.requestHandler = { request in
             #expect(request.httpMethod == "POST")
-            #expect(request.url?.path.hasSuffix("/api/health/sync/files") == true)
-            let body = Data(
-                #"{"written":["daily/2026-01-01.json"],"synced_to_nextcloud":true}"#.utf8
+            #expect(
+                request.url?.path.hasSuffix("/api/health/sync/files") == true
             )
+            let json = #"{"written":["daily/2026-01-01.json"],"#
+                + #""synced_to_nextcloud":true}"#
+            let body = Data(json.utf8)
             let url = try #require(request.url)
             let response = try #require(HTTPURLResponse(
                 url: url,
@@ -78,7 +81,10 @@ struct HealthAPIClientTests {
         defer { MockURLProtocol.requestHandler = nil }
 
         let result = try await client.uploadSyncFiles([
-            HealthSyncFileUpload(path: "daily/2026-01-01.json", data: Data("{}".utf8))
+            HealthSyncFileUpload(
+                path: "daily/2026-01-01.json",
+                data: Data("{}".utf8)
+            )
         ])
         #expect(result.written == ["daily/2026-01-01.json"])
         #expect(result.syncedToNextcloud)
@@ -101,7 +107,8 @@ struct HealthAPIClientTests {
         }
         defer { MockURLProtocol.requestHandler = nil }
 
-        let settings = try await client.updateSettings(healthDataRelative: "HealthData")
+        let settings = try await client
+            .updateSettings(healthDataRelative: "HealthData")
         #expect(settings.healthDataRelative == "HealthData")
     }
 }

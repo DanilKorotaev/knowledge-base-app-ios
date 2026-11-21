@@ -40,7 +40,8 @@ enum UserDefaultsInspectorServiceError: LocalizedError {
     }
 }
 
-final class UserDefaultsInspectorService: UserDefaultsInspectorServiceDescription {
+final class UserDefaultsInspectorService:
+    UserDefaultsInspectorServiceDescription {
     static let shared = UserDefaultsInspectorService()
 
     let systemKeyPrefixes = [
@@ -58,7 +59,8 @@ final class UserDefaultsInspectorService: UserDefaultsInspectorServiceDescriptio
     private let notificationCenter: NotificationCenter
 
     init(
-        userDefaultsService: UserDefaultsServiceDescription = UserDefaultsService.shared,
+        userDefaultsService: UserDefaultsServiceDescription
+            = UserDefaultsService.shared,
         notificationCenter: NotificationCenter = .default
     ) {
         self.userDefaultsService = userDefaultsService
@@ -80,8 +82,10 @@ final class UserDefaultsInspectorService: UserDefaultsInspectorServiceDescriptio
         for key: String
     ) throws -> UserDefaultsInspectorItem {
         let existingValue = userDefaultsService.object(forKey: key)
-        let action: UserDefaultsInspectorChangeAction = existingValue == nil ? .added : .updated
-        let storedValue = try UserDefaultsDebugValueCodec.makeStoredValue(for: update)
+        let action: UserDefaultsInspectorChangeAction
+            = existingValue == nil ? .added : .updated
+        let storedValue = try UserDefaultsDebugValueCodec
+            .makeStoredValue(for: update)
         userDefaultsService.set(storedValue, forKey: key)
 
         guard let item = item(for: key) else {
@@ -108,7 +112,8 @@ final class UserDefaultsInspectorService: UserDefaultsInspectorServiceDescriptio
         systemKeyPrefixes.contains { key.hasPrefix($0) }
     }
 
-    private func makeItem(key: String, rawValue: Any?) -> UserDefaultsInspectorItem {
+    private func makeItem(key: String, rawValue: Any?)
+        -> UserDefaultsInspectorItem {
         UserDefaultsInspectorItem(
             key: key,
             knownKey: UserDefaultsKeyRegistry.knownKey(for: key),
@@ -117,7 +122,10 @@ final class UserDefaultsInspectorService: UserDefaultsInspectorServiceDescriptio
         )
     }
 
-    private func postChange(action: UserDefaultsInspectorChangeAction, key: String?) {
+    private func postChange(
+        action: UserDefaultsInspectorChangeAction,
+        key: String?
+    ) {
         var userInfo: [String: Any] = [
             UserDefaultsInspectorNotificationKeys.action: action.rawValue
         ]

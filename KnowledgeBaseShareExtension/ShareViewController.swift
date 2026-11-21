@@ -37,7 +37,8 @@ final class ShareViewController: UIViewController {
     }
 
     private func complete() {
-        extensionContext?.completeRequest(returningItems: nil, completionHandler: nil)
+        extensionContext?
+            .completeRequest(returningItems: nil, completionHandler: nil)
     }
 
     private func cancel() {
@@ -64,7 +65,8 @@ final class ShareViewController: UIViewController {
             responder = current.next
         }
         // Fallback: still try to finish the extension if UIApplication was not found.
-        ShareFileLogger.error("openHostApp: UIApplication not in responder chain")
+        ShareFileLogger.error("openHostApp: "
+            + "UIApplication not in responder chain")
         complete()
     }
 }

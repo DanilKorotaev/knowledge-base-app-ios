@@ -11,7 +11,9 @@ struct KnowledgeBaseApp: App {
 
     init() {
         UserDefaultsService
-            .shared = UserDefaultsService(settings: UserDefaultsInspectorSettings.shared)
+            .shared = UserDefaultsService(
+                settings: UserDefaultsInspectorSettings.shared
+            )
         LoggerDefaultsMigration.apply()
         UserDefaultsInspectorLogger.shared.start()
         _ = LogFilesProvider.shared
@@ -89,14 +91,16 @@ struct KnowledgeBaseApp: App {
                     KBAppActionCenter.shared.perform(
                         .remoteUI(url: remote.url, title: remote.title)
                     )
-                } else if let sessionId = PushNotificationService.parseSessionId(from: url) {
+                } else if let sessionId = PushNotificationService
+                    .parseSessionId(from: url) {
                     deepLinkSessionId = sessionId
                 }
             }
             .onAppear {
-                PushNotificationService.shared.attachNavigationHandler { sessionId in
-                    deepLinkSessionId = sessionId
-                }
+                PushNotificationService.shared
+                    .attachNavigationHandler { sessionId in
+                        deepLinkSessionId = sessionId
+                    }
             }
             .task {
                 await authSession.ensureFreshAccessTokenIfNeeded()

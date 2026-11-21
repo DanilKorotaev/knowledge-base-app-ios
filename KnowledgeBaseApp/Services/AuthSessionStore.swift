@@ -46,16 +46,19 @@ final class AuthSessionStore {
             return
         }
 
-        let access = KeychainTokenStore.token()?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let access = KeychainTokenStore.token()?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         let refresh = KeychainTokenStore
             .refreshToken()?.trimmingCharacters(in: .whitespacesAndNewlines)
         accessToken = access?.nilIfEmpty
         refreshToken = refresh?.nilIfEmpty
         isAuthenticated = accessToken != nil
-        if currentUser == nil, let access, let sub = Self.jwtSubjectUserId(access) {
+        if currentUser == nil, let access, let sub
+            = Self.jwtSubjectUserId(access) {
             currentUser = AuthUserDTO(
                 id: sub,
-                login: UserDefaults.standard.string(forKey: Self.cachedLoginKey) ?? "user",
+                login: UserDefaults.standard
+                    .string(forKey: Self.cachedLoginKey) ?? "user",
                 email: nil,
                 role: nil,
                 mustChangePassword: false,
@@ -87,17 +90,25 @@ final class AuthSessionStore {
     @MainActor
     func apply(tokens: AuthTokenResponse) {
         KeychainTokenStore
-            .setSession(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken)
-        AppConfiguration.setUserString(tokens.accessToken, for: AppConfiguration.Keys.authToken)
+            .setSession(
+                accessToken: tokens.accessToken,
+                refreshToken: tokens.refreshToken
+            )
+        AppConfiguration.setUserString(
+            tokens.accessToken,
+            for: AppConfiguration.Keys.authToken
+        )
         accessToken = tokens.accessToken
         refreshToken = tokens.refreshToken
         currentUser = tokens.user
-        UserDefaults.standard.set(tokens.user.login, forKey: Self.cachedLoginKey)
+        UserDefaults.standard
+            .set(tokens.user.login, forKey: Self.cachedLoginKey)
         isAuthenticated = true
         persistCurrentAsSavedAccount()
         rebindCaches()
         PushNotificationService.shared.onAuthenticated()
-        NotificationCenter.default.post(name: .kbAuthSessionDidChange, object: nil)
+        NotificationCenter.default
+            .post(name: .kbAuthSessionDidChange, object: nil)
     }
 
     @MainActor
@@ -105,13 +116,15 @@ final class AuthSessionStore {
         // Legacy / Settings paste path — no refresh.
         KeychainTokenStore.setToken(token)
         KeychainTokenStore.setRefreshToken(nil)
-        AppConfiguration.setUserString(token, for: AppConfiguration.Keys.authToken)
+        AppConfiguration
+            .setUserString(token, for: AppConfiguration.Keys.authToken)
         accessToken = token
         refreshToken = nil
         if let sub = Self.jwtSubjectUserId(token) {
             currentUser = AuthUserDTO(
                 id: sub,
-                login: UserDefaults.standard.string(forKey: Self.cachedLoginKey) ?? "user",
+                login: UserDefaults.standard
+                    .string(forKey: Self.cachedLoginKey) ?? "user",
                 email: nil,
                 role: nil,
                 mustChangePassword: false,
@@ -126,7 +139,8 @@ final class AuthSessionStore {
         persistCurrentAsSavedAccount()
         rebindCaches()
         PushNotificationService.shared.onAuthenticated()
-        NotificationCenter.default.post(name: .kbAuthSessionDidChange, object: nil)
+        NotificationCenter.default
+            .post(name: .kbAuthSessionDidChange, object: nil)
     }
 
     /// Switch to another saved account without wiping caches.
@@ -147,7 +161,8 @@ final class AuthSessionStore {
         persistCurrentAsSavedAccount()
         await PushNotificationService.shared.unregisterFromServer()
         KeychainTokenStore.clearSession()
-        AppConfiguration.setUserString(nil, for: AppConfiguration.Keys.authToken)
+        AppConfiguration
+            .setUserString(nil, for: AppConfiguration.Keys.authToken)
         accessToken = nil
         refreshToken = nil
         currentUser = nil
@@ -156,7 +171,8 @@ final class AuthSessionStore {
         // Keep disk caches for previous account; rebind to anonymous until new login.
         rebindCaches()
         savedAccounts = SavedAccountsStore.loadAll()
-        NotificationCenter.default.post(name: .kbAuthSessionDidChange, object: nil)
+        NotificationCenter.default
+            .post(name: .kbAuthSessionDidChange, object: nil)
     }
 
     /// Full sign-out of the current account: revoke tokens and wipe that account’s offline cache.
@@ -166,10 +182,12 @@ final class AuthSessionStore {
         let refresh = refreshToken
         let signingOutUserId = currentUser?.id
         let signingOutAccountId = currentSavedAccount()?.id
-        let apiBase = AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL)
+        let apiBase = AppConfiguration
+            .url(for: AppConfiguration.Keys.apiBaseURL)
 
         await PushNotificationService.shared.unregisterFromServer()
-        if logoutRemote, let client = URLSessionAuthAPIClient.makeFromConfiguration() {
+        if logoutRemote, let client = URLSessionAuthAPIClient
+            .makeFromConfiguration() {
             try? await client.logout(accessToken: access, refreshToken: refresh)
         }
 
@@ -186,7 +204,8 @@ final class AuthSessionStore {
         }
 
         KeychainTokenStore.clearSession()
-        AppConfiguration.setUserString(nil, for: AppConfiguration.Keys.authToken)
+        AppConfiguration
+            .setUserString(nil, for: AppConfiguration.Keys.authToken)
         UserDefaults.standard.removeObject(forKey: Self.cachedLoginKey)
         accessToken = nil
         refreshToken = nil
@@ -194,14 +213,16 @@ final class AuthSessionStore {
         isAuthenticated = false
         SavedAccountsStore.activeAccountId = nil
         rebindCaches()
-        NotificationCenter.default.post(name: .kbAuthSessionDidChange, object: nil)
+        NotificationCenter.default
+            .post(name: .kbAuthSessionDidChange, object: nil)
     }
 
     /// Drop local credentials when access/refresh can no longer be renewed (show login).
     func invalidateLocalSession(reason: String) async {
         let shouldClear = await MainActor.run { () -> Bool in
             guard isAuthenticated else { return false }
-            makeLogger(tags: [.network]).releaseInfo("Auth session invalidated: \(reason)")
+            makeLogger(tags: [.network]).releaseInfo("Auth "
+                + "session invalidated: \(reason)")
             return true
         }
         guard shouldClear else { return }
@@ -217,13 +238,15 @@ extension AuthSessionStore {
     }
 
     private func wipeOfflineCache(apiBaseURL: URL?, userId: Int?) {
-        let root = OfflineCacheScope.storeRoot(apiBaseURL: apiBaseURL, userId: userId)
+        let root = OfflineCacheScope
+            .storeRoot(apiBaseURL: apiBaseURL, userId: userId)
         try? FileManager.default.removeItem(at: root)
     }
 
     private func currentSavedAccount() -> SavedAccount? {
         guard let user = currentUser,
-              let base = AppConfiguration.string(for: AppConfiguration.Keys.apiBaseURL) else {
+              let base = AppConfiguration
+                  .string(for: AppConfiguration.Keys.apiBaseURL) else {
             return nil
         }
         let id = SavedAccount.makeId(apiBaseURL: base, userId: user.id)
@@ -234,7 +257,8 @@ extension AuthSessionStore {
         guard let access = accessToken?.nilIfEmpty,
               let user = currentUser,
               let base = AppConfiguration
-                  .string(for: AppConfiguration.Keys.apiBaseURL)?.nilIfEmpty else {
+                  .string(for: AppConfiguration.Keys.apiBaseURL)?
+                      .nilIfEmpty else {
             return
         }
         let account = SavedAccount(
@@ -254,11 +278,17 @@ extension AuthSessionStore {
     private func applySavedAccount(_ account: SavedAccount, notify: Bool) {
         if let url = URL(string: account.apiBaseURL) {
             AppConfiguration
-                .setUserString(url.absoluteString, for: AppConfiguration.Keys.apiBaseURL)
+                .setUserString(
+                    url.absoluteString,
+                    for: AppConfiguration.Keys.apiBaseURL
+                )
         }
         KeychainTokenStore.setToken(account.accessToken)
         KeychainTokenStore.setRefreshToken(account.refreshToken?.nilIfEmpty)
-        AppConfiguration.setUserString(account.accessToken, for: AppConfiguration.Keys.authToken)
+        AppConfiguration.setUserString(
+            account.accessToken,
+            for: AppConfiguration.Keys.authToken
+        )
         accessToken = account.accessToken
         refreshToken = account.refreshToken?.nilIfEmpty
         currentUser = AuthUserDTO(
@@ -279,7 +309,8 @@ extension AuthSessionStore {
         savedAccounts = SavedAccountsStore.loadAll()
         rebindCaches()
         if notify {
-            NotificationCenter.default.post(name: .kbAuthSessionDidChange, object: nil)
+            NotificationCenter.default
+                .post(name: .kbAuthSessionDidChange, object: nil)
         }
     }
 
@@ -287,11 +318,13 @@ extension AuthSessionStore {
     private func migrateLegacySessionIfNeeded() {
         guard SavedAccountsStore.loadAll().isEmpty,
               let access = KeychainTokenStore.token()?.nilIfEmpty,
-              let base = AppConfiguration.string(for: AppConfiguration.Keys.apiBaseURL)?.nilIfEmpty,
+              let base = AppConfiguration
+                  .string(for: AppConfiguration.Keys.apiBaseURL)?.nilIfEmpty,
               let userId = Self.jwtSubjectUserId(access) else {
             return
         }
-        let login = UserDefaults.standard.string(forKey: Self.cachedLoginKey) ?? "user"
+        let login = UserDefaults.standard
+            .string(forKey: Self.cachedLoginKey) ?? "user"
         let account = SavedAccount(
             id: SavedAccount.makeId(apiBaseURL: base, userId: userId),
             apiBaseURL: base,
@@ -340,13 +373,15 @@ extension AuthSessionStore {
                 } else {
                     makeLogger(tags: [.network]).releaseInfo(
                         "Proactive "
-                            + "refresh deferred (keeping session): \(error.localizedDescription)"
+                            + "refresh deferred (keeping session): "
+                                + "\(error.localizedDescription)"
                     )
                 }
             }
             return
         }
-        guard Self.jwtIsExpiredOrNearExpiry(access, skewSeconds: 60) else { return }
+        guard Self
+            .jwtIsExpiredOrNearExpiry(access, skewSeconds: 60) else { return }
         do {
             _ = try await refreshAccessToken()
         } catch {
@@ -356,7 +391,8 @@ extension AuthSessionStore {
                     + "refresh failed: \(error.localizedDescription)")
             } else {
                 makeLogger(tags: [.network]).releaseInfo(
-                    "Proactive refresh deferred (keeping session): \(error.localizedDescription)"
+                    "Proactive refresh deferred (keeping "
+                        + "session): \(error.localizedDescription)"
                 )
             }
         }
@@ -369,13 +405,15 @@ extension AuthSessionStore {
             return try await existing.value
         }
         let task = Task<String, Error> {
-            guard let refresh = KeychainTokenStore.refreshToken()?.nilIfEmpty else {
+            guard let refresh = KeychainTokenStore.refreshToken()?
+                .nilIfEmpty else {
                 throw AuthAPIError.invalidResponse(
                     statusCode: 401,
                     message: String(localized: "auth.session_expired")
                 )
             }
-            guard let client = URLSessionAuthAPIClient.makeFromConfiguration() else {
+            guard let client = URLSessionAuthAPIClient
+                .makeFromConfiguration() else {
                 throw AuthAPIError.missingBaseURL
             }
             let tokens = try await client.refresh(refreshToken: refresh)
@@ -396,7 +434,8 @@ extension AuthSessionStore {
 }
 
 extension Notification.Name {
-    static let kbAuthSessionDidChange = Notification.Name("kbAuthSessionDidChange")
+    static let kbAuthSessionDidChange = Notification
+        .Name("kbAuthSessionDidChange")
 }
 
 extension AuthSessionStore {
@@ -411,7 +450,10 @@ extension AuthSessionStore {
     }
 
     /// `true` when `exp` is missing, already past, or within `skewSeconds`.
-    static func jwtIsExpiredOrNearExpiry(_ token: String, skewSeconds: TimeInterval) -> Bool {
+    static func jwtIsExpiredOrNearExpiry(
+        _ token: String,
+        skewSeconds: TimeInterval
+    ) -> Bool {
         guard let json = jwtPayloadJSON(token) else { return true }
         let exp: TimeInterval?
         if let value = json["exp"] as? TimeInterval {
@@ -436,7 +478,8 @@ extension AuthSessionStore {
         let pad = 4 - payload.count % 4
         if pad < 4 { payload += String(repeating: "=", count: pad) }
         guard let data = Data(base64Encoded: payload),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+              let json = try? JSONSerialization
+                  .jsonObject(with: data) as? [String: Any] else {
             return nil
         }
         return json

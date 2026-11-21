@@ -5,9 +5,12 @@ enum SSEventParser {
     /// Returns concatenated `data` lines for each event block (events separated by blank lines).
     static func dataPayloads(fromCompleteBody sseBody: String) -> [String] {
         let normalized = sseBody.replacingOccurrences(of: "\r\n", with: "\n")
-        let blocks = normalized.split(separator: "\n\n", omittingEmptySubsequences: false)
+        let blocks = normalized
+            .split(separator: "\n\n", omittingEmptySubsequences: false)
             .map(String.init)
-            .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            .filter {
+                !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            }
 
         return blocks.compactMap { extractDataBlock(from: $0) }
     }
@@ -38,7 +41,9 @@ enum SSEventParser {
     }
 
     private static func extractDataBlock(from block: String) -> String? {
-        let lines = block.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        let lines = block
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .map(String.init)
         var dataLines: [String] = []
         for line in lines {
             if line.hasPrefix(":") {

@@ -12,19 +12,30 @@ enum ChatOpenLogger {
         logger.releaseInfo("[chat-open] view appeared id=\(sessionId)")
     }
 
-    static func cacheBootstrapFinished(sessionId: String, messageCount: Int, milliseconds: Int) {
+    static func cacheBootstrapFinished(
+        sessionId: String,
+        messageCount: Int,
+        milliseconds: Int
+    ) {
         logger.releaseInfo(
-            "[chat-open] cache ready id=\(sessionId) messages=\(messageCount) ms=\(milliseconds)"
+            "[chat-open] cache ready id=\(sessionId) "
+                + "messages=\(messageCount) ms=\(milliseconds)"
         )
     }
 
-    static func networkLoadFinished(sessionId: String, messageCount: Int, milliseconds: Int) {
+    static func networkLoadFinished(
+        sessionId: String,
+        messageCount: Int,
+        milliseconds: Int
+    ) {
         logger.releaseInfo(
-            "[chat-open] network ready id=\(sessionId) messages=\(messageCount) ms=\(milliseconds)"
+            "[chat-open] network ready id=\(sessionId) "
+                + "messages=\(messageCount) ms=\(milliseconds)"
         )
     }
 
     static func initialLayoutReady(sessionId: String, milliseconds: Int) {
-        logger.releaseInfo("[chat-open] scroll armed id=\(sessionId) ms=\(milliseconds)")
+        logger.releaseInfo("[chat-open] scroll armed "
+            + "id=\(sessionId) ms=\(milliseconds)")
     }
 }

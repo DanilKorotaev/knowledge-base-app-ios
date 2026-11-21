@@ -2,7 +2,8 @@ import Foundation
 
 protocol IngressAPIClientProtocol: Sendable {
     func fetchTokens() async throws -> [IngressToken]
-    func createToken(_ body: IngressCreateTokenBody) async throws -> IngressToken
+    func createToken(_ body: IngressCreateTokenBody) async throws
+        -> IngressToken
     func revokeToken(id: String) async throws
     func fetchBindings() async throws -> [IngressBinding]
     func upsertBinding(key: String, sessionId: Int) async throws
@@ -203,8 +204,10 @@ enum AnyCodableJSON: Codable, Equatable, Hashable {
         if let v = try? c.decode(Int.self) { self = .int(v); return }
         if let v = try? c.decode(Double.self) { self = .double(v); return }
         if let v = try? c.decode(String.self) { self = .string(v); return }
-        if let v = try? c.decode([String: AnyCodableJSON].self) { self = .object(v); return }
-        if let v = try? c.decode([AnyCodableJSON].self) { self = .array(v); return }
+        if let v = try? c
+            .decode([String: AnyCodableJSON].self) { self = .object(v); return }
+        if let v = try? c
+            .decode([AnyCodableJSON].self) { self = .array(v); return }
         self = .null
     }
 
@@ -222,19 +225,22 @@ enum AnyCodableJSON: Codable, Equatable, Hashable {
     }
 }
 
-final class URLSessionIngressAPIClient: IngressAPIClientProtocol, @unchecked Sendable {
+final class URLSessionIngressAPIClient:
+    IngressAPIClientProtocol, @unchecked Sendable {
     private let baseURL: URL
     private let transport: KBHTTPTransport
 
     init(baseURL: URL, authToken: String?, urlSession: URLSession = .shared) {
         self.baseURL = baseURL
-        self.transport = KBHTTPTransport(authToken: authToken, urlSession: urlSession)
+        self.transport
+            = KBHTTPTransport(authToken: authToken, urlSession: urlSession)
     }
 
     convenience init?() {
         guard let base = AppConfiguration
             .url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
-        let token = AppConfiguration.string(for: AppConfiguration.Keys.authToken)
+        let token = AppConfiguration
+            .string(for: AppConfiguration.Keys.authToken)
         self.init(baseURL: base, authToken: token)
     }
 
@@ -243,13 +249,17 @@ final class URLSessionIngressAPIClient: IngressAPIClientProtocol, @unchecked Sen
         return try decode(TokensEnvelope.self, from: data).tokens
     }
 
-    func createToken(_ body: IngressCreateTokenBody) async throws -> IngressToken {
+    func createToken(_ body: IngressCreateTokenBody) async throws
+        -> IngressToken {
         let data = try await post("api/me/ingress/tokens", body: body)
         return try decode(IngressToken.self, from: data)
     }
 
     func revokeToken(id: String) async throws {
-        _ = try await post("api/me/ingress/tokens/\(id)/revoke", body: EmptyBody())
+        _ = try await post(
+            "api/me/ingress/tokens/\(id)/revoke",
+            body: EmptyBody()
+        )
     }
 
     func fetchBindings() async throws -> [IngressBinding] {
@@ -275,10 +285,12 @@ final class URLSessionIngressAPIClient: IngressAPIClientProtocol, @unchecked Sen
 
     func setRuleEnabled(id: String, enabled: Bool) async throws {
         var comps = URLComponents(
-            url: baseURL.appendingPathComponent("api/me/ingress/rules/\(id)/enabled"),
+            url: baseURL
+                .appendingPathComponent("api/me/ingress/rules/\(id)/enabled"),
             resolvingAgainstBaseURL: false
         )
-        comps?.queryItems = [URLQueryItem(name: "enabled", value: enabled ? "true" : "false")]
+        comps?.queryItems
+            = [URLQueryItem(name: "enabled", value: enabled ? "true" : "false")]
         guard let url = comps?.url else { throw IngressAPIError.missingBaseURL }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -307,9 +319,11 @@ final class URLSessionIngressAPIClient: IngressAPIClientProtocol, @unchecked Sen
 
     private struct EmptyBody: Encodable {}
     private struct TokensEnvelope: Decodable { var tokens: [IngressToken] }
-    private struct BindingsEnvelope: Decodable { var bindings: [IngressBinding] }
+    private struct BindingsEnvelope:
+        Decodable { var bindings: [IngressBinding] }
     private struct RulesEnvelope: Decodable { var rules: [IngressRule] }
-    private struct AdaptersEnvelope: Decodable { var adapters: [IngressAdapter] }
+    private struct AdaptersEnvelope:
+        Decodable { var adapters: [IngressAdapter] }
     private struct EventsEnvelope: Decodable { var events: [IngressEvent] }
 
     private func get(_ path: String) async throws -> Data {
@@ -320,7 +334,8 @@ final class URLSessionIngressAPIClient: IngressAPIClientProtocol, @unchecked Sen
         return data
     }
 
-    private func post<T: Encodable>(_ path: String, body: T) async throws -> Data {
+    private func post<T: Encodable>(_ path: String, body: T) async throws
+        -> Data {
         var request = URLRequest(url: baseURL.appendingPathComponent(path))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -330,7 +345,8 @@ final class URLSessionIngressAPIClient: IngressAPIClientProtocol, @unchecked Sen
         return data
     }
 
-    private func put<T: Encodable>(_ path: String, body: T) async throws -> Data {
+    private func put<T: Encodable>(_ path: String, body: T) async throws
+        -> Data {
         var request = URLRequest(url: baseURL.appendingPathComponent(path))
         request.httpMethod = "PUT"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -340,7 +356,8 @@ final class URLSessionIngressAPIClient: IngressAPIClientProtocol, @unchecked Sen
         return data
     }
 
-    private func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
+    private func decode<T: Decodable>(_ type: T.Type, from data: Data) throws
+        -> T {
         do {
             return try JSONDecoder().decode(type, from: data)
         } catch {
@@ -350,15 +367,21 @@ final class URLSessionIngressAPIClient: IngressAPIClientProtocol, @unchecked Sen
 
     private static func validate(response: HTTPURLResponse, data: Data) throws {
         guard (200 ..< 300).contains(response.statusCode) else {
-            let message = (try? JSONDecoder().decode(KBAPIErrorEnvelope.self, from: data))?.error
+            let message = (
+                try? JSONDecoder().decode(KBAPIErrorEnvelope.self, from: data)
+            )?.error
                 .message
             throw IngressAPIError
-                .invalidResponse(statusCode: response.statusCode, apiMessage: message)
+                .invalidResponse(
+                    statusCode: response.statusCode,
+                    apiMessage: message
+                )
         }
     }
 }
 
-final class StubIngressAPIClient: IngressAPIClientProtocol, @unchecked Sendable {
+final class StubIngressAPIClient:
+    IngressAPIClientProtocol, @unchecked Sendable {
     var tokens: [IngressToken] = []
     var bindings: [IngressBinding] = []
     var rules: [IngressRule] = []
@@ -366,7 +389,8 @@ final class StubIngressAPIClient: IngressAPIClientProtocol, @unchecked Sendable 
     var events: [IngressEvent] = []
 
     func fetchTokens() async throws -> [IngressToken] { tokens }
-    func createToken(_ body: IngressCreateTokenBody) async throws -> IngressToken {
+    func createToken(_ body: IngressCreateTokenBody) async throws
+        -> IngressToken {
         IngressToken(
             id: UUID().uuidString,
             label: body.label,
@@ -399,7 +423,14 @@ final class StubIngressAPIClient: IngressAPIClientProtocol, @unchecked Sendable 
         if let idx = bindings.firstIndex(where: { $0.bindingKey == key }) {
             bindings[idx].sessionId = sessionId
         } else {
-            bindings.append(IngressBinding(bindingKey: key, sessionId: sessionId, updatedAt: nil))
+            bindings
+                .append(
+                    IngressBinding(
+                        bindingKey: key,
+                        sessionId: sessionId,
+                        updatedAt: nil
+                    )
+                )
         }
     }
     func fetchRules() async throws -> [IngressRule] { rules }
@@ -411,7 +442,8 @@ final class StubIngressAPIClient: IngressAPIClientProtocol, @unchecked Sendable 
         }
     }
     func fetchAdapters() async throws -> [IngressAdapter] { adapters }
-    func fetchEvents(limit: Int) async throws -> [IngressEvent] { Array(events.prefix(limit)) }
+    func fetchEvents(limit: Int) async throws
+        -> [IngressEvent] { Array(events.prefix(limit)) }
 }
 
 private struct KBAPIErrorEnvelope: Decodable {

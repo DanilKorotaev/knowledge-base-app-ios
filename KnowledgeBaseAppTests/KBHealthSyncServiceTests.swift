@@ -7,7 +7,9 @@ import Testing
 struct KBHealthSyncServiceTests {
     @Test("syncRecent uploads daily and sync_state when no workouts")
     func syncRecentUploadsDailyAndState() async throws {
-        let fixedDate = try #require(ISO8601DateFormatter().date(from: "2026-03-01T12:00:00Z"))
+        let fixedDate = try #require(
+            ISO8601DateFormatter().date(from: "2026-03-01T12:00:00Z")
+        )
         let healthKit = MockHealthKitService()
         healthKit.isHealthDataAvailable = true
         healthKit.dailyInput = DailyAggregationInput(
@@ -39,16 +41,23 @@ struct KBHealthSyncServiceTests {
 
         try await service.syncRecent()
 
-        #expect(api.uploadedFiles.contains { $0.path == "daily/2026-03-01.json" })
+        #expect(api.uploadedFiles.contains {
+            $0.path == "daily/2026-03-01.json"
+        })
         #expect(api.uploadedFiles.contains { $0.path == "sync_state.json" })
-        #expect(!api.uploadedFiles.contains { $0.path.hasPrefix("daily/2026-02") })
+        #expect(!api.uploadedFiles.contains {
+            $0.path.hasPrefix("daily/2026-02")
+        })
     }
 
     @Test("syncRecent throws when HealthKit is unavailable")
     func syncRecentThrowsWhenUnavailable() async {
         let healthKit = MockHealthKitService()
         healthKit.isHealthDataAvailable = false
-        let service = KBHealthSyncService(healthKit: healthKit, apiClient: StubHealthAPIClient())
+        let service = KBHealthSyncService(
+            healthKit: healthKit,
+            apiClient: StubHealthAPIClient()
+        )
         await #expect(throws: KBHealthSyncServiceError.healthDataUnavailable) {
             try await service.syncRecent()
         }
@@ -56,7 +65,9 @@ struct KBHealthSyncServiceTests {
 
     @Test("syncRecent uploads workout JSON files")
     func syncRecentUploadsWorkouts() async throws {
-        let fixedDate = try #require(ISO8601DateFormatter().date(from: "2026-03-01T12:00:00Z"))
+        let fixedDate = try #require(
+            ISO8601DateFormatter().date(from: "2026-03-01T12:00:00Z")
+        )
         let healthKit = MockHealthKitService()
         healthKit.workoutBatches = [
             (
@@ -94,14 +105,18 @@ struct KBHealthSyncServiceTests {
 
         try await service.syncRecent()
 
-        #expect(api.uploadedFiles.contains { $0.path == "workouts/2026-03-01_ABC.json" })
+        #expect(api.uploadedFiles.contains {
+            $0.path == "workouts/2026-03-01_ABC.json"
+        })
     }
 
     @Test("syncDailyHistory uploads each day in range")
     func syncDailyHistoryUploadsRange() async throws {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone.gmt
-        let fixedDate = try #require(ISO8601DateFormatter().date(from: "2026-03-05T12:00:00Z"))
+        let fixedDate = try #require(
+            ISO8601DateFormatter().date(from: "2026-03-05T12:00:00Z")
+        )
         let healthKit = MockHealthKitService()
         healthKit.dailyInput = DailyAggregationInput(
             date: "2026-03-01",
@@ -122,8 +137,12 @@ struct KBHealthSyncServiceTests {
             syncedAt: nil
         )
 
-        let start = try #require(utc.date(from: DateComponents(year: 2_026, month: 3, day: 3)))
-        let end = try #require(utc.date(from: DateComponents(year: 2_026, month: 3, day: 4)))
+        let start = try #require(
+            utc.date(from: DateComponents(year: 2_026, month: 3, day: 3))
+        )
+        let end = try #require(
+            utc.date(from: DateComponents(year: 2_026, month: 3, day: 4))
+        )
         let api = StubHealthAPIClient()
         let service = KBHealthSyncService(
             healthKit: healthKit,
@@ -135,18 +154,24 @@ struct KBHealthSyncServiceTests {
 
         try await service.syncDailyHistory(from: start, to: end)
 
-        let dailyPaths = api.uploadedFiles.filter { $0.path.hasPrefix("daily/") }.map(\.path)
+        let dailyPaths = api.uploadedFiles
+            .filter { $0.path.hasPrefix("daily/") }
+            .map(\.path)
         #expect(dailyPaths.contains("daily/2026-03-03.json"))
         #expect(dailyPaths.contains("daily/2026-03-04.json"))
         #expect(api.uploadedFiles.contains { $0.path == "sync_state.json" })
-        #expect(api.uploadedFiles.filter { $0.path == "sync_state.json" }.count >= 1)
+        #expect(api.uploadedFiles.filter {
+            $0.path == "sync_state.json"
+        }.count >= 1)
     }
 
     @Test("syncDailyHistory resumes after checkpoint")
     func syncDailyHistoryResumesAfterCheckpoint() async throws {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone.gmt
-        let fixedDate = try #require(ISO8601DateFormatter().date(from: "2026-03-05T12:00:00Z"))
+        let fixedDate = try #require(
+            ISO8601DateFormatter().date(from: "2026-03-05T12:00:00Z")
+        )
         let healthKit = MockHealthKitService()
         let api = StubHealthAPIClient()
         api.syncState = SyncState(
@@ -164,11 +189,17 @@ struct KBHealthSyncServiceTests {
             uploadBatchSize: 10
         )
 
-        let start = try #require(utc.date(from: DateComponents(year: 2_026, month: 3, day: 3)))
-        let end = try #require(utc.date(from: DateComponents(year: 2_026, month: 3, day: 4)))
+        let start = try #require(
+            utc.date(from: DateComponents(year: 2_026, month: 3, day: 3))
+        )
+        let end = try #require(
+            utc.date(from: DateComponents(year: 2_026, month: 3, day: 4))
+        )
         try await service.syncDailyHistory(from: start, to: end)
 
-        let dailyPaths = api.uploadedFiles.filter { $0.path.hasPrefix("daily/") }.map(\.path)
+        let dailyPaths = api.uploadedFiles
+            .filter { $0.path.hasPrefix("daily/") }
+            .map(\.path)
         #expect(dailyPaths == ["daily/2026-03-03.json"])
     }
 
@@ -176,7 +207,9 @@ struct KBHealthSyncServiceTests {
     func syncDailyHistoryStreamsBatches() async throws {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone.gmt
-        let fixedDate = try #require(ISO8601DateFormatter().date(from: "2026-03-05T12:00:00Z"))
+        let fixedDate = try #require(
+            ISO8601DateFormatter().date(from: "2026-03-05T12:00:00Z")
+        )
         let healthKit = MockHealthKitService()
         let api = StubHealthAPIClient()
         let service = KBHealthSyncService(
@@ -187,11 +220,17 @@ struct KBHealthSyncServiceTests {
             uploadBatchSize: 1
         )
 
-        let start = try #require(utc.date(from: DateComponents(year: 2_026, month: 3, day: 3)))
-        let end = try #require(utc.date(from: DateComponents(year: 2_026, month: 3, day: 4)))
+        let start = try #require(
+            utc.date(from: DateComponents(year: 2_026, month: 3, day: 3))
+        )
+        let end = try #require(
+            utc.date(from: DateComponents(year: 2_026, month: 3, day: 4))
+        )
         try await service.syncDailyHistory(from: start, to: end)
 
-        let dailyPaths = api.uploadedFiles.filter { $0.path.hasPrefix("daily/") }.map(\.path)
+        let dailyPaths = api.uploadedFiles
+            .filter { $0.path.hasPrefix("daily/") }
+            .map(\.path)
         #expect(dailyPaths.count == 2)
         #expect(api.uploadedFiles.contains { $0.path == "sync_state.json" })
     }
@@ -200,7 +239,10 @@ struct KBHealthSyncServiceTests {
     func loadTodayPreview() async throws {
         let healthKit = MockHealthKitService()
         healthKit.dailyInput.steps = 1_234
-        let service = KBHealthSyncService(healthKit: healthKit, apiClient: StubHealthAPIClient())
+        let service = KBHealthSyncService(
+            healthKit: healthKit,
+            apiClient: StubHealthAPIClient()
+        )
         let daily = try await service.loadTodayPreview()
         #expect(daily.steps == 1_234)
     }
@@ -227,19 +269,22 @@ private final class MockHealthKitService: HealthKitServiceProtocol {
         weightKg: nil,
         syncedAt: nil
     )
-    var workoutBatches: [(workouts: [WorkoutAggregationInput], newAnchor: Data?)] = []
+    var workoutBatches:
+        [(workouts: [WorkoutAggregationInput], newAnchor: Data?)] = []
 
     func requestReadAuthorization() async throws {}
 
     func needsReadAuthorization() async -> Bool { false }
 
-    func dailyAggregationInput(for date: Date) async throws -> DailyAggregationInput {
+    func dailyAggregationInput(for date: Date) async throws
+        -> DailyAggregationInput {
         var copy = dailyInput
         copy.date = CalendarDayFormatter.yyyyMMdd(for: date)
         return copy
     }
 
-    func makeDailyHealthData(from input: DailyAggregationInput) -> DailyHealthData {
+    func makeDailyHealthData(from input: DailyAggregationInput)
+        -> DailyHealthData {
         HealthKitService().makeDailyHealthData(from: input)
     }
 

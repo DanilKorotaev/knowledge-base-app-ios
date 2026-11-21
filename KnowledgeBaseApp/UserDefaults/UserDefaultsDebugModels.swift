@@ -71,7 +71,8 @@ struct UserDefaultsInspectorValueSnapshot {
         case .bool:
             return "\(boolValue)"
         case .date:
-            return UserDefaultsDebugValueCodec.displayDateFormatter.string(from: dateValue)
+            return UserDefaultsDebugValueCodec.displayDateFormatter
+                .string(from: dateValue)
         case .data:
             return decodedDataAsJSON ? stringValue : dataSize
         default:

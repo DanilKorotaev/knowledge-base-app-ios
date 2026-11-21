@@ -108,8 +108,13 @@ struct KBAppAction: Codable, Equatable, Sendable, Hashable {
     }
 
     /// Open chat (optional `session_id`, else new draft), seed composer `message`, present camera.
-    static func composeCamera(sessionId: String? = nil, message: String? = nil) -> KBAppAction {
-        KBAppAction(type: "compose_camera", sessionId: sessionId, message: message)
+    static func composeCamera(sessionId: String? = nil, message: String? = nil)
+        -> KBAppAction {
+        KBAppAction(
+            type: "compose_camera",
+            sessionId: sessionId,
+            message: message
+        )
     }
 
     static func remoteUI(
@@ -142,7 +147,8 @@ extension KBAppAction {
     }
 
     var resolvedTab: Tab? {
-        guard let tab, let value = Tab(rawValue: tab.lowercased()) else { return nil }
+        guard let tab, let value
+            = Tab(rawValue: tab.lowercased()) else { return nil }
         return value
     }
 }

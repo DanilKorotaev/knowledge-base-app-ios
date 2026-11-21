@@ -14,7 +14,8 @@ struct BoardsArchiveView: View {
             if viewModel.isLoading, viewModel.boards.isEmpty {
                 ProgressView("boards.loading")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if let loadError = viewModel.loadError, viewModel.boards.isEmpty {
+            } else if let loadError = viewModel.loadError,
+                viewModel.boards.isEmpty {
                 ContentUnavailableView(
                     "boards.could_not_load",
                     systemImage: "exclamationmark.triangle",
@@ -30,11 +31,17 @@ struct BoardsArchiveView: View {
                 List {
                     ForEach(viewModel.boards) { board in
                         BoardListCellView(board: board)
-                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            .swipeActions(
+                                edge: .trailing,
+                                allowsFullSwipe: true
+                            ) {
                                 Button {
                                     Task { await viewModel.restore(board) }
                                 } label: {
-                                    Label("boards.restore", systemImage: "arrow.uturn.backward")
+                                    Label(
+                                        "boards.restore",
+                                        systemImage: "arrow.uturn.backward"
+                                    )
                                 }
                                 .tint(.accentColor)
                             }
@@ -42,7 +49,10 @@ struct BoardsArchiveView: View {
                                 Button {
                                     Task { await viewModel.restore(board) }
                                 } label: {
-                                    Label("boards.restore", systemImage: "arrow.uturn.backward")
+                                    Label(
+                                        "boards.restore",
+                                        systemImage: "arrow.uturn.backward"
+                                    )
                                 }
                             }
                     }

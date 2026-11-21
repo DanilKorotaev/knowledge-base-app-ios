@@ -96,26 +96,35 @@ final class DefaultVoiceSessionPreferenceTests: XCTestCase {
         calendar.timeZone = TimeZone.gmt
 
         XCTAssertEqual(
-            DefaultVoiceSessionTTL.oneHour.expirationDate(from: start)?.timeIntervalSince1970,
+            DefaultVoiceSessionTTL.oneHour.expirationDate(from: start)?
+                .timeIntervalSince1970,
             start.addingTimeInterval(3_600).timeIntervalSince1970
         )
         XCTAssertEqual(
-            DefaultVoiceSessionTTL.thirtyMinutes.expirationDate(from: start)?.timeIntervalSince1970,
+            DefaultVoiceSessionTTL.thirtyMinutes.expirationDate(from: start)?
+                .timeIntervalSince1970,
             start.addingTimeInterval(1_800).timeIntervalSince1970
         )
         XCTAssertEqual(
-            DefaultVoiceSessionTTL.twoHours.expirationDate(from: start)?.timeIntervalSince1970,
+            DefaultVoiceSessionTTL.twoHours.expirationDate(from: start)?
+                .timeIntervalSince1970,
             start.addingTimeInterval(7_200).timeIntervalSince1970
         )
-        XCTAssertNil(DefaultVoiceSessionTTL.indefinite.expirationDate(from: start))
+        XCTAssertNil(
+            DefaultVoiceSessionTTL.indefinite.expirationDate(from: start)
+        )
         XCTAssertNotNil(
-            DefaultVoiceSessionTTL.endOfDay.expirationDate(from: start, calendar: calendar)
+            DefaultVoiceSessionTTL.endOfDay
+                .expirationDate(from: start, calendar: calendar)
         )
         XCTAssertEqual(
             DefaultVoiceSessionTTL.thirtyMinutes.label,
             L10n.string("voice.ttl.thirty_minutes")
         )
-        XCTAssertEqual(DefaultVoiceSessionTTL.twoHours.label, L10n.string("voice.ttl.two_hours"))
+        XCTAssertEqual(
+            DefaultVoiceSessionTTL.twoHours.label,
+            L10n.string("voice.ttl.two_hours")
+        )
     }
 
     func testPreferenceValidityAndRemainingInterval() {
@@ -129,7 +138,11 @@ final class DefaultVoiceSessionPreferenceTests: XCTestCase {
         )
         XCTAssertTrue(valid.isValid(at: now))
         XCTAssertFalse(valid.isValid(at: now.addingTimeInterval(200)))
-        XCTAssertEqual(valid.remainingInterval(at: now) ?? -1, 120, accuracy: 0.001)
+        XCTAssertEqual(
+            valid.remainingInterval(at: now) ?? -1,
+            120,
+            accuracy: 0.001
+        )
 
         let indefinite = DefaultVoiceSessionPreference(
             sessionId: "b",
@@ -145,11 +158,14 @@ final class DefaultVoiceSessionPreferenceTests: XCTestCase {
 
 @MainActor
 final class VoiceRoutingContextTests: XCTestCase {
-    private final class InMemoryVoiceDefaultStore: DefaultVoiceSessionStoreProtocol {
+    final class InMemoryVoiceDefaultStore:
+        DefaultVoiceSessionStoreProtocol {
         var preference: DefaultVoiceSessionPreference?
 
         func load() -> DefaultVoiceSessionPreference? { preference }
-        func save(_ preference: DefaultVoiceSessionPreference) { self.preference = preference }
+        func save(
+            _ preference: DefaultVoiceSessionPreference
+        ) { self.preference = preference }
         func clear() { preference = nil }
     }
 
@@ -172,7 +188,10 @@ final class VoiceRoutingContextTests: XCTestCase {
 
         XCTAssertEqual(store.load()?.sessionId, "inbox")
         XCTAssertNil(store.load()?.expiresAt)
-        XCTAssertEqual(routing.defaultExpiredNotice, .restored(sessionTitle: "Inbox"))
+        XCTAssertEqual(
+            routing.defaultExpiredNotice,
+            .restored(sessionTitle: "Inbox")
+        )
     }
 
     func testExpiryClearsWhenNoPrevious() {
@@ -219,14 +238,27 @@ final class VoiceRoutingContextTests: XCTestCase {
         let store = InMemoryVoiceDefaultStore()
         let routing = VoiceRoutingContext(store: store)
         let sessions = [
-            KBSession(id: "inbox", title: "Inbox", messageCount: 0, updatedAt: nil),
-            KBSession(id: "other", title: "Other", messageCount: 0, updatedAt: nil)
+            KBSession(
+                id: "inbox",
+                title: "Inbox",
+                messageCount: 0,
+                updatedAt: nil
+            ),
+            KBSession(
+                id: "other",
+                title: "Other",
+                messageCount: 0,
+                updatedAt: nil
+            )
         ]
 
         XCTAssertNil(routing.mainScreenVoiceChatSession(in: sessions))
 
         routing.setDefaultVoiceSession(sessions[0], ttl: .indefinite)
-        XCTAssertEqual(routing.mainScreenVoiceChatSession(in: sessions)?.id, "inbox")
+        XCTAssertEqual(
+            routing.mainScreenVoiceChatSession(in: sessions)?.id,
+            "inbox"
+        )
 
         routing.activeSessionId = "other"
         XCTAssertNil(routing.mainScreenVoiceChatSession(in: sessions))
@@ -237,11 +269,21 @@ final class VoiceRoutingContextTests: XCTestCase {
         let routing = VoiceRoutingContext(store: store)
 
         routing.setDefaultVoiceSession(
-            KBSession(id: "inbox", title: "Inbox", messageCount: 0, updatedAt: nil),
+            KBSession(
+                id: "inbox",
+                title: "Inbox",
+                messageCount: 0,
+                updatedAt: nil
+            ),
             ttl: .indefinite
         )
         routing.setDefaultVoiceSession(
-            KBSession(id: "wonder", title: "Wonder", messageCount: 0, updatedAt: nil),
+            KBSession(
+                id: "wonder",
+                title: "Wonder",
+                messageCount: 0,
+                updatedAt: nil
+            ),
             ttl: .oneHour
         )
 
@@ -253,7 +295,12 @@ final class VoiceRoutingContextTests: XCTestCase {
         let store = InMemoryVoiceDefaultStore()
         let routing = VoiceRoutingContext(store: store)
         routing.setDefaultVoiceSession(
-            KBSession(id: "inbox", title: "Inbox", messageCount: 0, updatedAt: nil),
+            KBSession(
+                id: "inbox",
+                title: "Inbox",
+                messageCount: 0,
+                updatedAt: nil
+            ),
             ttl: .indefinite
         )
 
@@ -277,19 +324,40 @@ final class VoiceRoutingContextTests: XCTestCase {
             )
         )
         let sessions = [
-            KBSession(id: "default", title: "Default", messageCount: 0, updatedAt: nil),
-            KBSession(id: "chat", title: "Chat", messageCount: 0, updatedAt: nil)
+            KBSession(
+                id: "default",
+                title: "Default",
+                messageCount: 0,
+                updatedAt: nil
+            ),
+            KBSession(
+                id: "chat",
+                title: "Chat",
+                messageCount: 0,
+                updatedAt: nil
+            )
         ]
 
-        XCTAssertEqual(routing.resolveVoiceTargetSessionId(in: sessions), "chat")
-        XCTAssertEqual(routing.resolveVoiceTargetSession(in: sessions)?.title, "Chat")
+        XCTAssertEqual(
+            routing.resolveVoiceTargetSessionId(in: sessions),
+            "chat"
+        )
+        XCTAssertEqual(
+            routing.resolveVoiceTargetSession(in: sessions)?.title,
+            "Chat"
+        )
     }
 
     func testIsDefaultVoiceSession() {
         let store = InMemoryVoiceDefaultStore()
         let routing = VoiceRoutingContext(store: store)
         routing.setDefaultVoiceSession(
-            KBSession(id: "125", title: "Session 125", messageCount: 0, updatedAt: nil),
+            KBSession(
+                id: "125",
+                title: "Session 125",
+                messageCount: 0,
+                updatedAt: nil
+            ),
             ttl: .indefinite
         )
 
@@ -313,7 +381,8 @@ extension VoiceRoutingContextTests {
                 previousSessionTitle: nil
             )
         )
-        XCTAssertEqual(routing.indicatorLabel(now: anchor), "🎙 Session 125 · 2 min")
+        XCTAssertEqual(routing.indicatorLabel(now: anchor), "🎙 "
+            + "Session 125 · 2 min")
 
         store.save(
             DefaultVoiceSessionPreference(
@@ -409,50 +478,5 @@ extension VoiceRoutingContextTests {
         routing.handleDeletedSession("other")
 
         XCTAssertEqual(store.load()?.sessionId, "keep")
-    }
-
-    func testRefreshExpiryIfNeeded_noOpWhenStillValid() {
-        let store = InMemoryVoiceDefaultStore()
-        let routing = VoiceRoutingContext(store: store)
-        store.save(
-            DefaultVoiceSessionPreference(
-                sessionId: "live",
-                sessionTitle: "Live",
-                expiresAt: Date().addingTimeInterval(3_600),
-                previousSessionId: nil,
-                previousSessionTitle: nil
-            )
-        )
-
-        routing.refreshExpiryIfNeeded(now: Date())
-
-        XCTAssertEqual(store.load()?.sessionId, "live")
-        XCTAssertNil(routing.defaultExpiredNotice)
-    }
-
-    func testValidDefaultPreference_nilWhenExpired() {
-        let store = InMemoryVoiceDefaultStore()
-        let routing = VoiceRoutingContext(store: store)
-        store.save(
-            DefaultVoiceSessionPreference(
-                sessionId: "expired",
-                sessionTitle: "Expired",
-                expiresAt: Date().addingTimeInterval(-60),
-                previousSessionId: nil,
-                previousSessionTitle: nil
-            )
-        )
-
-        XCTAssertNil(routing.validDefaultPreference)
-    }
-
-    func testRefreshExpiryIfNeeded_withoutStoredPreference() {
-        let store = InMemoryVoiceDefaultStore()
-        let routing = VoiceRoutingContext(store: store)
-
-        routing.refreshExpiryIfNeeded(now: Date())
-
-        XCTAssertNil(store.load())
-        XCTAssertNil(routing.defaultExpiredNotice)
     }
 }

@@ -24,7 +24,8 @@ struct ComposerPasteTextView: UIViewRepresentable {
         textView.delegate = context.coordinator
         textView.textDropDelegate = context.coordinator
         textView.backgroundColor = .clear
-        textView.textContainerInset = UIEdgeInsets(top: 4, left: 0, bottom: 6, right: 0)
+        textView.textContainerInset
+            = UIEdgeInsets(top: 4, left: 0, bottom: 6, right: 0)
         textView.textContainer.lineFragmentPadding = 0
         textView.font = UIFont.preferredFont(forTextStyle: .body)
         textView.adjustsFontForContentSizeCategory = true
@@ -34,8 +35,12 @@ struct ComposerPasteTextView: UIViewRepresentable {
         // Do not drag-dismiss keyboard while scrolling composer text — only the chat list does that.
         textView.keyboardDismissMode = .none
         textView.setContentHuggingPriority(.defaultLow, for: .vertical)
-        textView.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
-        textView.addInteraction(UIDropInteraction(delegate: context.coordinator))
+        textView.setContentCompressionResistancePriority(
+            .defaultLow,
+            for: .vertical
+        )
+        textView
+            .addInteraction(UIDropInteraction(delegate: context.coordinator))
         textView.onPasteImages = {
             await context.coordinator.parent.onPasteImages()
         }
@@ -46,7 +51,8 @@ struct ComposerPasteTextView: UIViewRepresentable {
         textView.accessibilityIdentifier = "composer.textField"
         textView.accessibilityLabel = placeholder
         textView.accessibilityTraits.insert(.allowsDirectInteraction)
-        context.coordinator.placeholderLabel = makePlaceholderLabel(in: textView)
+        context.coordinator.placeholderLabel
+            = makePlaceholderLabel(in: textView)
         context.coordinator.updatePlaceholderVisibility(in: textView)
         return textView
     }
@@ -71,7 +77,8 @@ struct ComposerPasteTextView: UIViewRepresentable {
         context.coordinator.updatePlaceholderVisibility(in: textView)
     }
 
-    private func makePlaceholderLabel(in textView: PasteAwareTextView) -> UILabel {
+    private func makePlaceholderLabel(in textView: PasteAwareTextView)
+        -> UILabel {
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
         label.font = UIFont.preferredFont(forTextStyle: .body)
@@ -81,7 +88,8 @@ struct ComposerPasteTextView: UIViewRepresentable {
         textView.addSubview(label)
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: textView.leadingAnchor),
-            label.trailingAnchor.constraint(lessThanOrEqualTo: textView.trailingAnchor),
+            label.trailingAnchor
+                .constraint(lessThanOrEqualTo: textView.trailingAnchor),
             label.topAnchor.constraint(equalTo: textView.topAnchor, constant: 4)
         ])
         return label
@@ -134,7 +142,10 @@ struct ComposerPasteTextView: UIViewRepresentable {
             UIDropProposal(operation: .copy)
         }
 
-        func dropInteraction(_ interaction: UIDropInteraction, performDrop session: UIDropSession) {
+        func dropInteraction(
+            _ interaction: UIDropInteraction,
+            performDrop session: UIDropSession
+        ) {
             // Prefer session.loadObjects(UIImage) — in-memory screenshot/thumb drops.
             // loadDataRepresentation on the same providers triggers the system
             // "Import N objects" progress sheet and often hangs / returns nil.
@@ -172,11 +183,14 @@ final class PasteAwareTextView: UITextView {
         if session.hasItemsConforming(toTypeIdentifiers: imageTypeIdentifiers) {
             return true
         }
-        return session.hasItemsConforming(toTypeIdentifiers: [UTType.fileURL.identifier])
+        return session
+            .hasItemsConforming(toTypeIdentifiers: [UTType.fileURL.identifier])
     }
 
-    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
-        if action == #selector(paste(_:)), ClipboardMediaImporter.pasteboardHasImages {
+    override func canPerformAction(_ action: Selector, withSender sender: Any?)
+        -> Bool {
+        if action == #selector(paste(_:)),
+            ClipboardMediaImporter.pasteboardHasImages {
             return true
         }
         return super.canPerformAction(action, withSender: sender)
@@ -230,11 +244,14 @@ enum ComposerTextFieldMetrics {
         font: UIFont = UIFont.preferredFont(forTextStyle: .body)
     ) -> CGFloat {
         let minLines = max(1, minimumLineCount)
-        let minHeight = ceil(font.lineHeight * CGFloat(minLines) + verticalInsets)
-        let maxHeight = ceil(font.lineHeight * CGFloat(maxLines) + verticalInsets)
+        let minHeight
+            = ceil(font.lineHeight * CGFloat(minLines) + verticalInsets)
+        let maxHeight
+            = ceil(font.lineHeight * CGFloat(maxLines) + verticalInsets)
         guard !text.isEmpty else { return minHeight }
 
-        let constraint = CGSize(width: max(width, 1), height: .greatestFiniteMagnitude)
+        let constraint
+            = CGSize(width: max(width, 1), height: .greatestFiniteMagnitude)
         let rect = (text as NSString).boundingRect(
             with: constraint,
             options: [.usesLineFragmentOrigin, .usesFontLeading],
@@ -250,43 +267,61 @@ enum ComposerPasteLogger {
     private static let logger = makeLogger(tag: .chat)
 
     static func pasteInvoked(hasImages: Bool, itemCount: Int) {
-        logger.debugInfo("[composer-paste] paste invoked hasImages=\(hasImages) items=\(itemCount)")
+        logger.debugInfo("[composer-paste] paste invoked "
+            + "hasImages=\(hasImages) items=\(itemCount)")
     }
 
-    static func loadStarted(maxCount: Int, hasImages: Bool, providerCount: Int, types: String) {
+    static func loadStarted(
+        maxCount: Int,
+        hasImages: Bool,
+        providerCount: Int,
+        types: String
+    ) {
         logger.debugInfo(
             "[composer-paste] "
-                + "load start max=\(maxCount) hasImages=\(hasImages) providers=\(providerCount) "
+                + "load start max=\(maxCount) hasImages=\(hasImages) "
+                    + "providers=\(providerCount) "
                 + "types=\(types)"
         )
     }
 
-    static func loadFinished(count: Int, attempt: Int, usedFallbackImage: Bool, source: String) {
+    static func loadFinished(
+        count: Int,
+        attempt: Int,
+        usedFallbackImage: Bool,
+        source: String
+    ) {
         logger.debugInfo(
             "[composer-paste] "
-                + "load done count=\(count) attempt=\(attempt) fallbackImage=\(usedFallbackImage) "
+                + "load done count=\(count) attempt=\(attempt) "
+                    + "fallbackImage=\(usedFallbackImage) "
                 + "source=\(source)"
         )
     }
 
     static func loadEmptyAfterRetry(hasImages: Bool) {
-        logger.warning("[composer-paste] load empty after retry hasImages=\(hasImages)")
+        logger.warning("[composer-paste] load empty "
+            + "after retry hasImages=\(hasImages)")
     }
 
     static func dropPerformed(itemCount: Int, focused: Bool) {
         logger
-            .debugInfo("[composer-paste] drop performed items=\(itemCount) textFocused=\(focused)")
+            .debugInfo("[composer-paste] drop performed "
+                + "items=\(itemCount) textFocused=\(focused)")
     }
 
     static func dropIgnoredDuplicate(source: String) {
-        logger.debugInfo("[composer-paste] drop ignored duplicate source=\(source)")
+        logger.debugInfo("[composer-paste] drop "
+            + "ignored duplicate source=\(source)")
     }
 
     static func dropProviders(count: Int, types: String) {
-        logger.debugInfo("[composer-paste] drop providers=\(count) types=\(types)")
+        logger.debugInfo("[composer-paste] drop "
+            + "providers=\(count) types=\(types)")
     }
 
     static func dropLoadFinished(count: Int, attempt: Int) {
-        logger.debugInfo("[composer-paste] drop load done count=\(count) attempt=\(attempt)")
+        logger.debugInfo("[composer-paste] drop load "
+            + "done count=\(count) attempt=\(attempt)")
     }
 }

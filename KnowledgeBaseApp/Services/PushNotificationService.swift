@@ -4,7 +4,8 @@ import UserNotifications
 
 /// Remote push registration, server sync, and notification delegate (chat reply ready).
 @MainActor
-final class PushNotificationService: NSObject, UNUserNotificationCenterDelegate {
+final class PushNotificationService: NSObject,
+    UNUserNotificationCenterDelegate {
     static let shared = PushNotificationService()
 
     private let logger = makeLogger(tag: .push)
@@ -48,7 +49,8 @@ final class PushNotificationService: NSObject, UNUserNotificationCenterDelegate 
                     UIApplication.shared.registerForRemoteNotifications()
                 }
             } catch {
-                self.logger.debugInfo("Push authorization failed: \(error.localizedDescription)")
+                self.logger.debugInfo("Push authorization "
+                    + "failed: \(error.localizedDescription)")
             }
         }
     }
@@ -71,7 +73,8 @@ final class PushNotificationService: NSObject, UNUserNotificationCenterDelegate 
     }
 
     func didFailToRegister(error: Error) {
-        logger.debugInfo("APNs registration failed: \(error.localizedDescription)")
+        logger.debugInfo("APNs registration failed: "
+            + "\(error.localizedDescription)")
     }
 
     func unregisterFromServer() async {
@@ -82,7 +85,8 @@ final class PushNotificationService: NSObject, UNUserNotificationCenterDelegate 
             try await client.unregisterDevice(token: hex)
             logger.debugInfo("Device token unregistered from server")
         } catch {
-            logger.debugInfo("Device unregister failed: \(error.localizedDescription)")
+            logger.debugInfo("Device unregister failed: "
+                + "\(error.localizedDescription)")
         }
     }
 
@@ -93,7 +97,8 @@ final class PushNotificationService: NSObject, UNUserNotificationCenterDelegate 
         }
         guard let client = URLSessionKnowledgeBaseAPIClient() else { return }
         let environment = Self.currentApnsEnvironment
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
+        let version = Bundle.main
+            .infoDictionary?["CFBundleShortVersionString"] as? String
         do {
             try await client.registerDevice(
                 token: hex,
@@ -102,7 +107,8 @@ final class PushNotificationService: NSObject, UNUserNotificationCenterDelegate 
             )
             logger.debugInfo("Device token synced (\(environment))")
         } catch {
-            logger.debugInfo("Device register failed: \(error.localizedDescription)")
+            logger.debugInfo("Device register failed: "
+                + "\(error.localizedDescription)")
         }
     }
 
@@ -119,12 +125,14 @@ final class PushNotificationService: NSObject, UNUserNotificationCenterDelegate 
         guard let sessionId = Self.sessionId(from: userInfo) else {
             logger.debugInfo(
                 "[push] cold launch notification "
-                    + "without session_id payload=\(PushPayloadFormatter.json(userInfo))"
+                    + "without session_id "
+                        + "payload=\(PushPayloadFormatter.json(userInfo))"
             )
             return
         }
         pendingSessionId = sessionId
-        PushNotificationLogger.openedFromColdLaunch(userInfo: userInfo, sessionId: sessionId)
+        PushNotificationLogger
+            .openedFromColdLaunch(userInfo: userInfo, sessionId: sessionId)
     }
 
     /// Background / silent remote notification delivery.
@@ -146,31 +154,35 @@ final class PushNotificationService: NSObject, UNUserNotificationCenterDelegate 
     func clearDeliveredNotifications(forSessionId sessionId: String) {
         let trimmed = sessionId.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        UNUserNotificationCenter.current().getDeliveredNotifications { notifications in
-            let identifiers = notifications.compactMap { notification -> String? in
-                let content = notification.request.content
-                if content.threadIdentifier == trimmed {
-                    return notification.request.identifier
+        UNUserNotificationCenter.current()
+            .getDeliveredNotifications { notifications in
+                let identifiers = notifications
+                    .compactMap { notification -> String? in
+                        let content = notification.request.content
+                        if content.threadIdentifier == trimmed {
+                            return notification.request.identifier
+                        }
+                        if Self.sessionId(from: content.userInfo) == trimmed {
+                            return notification.request.identifier
+                        }
+                        return nil
+                    }
+                guard !identifiers.isEmpty else { return }
+                UNUserNotificationCenter.current()
+                    .removeDeliveredNotifications(withIdentifiers: identifiers)
+                Task { @MainActor in
+                    self.logger.debugInfo(
+                        "[push] cleared "
+                            + "\(identifiers.count) delivered "
+                                + "notification(s) for session=\(trimmed)"
+                    )
                 }
-                if Self.sessionId(from: content.userInfo) == trimmed {
-                    return notification.request.identifier
-                }
-                return nil
             }
-            guard !identifiers.isEmpty else { return }
-            UNUserNotificationCenter.current()
-                .removeDeliveredNotifications(withIdentifiers: identifiers)
-            Task { @MainActor in
-                self.logger.debugInfo(
-                    "[push] cleared "
-                        + "\(identifiers.count) delivered notification(s) for session=\(trimmed)"
-                )
-            }
-        }
     }
 
     private func openSession(_ sessionId: String, source: String) {
-        PushNotificationLogger.navigatingToSession(sessionId: sessionId, source: source)
+        PushNotificationLogger
+            .navigatingToSession(sessionId: sessionId, source: source)
         pendingSessionId = sessionId
         onOpenSession?(sessionId)
     }
@@ -220,16 +232,19 @@ final class PushNotificationService: NSObject, UNUserNotificationCenterDelegate 
     ) async {
         let userInfo = response.notification.request.content.userInfo
         guard let sessionId = Self.sessionId(from: userInfo) else {
-            PushNotificationLogger.userTapped(response: response, sessionId: nil)
+            PushNotificationLogger
+                .userTapped(response: response, sessionId: nil)
             return
         }
-        PushNotificationLogger.userTapped(response: response, sessionId: sessionId)
+        PushNotificationLogger
+            .userTapped(response: response, sessionId: sessionId)
         await MainActor.run {
             openSession(sessionId, source: "notification_tap")
         }
     }
 
-    nonisolated static func sessionId(from userInfo: [AnyHashable: Any]) -> String? {
+    nonisolated static func sessionId(from userInfo: [AnyHashable: Any])
+        -> String? {
         if let sid = userInfo["session_id"] as? String, !sid.isEmpty {
             return sid
         }
@@ -240,8 +255,10 @@ final class PushNotificationService: NSObject, UNUserNotificationCenterDelegate 
     }
 
     nonisolated static func parseSessionId(from url: URL) -> String? {
-        guard url.scheme == "knowledgebase", url.host == "session" else { return nil }
-        let id = url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        guard url.scheme == "knowledgebase", url
+            .host == "session" else { return nil }
+        let id = url.path
+            .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         return id.isEmpty ? nil : id
     }
 }

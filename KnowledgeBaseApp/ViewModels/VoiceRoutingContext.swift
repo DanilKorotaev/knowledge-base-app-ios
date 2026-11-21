@@ -15,7 +15,10 @@ final class VoiceRoutingContext {
 
     private let store: DefaultVoiceSessionStoreProtocol
 
-    init(store: DefaultVoiceSessionStoreProtocol = DefaultVoiceSessionStore.shared) {
+    init(
+        store: DefaultVoiceSessionStoreProtocol
+            = DefaultVoiceSessionStore.shared
+    ) {
         self.store = store
     }
 
@@ -24,7 +27,8 @@ final class VoiceRoutingContext {
     }
 
     var validDefaultPreference: DefaultVoiceSessionPreference? {
-        guard let preference = store.load(), preference.isValid() else { return nil }
+        guard let preference = store.load(),
+            preference.isValid() else { return nil }
         return preference
     }
 
@@ -32,7 +36,10 @@ final class VoiceRoutingContext {
         validDefaultPreference?.sessionId == sessionId
     }
 
-    func resolveVoiceTargetSessionId(in sessions: [KBSession], now: Date = Date()) -> String? {
+    func resolveVoiceTargetSessionId(
+        in sessions: [KBSession],
+        now: Date = Date()
+    ) -> String? {
         VoiceSessionTargetResolver.resolve(
             activeSessionId: activeSessionId,
             defaultPreference: store.load(),
@@ -41,8 +48,12 @@ final class VoiceRoutingContext {
         )
     }
 
-    func resolveVoiceTargetSession(in sessions: [KBSession], now: Date = Date()) -> KBSession? {
-        guard let id = resolveVoiceTargetSessionId(in: sessions, now: now) else { return nil }
+    func resolveVoiceTargetSession(in sessions: [KBSession], now: Date = Date())
+        -> KBSession? {
+        guard let id = resolveVoiceTargetSessionId(
+            in: sessions,
+            now: now
+        ) else { return nil }
         return sessions.first { $0.id == id }
     }
 
@@ -83,7 +94,8 @@ final class VoiceRoutingContext {
 
     func refreshExpiryIfNeeded(now: Date = Date()) {
         guard let preference = store.load() else { return }
-        guard let expiresAt = preference.expiresAt, now >= expiresAt else { return }
+        guard let expiresAt = preference.expiresAt,
+            now >= expiresAt else { return }
 
         if let previousId = preference.previousSessionId,
            let previousTitle = preference.previousSessionTitle {
@@ -138,14 +150,18 @@ final class VoiceRoutingContext {
     }
 
     /// Target chat for Watch / deep-link “record” when no chat is already open.
-    func mainScreenVoiceChatSession(in sessions: [KBSession], now: Date = Date()) -> KBSession? {
+    func mainScreenVoiceChatSession(
+        in sessions: [KBSession],
+        now: Date = Date()
+    ) -> KBSession? {
         guard activeSessionId == nil else { return nil }
         guard let preference = validDefaultPreference else { return nil }
         return sessions.first { $0.id == preference.sessionId }
     }
 
     func indicatorLabel(now: Date = Date()) -> String? {
-        guard activeSessionId == nil, let preference = validDefaultPreference else { return nil }
+        guard activeSessionId == nil, let preference
+            = validDefaultPreference else { return nil }
         if let remaining = preference.remainingInterval(at: now) {
             let minutes = max(1, Int(ceil(remaining / 60)))
             return "🎙 \(preference.sessionTitle) · \(minutes) min"

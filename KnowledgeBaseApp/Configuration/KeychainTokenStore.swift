@@ -18,7 +18,8 @@ enum KeychainTokenStore {
     }
 
     static func token() -> String? {
-        if let shared = readSecret(account: accessAccount, useAccessGroup: true) {
+        if let shared
+            = readSecret(account: accessAccount, useAccessGroup: true) {
             return shared
         }
         guard let legacy = readSecret(
@@ -37,7 +38,8 @@ enum KeychainTokenStore {
     }
 
     static func refreshToken() -> String? {
-        if let shared = readSecret(account: refreshAccount, useAccessGroup: true) {
+        if let shared
+            = readSecret(account: refreshAccount, useAccessGroup: true) {
             return shared
         }
         return readSecret(account: refreshAccount, useAccessGroup: false)
@@ -59,14 +61,16 @@ enum KeychainTokenStore {
 
     private static func setSecret(_ value: String?, account: String) {
         deleteSecret(account: account, includeLegacy: true)
-        guard let value, !value.isEmpty, let data = value.data(using: .utf8) else { return }
+        guard let value, !value.isEmpty, let data
+            = value.data(using: .utf8) else { return }
 
         var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
             kSecValueData as String: data,
-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+            kSecAttrAccessible as String:
+                kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
             kSecAttrAccessGroup as String: accessGroup
         ]
         let status = SecItemAdd(query as CFDictionary, nil)
@@ -78,7 +82,8 @@ enum KeychainTokenStore {
         // KBHTTPTransport forces the new access token on the retry request.
     }
 
-    private static func readSecret(account: String, useAccessGroup: Bool) -> String? {
+    private static func readSecret(account: String, useAccessGroup: Bool)
+        -> String? {
         var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,

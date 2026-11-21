@@ -47,17 +47,24 @@ final class SSEventParserTests: XCTestCase {
     }
 
     func testDataPayloadFromSingleEventBlock() {
-        let payload = SSEventParser.dataPayload(fromSingleEventBlock: "data: single\n")
+        let payload = SSEventParser
+            .dataPayload(fromSingleEventBlock: "data: single\n")
         XCTAssertEqual(payload, "single")
     }
 
     func testNormalizesCRLFInBody() {
         let sse = "data: hello\r\n\r\n"
-        XCTAssertEqual(SSEventParser.dataPayloads(fromCompleteBody: sse), ["hello"])
+        XCTAssertEqual(
+            SSEventParser.dataPayloads(fromCompleteBody: sse),
+            ["hello"]
+        )
     }
 
     func testIgnoresNonDataLines() {
         let sse = "event: message\ndata: ok\n\n"
-        XCTAssertEqual(SSEventParser.dataPayloads(fromCompleteBody: sse), ["ok"])
+        XCTAssertEqual(
+            SSEventParser.dataPayloads(fromCompleteBody: sse),
+            ["ok"]
+        )
     }
 }

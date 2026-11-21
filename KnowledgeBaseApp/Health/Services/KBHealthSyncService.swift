@@ -8,7 +8,8 @@ enum KBHealthSyncServiceError: Error, Equatable {
 
 /// Orchestrates HealthKit export and upload via KB App API (no client-side WebDAV).
 final class KBHealthSyncService {
-    typealias ProgressHandler = (_ stage: String, _ uploadedCount: Int, _ totalCount: Int?) -> Void
+    typealias ProgressHandler
+        = (_ stage: String, _ uploadedCount: Int, _ totalCount: Int?) -> Void
 
     private let healthKit: HealthKitServiceProtocol
     private let apiClient: HealthAPIClientProtocol
@@ -58,11 +59,13 @@ final class KBHealthSyncService {
         var pendingUploads: [(Data, String)] = []
 
         onProgress?("workouts", 0, nil)
-        var anchorData = remoteState?.workoutQueryAnchor.flatMap { Data(base64Encoded: $0) }
+        var anchorData = remoteState?.workoutQueryAnchor
+            .flatMap { Data(base64Encoded: $0) }
         var workoutAnchorBase64 = remoteState?.workoutQueryAnchor
 
         while true {
-            let (batch, newAnchorData) = try await healthKit.fetchWorkoutsIncremental(
+            let (batch, newAnchorData) = try await healthKit
+                .fetchWorkoutsIncremental(
                 anchor: anchorData,
                 limit: Self.workoutBatchLimit
             )
@@ -74,7 +77,13 @@ final class KBHealthSyncService {
                 let workout = healthKit.makeWorkoutData(from: input)
                 let fileData = try encoder.encode(workout)
                 pendingUploads
-                    .append((fileData, "workouts/\(input.date)_\(input.sourceIdentifier).json"))
+                    .append(
+                        (
+                            fileData,
+                            "workouts/\(input.date)_"
+                                + "\(input.sourceIdentifier).json"
+                        )
+                    )
             }
             onProgress?("workouts", pendingUploads.count, nil)
             anchorData = newAnchorData
@@ -83,13 +92,16 @@ final class KBHealthSyncService {
         onProgress?("daily", pendingUploads.count, nil)
         let dailyInput = try await healthKit.dailyAggregationInput(for: now)
         let daily = healthKit.makeDailyHealthData(from: dailyInput)
-        pendingUploads.append((try encoder.encode(daily), "daily/\(dailyInput.date).json"))
+        pendingUploads.append(
+            (try encoder.encode(daily), "daily/\(dailyInput.date).json")
+        )
 
         let state = SyncState(
             lastSyncedAt: CalendarDayFormatter.iso8601UTCSeconds(from: now),
             lastDailyExportDate: dailyInput.date,
             workoutQueryAnchor: workoutAnchorBase64,
-            dailyBackfillOldestCompleted: remoteState?.dailyBackfillOldestCompleted,
+            dailyBackfillOldestCompleted: remoteState?
+                .dailyBackfillOldestCompleted,
             notes: remoteState?.notes
         )
         pendingUploads.append((try encoder.encode(state), Self.syncStatePath))
@@ -131,7 +143,8 @@ final class KBHealthSyncService {
            let oldestDay = CalendarDayFormatter
                .startOfDay(fromYyyyMMdd: oldestKey, calendar: calendar),
            oldestDay >= range.start,
-           let resumeCursor = calendar.date(byAdding: .day, value: -1, to: oldestDay) {
+           let resumeCursor = calendar
+               .date(byAdding: .day, value: -1, to: oldestDay) {
             cursor = min(cursor, resumeCursor)
         }
 
@@ -155,7 +168,8 @@ final class KBHealthSyncService {
                 uploadTotal: uploadTotal,
                 remoteState: remoteState
             )
-            guard let previous = calendar.date(byAdding: .day, value: -1, to: cursor) else { break }
+            guard let previous = calendar
+                .date(byAdding: .day, value: -1, to: cursor) else { break }
             cursor = previous
         }
 
@@ -230,13 +244,17 @@ extension KBHealthSyncService {
         do {
             input = try await healthKit.dailyAggregationInput(for: cursor)
         } catch {
-            HealthSyncLogger.historyFailed("day \(dayKey): \(error.localizedDescription)")
+            HealthSyncLogger.historyFailed("day \(dayKey): "
+                + "\(error.localizedDescription)")
             throw error
         }
         let daily = healthKit.makeDailyHealthData(from: input)
-        progress.pendingBatch.append((try encoder.encode(daily), "daily/\(input.date).json"))
-        progress.mergedOldest = [progress.mergedOldest, input.date].compactMap { $0 }.min()
-        if progress.latestDaily == nil || input.date > (progress.latestDaily ?? "") {
+        progress.pendingBatch
+            .append((try encoder.encode(daily), "daily/\(input.date).json"))
+        progress.mergedOldest
+            = [progress.mergedOldest, input.date].compactMap { $0 }.min()
+        if progress.latestDaily == nil || input
+            .date > (progress.latestDaily ?? "") {
             progress.latestDaily = input.date
         }
         progress.processedDays += 1
@@ -267,10 +285,15 @@ extension KBHealthSyncService {
         var index = pendingUploads.startIndex
         while index < pendingUploads.endIndex {
             let end = pendingUploads
-                .index(index, offsetBy: uploadBatchSize, limitedBy: pendingUploads.endIndex)
+                .index(
+                    index,
+                    offsetBy: uploadBatchSize,
+                    limitedBy: pendingUploads.endIndex
+                )
                 ?? pendingUploads.endIndex
             let batch = Array(pendingUploads[index ..< end])
-            let files = batch.map { HealthSyncFileUpload(path: $0.1, data: $0.0) }
+            let files = batch
+                .map { HealthSyncFileUpload(path: $0.1, data: $0.0) }
             uploaded += batch.count
             onProgress?("uploading", uploaded, total)
             _ = try await apiClient.uploadSyncFiles(files)
@@ -278,7 +301,8 @@ extension KBHealthSyncService {
         }
     }
 
-    private func normalizedDayRange(from start: Date, to end: Date) -> (start: Date, end: Date) {
+    private func normalizedDayRange(from start: Date, to end: Date)
+        -> (start: Date, end: Date) {
         let todayStart = calendar.startOfDay(for: clock())
         let rawStart = calendar.startOfDay(for: min(start, end))
         let rawEnd = calendar.startOfDay(for: max(start, end))
@@ -289,7 +313,8 @@ extension KBHealthSyncService {
     private func inclusiveDayCount(from start: Date, to end: Date) -> Int {
         let startDay = calendar.startOfDay(for: start)
         let endDay = calendar.startOfDay(for: end)
-        let dayDelta = calendar.dateComponents([.day], from: startDay, to: endDay).day ?? 0
+        let dayDelta = calendar
+            .dateComponents([.day], from: startDay, to: endDay).day ?? 0
         return max(0, dayDelta) + 1
     }
 
@@ -307,7 +332,8 @@ extension KBHealthSyncService {
         guard !pendingBatch.isEmpty else { return }
         uploadedDailyFiles += pendingBatch.count
         onProgress?("uploading", uploadedDailyFiles, uploadTotal)
-        let files = pendingBatch.map { HealthSyncFileUpload(path: $0.1, data: $0.0) }
+        let files = pendingBatch
+            .map { HealthSyncFileUpload(path: $0.1, data: $0.0) }
         _ = try await apiClient.uploadSyncFiles(files)
         let batchCount = pendingBatch.count
         pendingBatch.removeAll(keepingCapacity: true)

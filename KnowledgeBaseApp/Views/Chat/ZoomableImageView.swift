@@ -50,7 +50,10 @@ struct ZoomableImageView: UIViewRepresentable {
         }
     }
 
-    static func dismantleUIView(_ scrollView: UIScrollView, coordinator: Coordinator) {
+    static func dismantleUIView(
+        _ scrollView: UIScrollView,
+        coordinator: Coordinator
+    ) {
         coordinator.scrollView = nil
         coordinator.imageView = nil
     }
@@ -59,11 +62,13 @@ struct ZoomableImageView: UIViewRepresentable {
         weak var scrollView: UIScrollView?
         weak var imageView: UIImageView?
         private let image: UIImage
-        var onZoomScaleChange: ((_ current: CGFloat, _ minimum: CGFloat) -> Void)?
+        var onZoomScaleChange:
+            ((_ current: CGFloat, _ minimum: CGFloat) -> Void)?
 
         init(
             image: UIImage,
-            onZoomScaleChange: ((_ current: CGFloat, _ minimum: CGFloat) -> Void)?
+            onZoomScaleChange:
+                ((_ current: CGFloat, _ minimum: CGFloat) -> Void)?
         ) {
             self.image = image
             self.onZoomScaleChange = onZoomScaleChange
@@ -75,13 +80,17 @@ struct ZoomableImageView: UIViewRepresentable {
 
         func scrollViewDidZoom(_ scrollView: UIScrollView) {
             centerImage(in: scrollView)
-            onZoomScaleChange?(scrollView.zoomScale, scrollView.minimumZoomScale)
+            onZoomScaleChange?(
+                scrollView.zoomScale,
+                scrollView.minimumZoomScale
+            )
         }
 
         @objc func handleDoubleTap(_ recognizer: UITapGestureRecognizer) {
             guard let scrollView else { return }
             if scrollView.zoomScale > scrollView.minimumZoomScale + 0.01 {
-                scrollView.setZoomScale(scrollView.minimumZoomScale, animated: true)
+                scrollView
+                    .setZoomScale(scrollView.minimumZoomScale, animated: true)
                 return
             }
             let point = recognizer.location(in: imageView)
@@ -119,13 +128,25 @@ struct ZoomableImageView: UIViewRepresentable {
             )
             scrollView.contentSize = imageView.frame.size
             centerImage(in: scrollView)
-            onZoomScaleChange?(scrollView.zoomScale, scrollView.minimumZoomScale)
+            onZoomScaleChange?(
+                scrollView.zoomScale,
+                scrollView.minimumZoomScale
+            )
         }
 
         private func centerImage(in scrollView: UIScrollView) {
             guard let imageView else { return }
-            let offsetX = max((scrollView.bounds.width - scrollView.contentSize.width) * 0.5, 0)
-            let offsetY = max((scrollView.bounds.height - scrollView.contentSize.height) * 0.5, 0)
+            let offsetX = max(
+                (scrollView.bounds.width - scrollView.contentSize.width) * 0.5,
+                0
+            )
+            let offsetY
+                = max(
+                    (
+                        scrollView.bounds.height - scrollView.contentSize.height
+                    ) * 0.5,
+                    0
+                )
             imageView.center = CGPoint(
                 x: scrollView.contentSize.width * 0.5 + offsetX,
                 y: scrollView.contentSize.height * 0.5 + offsetY
@@ -154,8 +175,14 @@ struct ShareSheet: UIViewControllerRepresentable {
     let items: [Any]
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
+        UIActivityViewController(
+            activityItems: items,
+            applicationActivities: nil
+        )
     }
 
-    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+    func updateUIViewController(
+        _ uiViewController: UIActivityViewController,
+        context: Context
+    ) {}
 }

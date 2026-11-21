@@ -35,7 +35,8 @@ enum ShareConversationIntentDonator {
         interaction.donate { error in
             if let error {
                 #if DEBUG
-                print("ShareConversationIntentDonator: \(error.localizedDescription)")
+                print("ShareConversationIntentDonator: "
+                    + "\(error.localizedDescription)")
                 #endif
             }
         }

@@ -6,7 +6,8 @@ protocol UserDefaultsInspectorSettingsDescription: AnyObject,
     var ignoredAddOrUpdateKeys: [String] { get set }
 }
 
-final class UserDefaultsInspectorSettings: UserDefaultsInspectorSettingsDescription {
+final class UserDefaultsInspectorSettings:
+    UserDefaultsInspectorSettingsDescription {
     static let shared = UserDefaultsInspectorSettings()
 
     @UserDefaultWithSelf(

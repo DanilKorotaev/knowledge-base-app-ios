@@ -48,7 +48,8 @@ struct NotificationsListResponse: Codable, Equatable {
 }
 
 protocol NotificationsAPIClientProtocol: Sendable {
-    func fetchNotifications(limit: Int) async throws -> NotificationsListResponse
+    func fetchNotifications(limit: Int) async throws
+        -> NotificationsListResponse
     func fetchUnreadCount() async throws -> Int
     func markRead(id: String) async throws -> Int
     func markAllRead() async throws
@@ -62,35 +63,41 @@ enum NotificationsAPIError: Error, LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .missingBaseURL: return "API base URL is not configured"
-        case .invalidResponse(let code, let message): return message ?? "HTTP \(code)"
+        case .invalidResponse(let code, let message):
+            return message ?? "HTTP \(code)"
         case .decodingFailed: return "Failed to decode notifications"
         }
     }
 }
 
-final class URLSessionNotificationsAPIClient: NotificationsAPIClientProtocol, @unchecked Sendable {
+final class URLSessionNotificationsAPIClient:
+    NotificationsAPIClientProtocol, @unchecked Sendable {
     private let baseURL: URL
     private let transport: KBHTTPTransport
 
     init(baseURL: URL, authToken: String?, urlSession: URLSession = .shared) {
         self.baseURL = baseURL
-        self.transport = KBHTTPTransport(authToken: authToken, urlSession: urlSession)
+        self.transport
+            = KBHTTPTransport(authToken: authToken, urlSession: urlSession)
     }
 
     convenience init?() {
         guard let base = AppConfiguration
             .url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
-        let token = AppConfiguration.string(for: AppConfiguration.Keys.authToken)
+        let token = AppConfiguration
+            .string(for: AppConfiguration.Keys.authToken)
         self.init(baseURL: base, authToken: token)
     }
 
-    func fetchNotifications(limit: Int = 50) async throws -> NotificationsListResponse {
+    func fetchNotifications(limit: Int = 50) async throws
+        -> NotificationsListResponse {
         var comps = URLComponents(
             url: baseURL.appendingPathComponent("api/me/notifications"),
             resolvingAgainstBaseURL: false
         )
         comps?.queryItems = [URLQueryItem(name: "limit", value: String(limit))]
-        guard let url = comps?.url else { throw NotificationsAPIError.missingBaseURL }
+        guard let url = comps?
+            .url else { throw NotificationsAPIError.missingBaseURL }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         let (data, response) = try await transport.data(for: request)
@@ -103,30 +110,35 @@ final class URLSessionNotificationsAPIClient: NotificationsAPIClientProtocol, @u
     }
 
     func fetchUnreadCount() async throws -> Int {
-        let url = baseURL.appendingPathComponent("api/me/notifications/unread-count")
+        let url = baseURL
+            .appendingPathComponent("api/me/notifications/unread-count")
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         let (data, response) = try await transport.data(for: request)
         try Self.validate(response: response, data: data)
         struct Envelope: Decodable { var unread_count: Int }
-        guard let decoded = try? JSONDecoder().decode(Envelope.self, from: data) else {
+        guard let decoded = try? JSONDecoder()
+            .decode(Envelope.self, from: data) else {
             throw NotificationsAPIError.decodingFailed
         }
         return decoded.unread_count
     }
 
     func markRead(id: String) async throws -> Int {
-        let url = baseURL.appendingPathComponent("api/me/notifications/\(id)/read")
+        let url = baseURL
+            .appendingPathComponent("api/me/notifications/\(id)/read")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         let (data, response) = try await transport.data(for: request)
         try Self.validate(response: response, data: data)
         struct Envelope: Decodable { var unread_count: Int }
-        return (try? JSONDecoder().decode(Envelope.self, from: data))?.unread_count ?? 0
+        return (try? JSONDecoder().decode(Envelope.self, from: data))?
+            .unread_count ?? 0
     }
 
     func markAllRead() async throws {
-        let url = baseURL.appendingPathComponent("api/me/notifications/read-all")
+        let url = baseURL
+            .appendingPathComponent("api/me/notifications/read-all")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         let (data, response) = try await transport.data(for: request)
@@ -135,7 +147,9 @@ final class URLSessionNotificationsAPIClient: NotificationsAPIClientProtocol, @u
 
     private static func validate(response: HTTPURLResponse, data: Data) throws {
         guard (200 ..< 300).contains(response.statusCode) else {
-            let message = (try? JSONDecoder().decode(KBAPIErrorEnvelope.self, from: data))?.error
+            let message = (
+                try? JSONDecoder().decode(KBAPIErrorEnvelope.self, from: data)
+            )?.error
                 .message
             throw NotificationsAPIError.invalidResponse(
                 statusCode: response.statusCode,
@@ -145,11 +159,13 @@ final class URLSessionNotificationsAPIClient: NotificationsAPIClientProtocol, @u
     }
 }
 
-final class StubNotificationsAPIClient: NotificationsAPIClientProtocol, @unchecked Sendable {
+final class StubNotificationsAPIClient:
+    NotificationsAPIClientProtocol, @unchecked Sendable {
     var notifications: [KBNotification] = []
     var unreadCount: Int = 0
 
-    func fetchNotifications(limit: Int) async throws -> NotificationsListResponse {
+    func fetchNotifications(limit: Int) async throws
+        -> NotificationsListResponse {
         NotificationsListResponse(
             notifications: Array(notifications.prefix(limit)),
             unreadCount: unreadCount

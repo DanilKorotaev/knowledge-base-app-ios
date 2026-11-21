@@ -18,7 +18,8 @@ final class KnowledgeBaseAppUITests: XCTestCase {
 
     func testRootTabsExist() throws {
         let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 10), "Tab bar should appear")
+        XCTAssertTrue(tabBar.waitForExistence(timeout: 10), "Tab "
+            + "bar should appear")
 
         XCTAssertTrue(tabBar.buttons["Chats"].exists)
         XCTAssertTrue(tabBar.buttons["Actions"].exists)
@@ -26,26 +27,34 @@ final class KnowledgeBaseAppUITests: XCTestCase {
 
         if tabBar.buttons["Overview"].exists {
             tabBar.buttons["Overview"].tap()
-            XCTAssertTrue(app.navigationBars["Overview"].waitForExistence(timeout: 5))
+            XCTAssertTrue(
+                app.navigationBars["Overview"].waitForExistence(timeout: 5)
+            )
         }
 
         tabBar.buttons["Actions"].tap()
         let actionsNav = app.navigationBars["Actions"]
         let empty = app.staticTexts["No actions yet"]
         XCTAssertTrue(
-            actionsNav.waitForExistence(timeout: 5) || empty.waitForExistence(timeout: 5),
+            actionsNav.waitForExistence(timeout: 5)
+                || empty.waitForExistence(timeout: 5),
             "Actions tab should render"
         )
 
         tabBar.buttons["Settings"].tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.navigationBars["Settings"].waitForExistence(timeout: 5)
+        )
 
         tabBar.buttons["Chats"].tap()
-        XCTAssertTrue(app.navigationBars["Knowledge Base"].waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.navigationBars["Knowledge Base"].waitForExistence(timeout: 5)
+        )
     }
 
     func testOpenDemoSessionShowsMessages() throws {
-        let demoRow = app.descendants(matching: .any)["session.row.demo-session"]
+        let demoRow = app
+            .descendants(matching: .any)["session.row.demo-session"]
         XCTAssertTrue(demoRow.waitForExistence(timeout: 10), "Stub "
             + "store should seed Demo session row")
         demoRow.tap()
@@ -57,7 +66,8 @@ final class KnowledgeBaseAppUITests: XCTestCase {
         )
 
         let summary = app.staticTexts
-            .containing(NSPredicate(format: "label CONTAINS[c] %@", "Summary")).firstMatch
+            .containing(NSPredicate(format: "label "
+                + "CONTAINS[c] %@", "Summary")).firstMatch
         XCTAssertTrue(summary.waitForExistence(timeout: 8), "Demo "
             + "messages should stay visible in the chat list")
     }
@@ -66,15 +76,21 @@ final class KnowledgeBaseAppUITests: XCTestCase {
         openOverviewTab()
 
         let row = app.descendants(matching: .any)["board.row.demo-kpi"]
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "Stub Overview should list demo-kpi")
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "Stub "
+            + "Overview should list demo-kpi")
 
-        XCTAssertTrue(app.staticTexts["Demo: summary"].waitForExistence(timeout: 3))
+        XCTAssertTrue(
+            app.staticTexts["Demo: summary"].waitForExistence(timeout: 3)
+        )
         // List cell metrics from DemoBoardsCatalog.
         XCTAssertTrue(app.staticTexts["Total"].exists
-            || app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "12 450"))
+            || app.staticTexts.containing(NSPredicate(format: "label "
+                + "CONTAINS %@", "12 450"))
                 .firstMatch.exists)
         // Jobs board belongs on Actions — not Overview.
-        XCTAssertFalse(app.descendants(matching: .any)["board.row.demo-active-jobs"].exists)
+        XCTAssertFalse(
+            app.descendants(matching: .any)["board.row.demo-active-jobs"].exists
+        )
     }
 
     func testOpenDemoSummaryBoardShowsStructuredUI() throws {
@@ -89,18 +105,23 @@ final class KnowledgeBaseAppUITests: XCTestCase {
             "Board detail should open"
         )
         XCTAssertTrue(
-            app.descendants(matching: .any)["board.detail.demo-kpi"].waitForExistence(timeout: 5)
+            app.descendants(matching: .any)["board.detail.demo-kpi"]
+                .waitForExistence(timeout: 5)
                 || app.staticTexts["Demo summary"].waitForExistence(timeout: 5)
         )
-        XCTAssertTrue(app.staticTexts["Demo summary"].waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.staticTexts["Demo summary"].waitForExistence(timeout: 5)
+        )
         XCTAssertTrue(
             app.staticTexts
                 .containing(NSPredicate(format: "label CONTAINS %@", "12 450"))
                 .firstMatch
                 .waitForExistence(timeout: 5)
         )
-        XCTAssertTrue(app.staticTexts["Recent rows"].waitForExistence(timeout: 5)
-            || app.staticTexts["Alpha"].waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.staticTexts["Recent rows"].waitForExistence(timeout: 5)
+                || app.staticTexts["Alpha"].waitForExistence(timeout: 5)
+        )
     }
 
     func testActionsTabShowsDemoJobsBoard() throws {
@@ -108,18 +129,24 @@ final class KnowledgeBaseAppUITests: XCTestCase {
         XCTAssertTrue(tabBar.waitForExistence(timeout: 10))
         tabBar.buttons["Actions"].tap()
 
-        XCTAssertTrue(app.navigationBars["Actions"].waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.navigationBars["Actions"].waitForExistence(timeout: 5)
+        )
 
-        let section = app.descendants(matching: .any)["actions.section.demo-active-jobs"]
+        let section = app
+            .descendants(matching: .any)["actions.section.demo-active-jobs"]
         XCTAssertTrue(
             section.waitForExistence(timeout: 10)
                 || app.staticTexts["Active jobs"].waitForExistence(timeout: 10),
             "Actions stub should render demo jobs document"
         )
-        XCTAssertTrue(app.staticTexts["Active jobs"].waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.staticTexts["Active jobs"].waitForExistence(timeout: 5)
+        )
         XCTAssertTrue(
             app.buttons["Cancel demo job"].waitForExistence(timeout: 5)
-                || app.staticTexts["Cancel demo job"].waitForExistence(timeout: 5)
+                || app.staticTexts["Cancel demo job"]
+                    .waitForExistence(timeout: 5)
         )
     }
 
@@ -146,12 +173,14 @@ final class KnowledgeBaseAppUITests: XCTestCase {
         send.tap()
 
         let userBubble = app.staticTexts["UI test ping"]
-        XCTAssertTrue(userBubble.waitForExistence(timeout: 8), "User message should appear")
+        XCTAssertTrue(userBubble.waitForExistence(timeout: 8), "User "
+            + "message should appear")
 
         let stubReply = app.staticTexts.containing(
             NSPredicate(format: "label CONTAINS %@", "Stub reply")
         ).firstMatch
-        XCTAssertTrue(stubReply.waitForExistence(timeout: 10), "Stub assistant reply should appear")
+        XCTAssertTrue(stubReply.waitForExistence(timeout: 10), "Stub "
+            + "assistant reply should appear")
     }
 
     private func openOverviewTab() {
@@ -161,7 +190,9 @@ final class KnowledgeBaseAppUITests: XCTestCase {
         XCTAssertTrue(overview.waitForExistence(timeout: 5), "Overview "
             + "tab should be enabled by default")
         overview.tap()
-        XCTAssertTrue(app.navigationBars["Overview"].waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.navigationBars["Overview"].waitForExistence(timeout: 5)
+        )
     }
 
     private func composerTextField() -> XCUIElement {
@@ -203,7 +234,8 @@ final class AuthLoginUITests: XCTestCase {
         ]
         app.launch()
 
-        let serverNav = app.navigationBars["Server address"].waitForExistence(timeout: 10)
+        let serverNav = app.navigationBars["Server address"]
+            .waitForExistence(timeout: 10)
             || app.navigationBars["Sign in"].waitForExistence(timeout: 2)
         XCTAssertTrue(serverNav, "Expected server-first login nav title")
 
@@ -234,7 +266,9 @@ private extension XCUIElement {
         let predicate = NSPredicate { _, _ in
             self[keyPath: keyPath] == expected
         }
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
-        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+        let expectation
+            = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        return XCTWaiter()
+            .wait(for: [expectation], timeout: timeout) == .completed
     }
 }

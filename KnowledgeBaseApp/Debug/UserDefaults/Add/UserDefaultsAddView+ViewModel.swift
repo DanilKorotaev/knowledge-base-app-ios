@@ -42,7 +42,8 @@ extension UserDefaultsAddView {
         @Published var error: Error?
 
         private let service: UserDefaultsInspectorServiceDescription
-        let groupedKeys: [(category: UserDefaultsKeyCategory, keys: [KnownUserDefaultsKey])]
+        let groupedKeys:
+            [(category: UserDefaultsKeyCategory, keys: [KnownUserDefaultsKey])]
 
         var effectiveKey: String {
             switch keyInputMode {
@@ -56,14 +57,19 @@ extension UserDefaultsAddView {
         }
 
         init(
-            service: UserDefaultsInspectorServiceDescription = UserDefaultsInspectorService.shared
+            service: UserDefaultsInspectorServiceDescription
+                = UserDefaultsInspectorService.shared
         ) {
             self.service = service
 
-            let grouped = Dictionary(grouping: UserDefaultsKeyRegistry.allKeys, by: \.category)
-            self.groupedKeys = grouped.keys.sorted { $0.title < $1.title }.map { category in
-                (category: category, keys: grouped[category] ?? [])
-            }
+            let grouped = Dictionary(
+                grouping: UserDefaultsKeyRegistry.allKeys,
+                by: \.category
+            )
+            self.groupedKeys = grouped.keys.sorted { $0.title < $1.title }
+                .map { category in
+                    (category: category, keys: grouped[category] ?? [])
+                }
         }
 
         func didSaveActionRequested() {

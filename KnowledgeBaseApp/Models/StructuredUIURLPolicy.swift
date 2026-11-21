@@ -4,10 +4,12 @@ import Foundation
 enum StructuredUIURLPolicy {
     /// Public http(s) URLs only (no `javascript:`, `file:`, custom schemes).
     static func allowedHTTPURL(from raw: String?) -> URL? {
-        guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
+        guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !raw.isEmpty else {
             return nil
         }
-        guard let url = URL(string: raw), let scheme = url.scheme?.lowercased() else {
+        guard let url = URL(string: raw), let scheme
+            = url.scheme?.lowercased() else {
             return nil
         }
         guard scheme == "https" || scheme == "http" else {
@@ -21,7 +23,8 @@ enum StructuredUIURLPolicy {
 
     /// Relative or absolute API download paths used with `KBAttachmentLoaderProtocol`.
     static func isAllowedDownloadPath(_ raw: String?) -> Bool {
-        guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
+        guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !raw.isEmpty else {
             return false
         }
         if raw.contains("..") { return false }

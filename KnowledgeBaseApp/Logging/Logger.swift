@@ -31,7 +31,11 @@ protocol Logger {
 }
 
 extension Logger {
-    func log(_ message: Any?, level: LogLevel = .info, buildLevel: LogBuildLevel = .debug) {
+    func log(
+        _ message: Any?,
+        level: LogLevel = .info,
+        buildLevel: LogBuildLevel = .debug
+    ) {
         log(message, level: level, buildLevel: buildLevel)
     }
 
@@ -81,13 +85,18 @@ private final class LoggerImpl: Logger, @unchecked Sendable {
 
     func log(_ message: Any?, level: LogLevel, buildLevel: LogBuildLevel) {
         let isDebugLogger = config.settings.isDebugLogger
-        guard let message, !(buildLevel == .debug && !isDebugLogger) else { return }
-        let tagExcluded = tags.contains(where: config.excludedTagProvider.excludedTags.contains)
+        guard let message,
+            !(buildLevel == .debug && !isDebugLogger) else { return }
+        let tagExcluded = tags
+            .contains(where: config.excludedTagProvider.excludedTags.contains)
             && level != .nonFatal
             && level != .critical
-        let targetMessage = prepare(message, level: level, isDebugLogger: isDebugLogger)
+        let targetMessage
+            = prepare(message, level: level, isDebugLogger: isDebugLogger)
         if !tagExcluded {
-            activeBackends().forEach { $0.log(targetMessage, level: level, buildLevel: buildLevel) }
+            activeBackends().forEach {
+                $0.log(targetMessage, level: level, buildLevel: buildLevel)
+            }
         }
         mirrorToCrashlytics(targetMessage, level: level, buildLevel: buildLevel)
     }
@@ -107,22 +116,32 @@ private final class LoggerImpl: Logger, @unchecked Sendable {
         return backends
     }
 
-    private func mirrorToCrashlytics(_ message: Any, level: LogLevel, buildLevel: LogBuildLevel) {
+    private func mirrorToCrashlytics(
+        _ message: Any,
+        level: LogLevel,
+        buildLevel: LogBuildLevel
+    ) {
         guard CrashBreadcrumbPolicy.shouldMirror(
             tags: tags,
             level: level,
             buildLevel: buildLevel,
             loggingEnabled: config.settings.isCrashlyticsLoggingEnabled
         ) else { return }
-        guard let text = CrashBreadcrumbPolicy.sanitized("\(message)") else { return }
+        guard let text = CrashBreadcrumbPolicy
+            .sanitized("\(message)") else { return }
         CrashReporting.log(text)
     }
 
-    private func prepare(_ message: Any, level: LogLevel, isDebugLogger: Bool) -> Any {
+    private func prepare(_ message: Any, level: LogLevel, isDebugLogger: Bool)
+        -> Any {
         if let error = message as? Error {
             return prepareError(from: error as NSError, level: level)
         }
-        return buildMessage(from: "\(message)", level: level, isDebugLogger: isDebugLogger)
+        return buildMessage(
+            from: "\(message)",
+            level: level,
+            isDebugLogger: isDebugLogger
+        )
     }
 
     private func buildMessage(
@@ -134,7 +153,8 @@ private final class LoggerImpl: Logger, @unchecked Sendable {
         if isDebugLogger {
             if let string = message as? String {
                 targetMessage = string
-            } else if let debugConvertable = message as? CustomDebugStringConvertible {
+            } else if let debugConvertable
+                = message as? CustomDebugStringConvertible {
                 targetMessage = debugConvertable.debugDescription
             } else {
                 targetMessage = message.description
@@ -142,14 +162,20 @@ private final class LoggerImpl: Logger, @unchecked Sendable {
         } else {
             targetMessage = message.description
         }
-        return "[\(level.emoji) \(level.description)] \(tagsText) \(targetMessage)"
+        return "[\(level.emoji) \(level.description)] "
+            + "\(tagsText) \(targetMessage)"
     }
 
     private func prepareError(from error: NSError, level: LogLevel) -> NSError {
-        let description = "\(level.rawValue) \(tagsText) \(error.localizedDescription)"
+        let description = "\(level.rawValue) "
+            + "\(tagsText) \(error.localizedDescription)"
         var userInfo = error.userInfo
         userInfo["messageTag"] = tagsText
         userInfo[NSLocalizedDescriptionKey] = description
-        return NSError(domain: error.domain, code: error.code, userInfo: userInfo)
+        return NSError(
+            domain: error.domain,
+            code: error.code,
+            userInfo: userInfo
+        )
     }
 }

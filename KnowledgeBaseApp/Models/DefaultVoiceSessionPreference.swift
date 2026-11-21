@@ -20,7 +20,8 @@ enum DefaultVoiceSessionTTL: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    func expirationDate(from start: Date, calendar: Calendar = .current) -> Date? {
+    func expirationDate(from start: Date, calendar: Calendar = .current)
+        -> Date? {
         switch self {
         case .thirtyMinutes:
             return start.addingTimeInterval(30 * 60)

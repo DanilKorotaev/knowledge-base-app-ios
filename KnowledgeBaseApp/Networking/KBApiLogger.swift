@@ -13,8 +13,14 @@ final class KBApiLogger: KBApiLoggerBase, @unchecked Sendable {
         logger.releaseInfo(message)
     }
 
-    func log(response: HTTPURLResponse, data: Data?, id: String, startTime: CFTimeInterval) {
-        let duration = String(format: "%.04fs", CACurrentMediaTime() - startTime)
+    func log(
+        response: HTTPURLResponse,
+        data: Data?,
+        id: String,
+        startTime: CFTimeInterval
+    ) {
+        let duration
+            = String(format: "%.04fs", CACurrentMediaTime() - startTime)
         let baseInfo = "Response \(id) \(response.statusCode) \(duration)"
         let message: String
         if isVerboseLog {
@@ -32,7 +38,8 @@ final class KBApiLogger: KBApiLoggerBase, @unchecked Sendable {
     func log(error: Error, id: String, response: HTTPURLResponse?) {
         var parts = ["Error \(id)", String(describing: error)]
         if let response {
-            parts.append("HTTP \(response.statusCode) \(shortUrl(response.url))")
+            parts.append("HTTP \(response.statusCode) "
+                + "\(shortUrl(response.url))")
         }
         logger.releaseError(parts.joined(separator: "\n"))
     }

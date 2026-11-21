@@ -21,7 +21,10 @@ struct ChangePasswordView: View {
                     }
                 } else {
                     Section {
-                        SecureField("auth.current_password", text: $currentPassword)
+                        SecureField(
+                            "auth.current_password",
+                            text: $currentPassword
+                        )
                             .textContentType(.password)
                     }
                 }
@@ -82,7 +85,8 @@ struct ChangePasswordView: View {
         do {
             try await client.changePassword(
                 accessToken: access,
-                currentPassword: session.mustChangePassword ? nil : currentPassword,
+                currentPassword: session.mustChangePassword
+                    ? nil : currentPassword,
                 newPassword: newPassword
             )
             await session.refreshProfile()

@@ -2,7 +2,8 @@ import Foundation
 @testable import KnowledgeBaseApp
 
 @MainActor
-final class FailingStreamChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
+final class FailingStreamChatAPIClient:
+    ChatAPIClientProtocol, @unchecked Sendable {
     let store: InMemoryKBStore
 
     init(store: InMemoryKBStore) {
@@ -14,7 +15,11 @@ final class FailingStreamChatAPIClient: ChatAPIClientProtocol, @unchecked Sendab
         limit: Int,
         beforeMessageId: String?
     ) async throws -> KBMessagesPage {
-        KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
+        KBMessagesPage(
+            messages: store.messages(for: sessionId),
+            total: 0,
+            hasMoreOlder: false
+        )
     }
 
     func sendTextMessage(
@@ -88,7 +93,8 @@ final class FailingStreamChatAPIClient: ChatAPIClientProtocol, @unchecked Sendab
 }
 
 @MainActor
-final class SlowStreamChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
+final class SlowStreamChatAPIClient:
+    ChatAPIClientProtocol, @unchecked Sendable {
     let store: InMemoryKBStore
     let delayNanoseconds: UInt64
 
@@ -102,7 +108,11 @@ final class SlowStreamChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable 
         limit: Int,
         beforeMessageId: String?
     ) async throws -> KBMessagesPage {
-        KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
+        KBMessagesPage(
+            messages: store.messages(for: sessionId),
+            total: 0,
+            hasMoreOlder: false
+        )
     }
 
     func sendTextMessage(
@@ -191,7 +201,11 @@ final class InMemoryChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
         limit: Int,
         beforeMessageId: String?
     ) async throws -> KBMessagesPage {
-        KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
+        KBMessagesPage(
+            messages: store.messages(for: sessionId),
+            total: 0,
+            hasMoreOlder: false
+        )
     }
 
     func sendTextMessage(

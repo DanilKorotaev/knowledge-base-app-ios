@@ -66,7 +66,8 @@ struct KBBoard: Identifiable, Codable, Equatable, Hashable, Sendable {
     }
 
     var resolvedPeriodUi: BoardPeriodUIMode {
-        BoardPeriodUIMode(rawValue: (periodUi ?? "month").lowercased()) ?? .month
+        BoardPeriodUIMode(rawValue: (periodUi ?? "month").lowercased())
+            ?? .month
     }
 }
 
@@ -179,14 +180,17 @@ struct KBBoardsListResponse: Codable, Equatable, Sendable {
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        if let boards = try container.decodeIfPresent([KBBoard].self, forKey: .boards) {
+        if let boards = try container
+            .decodeIfPresent([KBBoard].self, forKey: .boards) {
             self.boards = boards
-        } else if let items = try container.decodeIfPresent([KBBoard].self, forKey: .items) {
+        } else if let items = try container
+            .decodeIfPresent([KBBoard].self, forKey: .items) {
             self.boards = items
         } else {
             self.boards = []
         }
-        total = try container.decodeIfPresent(Int.self, forKey: .total) ?? boards.count
+        total = try container
+            .decodeIfPresent(Int.self, forKey: .total) ?? boards.count
     }
 
     func encode(to encoder: Encoder) throws {

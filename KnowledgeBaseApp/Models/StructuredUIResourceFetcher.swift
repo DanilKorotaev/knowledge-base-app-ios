@@ -6,7 +6,8 @@ enum StructuredUIResourceFetcher {
         for downloadPath: String,
         loader: KBAttachmentLoaderProtocol?
     ) -> Bool {
-        let trimmed = downloadPath.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = downloadPath
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return false }
         if trimmed.hasPrefix("file://") { return false }
         if trimmed.hasPrefix("http://") || trimmed.hasPrefix("https://") {
@@ -28,16 +29,19 @@ enum StructuredUIResourceFetcher {
         from downloadPath: String,
         loader: KBAttachmentLoaderProtocol?
     ) async throws -> Data {
-        let trimmed = downloadPath.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = downloadPath
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             throw FetchError.emptyPath
         }
 
-        if trimmed.hasPrefix("file://"), let fileURL = URL(string: trimmed), fileURL.isFileURL {
+        if trimmed.hasPrefix("file://"), let fileURL
+            = URL(string: trimmed), fileURL.isFileURL {
             return try Data(contentsOf: fileURL)
         }
 
-        if trimmed.hasPrefix("/"), FileManager.default.fileExists(atPath: trimmed) {
+        if trimmed.hasPrefix("/"), FileManager.default
+            .fileExists(atPath: trimmed) {
             return try Data(contentsOf: URL(fileURLWithPath: trimmed))
         }
 
@@ -46,12 +50,14 @@ enum StructuredUIResourceFetcher {
             return try await loader.fetchData(from: trimmed)
         }
 
-        guard let url = StructuredUIURLPolicy.allowedHTTPURL(from: trimmed) else {
+        guard let url = StructuredUIURLPolicy
+            .allowedHTTPURL(from: trimmed) else {
             throw FetchError.invalidURL
         }
 
         let (data, response) = try await URLSession.shared.data(from: url)
-        if let http = response as? HTTPURLResponse, !(200 ..< 300).contains(http.statusCode) {
+        if let http = response as? HTTPURLResponse,
+            !(200 ..< 300).contains(http.statusCode) {
             throw FetchError.httpStatus(http.statusCode)
         }
         return data
@@ -72,7 +78,11 @@ enum StructuredUIResourceFetcher {
             case .invalidURL:
                 return L10n.string("structured_ui.media_invalid_url")
             case .httpStatus(let code):
-                return String(format: L10n.string("structured_ui.media_http_status_format"), code)
+                return String(
+                    format: L10n
+                        .string("structured_ui.media_http_status_format"),
+                    code
+                )
             }
         }
     }
@@ -96,7 +106,8 @@ enum StructuredUIMediaPath {
     }
 
     private static func normalized(_ raw: String?) -> String? {
-        guard let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines),
+        guard let trimmed = raw?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
             !trimmed.isEmpty else {
             return nil
         }

@@ -4,13 +4,18 @@ import Foundation
 enum ShareLogPaths {
     static func logsDirectory(fileManager: FileManager = .default) -> URL? {
         guard let root = fileManager.containerURL(
-            forSecurityApplicationGroupIdentifier: AppGroupIdentifiers.applicationGroup
+            forSecurityApplicationGroupIdentifier:
+                AppGroupIdentifiers.applicationGroup
         ) else {
             return nil
         }
         let dir = root
-            .appendingPathComponent(AppGroupIdentifiers.shareLogsFolderName, isDirectory: true)
-        try? fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
+            .appendingPathComponent(
+                AppGroupIdentifiers.shareLogsFolderName,
+                isDirectory: true
+            )
+        try? fileManager
+            .createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }
 
@@ -19,7 +24,8 @@ enum ShareLogPaths {
             .appendingPathComponent("share-extension.log", isDirectory: false)
     }
 
-    static func existingLogFileURLs(fileManager: FileManager = .default) -> [URL] {
+    static func existingLogFileURLs(fileManager: FileManager = .default)
+        -> [URL] {
         guard let dir = logsDirectory(fileManager: fileManager),
               let files = try? fileManager.contentsOfDirectory(
                   at: dir,
@@ -32,11 +38,14 @@ enum ShareLogPaths {
         return files
             .filter { $0.pathExtension.lowercased() == "log" }
             .compactMap { url -> (URL, Date)? in
-                let values = try? url.resourceValues(forKeys: [.contentModificationDateKey])
+                let values = try? url
+                    .resourceValues(forKeys: [.contentModificationDateKey])
                 let date = values?.contentModificationDate
                     ?? (
                         try? fileManager
-                            .attributesOfItem(atPath: url.path)[.modificationDate] as? Date
+                            .attributesOfItem(
+                                atPath: url.path
+                            )[.modificationDate] as? Date
                     )
                 guard let date else { return nil }
                 return (url, date)

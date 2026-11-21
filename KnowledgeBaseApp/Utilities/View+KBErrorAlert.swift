@@ -15,7 +15,8 @@ extension View {
         }
     }
 
-    func kbSuccessAlert(isPresented: Binding<Bool>, title: String) -> some View {
+    func kbSuccessAlert(isPresented: Binding<Bool>, title: String)
+        -> some View {
         alert(title, isPresented: isPresented) {
             Button("OK", role: .cancel) {}
         }

@@ -33,7 +33,9 @@ struct StructuredUIMetricNodeView: View {
                 if let systemImage = node.systemImage, !systemImage.isEmpty {
                     Image(systemName: systemImage)
                         .font(compact ? .title3 : .title2)
-                        .foregroundStyle(isTappable ? Color.accentColor : Color.secondary)
+                        .foregroundStyle(
+                            isTappable ? Color.accentColor : Color.secondary
+                        )
                         .frame(width: compact ? 28 : 32, alignment: .leading)
                         .accessibilityHidden(true)
                 }
@@ -58,9 +60,12 @@ struct StructuredUIMetricNodeView: View {
                             node.systemImage == nil
                                 ? (compact ? Font.title3 : Font.title2)
                                     .weight(.semibold).monospacedDigit()
-                                : (compact ? Font.subheadline : Font.body).weight(.semibold)
+                                : (compact ? Font.subheadline : Font.body)
+                                    .weight(.semibold)
                         )
-                        .foregroundStyle(isTappable ? Color.accentColor : Color.primary)
+                        .foregroundStyle(
+                            isTappable ? Color.accentColor : Color.primary
+                        )
                         .lineLimit(2)
                         .minimumScaleFactor(0.55)
                         .fixedSize(horizontal: false, vertical: true)
@@ -72,7 +77,9 @@ struct StructuredUIMetricNodeView: View {
         .background(Color.secondary.opacity(isTappable ? 0.16 : 0.12))
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(StructuredUIMetricDisplay.accessibilityLabel(from: node))
+        .accessibilityLabel(
+            StructuredUIMetricDisplay.accessibilityLabel(from: node)
+        )
     }
 }
 
@@ -111,7 +118,8 @@ struct StructuredUITableNodeView: View {
     private var allowsHorizontalScroll: Bool {
         StructuredUITableDisplay.allowsHorizontalScroll(
             scrollHorizontal: node.scrollHorizontal,
-            columnCount: StructuredUITableDisplay.columnCount(columns: columns, rows: rows)
+            columnCount: StructuredUITableDisplay
+                .columnCount(columns: columns, rows: rows)
         )
     }
 
@@ -139,7 +147,8 @@ struct StructuredUITableNodeView: View {
 
     @ViewBuilder
     private func tableGrid(flexible: Bool) -> some View {
-        let count = StructuredUITableDisplay.columnCount(columns: columns, rows: rows)
+        let count = StructuredUITableDisplay
+            .columnCount(columns: columns, rows: rows)
         Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
             if !columns.isEmpty {
                 GridRow {
@@ -164,8 +173,12 @@ struct StructuredUITableNodeView: View {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 GridRow {
                     ForEach(0..<count, id: \.self) { index in
-                        let column = index < columns.count ? columns[index] : nil
-                        Text(StructuredUITableDisplay.cell(row, at: index, column: column))
+                        let column = index < columns
+                            .count ? columns[index] : nil
+                        Text(
+                            StructuredUITableDisplay
+                                .cell(row, at: index, column: column)
+                        )
                             .font(.subheadline)
                             .lineLimit(2)
                             .minimumScaleFactor(0.8)
@@ -198,8 +211,13 @@ struct StructuredUIChartNodeView: View {
     private var points: [StructuredUIChartPreviewPoint] {
         (node.series ?? []).enumerated().compactMap { index, point in
             guard let value = point.y else { return nil }
-            let raw = point.x?.isEmpty == false ? (point.x ?? "") : "\(index + 1)"
-            return StructuredUIChartPreviewPoint(id: index, label: raw, value: value)
+            let raw = point.x?.isEmpty == false
+                ? (point.x ?? "") : "\(index + 1)"
+            return StructuredUIChartPreviewPoint(
+                id: index,
+                label: raw,
+                value: value
+            )
         }
     }
 
@@ -227,7 +245,9 @@ struct StructuredUIChartNodeView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12)
                     .background(Color.secondary.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    )
             } else {
                 chartBody
                     .contentShape(Rectangle())
@@ -239,7 +259,9 @@ struct StructuredUIChartNodeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(node.label ?? "Chart")
-        .accessibilityAddTraits(onAppAction != nil && !points.isEmpty ? .isButton : [])
+        .accessibilityAddTraits(
+            onAppAction != nil && !points.isEmpty ? .isButton : []
+        )
     }
 
     private var chartBody: some View {
@@ -264,7 +286,10 @@ struct StructuredUIChartNodeView: View {
             }
             .chartXAxis(.hidden)
             .chartYAxis {
-                AxisMarks(position: .leading, values: .automatic(desiredCount: 3))
+                AxisMarks(
+                    position: .leading,
+                    values: .automatic(desiredCount: 3)
+                )
             }
             .frame(height: 148)
 
@@ -305,7 +330,10 @@ struct StructuredUITimerNodeView: View {
             }
             if let start = StructuredUITimerDisplay.startDate(from: node) {
                 TimelineView(.periodic(from: start, by: 1)) { context in
-                    Text(StructuredUITimerDisplay.elapsedText(since: start, now: context.date))
+                    Text(
+                        StructuredUITimerDisplay
+                            .elapsedText(since: start, now: context.date)
+                    )
                         .font(
                             (compact ? Font.title3 : Font.title2)
                                 .weight(.semibold).monospacedDigit()
@@ -315,7 +343,11 @@ struct StructuredUITimerNodeView: View {
                 }
             } else {
                 Text(node.text?.isEmpty == false ? (node.text ?? "—") : "—")
-                    .font((compact ? Font.title3 : Font.title2).weight(.semibold).monospacedDigit())
+                    .font(
+                        (compact ? Font.title3 : Font.title2)
+                            .weight(.semibold)
+                            .monospacedDigit()
+                    )
                     .foregroundStyle(.secondary)
             }
         }
@@ -324,7 +356,9 @@ struct StructuredUITimerNodeView: View {
         .background(Color.secondary.opacity(0.12))
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(StructuredUITimerDisplay.accessibilityLabel(from: node))
+        .accessibilityLabel(
+            StructuredUITimerDisplay.accessibilityLabel(from: node)
+        )
     }
 }
 
@@ -365,7 +399,8 @@ enum StructuredUITimerDisplay {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
         let withFractional = ISO8601DateFormatter()
-        withFractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        withFractional.formatOptions
+            = [.withInternetDateTime, .withFractionalSeconds]
         if let date = withFractional.date(from: trimmed) {
             return date
         }

@@ -7,7 +7,8 @@ struct ScrollPaginationSample: Equatable {
     let snapshot: String
 
     init(geometry: ScrollGeometry) {
-        isNearOldestEdge = ChatOlderLoadScrollMetrics.isNearOldestLoadedEdge(geometry)
+        isNearOldestEdge = ChatOlderLoadScrollMetrics
+            .isNearOldestLoadedEdge(geometry)
         offsetBucket = Int(geometry.contentOffset.y / 40)
         snapshot = ChatOlderLoadScrollMetrics.debugSnapshot(geometry)
     }
@@ -18,7 +19,8 @@ struct ScrollPaginationSample: Equatable {
         self.snapshot = snapshot
     }
 
-    static func == (lhs: ScrollPaginationSample, rhs: ScrollPaginationSample) -> Bool {
+    static func == (lhs: ScrollPaginationSample, rhs: ScrollPaginationSample)
+        -> Bool {
         lhs.isNearOldestEdge == rhs.isNearOldestEdge
             && lhs.offsetBucket == rhs.offsetBucket
     }
@@ -54,7 +56,10 @@ enum ChatOlderLoadScrollMetrics {
         return contentOffsetY <= contentInsetTop + oldestEdgeThreshold
     }
 
-    static func maxScrollOffset(contentHeight: CGFloat, containerHeight: CGFloat) -> CGFloat {
+    static func maxScrollOffset(
+        contentHeight: CGFloat,
+        containerHeight: CGFloat
+    ) -> CGFloat {
         max(0, contentHeight - containerHeight)
     }
 
@@ -85,7 +90,8 @@ enum ChatOlderLoadScrollMetrics {
         )
         return String(
             format: "offsetY=%.1f "
-                + "insetTop=%.1f contentH=%.1f containerH=%.1f maxOffset=%.1f near=%@",
+                + "insetTop=%.1f contentH=%.1f "
+                    + "containerH=%.1f maxOffset=%.1f near=%@",
             contentOffsetY,
             contentInsetTop,
             contentHeight,

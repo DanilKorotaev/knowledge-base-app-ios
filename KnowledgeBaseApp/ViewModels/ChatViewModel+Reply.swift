@@ -12,12 +12,13 @@ extension ChatViewModel {
     }
 
     func waitForStreamRevealAnimation() async {
-        guard case .finalizing(let text) = assistantReplyPhase, !text.isEmpty else { return }
+        guard case .finalizing(let text) = assistantReplyPhase,
+            !text.isEmpty else { return }
         let timeoutMs = min(30_000, max(800, text.count * 28))
 
         await withTaskGroup(of: Void.self) { group in
             group.addTask { @MainActor in
-                await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                await withCheckedContinuation { continuation in
                     self.streamRevealContinuation = continuation
                 }
             }
@@ -33,7 +34,10 @@ extension ChatViewModel {
     }
 
     /// Applies streaming phase from voice send (`AssistantReplyPhaseNotification`).
-    func applyExternalAssistantPhase(_ phase: AssistantReplyPhase, activityLabel: String? = nil) {
+    func applyExternalAssistantPhase(
+        _ phase: AssistantReplyPhase,
+        activityLabel: String? = nil
+    ) {
         assistantReplyPhase = phase
         if let activityLabel {
             cursorActivityLabel = activityLabel
@@ -51,25 +55,32 @@ extension ChatViewModel {
         scrollIntent = .scrollToBottom
         let partial = update.phase.displayText
         if !partial.isEmpty {
-            inFlightReplyStore.updatePartial(sessionId: session.id, text: partial)
+            inFlightReplyStore
+                .updatePartial(sessionId: session.id, text: partial)
         }
     }
 
     func beginInFlightReply() {
         inFlightReplyStore.save(
-            InFlightReplyState(sessionId: session.id, startedAt: Date(), partialText: nil)
+            InFlightReplyState(
+                sessionId: session.id,
+                startedAt: Date(),
+                partialText: nil
+            )
         )
     }
 
     /// Snapshot current streaming text before the process may be suspended.
     func persistInFlightReplySnapshot() {
-        guard assistantReplyPhase.showsPlaceholder || looksAwaitingAssistantReply else { return }
+        guard assistantReplyPhase.showsPlaceholder
+            || looksAwaitingAssistantReply else { return }
         let partial = assistantReplyPhase.displayText
             .trimmingCharacters(in: .whitespacesAndNewlines)
         inFlightReplyStore.save(
             InFlightReplyState(
                 sessionId: session.id,
-                startedAt: inFlightReplyStore.load(sessionId: session.id)?.startedAt ?? Date(),
+                startedAt: inFlightReplyStore.load(sessionId: session.id)?
+                    .startedAt ?? Date(),
                 partialText: partial.isEmpty ? nil : partial
             )
         )
@@ -80,12 +91,14 @@ extension ChatViewModel {
     }
 
     func restoreInFlightReplyUIIfNeeded() {
-        guard let state = inFlightReplyStore.load(sessionId: session.id) else { return }
+        guard let state = inFlightReplyStore
+            .load(sessionId: session.id) else { return }
         if !messages.isEmpty, !looksAwaitingAssistantReply {
             clearInFlightReply()
             return
         }
-        if let partial = state.partialText?.trimmingCharacters(in: .whitespacesAndNewlines),
+        if let partial = state.partialText?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
             !partial.isEmpty {
             assistantReplyPhase = .streaming(text: partial)
         } else {
@@ -100,9 +113,11 @@ extension ChatViewModel {
         _ error: Error,
         partialText: String
     ) async -> Bool {
-        guard StreamInterruptionClassifier.isResumable(error) else { return false }
+        guard StreamInterruptionClassifier
+            .isResumable(error) else { return false }
         errorMessage = nil
-        let trimmed = partialText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = partialText
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         inFlightReplyStore.save(
             InFlightReplyState(
                 sessionId: session.id,
@@ -110,7 +125,8 @@ extension ChatViewModel {
                 partialText: trimmed.isEmpty ? nil : trimmed
             )
         )
-        assistantReplyPhase = trimmed.isEmpty ? .waiting : .streaming(text: trimmed)
+        assistantReplyPhase = trimmed.isEmpty
+            ? .waiting : .streaming(text: trimmed)
         cursorActivityLabel = nil
         scrollIntent = .scrollToBottom
         // Poll in the background so `isSending` can clear and the composer stays usable.
@@ -140,7 +156,8 @@ extension ChatViewModel {
                 assistantReplyPhase = .idle
             }
             syncStatus = .upToDate(
-                lastSyncedAt: messageCache.lastSyncedAt(sessionId: session.id) ?? Date()
+                lastSyncedAt: messageCache
+                    .lastSyncedAt(sessionId: session.id) ?? Date()
             )
         } catch {
             if messages.isEmpty {
@@ -151,14 +168,16 @@ extension ChatViewModel {
                 lastSyncedAt: messageCache.lastSyncedAt(sessionId: session.id),
                 isPathOnline: NetworkPathMonitor.shared.isOnline
             )
-            ChatPaginationLogger.loadFailed("reloadLatest", error: error.localizedDescription)
+            ChatPaginationLogger
+                .loadFailed("reloadLatest", error: error.localizedDescription)
         }
     }
 
     /// After SSE drops (background / leave chat), poll until the server persists the assistant reply.
     /// - Parameter allowWhileSending: call from stream `catch` while `isSending` is still true.
     @discardableResult
-    func resumeAwaitingReplyIfNeeded(allowWhileSending: Bool = false) async -> Bool {
+    func resumeAwaitingReplyIfNeeded(allowWhileSending: Bool = false) async
+        -> Bool {
         guard !session.isLocalDraft else { return false }
         if isPollingForReply { return false }
         if isSending, !allowWhileSending { return false }
@@ -194,7 +213,8 @@ extension ChatViewModel {
     private var isRecentAwaitingUserMessage: Bool {
         guard let last = messages.last, last.role == .user,
             let createdAt = last.createdAt else { return false }
-        return Date().timeIntervalSince(createdAt) <= Self.orphanAwaitingGraceInterval
+        return Date()
+            .timeIntervalSince(createdAt) <= Self.orphanAwaitingGraceInterval
     }
 
     private static let orphanAwaitingGraceInterval: TimeInterval = 60 * 10
@@ -217,7 +237,11 @@ extension ChatViewModel {
                     limit: normalizedLimit,
                     beforeMessageId: nil
                 )
-                apply(page: page, requestedLimit: normalizedLimit, kind: "pollReply")
+                apply(
+                    page: page,
+                    requestedLimit: normalizedLimit,
+                    kind: "pollReply"
+                )
                 if messages.last?.role == .assistant {
                     clearInFlightReply()
                     clearSavedComposerDraft()
@@ -225,14 +249,16 @@ extension ChatViewModel {
                     return
                 }
             } catch {
-                ChatPaginationLogger.loadFailed("pollReply", error: error.localizedDescription)
+                ChatPaginationLogger
+                    .loadFailed("pollReply", error: error.localizedDescription)
             }
         }
         // No assistant after a full poll cycle.
         // Keep in-flight only when we still have streamed partial (resume later within maxAge).
         // Otherwise clear — orphan user messages must not spin processing forever.
         cursorActivityLabel = nil
-        let partial = inFlightReplyStore.load(sessionId: session.id)?.partialText?
+        let partial = inFlightReplyStore.load(sessionId: session.id)?
+            .partialText?
             .trimmingCharacters(in: .whitespacesAndNewlines)
         if looksAwaitingAssistantReply, let partial, !partial.isEmpty {
             assistantReplyPhase = .streaming(text: partial)

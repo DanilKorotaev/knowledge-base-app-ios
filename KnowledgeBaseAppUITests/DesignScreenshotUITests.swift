@@ -27,21 +27,25 @@ final class DesignScreenshotUITests: XCTestCase {
 
     private func captureSuite(prefix: String, folder: String) throws {
         let dir = URL(fileURLWithPath: "/tmp/kb-app-screenshots/\(folder)")
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try FileManager.default
+            .createDirectory(at: dir, withIntermediateDirectories: true)
 
         let tabBar = app.tabBars.firstMatch
         XCTAssertTrue(tabBar.waitForExistence(timeout: 12))
 
         func save(_ name: String) throws {
             let data = XCUIScreen.main.screenshot().pngRepresentation
-            try data.write(to: dir.appendingPathComponent("\(prefix)-\(name).png"))
+            try data
+                .write(to: dir.appendingPathComponent("\(prefix)-\(name).png"))
         }
 
         try save("01-chats")
 
         XCTAssertTrue(tabBar.buttons["Overview"].waitForExistence(timeout: 5))
         tabBar.buttons["Overview"].tap()
-        XCTAssertTrue(app.navigationBars["Overview"].waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.navigationBars["Overview"].waitForExistence(timeout: 5)
+        )
         try save("02-overview")
 
         openBoard(id: "demo-kpi")
@@ -84,10 +88,12 @@ final class DesignScreenshotUITests: XCTestCase {
     private func openBoard(id: String) {
         ensureOverview()
         let row = app.descendants(matching: .any)["board.row.\(id)"]
-        XCTAssertTrue(row.waitForExistence(timeout: 8), "Expected board row \(id)")
+        XCTAssertTrue(row.waitForExistence(timeout: 8), "Expected "
+            + "board row \(id)")
         row.tap()
         XCTAssertTrue(
-            app.descendants(matching: .any)["board.detail.\(id)"].waitForExistence(timeout: 8),
+            app.descendants(matching: .any)["board.detail.\(id)"]
+                .waitForExistence(timeout: 8),
             "Expected board detail \(id)"
         )
     }
@@ -112,7 +118,8 @@ final class DesignScreenshotUITests: XCTestCase {
             }
         }
         if app.buttons["Choose dates"].exists {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9))
+                .tap()
         }
         popOnce()
     }
@@ -125,7 +132,8 @@ final class DesignScreenshotUITests: XCTestCase {
             popOnce()
             guardCount += 1
         }
-        if !app.navigationBars["Overview"].exists, tabBar.buttons["Overview"].exists {
+        if !app.navigationBars["Overview"].exists,
+            tabBar.buttons["Overview"].exists {
             tabBar.buttons["Overview"].tap()
         }
         _ = app.navigationBars["Overview"].waitForExistence(timeout: 5)

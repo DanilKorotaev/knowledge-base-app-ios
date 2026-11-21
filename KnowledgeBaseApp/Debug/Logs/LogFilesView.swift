@@ -23,7 +23,10 @@ struct LogFilesView: View {
                 } else {
                     ForEach(viewModel.mainAppItems) { item in
                         NavigationLink {
-                            LogPreviewView(viewModel: LogPreviewViewModel(fileURL: item.url))
+                            LogPreviewView(
+                                viewModel:
+                                    LogPreviewViewModel(fileURL: item.url)
+                            )
                         } label: {
                             Text(item.url.lastPathComponent)
                                 .font(.system(.body, design: .monospaced))
@@ -43,7 +46,10 @@ struct LogFilesView: View {
                 } else {
                     ForEach(viewModel.shareItems) { item in
                         NavigationLink {
-                            LogPreviewView(viewModel: LogPreviewViewModel(fileURL: item.url))
+                            LogPreviewView(
+                                viewModel:
+                                    LogPreviewViewModel(fileURL: item.url)
+                            )
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.url.lastPathComponent)

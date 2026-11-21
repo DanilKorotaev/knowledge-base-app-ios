@@ -49,7 +49,8 @@ final class FileOfflineCacheStore: SessionCacheStoreProtocol,
         // Anonymous until AuthSessionStore rebinds after login/restore.
         self.baseURL = baseURL
             ?? OfflineCacheScope.storeRoot(
-                apiBaseURL: AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL),
+                apiBaseURL: AppConfiguration
+                    .url(for: AppConfiguration.Keys.apiBaseURL),
                 userId: nil,
                 fileManager: fileManager
             )
@@ -66,7 +67,8 @@ final class FileOfflineCacheStore: SessionCacheStoreProtocol,
         lock.lock()
         defer { lock.unlock() }
         baseURL = OfflineCacheScope.storeRoot(
-            apiBaseURL: AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL),
+            apiBaseURL: AppConfiguration
+                .url(for: AppConfiguration.Keys.apiBaseURL),
             userId: userId,
             fileManager: fileManager
         )
@@ -87,9 +89,13 @@ final class FileOfflineCacheStore: SessionCacheStoreProtocol,
     }
 
     private func ensureDirectoriesLocked() {
-        try? fileManager.createDirectory(at: baseURL, withIntermediateDirectories: true)
         try? fileManager
-            .createDirectory(at: messagesDirectoryURL, withIntermediateDirectories: true)
+            .createDirectory(at: baseURL, withIntermediateDirectories: true)
+        try? fileManager
+            .createDirectory(
+                at: messagesDirectoryURL,
+                withIntermediateDirectories: true
+            )
     }
 
     private var sessionsFileURL: URL {
@@ -102,7 +108,8 @@ final class FileOfflineCacheStore: SessionCacheStoreProtocol,
 
     private func messagesFileURL(sessionId: String) -> URL {
         let safeName = sessionId
-            .addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? sessionId
+            .addingPercentEncoding(withAllowedCharacters: .alphanumerics)
+                ?? sessionId
         return messagesDirectoryURL.appendingPathComponent("\(safeName).json")
     }
 
@@ -112,7 +119,8 @@ final class FileOfflineCacheStore: SessionCacheStoreProtocol,
         lock.lock()
         defer { lock.unlock() }
         guard let data = try? Data(contentsOf: sessionsFileURL),
-              let file = try? decoder.decode(SessionsCacheFile.self, from: data) else {
+              let file = try? decoder
+                  .decode(SessionsCacheFile.self, from: data) else {
             return nil
         }
         return file.sessions
@@ -134,7 +142,10 @@ final class FileOfflineCacheStore: SessionCacheStoreProtocol,
         } else {
             sessions.insert(session, at: 0)
         }
-        write(SessionsCacheFile(sessions: sessions, lastSyncedAt: Date()), to: sessionsFileURL)
+        write(
+            SessionsCacheFile(sessions: sessions, lastSyncedAt: Date()),
+            to: sessionsFileURL
+        )
     }
 
     func removeSession(id: String) {
@@ -161,7 +172,8 @@ final class FileOfflineCacheStore: SessionCacheStoreProtocol,
         defer { lock.unlock() }
         let url = messagesFileURL(sessionId: sessionId)
         guard let data = try? Data(contentsOf: url),
-              let file = try? decoder.decode(MessagesCacheFile.self, from: data) else {
+              let file = try? decoder
+                  .decode(MessagesCacheFile.self, from: data) else {
             return nil
         }
         return KBMessagesPage(
@@ -194,7 +206,8 @@ final class FileOfflineCacheStore: SessionCacheStoreProtocol,
         defer { lock.unlock() }
         let url = messagesFileURL(sessionId: sessionId)
         guard let data = try? Data(contentsOf: url),
-              let file = try? decoder.decode(MessagesCacheFile.self, from: data) else {
+              let file = try? decoder
+                  .decode(MessagesCacheFile.self, from: data) else {
             return nil
         }
         return file.lastSyncedAt
@@ -203,7 +216,8 @@ final class FileOfflineCacheStore: SessionCacheStoreProtocol,
     // MARK: - Private helpers
 
     private func readSessionsFile() throws -> SessionsCacheFile? {
-        guard fileManager.fileExists(atPath: sessionsFileURL.path) else { return nil }
+        guard fileManager
+            .fileExists(atPath: sessionsFileURL.path) else { return nil }
         let data = try Data(contentsOf: sessionsFileURL)
         return try decoder.decode(SessionsCacheFile.self, from: data)
     }

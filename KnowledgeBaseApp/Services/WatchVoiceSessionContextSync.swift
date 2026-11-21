@@ -41,11 +41,13 @@ final class WatchVoiceSessionContextSync: NSObject, WCSessionDelegate {
         error: Error?
     ) {
         if let error {
-            WatchRelayLogger.error("WCSession activation failed: \(error.localizedDescription)")
+            WatchRelayLogger.error("WCSession activation "
+                + "failed: \(error.localizedDescription)")
         } else {
             WatchRelayLogger.info(
                 "WCSession activated state=\(activationState.rawValue) "
-                    + "paired=\(session.isPaired) watchInstalled=\(session.isWatchAppInstalled)"
+                    + "paired=\(session.isPaired) "
+                        + "watchInstalled=\(session.isWatchAppInstalled)"
             )
         }
         if activationState == .activated {
@@ -65,23 +67,27 @@ final class WatchVoiceSessionContextSync: NSObject, WCSessionDelegate {
     func session(_ session: WCSession, didReceive file: WCSessionFile) {
         let metadata = file.metadata ?? [:]
         WatchRelayLogger
-            .info("Received voice file from Watch metadata=\(String(describing: metadata)) "
+            .info("Received voice file from Watch "
+                + "metadata=\(String(describing: metadata)) "
             + "path=\(file.fileURL.lastPathComponent)")
 
         let type = metadata[WatchConnectivityKeys.messageType] as? String
         guard type == WatchConnectivityKeys.voiceQuery else {
-            WatchRelayLogger.info("Ignored non-voice file type=\(type ?? "nil")")
+            WatchRelayLogger.info("Ignored non-voice "
+                + "file type=\(type ?? "nil")")
             try? FileManager.default.removeItem(at: file.fileURL)
             return
         }
 
-        let recordingID = metadata[WatchConnectivityKeys.recordingID] as? String ?? "unknown"
+        let recordingID = metadata[WatchConnectivityKeys.recordingID] as? String
+            ?? "unknown"
         // WCSession inbox URLs are short-lived — copy on this callback thread before any async work.
         guard let localAudioURL = WatchRelayAudioInbox.copyIncomingAudio(
             from: file.fileURL,
             recordingID: recordingID
         ) else {
-            WatchRelayLogger.error("Failed to copy incoming audio for recordingId=\(recordingID)")
+            WatchRelayLogger.error("Failed to copy incoming "
+                + "audio for recordingId=\(recordingID)")
             try? FileManager.default.removeItem(at: file.fileURL)
             Task {
                 await relayCoordinator.publishStatus(
@@ -112,9 +118,11 @@ final class WatchVoiceSessionContextSync: NSObject, WCSessionDelegate {
         replyHandler([WatchConnectivityKeys.messageType: "ack"])
         let type = message[WatchConnectivityKeys.messageType] as? String
         guard type == WatchConnectivityKeys.voiceQueryWake else { return }
-        let recordingID = message[WatchConnectivityKeys.recordingID] as? String ?? "unknown"
+        let recordingID = message[WatchConnectivityKeys.recordingID] as? String
+            ?? "unknown"
         WatchRelayLogger
-            .info("Wake message from Watch recordingId=\(recordingID) — awaiting transferFile")
+            .info("Wake message from Watch "
+                + "recordingId=\(recordingID) — awaiting transferFile")
     }
 
     func session(
@@ -123,18 +131,29 @@ final class WatchVoiceSessionContextSync: NSObject, WCSessionDelegate {
         error: Error?
     ) {
         if let error {
-            WatchRelayLogger.error("Outgoing file transfer failed: \(error.localizedDescription)")
+            WatchRelayLogger.error("Outgoing file transfer "
+                + "failed: \(error.localizedDescription)")
             Task {
                 await relayCoordinator
-                    .publishStatus(.error, preview: nil, error: error.localizedDescription)
+                    .publishStatus(
+                        .error,
+                        preview: nil,
+                        error: error.localizedDescription
+                    )
             }
         }
     }
 
-    func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
-        guard userInfo[WatchConnectivityKeys.messageType] as? String == WatchConnectivityKeys
+    func session(
+        _ session: WCSession,
+        didReceiveUserInfo userInfo: [String: Any]
+    ) {
+        guard userInfo[
+            WatchConnectivityKeys.messageType
+        ] as? String == WatchConnectivityKeys
             .watchLog else { return }
-        let line = userInfo[WatchConnectivityKeys.logLine] as? String ?? userInfo.description
+        let line = userInfo[WatchConnectivityKeys.logLine] as? String
+            ?? userInfo.description
         WatchRelayLogger.ingestWatchLine(line)
     }
 
@@ -144,29 +163,39 @@ final class WatchVoiceSessionContextSync: NSObject, WCSessionDelegate {
         let session = WCSession.default
         guard session.activationState == .activated else { return }
 
-        let preference = pendingPreference ?? DefaultVoiceSessionStore.shared.load()
+        let preference = pendingPreference
+            ?? DefaultVoiceSessionStore.shared.load()
         var context = baseContext(from: preference)
-        mergeRelayFields(into: &context, from: session.receivedApplicationContext)
+        mergeRelayFields(
+            into: &context,
+            from: session.receivedApplicationContext
+        )
 
         do {
             try session.updateApplicationContext(context)
             pendingPreference = nil
             WatchRelayLogger.info(
-                "Pushed voice context sessionId=\(preference?.sessionId ?? "nil") "
+                "Pushed voice context "
+                    + "sessionId=\(preference?.sessionId ?? "nil") "
                     + "title=\(preference?.sessionTitle ?? "nil")"
             )
         } catch {
-            WatchRelayLogger.error("updateApplicationContext failed: \(error.localizedDescription)")
+            WatchRelayLogger.error("updateApplicationContext "
+                + "failed: \(error.localizedDescription)")
         }
     }
 
-    private func baseContext(from preference: DefaultVoiceSessionPreference?) -> [String: Any] {
+    private func baseContext(from preference: DefaultVoiceSessionPreference?)
+        -> [String: Any] {
         var context: [String: Any] = [:]
         if let preference, preference.isValid() {
-            context[WatchConnectivityKeys.defaultSessionID] = preference.sessionId
-            context[WatchConnectivityKeys.defaultSessionTitle] = preference.sessionTitle
+            context[WatchConnectivityKeys.defaultSessionID]
+                = preference.sessionId
+            context[WatchConnectivityKeys.defaultSessionTitle]
+                = preference.sessionTitle
             if let expiresAt = preference.expiresAt {
-                context[WatchConnectivityKeys.expiresAt] = expiresAt.timeIntervalSince1970
+                context[WatchConnectivityKeys.expiresAt]
+                    = expiresAt.timeIntervalSince1970
             }
         } else {
             context[WatchConnectivityKeys.defaultSessionID] = ""
@@ -175,7 +204,10 @@ final class WatchVoiceSessionContextSync: NSObject, WCSessionDelegate {
         return context
     }
 
-    private func mergeRelayFields(into context: inout [String: Any], from existing: [String: Any]) {
+    private func mergeRelayFields(
+        into context: inout [String: Any],
+        from existing: [String: Any]
+    ) {
         if let preview = existing[WatchConnectivityKeys.lastResponsePreview] {
             context[WatchConnectivityKeys.lastResponsePreview] = preview
         }

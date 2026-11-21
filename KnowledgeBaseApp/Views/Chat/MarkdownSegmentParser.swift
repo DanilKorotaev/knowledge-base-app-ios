@@ -26,8 +26,10 @@ enum MarkdownSegment: Equatable, Identifiable {
         case .horizontalRule: return "hr"
         case .header(let level, let line): return "h\(level)-\(line.hashValue)"
         case .paragraph(let line): return "p-\(line.hashValue)"
-        case .list(let items): return "list-\(items.count)-\(items.first?.text.hashValue ?? 0)"
-        case .codeBlock(let lang, let code): return "code-\(lang ?? "")-\(code.hashValue)"
+        case .list(let items):
+            return "list-\(items.count)-\(items.first?.text.hashValue ?? 0)"
+        case .codeBlock(let lang, let code):
+            return "code-\(lang ?? "")-\(code.hashValue)"
         case .blockquote(let lines): return "bq-\(lines.joined().hashValue)"
         }
     }
@@ -71,10 +73,18 @@ enum MarkdownLineParser {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
 
         if let bullet = parseBullet(trimmed) {
-            return MarkdownListItem(indentLevel: indentLevel, marker: .bullet, text: bullet)
+            return MarkdownListItem(
+                indentLevel: indentLevel,
+                marker: .bullet,
+                text: bullet
+            )
         }
         if let (num, text) = parseNumbered(trimmed) {
-            return MarkdownListItem(indentLevel: indentLevel, marker: .numbered(num), text: text)
+            return MarkdownListItem(
+                indentLevel: indentLevel,
+                marker: .numbered(num),
+                text: text
+            )
         }
         return nil
     }
@@ -85,7 +95,8 @@ enum MarkdownLineParser {
         let m = chars[0]
         guard m == "-" || m == "*" || m == "+" else { return nil }
         guard chars[1] == " " else { return nil }
-        let text = String(trimmed.dropFirst(2)).trimmingCharacters(in: .whitespaces)
+        let text = String(trimmed.dropFirst(2))
+            .trimmingCharacters(in: .whitespaces)
         return text.isEmpty ? nil : text
     }
 
@@ -166,7 +177,8 @@ enum MarkdownSegmentParser {
             guard !paragraphBuffer.isEmpty else { return }
             let joined = paragraphBuffer.joined(separator: "\n")
             paragraphBuffer.removeAll()
-            guard !joined.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+            guard !joined.trimmingCharacters(in: .whitespacesAndNewlines)
+                .isEmpty else { return }
             result.append(.paragraph(joined))
         }
 
@@ -181,7 +193,8 @@ enum MarkdownSegmentParser {
                 let language = MarkdownLineParser.codeFenceLanguage(raw)
                 index += 1
                 var codeLines: [String] = []
-                while index < lines.count, !MarkdownLineParser.isCodeFenceClosing(lines[index]) {
+                while index < lines.count, !MarkdownLineParser
+                    .isCodeFenceClosing(lines[index]) {
                     codeLines.append(lines[index])
                     index += 1
                 }
@@ -205,8 +218,11 @@ enum MarkdownSegmentParser {
             if MarkdownLineParser.isBlockquoteLine(raw) {
                 flushParagraph()
                 var quoteLines: [String] = []
-                while index < lines.count, MarkdownLineParser.isBlockquoteLine(lines[index]) {
-                    quoteLines.append(MarkdownLineParser.blockquoteContent(lines[index]))
+                while index < lines.count, MarkdownLineParser
+                    .isBlockquoteLine(lines[index]) {
+                    quoteLines.append(
+                        MarkdownLineParser.blockquoteContent(lines[index])
+                    )
                     index += 1
                 }
                 result.append(.blockquote(quoteLines))
@@ -219,7 +235,8 @@ enum MarkdownSegmentParser {
                 return true
             }
             let hashCount = raw.prefix { $0 == "#" }.count
-            if hashCount > 0, hashCount <= 6, raw.dropFirst(hashCount).first == " " {
+            if hashCount > 0, hashCount <= 6, raw.dropFirst(hashCount)
+                .first == " " {
                 flushParagraph()
                 result.append(.header(level: hashCount, line: raw))
                 index += 1
@@ -238,7 +255,8 @@ enum MarkdownSegmentParser {
             }
             guard blankRun > 0 else { return }
             let nextLine = index < lines.count ? lines[index] : nil
-            let nextIsBlock = nextLine.map(MarkdownSegmentParser.isBlockStartLine) ?? false
+            let nextIsBlock = nextLine
+                .map(MarkdownSegmentParser.isBlockStartLine) ?? false
             // A single blank before a block element is structural only (no extra gap).
             // Two or more blanks collapse to one visual spacer.
             if !nextIsBlock || blankRun >= 2 {
@@ -260,7 +278,8 @@ enum MarkdownSegmentParser {
         if MarkdownLineParser.isBlockquoteLine(line) { return true }
         if MarkdownLineParser.isThematicBreak(line) { return true }
         let hashCount = line.prefix { $0 == "#" }.count
-        if hashCount > 0, hashCount <= 6, line.dropFirst(hashCount).first == " " { return true }
+        if hashCount > 0, hashCount <= 6, line.dropFirst(hashCount)
+            .first == " " { return true }
         return false
     }
 

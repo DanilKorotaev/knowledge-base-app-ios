@@ -12,7 +12,10 @@ struct BoardPresentationTests {
             listCell: KBBoardListCell(title: "Cell title")
         )
         #expect(BoardListPresentation.title(for: board) == "Cell title")
-        #expect(BoardListPresentation.title(for: KBBoard(id: "2", title: "Only")) == "Only")
+        #expect(
+            BoardListPresentation
+                .title(for: KBBoard(id: "2", title: "Only")) == "Only"
+        )
     }
 
     @Test("subtitle ignores empty")
@@ -47,27 +50,47 @@ struct BoardPresentationTests {
         )
         #expect(
             StructuredUIMetricDisplay.value(
-                from: KBStructuredUINode(type: "metric", id: "m", value: .number(3))
+                from: KBStructuredUINode(
+                    type: "metric",
+                    id: "m",
+                    value: .number(3)
+                )
             ) == "3"
         )
         #expect(
             StructuredUIMetricDisplay.value(
-                from: KBStructuredUINode(type: "metric", id: "m", value: .number(3.5))
+                from: KBStructuredUINode(
+                    type: "metric",
+                    id: "m",
+                    value: .number(3.5)
+                )
             ) == "3.5"
         )
         #expect(
             StructuredUIMetricDisplay.value(
-                from: KBStructuredUINode(type: "metric", id: "m", value: .bool(true))
+                from: KBStructuredUINode(
+                    type: "metric",
+                    id: "m",
+                    value: .bool(true)
+                )
             ) == "true"
         )
         #expect(
             StructuredUIMetricDisplay.value(
-                from: KBStructuredUINode(type: "metric", id: "m", value: .strings(["a", "b"]))
+                from: KBStructuredUINode(
+                    type: "metric",
+                    id: "m",
+                    value: .strings(["a", "b"])
+                )
             ) == "a, b"
         )
         #expect(
             StructuredUIMetricDisplay.value(
-                from: KBStructuredUINode(type: "metric", id: "m", value: .string("x"))
+                from: KBStructuredUINode(
+                    type: "metric",
+                    id: "m",
+                    value: .string("x")
+                )
             ) == "x"
         )
         #expect(
@@ -76,7 +99,12 @@ struct BoardPresentationTests {
         )
         #expect(
             StructuredUIMetricDisplay.accessibilityLabel(
-                from: KBStructuredUINode(type: "metric", id: "m", text: "9", label: "Total")
+                from: KBStructuredUINode(
+                    type: "metric",
+                    id: "m",
+                    text: "9",
+                    label: "Total"
+                )
             ) == "Total: 9"
         )
         #expect(
@@ -90,7 +118,10 @@ struct BoardPresentationTests {
     func tableDisplay() {
         let columns = [KBStructuredUITableColumn(id: "a", label: "A")]
         let rows = [["1", "2"], ["3"]]
-        #expect(StructuredUITableDisplay.columnCount(columns: columns, rows: rows) == 2)
+        #expect(
+            StructuredUITableDisplay
+                .columnCount(columns: columns, rows: rows) == 2
+        )
         #expect(StructuredUITableDisplay.cell(["x"], at: 0) == "x")
         #expect(StructuredUITableDisplay.cell(["x"], at: 3).isEmpty)
         #expect(
@@ -101,19 +132,27 @@ struct BoardPresentationTests {
             )
             .contains("2026")
         )
-        #expect(StructuredUITableDisplay.columnCount(columns: [], rows: []) == 0)
         #expect(
-            StructuredUITableDisplay.allowsHorizontalScroll(scrollHorizontal: nil, columnCount: 4)
+            StructuredUITableDisplay.columnCount(columns: [], rows: []) == 0
         )
         #expect(
-            !StructuredUITableDisplay.allowsHorizontalScroll(scrollHorizontal: nil, columnCount: 3)
+            StructuredUITableDisplay
+                .allowsHorizontalScroll(scrollHorizontal: nil, columnCount: 4)
         )
         #expect(
             !StructuredUITableDisplay
-                .allowsHorizontalScroll(scrollHorizontal: false, columnCount: 10)
+                .allowsHorizontalScroll(scrollHorizontal: nil, columnCount: 3)
         )
         #expect(
-            StructuredUITableDisplay.allowsHorizontalScroll(scrollHorizontal: true, columnCount: 1)
+            !StructuredUITableDisplay
+                .allowsHorizontalScroll(
+                    scrollHorizontal: false,
+                    columnCount: 10
+                )
+        )
+        #expect(
+            StructuredUITableDisplay
+                .allowsHorizontalScroll(scrollHorizontal: true, columnCount: 1)
         )
     }
 
@@ -153,23 +192,27 @@ struct BoardPresentationTests {
 
         let list = KBBoardsListResponse(boards: [board], total: 1)
         let listData = try JSONEncoder().encode(list)
-        let listDecoded = try JSONDecoder().decode(KBBoardsListResponse.self, from: listData)
+        let listDecoded = try JSONDecoder()
+            .decode(KBBoardsListResponse.self, from: listData)
         #expect(listDecoded.boards == [board])
     }
 }
 
-private final class FailingBoardsClient: BoardsAPIClientProtocol, @unchecked Sendable {
+private final class FailingBoardsClient:
+    BoardsAPIClientProtocol, @unchecked Sendable {
     func fetchBoards() async throws -> [KBBoard] {
         throw BoardsAPIError.invalidResponse(statusCode: 500)
     }
 
-    func fetchBoard(id: String, query: BoardPeriodQuery) async throws -> KBBoardDetail {
+    func fetchBoard(id: String, query: BoardPeriodQuery) async throws
+        -> KBBoardDetail {
         _ = id
         _ = query
         throw BoardsAPIError.notFound
     }
 
-    func refreshBoard(id: String, query: BoardPeriodQuery) async throws -> KBBoardDetail {
+    func refreshBoard(id: String, query: BoardPeriodQuery) async throws
+        -> KBBoardDetail {
         _ = id
         _ = query
         throw BoardsAPIError.invalidResponse(statusCode: 503)

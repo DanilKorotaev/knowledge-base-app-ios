@@ -33,7 +33,8 @@ protocol ComposerDraftStoreProtocol: Sendable {
 }
 
 /// Persists unsent composer content per chat session until a message is sent successfully.
-final class ComposerDraftStore: ComposerDraftStoreProtocol, @unchecked Sendable {
+final class ComposerDraftStore:
+    ComposerDraftStoreProtocol, @unchecked Sendable {
     static let shared = ComposerDraftStore()
 
     private struct Manifest: Codable {
@@ -75,9 +76,13 @@ final class ComposerDraftStore: ComposerDraftStoreProtocol, @unchecked Sendable 
         if let baseURL {
             self.baseURL = baseURL
         } else {
-            self.baseURL = AppGroupContainer.composerDraftsDirectory(fileManager: fileManager)
+            self.baseURL = AppGroupContainer
+                .composerDraftsDirectory(fileManager: fileManager)
         }
-        try? fileManager.createDirectory(at: self.baseURL, withIntermediateDirectories: true)
+        try? fileManager.createDirectory(
+            at: self.baseURL,
+            withIntermediateDirectories: true
+        )
     }
 
     func load(sessionId: String) -> LoadedComposerDraft? {
@@ -87,7 +92,8 @@ final class ComposerDraftStore: ComposerDraftStoreProtocol, @unchecked Sendable 
         let sessionDir = sessionDirectoryURL(sessionId: sessionId)
         let manifestURL = sessionDir.appendingPathComponent("manifest.json")
         guard let data = try? Data(contentsOf: manifestURL),
-              let manifest = try? decoder.decode(Manifest.self, from: data) else {
+              let manifest = try? decoder
+                  .decode(Manifest.self, from: data) else {
             return nil
         }
 
@@ -121,11 +127,19 @@ final class ComposerDraftStore: ComposerDraftStoreProtocol, @unchecked Sendable 
         let pendingVoiceCaptures = manifest.pendingVoiceCaptures
             .compactMap { stored -> PendingVoiceCapture? in
                 let url = filesDir.appendingPathComponent(stored.storedFilename)
-                guard fileManager.fileExists(atPath: url.path) else { return nil }
-                return PendingVoiceCapture(id: stored.id, audioURL: url, state: stored.state)
+                guard fileManager
+                    .fileExists(atPath: url.path) else { return nil }
+                return PendingVoiceCapture(
+                    id: stored.id,
+                    audioURL: url,
+                    state: stored.state
+                )
             }
 
-        let loaded = LoadedComposerDraft(draft: draft, pendingVoiceCaptures: pendingVoiceCaptures)
+        let loaded = LoadedComposerDraft(
+            draft: draft,
+            pendingVoiceCaptures: pendingVoiceCaptures
+        )
         if isEffectivelyEmpty(loaded) {
             removeSessionDirectory(sessionId: sessionId)
             return nil
@@ -153,7 +167,8 @@ final class ComposerDraftStore: ComposerDraftStoreProtocol, @unchecked Sendable 
 
         let sessionDir = sessionDirectoryURL(sessionId: sessionId)
         let filesDir = filesDirectoryURL(sessionId: sessionId)
-        try? fileManager.createDirectory(at: filesDir, withIntermediateDirectories: true)
+        try? fileManager
+            .createDirectory(at: filesDir, withIntermediateDirectories: true)
 
         var normalizedDraft = draft
         var normalizedPending = pendingVoiceCaptures
@@ -199,10 +214,17 @@ final class ComposerDraftStore: ComposerDraftStoreProtocol, @unchecked Sendable 
         )
 
         guard let data = try? encoder.encode(manifest) else { return nil }
-        try? fileManager.createDirectory(at: sessionDir, withIntermediateDirectories: true)
-        try? data.write(to: sessionDir.appendingPathComponent("manifest.json"), options: .atomic)
+        try? fileManager
+            .createDirectory(at: sessionDir, withIntermediateDirectories: true)
+        try? data.write(
+            to: sessionDir.appendingPathComponent("manifest.json"),
+            options: .atomic
+        )
 
-        return LoadedComposerDraft(draft: normalizedDraft, pendingVoiceCaptures: normalizedPending)
+        return LoadedComposerDraft(
+            draft: normalizedDraft,
+            pendingVoiceCaptures: normalizedPending
+        )
     }
 }
 
@@ -229,7 +251,8 @@ extension ComposerDraftStore {
             )
         }
         storedDraft.voiceClips = try draft.voiceClips.map { clip in
-            let storedFilename = try adoptFile(at: clip.audioURL, into: filesDir)
+            let storedFilename
+                = try adoptFile(at: clip.audioURL, into: filesDir)
             return PendingVoiceClip(
                 id: clip.id,
                 audioURL: filesDir.appendingPathComponent(storedFilename),
@@ -237,7 +260,8 @@ extension ComposerDraftStore {
             )
         }
         let pending = try pendingVoiceCaptures.map { capture in
-            let storedFilename = try adoptFile(at: capture.audioURL, into: filesDir)
+            let storedFilename
+                = try adoptFile(at: capture.audioURL, into: filesDir)
             return PendingVoiceCapture(
                 id: capture.id,
                 audioURL: filesDir.appendingPathComponent(storedFilename),
@@ -253,7 +277,8 @@ extension ComposerDraftStore {
         text: String?,
         attachments: [PendingAttachment]
     ) -> LoadedComposerDraft? {
-        let incoming = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let incoming = text?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let existing = load(sessionId: sessionId)
         let merged = ComposerDraftMerger.merge(
             existing: existing?.draft ?? ChatComposerDraft(),
@@ -279,7 +304,8 @@ extension ComposerDraftStore {
 
         guard let entries = try? fileManager.contentsOfDirectory(
             at: baseURL,
-            includingPropertiesForKeys: [.contentModificationDateKey, .isDirectoryKey],
+            includingPropertiesForKeys:
+                [.contentModificationDateKey, .isDirectoryKey],
             options: [.skipsHiddenFiles]
         ) else {
             return []
@@ -288,12 +314,15 @@ extension ComposerDraftStore {
         var summaries: [LocalComposerDraftSummary] = []
         for entry in entries {
             let values = try? entry
-                .resourceValues(forKeys: [.isDirectoryKey, .contentModificationDateKey])
+                .resourceValues(
+                    forKeys: [.isDirectoryKey, .contentModificationDateKey]
+                )
             guard values?.isDirectory == true else { continue }
 
             let folderName = entry.lastPathComponent
             let sessionId = folderName.removingPercentEncoding ?? folderName
-            guard sessionId.hasPrefix(KBSession.localDraftIDPrefix) else { continue }
+            guard sessionId
+                .hasPrefix(KBSession.localDraftIDPrefix) else { continue }
 
             // NSRecursiveLock — safe to call load() while already holding the lock.
             guard let loaded = load(sessionId: sessionId),
@@ -323,12 +352,14 @@ extension ComposerDraftStore {
 
     private func sessionDirectoryURL(sessionId: String) -> URL {
         let safeName = sessionId
-            .addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? sessionId
+            .addingPercentEncoding(withAllowedCharacters: .alphanumerics)
+                ?? sessionId
         return baseURL.appendingPathComponent(safeName, isDirectory: true)
     }
 
     private func filesDirectoryURL(sessionId: String) -> URL {
-        sessionDirectoryURL(sessionId: sessionId).appendingPathComponent("files", isDirectory: true)
+        sessionDirectoryURL(sessionId: sessionId)
+            .appendingPathComponent("files", isDirectory: true)
     }
 
     private func removeSessionDirectory(sessionId: String) {

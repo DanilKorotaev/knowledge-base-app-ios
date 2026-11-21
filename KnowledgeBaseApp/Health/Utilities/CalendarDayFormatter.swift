@@ -17,7 +17,8 @@ enum CalendarDayFormatter {
     }
 
     /// Start of local calendar day for a `yyyy-MM-dd` string (invalid components → `nil`).
-    static func startOfDay(fromYyyyMMdd string: String, calendar: Calendar) -> Date? {
+    static func startOfDay(fromYyyyMMdd string: String, calendar: Calendar)
+        -> Date? {
         let parts = string.split(separator: "-")
         guard parts.count == 3,
               let y = Int(parts[0]),
@@ -30,7 +31,8 @@ enum CalendarDayFormatter {
     }
 
     /// Calendar day key for the local day containing `date` (uses `calendar`’s time zone).
-    static func yyyyMMddLocalDay(containing date: Date, calendar: Calendar) -> String {
+    static func yyyyMMddLocalDay(containing date: Date, calendar: Calendar)
+        -> String {
         let start = calendar.startOfDay(for: date)
         let formatter = DateFormatter()
         formatter.calendar = calendar

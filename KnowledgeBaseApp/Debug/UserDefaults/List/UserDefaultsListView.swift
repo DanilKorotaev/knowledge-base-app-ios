@@ -32,15 +32,18 @@ struct UserDefaultsListView: View {
             viewModel.didLoadView()
         }
         .onReceive(
-            NotificationCenter.default.publisher(for: .userDefaultsInspectorDidChange)
+            NotificationCenter.default
+                .publisher(for: .userDefaultsInspectorDidChange)
         ) { _ in
             viewModel.reload()
         }
         .onReceive(
-            NotificationCenter.default.publisher(for: .userDefaultsServiceDidHandleOperation)
+            NotificationCenter.default
+                .publisher(for: .userDefaultsServiceDidHandleOperation)
         ) { notification in
             guard
-                let event = notification.userInfo?["event"] as? UserDefaultsServiceEvent,
+                let event = notification
+                    .userInfo?["event"] as? UserDefaultsServiceEvent,
                 event.isWrite
             else {
                 return
@@ -135,7 +138,9 @@ struct UserDefaultsListView: View {
         Button {
             viewModel.showSystemKeys.toggle()
         } label: {
-            Image(systemName: viewModel.showSystemKeys ? "eye.fill" : "eye.slash")
+            Image(
+                systemName: viewModel.showSystemKeys ? "eye.fill" : "eye.slash"
+            )
         }
         .foregroundColor(Color.accentColor)
     }

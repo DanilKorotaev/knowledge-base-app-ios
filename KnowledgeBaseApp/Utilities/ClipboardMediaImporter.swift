@@ -16,7 +16,8 @@ enum ClipboardMediaImporter {
     ) async -> [PendingAttachment] {
         guard maxCount > 0 else { return [] }
 
-        let delaysNs: [UInt64] = [0, 120_000_000, 280_000_000, 550_000_000, 900_000_000]
+        let delaysNs: [UInt64]
+            = [0, 120_000_000, 280_000_000, 550_000_000, 900_000_000]
         var lastAttempt = 1
         var usedFallback = false
         var source = "none"
@@ -44,7 +45,8 @@ enum ClipboardMediaImporter {
             }
 
             if let data = pasteboardImageData(from: board),
-               let attachment = attachment(fromImageData: data, filename: "paste.jpg") {
+               let attachment
+                   = attachment(fromImageData: data, filename: "paste.jpg") {
                 result = [attachment]
                 usedFallback = true
                 source = "pasteboard-data"
@@ -52,7 +54,10 @@ enum ClipboardMediaImporter {
             }
 
             if let image = board.image,
-               let attachment = attachment(fromImage: image, preferredFilename: "paste.jpg") {
+               let attachment = attachment(
+                   fromImage: image,
+                   preferredFilename: "paste.jpg"
+               ) {
                 result = [attachment]
                 usedFallback = true
                 source = "pasteboard-image"
@@ -93,7 +98,8 @@ enum ClipboardMediaImporter {
         for item in board.items {
             for (_, value) in item {
                 if let data = value as? Data, !data.isEmpty,
-                   mimeTypeForImageData(data) != nil || UIImage(data: data) != nil {
+                   mimeTypeForImageData(data) != nil
+                       || UIImage(data: data) != nil {
                     return data
                 }
                 if let image = value as? UIImage {
@@ -119,7 +125,8 @@ enum ClipboardMediaImporter {
         return result
     }
 
-    static func attachment(from provider: NSItemProvider) async -> PendingAttachment? {
+    static func attachment(from provider: NSItemProvider) async
+        -> PendingAttachment? {
         // Prefer in-memory UIImage — avoids cross-process loadDataRepresentation.
         if let image = await loadObjectUIImage(from: provider) {
             return attachment(
@@ -148,7 +155,8 @@ enum ClipboardMediaImporter {
         return nil
     }
 
-    static func attachments(fromImages images: [UIImage], maxCount: Int) -> [PendingAttachment] {
+    static func attachments(fromImages images: [UIImage], maxCount: Int)
+        -> [PendingAttachment] {
         guard maxCount > 0 else { return [] }
         var imported: [PendingAttachment] = []
         for image in images.prefix(maxCount) {
@@ -183,7 +191,8 @@ enum ClipboardMediaImporter {
         return imported
     }
 
-    private static func attachmentFromDrop(_ provider: NSItemProvider) async -> PendingAttachment? {
+    private static func attachmentFromDrop(_ provider: NSItemProvider) async
+        -> PendingAttachment? {
         if let image = await loadObjectUIImage(from: provider, timeout: 2.0) {
             return attachment(
                 fromImage: image,
@@ -210,10 +219,15 @@ enum ClipboardMediaImporter {
         fromImage image: UIImage,
         preferredFilename: String = "paste.jpg"
     ) -> PendingAttachment? {
-        guard let data = image.jpegData(compressionQuality: 0.92) else { return nil }
+        guard let data = image
+            .jpegData(compressionQuality: 0.92) else { return nil }
         let base = displayBaseName(preferredFilename)
         let filename = "\(base).jpg"
-        return writeImageAttachment(data: data, filename: filename, mimeType: "image/jpeg")
+        return writeImageAttachment(
+            data: data,
+            filename: filename,
+            mimeType: "image/jpeg"
+        )
     }
 
     static func attachment(
@@ -242,15 +256,25 @@ enum ClipboardMediaImporter {
 
         let resolvedMime = sniffed
             ?? (declared?.hasPrefix("image/") == true ? declared : nil)
-            ?? (hasRealImageExtension ? "image/\(ext == "jpg" ? "jpeg" : ext)" : nil)
-        guard let resolvedMime, resolvedMime.hasPrefix("image/") else { return nil }
+            ?? (
+                hasRealImageExtension
+                    ? "image/\(ext == "jpg" ? "jpeg" : ext)"
+                    : nil
+            )
+        guard let resolvedMime, resolvedMime
+            .hasPrefix("image/") else { return nil }
 
         let safeName = sanitizedImageFilename(filename, data: data)
-        return writeImageAttachment(data: data, filename: safeName, mimeType: resolvedMime)
+        return writeImageAttachment(
+            data: data,
+            filename: safeName,
+            mimeType: resolvedMime
+        )
     }
 
     static func providerHasImage(_ provider: NSItemProvider) -> Bool {
-        imageTypeIdentifiers.contains { provider.hasItemConformingToTypeIdentifier($0) }
+        imageTypeIdentifiers
+            .contains { provider.hasItemConformingToTypeIdentifier($0) }
     }
 }
 

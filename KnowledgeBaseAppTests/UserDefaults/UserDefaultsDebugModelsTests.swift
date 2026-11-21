@@ -7,7 +7,10 @@ final class UserDefaultsDebugModelsTests: XCTestCase {
             UserDefaultsInspectorArchivedValueStrategy.keyedArchive.displayName,
             "NSKeyedArchiver"
         )
-        XCTAssertEqual(UserDefaultsInspectorArchivedValueStrategy.plist.displayName, "PropertyList")
+        XCTAssertEqual(
+            UserDefaultsInspectorArchivedValueStrategy.plist.displayName,
+            "PropertyList"
+        )
     }
 
     func testSnapshotArchivedFieldsAndEditability() {
@@ -68,7 +71,8 @@ final class UserDefaultsDebugModelsTests: XCTestCase {
 
     func testInspectorItemSearchableText() throws {
         let known = try XCTUnwrap(
-            UserDefaultsKeyRegistry.knownKey(for: UserDefaultsKey.apiBaseURL.rawValue)
+            UserDefaultsKeyRegistry
+                .knownKey(for: UserDefaultsKey.apiBaseURL.rawValue)
         )
         let item = UserDefaultsInspectorItem(
             key: UserDefaultsKey.apiBaseURL.rawValue,

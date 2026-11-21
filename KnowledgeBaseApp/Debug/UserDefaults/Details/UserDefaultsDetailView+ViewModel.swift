@@ -25,11 +25,13 @@ extension UserDefaultsDetailView {
         private let service: UserDefaultsInspectorServiceDescription
         private var runtimeTypeName: String
         private(set) var decodedDataAsJSON: Bool = false
-        private var archivedValuePaths: [String: UserDefaultsInspectorArchivedValueStrategy] = [:]
+        private var archivedValuePaths:
+            [String: UserDefaultsInspectorArchivedValueStrategy] = [:]
 
         init(
             key: String,
-            service: UserDefaultsInspectorServiceDescription = UserDefaultsInspectorService.shared
+            service: UserDefaultsInspectorServiceDescription
+                = UserDefaultsInspectorService.shared
         ) {
             self.key = key
             self.service = service
@@ -78,7 +80,8 @@ extension UserDefaultsDetailView {
             case .bool:
                 return "\(boolValue)"
             case .date:
-                return UserDefaultsDebugValueCodec.displayDateFormatter.string(from: dateValue)
+                return UserDefaultsDebugValueCodec.displayDateFormatter
+                    .string(from: dateValue)
             case .data:
                 return decodedDataAsJSON ? stringValue : dataSize
             default:

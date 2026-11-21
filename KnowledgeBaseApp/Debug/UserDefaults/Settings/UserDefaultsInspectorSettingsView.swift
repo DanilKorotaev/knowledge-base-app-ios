@@ -21,13 +21,19 @@ struct UserDefaultsInspectorSettingsView: View {
                 Toggle("ud.enabled", isOn: $viewModel.isLoggingEnabled)
                     .toggleStyle(SwitchToggleStyle(tint: Color.accentColor))
 
-                Toggle("ud.verbose_logs", isOn: $viewModel.isVerboseLoggingEnabled)
+                Toggle(
+                    "ud.verbose_logs",
+                    isOn: $viewModel.isVerboseLoggingEnabled
+                )
                     .toggleStyle(SwitchToggleStyle(tint: Color.accentColor))
             }
 
             Section(header: Text("ud.ignore_keys")) {
                 HStack(spacing: 8) {
-                    TextField("ud.enter_full_key", text: $viewModel.draftIgnoredKey)
+                    TextField(
+                        "ud.enter_full_key",
+                        text: $viewModel.draftIgnoredKey
+                    )
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     Button("ud.add") {

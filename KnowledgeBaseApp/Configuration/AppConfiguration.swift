@@ -21,7 +21,8 @@ enum AppConfiguration {
         }
         if key == Keys.authToken {
             return KeychainTokenStore
-                .token()?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+                .token()?
+                    .trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
         }
         return userDefaultsString(for: key)
     }
@@ -33,9 +34,11 @@ enum AppConfiguration {
 
     static func setUserString(_ value: String?, for key: String) {
         if key == Keys.authToken {
-            let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let trimmed = value?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             KeychainTokenStore.setToken(trimmed.isEmpty ? nil : trimmed)
-            UserDefaults.standard.removeObject(forKey: "kbapp.config.auth_token")
+            UserDefaults.standard
+                .removeObject(forKey: "kbapp.config.auth_token")
             return
         }
         if key == Keys.apiBaseURL {
@@ -43,18 +46,24 @@ enum AppConfiguration {
             if let trimmed, !trimmed.isEmpty {
                 UserDefaultsService.shared.set(trimmed, forKey: .apiBaseURL)
                 AppGroupContainer
-                    .sharedDefaults?.set(trimmed, forKey: UserDefaultsKey.apiBaseURL.rawValue)
+                    .sharedDefaults?.set(
+                        trimmed,
+                        forKey: UserDefaultsKey.apiBaseURL.rawValue
+                    )
             } else {
                 UserDefaultsService.shared.removeObject(forKey: .apiBaseURL)
                 AppGroupContainer
-                    .sharedDefaults?.removeObject(forKey: UserDefaultsKey.apiBaseURL.rawValue)
+                    .sharedDefaults?.removeObject(
+                        forKey: UserDefaultsKey.apiBaseURL.rawValue
+                    )
             }
             return
         }
         let storageKey = userDefaultsStorageKey(for: key)
         if let value {
             let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-            UserDefaultsService.shared.set(trimmed.nilIfEmpty, forKey: storageKey)
+            UserDefaultsService.shared
+                .set(trimmed.nilIfEmpty, forKey: storageKey)
         } else {
             UserDefaultsService.shared.removeObject(forKey: storageKey)
         }
@@ -64,7 +73,8 @@ enum AppConfiguration {
         let storageKey: UserDefaultsKey
         if key == Keys.apiBaseURL {
             storageKey = .apiBaseURL
-            AppGroupContainer.migrateUserDefaultsValue(forKey: storageKey.rawValue)
+            AppGroupContainer
+                .migrateUserDefaultsValue(forKey: storageKey.rawValue)
             if let shared = AppGroupContainer.sharedDefaults?
                 .string(forKey: storageKey.rawValue)?
                 .trimmingCharacters(in: .whitespacesAndNewlines)

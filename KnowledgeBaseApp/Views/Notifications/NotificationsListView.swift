@@ -115,7 +115,9 @@ private struct NotificationRowView: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: note.systemImageName)
-                .foregroundStyle(note.unread ? Color.accentColor : Color.secondary)
+                .foregroundStyle(
+                    note.unread ? Color.accentColor : Color.secondary
+                )
                 .frame(width: 28, height: 28)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {

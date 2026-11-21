@@ -18,21 +18,30 @@ final class AppConfigurationTests: XCTestCase {
     }
 
     func testURLForKey_returnsNilWhenUnset() {
-        XCTAssertNil(AppConfiguration.url(for: "UNKNOWN_KEY_\(UUID().uuidString)"))
+        XCTAssertNil(
+            AppConfiguration.url(for: "UNKNOWN_KEY_\(UUID().uuidString)")
+        )
     }
 
     func testApiBaseURL_userDefaultsRoundTrip() {
-        let previous = AppConfiguration.string(for: AppConfiguration.Keys.apiBaseURL)
+        let previous = AppConfiguration
+            .string(for: AppConfiguration.Keys.apiBaseURL)
         defer {
-            AppConfiguration.setUserString(previous, for: AppConfiguration.Keys.apiBaseURL)
+            AppConfiguration
+                .setUserString(previous, for: AppConfiguration.Keys.apiBaseURL)
         }
 
         let staging = "https://kbapp.staging.example.test"
-        AppConfiguration.setUserString(staging, for: AppConfiguration.Keys.apiBaseURL)
+        AppConfiguration
+            .setUserString(staging, for: AppConfiguration.Keys.apiBaseURL)
 
-        XCTAssertEqual(AppConfiguration.string(for: AppConfiguration.Keys.apiBaseURL), staging)
         XCTAssertEqual(
-            AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL)?.absoluteString,
+            AppConfiguration.string(for: AppConfiguration.Keys.apiBaseURL),
+            staging
+        )
+        XCTAssertEqual(
+            AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL)?
+                .absoluteString,
             staging
         )
     }
@@ -44,9 +53,13 @@ final class AppConfigurationTests: XCTestCase {
         }
 
         let sessionToken = "runtime-session-token-\(UUID().uuidString)"
-        AppConfiguration.setUserString(sessionToken, for: AppConfiguration.Keys.authToken)
+        AppConfiguration
+            .setUserString(sessionToken, for: AppConfiguration.Keys.authToken)
 
-        XCTAssertEqual(AppConfiguration.string(for: AppConfiguration.Keys.authToken), sessionToken)
+        XCTAssertEqual(
+            AppConfiguration.string(for: AppConfiguration.Keys.authToken),
+            sessionToken
+        )
     }
 }
 

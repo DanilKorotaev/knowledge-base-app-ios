@@ -12,20 +12,23 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     func applicationDidBecomeActive(_ application: UIApplication) {
         #if canImport(WatchConnectivity)
         WatchVoiceSessionContextSync.shared.activateIfNeeded()
-        WatchVoiceSessionContextSync.shared.publish(DefaultVoiceSessionStore.shared.load())
+        WatchVoiceSessionContextSync.shared
+            .publish(DefaultVoiceSessionStore.shared.load())
         #endif
     }
 
     func application(
         _ application: UIApplication,
-        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+        didFinishLaunchingWithOptions launchOptions:
+            [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         #if canImport(WatchConnectivity)
         WatchVoiceSessionContextSync.shared.activateIfNeeded()
         #endif
         let remote = launchOptions?[.remoteNotification] as? [AnyHashable: Any]
         MainActor.assumeIsolated {
-            PushNotificationService.shared.bootstrapFromLaunch(remoteNotification: remote)
+            PushNotificationService.shared
+                .bootstrapFromLaunch(remoteNotification: remote)
         }
         Task { @MainActor in
             // Register APNs only when a session exists; login will call onAuthenticated().
@@ -39,10 +42,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(
         _ application: UIApplication,
         didReceiveRemoteNotification userInfo: [AnyHashable: Any],
-        fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
+        fetchCompletionHandler completionHandler:
+            @escaping (UIBackgroundFetchResult) -> Void
     ) {
         Task { @MainActor in
-            PushNotificationService.shared.handleBackgroundRemoteNotification(userInfo)
+            PushNotificationService.shared
+                .handleBackgroundRemoteNotification(userInfo)
             completionHandler(.noData)
         }
     }

@@ -180,7 +180,8 @@ enum UserDefaultsKeyRegistry {
         if let exact = allKeys.first(where: { $0.key.rawValue == key }) {
             return exact
         }
-        if let prefix = knownPrefixes.first(where: { key.hasPrefix($0.prefix.rawValue) }) {
+        if let prefix = knownPrefixes
+            .first(where: { key.hasPrefix($0.prefix.rawValue) }) {
             return KnownUserDefaultsKey(
                 key: UserDefaultsKey(key),
                 description: prefix.description,

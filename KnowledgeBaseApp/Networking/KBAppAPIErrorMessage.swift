@@ -16,7 +16,9 @@ enum KBAppAPIErrorMessage {
         if let envelope = try? JSONDecoder()
             .decode(Envelope.self, from: data), let e = envelope.error {
             let parts = [e.message, e.detail, e.code]
-                .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .compactMap {
+                    $0?.trimmingCharacters(in: .whitespacesAndNewlines)
+                }
                 .filter { !$0.isEmpty }
             if let first = parts.first {
                 return first
@@ -91,7 +93,8 @@ extension KBAppAPIErrorMessage {
         if statusCode == 401 || statusCode == 403 {
             return String(localized: "auth.session_expired")
         }
-        if let apiMessage, !apiMessage.isEmpty, !isTechnicalAuthMessage(apiMessage) {
+        if let apiMessage, !apiMessage
+            .isEmpty, !isTechnicalAuthMessage(apiMessage) {
             return apiMessage
         }
         if statusCode < 0 {

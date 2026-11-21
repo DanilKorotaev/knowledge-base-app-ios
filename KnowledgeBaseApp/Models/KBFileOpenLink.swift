@@ -25,12 +25,14 @@ extension KBFileOpenLink: Decodable {
             )
         }
         self.webURL = webURL
-        if let deep = try container.decodeIfPresent(String.self, forKey: .nextcloudDeepLink),
+        if let deep = try container
+            .decodeIfPresent(String.self, forKey: .nextcloudDeepLink),
            let deepURL = URL(string: deep) {
             self.nextcloudDeepLink = deepURL
         } else {
             self.nextcloudDeepLink = nil
         }
-        self.path = try container.decodeIfPresent(String.self, forKey: .path) ?? ""
+        self.path = try container
+            .decodeIfPresent(String.self, forKey: .path) ?? ""
     }
 }

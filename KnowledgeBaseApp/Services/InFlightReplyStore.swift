@@ -14,7 +14,8 @@ protocol InFlightReplyStoreProtocol: Sendable {
 }
 
 /// Persists that an assistant reply is still expected after SSE drops (background / leave chat).
-final class InFlightReplyStore: InFlightReplyStoreProtocol, @unchecked Sendable {
+final class InFlightReplyStore:
+    InFlightReplyStoreProtocol, @unchecked Sendable {
     static let shared = InFlightReplyStore()
 
     private let lock = NSLock()
@@ -23,7 +24,8 @@ final class InFlightReplyStore: InFlightReplyStoreProtocol, @unchecked Sendable 
     private let maxAge: TimeInterval
 
     init(
-        userDefaults: UserDefaultsServiceDescription = UserDefaultsService.shared,
+        userDefaults: UserDefaultsServiceDescription
+            = UserDefaultsService.shared,
         maxAge: TimeInterval = 60 * 30
     ) {
         self.userDefaults = userDefaults
@@ -70,8 +72,10 @@ final class InFlightReplyStore: InFlightReplyStoreProtocol, @unchecked Sendable 
     }
 
     private func dictionary() -> [String: InFlightReplyState]? {
-        guard let data = userDefaults.object(forKey: storageKey) as? Data else { return nil }
-        return try? JSONDecoder().decode([String: InFlightReplyState].self, from: data)
+        guard let data = userDefaults
+            .object(forKey: storageKey) as? Data else { return nil }
+        return try? JSONDecoder()
+            .decode([String: InFlightReplyState].self, from: data)
     }
 
     private func persist(_ map: [String: InFlightReplyState]) {

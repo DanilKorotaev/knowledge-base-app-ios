@@ -7,13 +7,15 @@ enum StructuredUIPreference {
     /// Default **on** when the key was never set.
     static var isEnabled: Bool {
         get {
-            if UserDefaultsService.shared.object(forKey: .structuredUIEnabled) == nil {
+            if UserDefaultsService.shared
+                .object(forKey: .structuredUIEnabled) == nil {
                 return true
             }
             return UserDefaultsService.shared.bool(forKey: .structuredUIEnabled)
         }
         set {
-            UserDefaultsService.shared.set(newValue, forKey: .structuredUIEnabled)
+            UserDefaultsService.shared
+                .set(newValue, forKey: .structuredUIEnabled)
         }
     }
 

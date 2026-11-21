@@ -96,7 +96,10 @@ struct StructuredUIProgressNodeView: View {
                     .font(.subheadline.weight(.semibold))
             }
             if let current = node.current, let total = node.total, total > 0 {
-                ProgressView(value: Double(min(current, total)), total: Double(total))
+                ProgressView(
+                    value: Double(min(current, total)),
+                    total: Double(total)
+                )
                 Text("\(min(current, total)) / \(total)")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
@@ -158,21 +161,26 @@ struct StructuredUIDateNodeView: View {
                     .padding(.vertical, 8)
                     .padding(.horizontal, 10)
                     .background(Color.accentColor.opacity(0.12))
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    )
             }
         }
     }
 
     private var displayValue: String {
-        let raw = draftValues[node.id]?.stringValue ?? node.value?.stringValue ?? ""
+        let raw = draftValues[node.id]?.stringValue
+            ?? node.value?.stringValue ?? ""
         return raw.isEmpty ? "—" : raw
     }
 
     private var dateBinding: Binding<Date> {
         Binding(
             get: {
-                let raw = draftValues[node.id]?.stringValue ?? node.value?.stringValue ?? ""
-                if let parsed = StructuredUIDateTimeFormat.date.date(from: raw) {
+                let raw = draftValues[node.id]?.stringValue
+                    ?? node.value?.stringValue ?? ""
+                if let parsed = StructuredUIDateTimeFormat.date
+                    .date(from: raw) {
                     return parsed
                 }
                 return Date()
@@ -211,21 +219,26 @@ struct StructuredUITimeNodeView: View {
                     .padding(.vertical, 8)
                     .padding(.horizontal, 10)
                     .background(Color.accentColor.opacity(0.12))
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    )
             }
         }
     }
 
     private var displayValue: String {
-        let raw = draftValues[node.id]?.stringValue ?? node.value?.stringValue ?? ""
+        let raw = draftValues[node.id]?.stringValue
+            ?? node.value?.stringValue ?? ""
         return raw.isEmpty ? "—" : raw
     }
 
     private var timeBinding: Binding<Date> {
         Binding(
             get: {
-                let raw = draftValues[node.id]?.stringValue ?? node.value?.stringValue ?? ""
-                if let parsed = StructuredUIDateTimeFormat.time.date(from: raw) {
+                let raw = draftValues[node.id]?.stringValue
+                    ?? node.value?.stringValue ?? ""
+                if let parsed = StructuredUIDateTimeFormat.time
+                    .date(from: raw) {
                     return parsed
                 }
                 return Date()

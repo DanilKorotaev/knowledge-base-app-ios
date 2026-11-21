@@ -29,12 +29,18 @@ struct VideoMessageBubble: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(attachment.fileName ?? L10n.string("attachment.video_fallback"))
+                    Text(
+                        attachment.fileName ?? L10n
+                            .string("attachment.video_fallback")
+                    )
                         .font(.subheadline.weight(.medium))
                         .lineLimit(1)
                     if let size = attachment.fileSize {
                         Text(
-                            ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+                            ByteCountFormatter.string(
+                                fromByteCount: Int64(size),
+                                countStyle: .file
+                            )
                         )
                             .font(.caption)
                             .foregroundStyle(.secondary)

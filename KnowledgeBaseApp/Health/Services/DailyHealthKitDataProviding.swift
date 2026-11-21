@@ -23,13 +23,15 @@ protocol DailyHealthKitDataProviding: AnyObject {
     ) async throws -> [HKCategorySample]
 
     /// Activity rings for a calendar day (`HKActivitySummary`), if available.
-    func activitySummary(for dayStart: Date, calendar: Calendar) async throws -> HKActivitySummary?
+    func activitySummary(for dayStart: Date, calendar: Calendar) async throws
+        -> HKActivitySummary?
 }
 
 extension HealthStoreAdapter: DailyHealthKitDataProviding {
     private func isNoDataError(_ error: Error) -> Bool {
         let ns = error as NSError
-        return ns.domain == HKErrorDomain && ns.code == HKError.errorNoData.rawValue
+        return ns.domain == HKErrorDomain
+            && ns.code == HKError.errorNoData.rawValue
     }
 
     func statistics(
@@ -40,7 +42,11 @@ extension HealthStoreAdapter: DailyHealthKitDataProviding {
     ) async throws -> HKStatistics? {
         try await withCheckedThrowingContinuation { continuation in
             let predicate = HKQuery
-                .predicateForSamples(withStart: start, end: end, options: .strictStartDate)
+                .predicateForSamples(
+                    withStart: start,
+                    end: end,
+                    options: .strictStartDate
+                )
             let query = HKStatisticsQuery(
                 quantityType: quantityType,
                 quantitySamplePredicate: predicate,
@@ -67,8 +73,15 @@ extension HealthStoreAdapter: DailyHealthKitDataProviding {
     ) async throws -> [HKQuantitySample] {
         try await withCheckedThrowingContinuation { continuation in
             let predicate = HKQuery
-                .predicateForSamples(withStart: start, end: end, options: .strictStartDate)
-            let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
+                .predicateForSamples(
+                    withStart: start,
+                    end: end,
+                    options: .strictStartDate
+                )
+            let sort = NSSortDescriptor(
+                key: HKSampleSortIdentifierStartDate,
+                ascending: true
+            )
             let query = HKSampleQuery(
                 sampleType: quantityType,
                 predicate: predicate,
@@ -83,7 +96,8 @@ extension HealthStoreAdapter: DailyHealthKitDataProviding {
                     continuation.resume(throwing: error)
                     return
                 }
-                continuation.resume(returning: (samples as? [HKQuantitySample]) ?? [])
+                continuation
+                    .resume(returning: (samples as? [HKQuantitySample]) ?? [])
             }
             execute(query: query)
         }
@@ -95,8 +109,12 @@ extension HealthStoreAdapter: DailyHealthKitDataProviding {
         to end: Date
     ) async throws -> [HKCategorySample] {
         try await withCheckedThrowingContinuation { continuation in
-            let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: [])
-            let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
+            let predicate = HKQuery
+                .predicateForSamples(withStart: start, end: end, options: [])
+            let sort = NSSortDescriptor(
+                key: HKSampleSortIdentifierStartDate,
+                ascending: true
+            )
             let query = HKSampleQuery(
                 sampleType: categoryType,
                 predicate: predicate,
@@ -111,7 +129,8 @@ extension HealthStoreAdapter: DailyHealthKitDataProviding {
                     continuation.resume(throwing: error)
                     return
                 }
-                continuation.resume(returning: (samples as? [HKCategorySample]) ?? [])
+                continuation
+                    .resume(returning: (samples as? [HKCategorySample]) ?? [])
             }
             execute(query: query)
         }
@@ -122,10 +141,14 @@ extension HealthStoreAdapter: DailyHealthKitDataProviding {
         calendar: Calendar
     ) async throws -> HKActivitySummary? {
         try await withCheckedThrowingContinuation { continuation in
-            var components = calendar.dateComponents([.year, .month, .day], from: dayStart)
+            var components = calendar
+                .dateComponents([.year, .month, .day], from: dayStart)
             components.calendar = calendar
-            let predicate = HKQuery.predicateForActivitySummary(with: components)
-            let query = HKActivitySummaryQuery(predicate: predicate) { _, summaries, error in
+            let predicate = HKQuery
+                .predicateForActivitySummary(with: components)
+            let query = HKActivitySummaryQuery(
+                predicate: predicate
+            ) { _, summaries, error in
                 if let error {
                     if self.isNoDataError(error) {
                         continuation.resume(returning: nil)

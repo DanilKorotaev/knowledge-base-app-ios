@@ -9,7 +9,9 @@ extension MainView {
                 .contentShape(Rectangle())
         }
         .accessibilityIdentifier("session.row.\(session.id)")
-        .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
+        .listRowInsets(
+            EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16)
+        )
         .swipeActions(edge: .leading, allowsFullSwipe: false) {
             sessionLeadingSwipeActions(session)
         }
@@ -43,7 +45,8 @@ extension MainView {
     }
 
     @ViewBuilder
-    private func sessionTrailingSwipeActions(_ session: KBSession) -> some View {
+    private func sessionTrailingSwipeActions(_ session: KBSession)
+        -> some View {
         if !session.isLocalDraft {
             if pinnedStore.isPinned(session.id) {
                 Button {
@@ -130,7 +133,9 @@ extension MainView {
                     Image(systemName: "pencil.and.outline")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .accessibilityLabel(Text("main.local_draft_fallback_title"))
+                        .accessibilityLabel(
+                            Text("main.local_draft_fallback_title")
+                        )
                 }
                 if pinnedStore.isPinned(session.id) {
                     Image(systemName: "pin.fill")
@@ -146,13 +151,20 @@ extension MainView {
                 }
             }
             if session.isLocalDraft {
-                Text(L10n.format("main.local_draft_subtitle", session.kbModeSubtitle()))
+                Text(
+                    L10n.format(
+                        "main.local_draft_subtitle",
+                        session.kbModeSubtitle()
+                    )
+                )
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
                 Text(
                     L10n.format(
-                        "main.messages_count_format", session.messageCount, session.kbModeSubtitle()
+                        "main.messages_count_format",
+                        session.messageCount,
+                        session.kbModeSubtitle()
                     )
                 )
                     .font(.caption)
@@ -163,9 +175,11 @@ extension MainView {
 
     var displayedSessions: [KBSession] {
         if isSearchActive {
-            let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+            let query = searchText
+                .trimmingCharacters(in: .whitespacesAndNewlines)
             let localMatches = buildLocalDraftSessions().filter { session in
-                query.isEmpty || session.title.localizedCaseInsensitiveContains(query)
+                query.isEmpty || session.title
+                    .localizedCaseInsensitiveContains(query)
             }
             return localMatches + (searchResults ?? [])
         }
@@ -190,14 +204,16 @@ extension MainView {
                 title: title,
                 messageCount: 0,
                 updatedAt: summary.updatedAt,
-                useKnowledgeBase: SessionKBModeStore.shared.useKnowledgeBase(for: modeSession)
+                useKnowledgeBase: SessionKBModeStore.shared
+                    .useKnowledgeBase(for: modeSession)
             )
         }
     }
 
     /// Prepend non-empty local drafts above server sessions (empty + → back stays invisible).
     @MainActor
-    private func sessionsWithLocalDrafts(_ serverSessions: [KBSession]) -> [KBSession] {
+    private func sessionsWithLocalDrafts(_ serverSessions: [KBSession])
+        -> [KBSession] {
         let locals = buildLocalDraftSessions()
         let servers = serverSessions.filter { !$0.isLocalDraft }
         return locals + applyPinnedOrder(to: servers)
@@ -238,7 +254,8 @@ extension MainView {
 
     @MainActor
     func loadSessions(showFullScreenLoading: Bool) async {
-        if sessions.isEmpty, let cached = sessionCache.loadSessions(), !cached.isEmpty {
+        if sessions.isEmpty, let cached
+            = sessionCache.loadSessions(), !cached.isEmpty {
             sessions = sessionsWithLocalDrafts(cached)
         } else {
             refreshLocalDraftRows()
@@ -262,7 +279,8 @@ extension MainView {
         guard NetworkPathMonitor.shared.isOnline else {
             refreshLocalDraftRows()
             if hasLocalData {
-                sessionsSyncStatus = .offline(lastSyncedAt: sessionCache.lastSessionsSyncAt())
+                sessionsSyncStatus =
+                    .offline(lastSyncedAt: sessionCache.lastSessionsSyncAt())
             } else {
                 loadError = L10n.string("network.no_connection")
                 sessionsSyncStatus = .offline(lastSyncedAt: nil)
@@ -273,9 +291,13 @@ extension MainView {
         do {
             let fetched = try await apiClient.fetchSessions()
             let localDraftIds = Set(buildLocalDraftSessions().map(\.id))
-            pinnedStore.prune(validSessionIds: Set(fetched.map(\.id)).union(localDraftIds))
+            pinnedStore.prune(
+                validSessionIds: Set(fetched.map(\.id)).union(localDraftIds)
+            )
             SessionKBModeStore.shared
-                .prune(validSessionIds: Set(fetched.map(\.id)).union(localDraftIds))
+                .prune(
+                    validSessionIds: Set(fetched.map(\.id)).union(localDraftIds)
+                )
             sessions = sessionsWithLocalDrafts(fetched)
             sessionCache.saveSessions(fetched)
             voiceRouting.refreshExpiryIfNeeded()
@@ -378,14 +400,16 @@ extension MainView {
     @MainActor
     func saveRenameAndDismiss() async {
         guard let session = sessionPendingRename else { return }
-        let trimmed = renameTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = renameTitle
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
 
         showRenameSheet = false
         sessionPendingRename = nil
 
         do {
-            _ = try await apiClient.updateSession(id: session.id, title: trimmed)
+            _ = try await apiClient
+                .updateSession(id: session.id, title: trimmed)
             renameTitle = ""
             if isSearchActive {
                 await runSearch(query: searchText)

@@ -15,7 +15,8 @@ final class InMemoryKBStoreTests: XCTestCase {
         let created = store.createSession(title: "  Work  ")
         XCTAssertEqual(created.title, "Work")
 
-        let message = KBMessage(id: "m1", role: .user, content: "hi", createdAt: Date())
+        let message
+            = KBMessage(id: "m1", role: .user, content: "hi", createdAt: Date())
         store.replaceMessages([message], sessionId: created.id)
 
         XCTAssertEqual(store.messages(for: created.id).count, 1)

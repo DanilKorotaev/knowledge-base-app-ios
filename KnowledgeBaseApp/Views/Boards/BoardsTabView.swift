@@ -17,7 +17,10 @@ struct BoardsTabView: View {
         NavigationStack(path: $path) {
             listContent
                 .navigationTitle("boards.title")
-                .toolbar(path.isEmpty && !showArchive ? .automatic : .hidden, for: .tabBar)
+                .toolbar(
+                    path.isEmpty && !showArchive ? .automatic : .hidden,
+                    for: .tabBar
+                )
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         EditButton()
@@ -27,12 +30,18 @@ struct BoardsTabView: View {
                         Button {
                             showArchive = true
                         } label: {
-                            Label("boards.archive.title", systemImage: "archivebox")
+                            Label(
+                                "boards.archive.title",
+                                systemImage: "archivebox"
+                            )
                         }
                         Button {
                             Task { await viewModel.reload() }
                         } label: {
-                            Label("common.refresh", systemImage: "arrow.clockwise")
+                            Label(
+                                "common.refresh",
+                                systemImage: "arrow.clockwise"
+                            )
                         }
                         .disabled(viewModel.isLoading || viewModel.isRefreshing)
                     }
@@ -53,13 +62,17 @@ struct BoardsTabView: View {
                     await viewModel.loadIfNeeded()
                 }
                 .onReceive(
-                    NotificationCenter.default.publisher(for: .kbAuthSessionDidChange)
+                    NotificationCenter.default
+                        .publisher(for: .kbAuthSessionDidChange)
                 ) { _ in
                     path = NavigationPath()
                     showArchive = false
                     Task { await viewModel.reloadForAccountSwitch() }
                 }
-                .onChange(of: appActions.pendingBoardId, initial: true) { _, boardId in
+                .onChange(
+                    of: appActions.pendingBoardId,
+                    initial: true
+                ) { _, boardId in
                     guard let boardId else { return }
                     Task { await openBoardFromAction(boardId) }
                 }
@@ -83,7 +96,8 @@ struct BoardsTabView: View {
         if viewModel.isLoading, viewModel.boards.isEmpty {
             ProgressView("boards.loading")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else if let loadError = viewModel.loadError, viewModel.boards.isEmpty {
+        } else if let loadError = viewModel.loadError,
+            viewModel.boards.isEmpty {
             ContentUnavailableView(
                 "boards.could_not_load",
                 systemImage: "exclamationmark.triangle",
@@ -107,19 +121,28 @@ struct BoardsTabView: View {
                         Button(role: .destructive) {
                             Task { await viewModel.archiveBoard(board) }
                         } label: {
-                            Label("boards.archive.action", systemImage: "archivebox")
+                            Label(
+                                "boards.archive.action",
+                                systemImage: "archivebox"
+                            )
                         }
                     }
                     .contextMenu {
                         Button(role: .destructive) {
                             Task { await viewModel.archiveBoard(board) }
                         } label: {
-                            Label("boards.archive.action", systemImage: "archivebox")
+                            Label(
+                                "boards.archive.action",
+                                systemImage: "archivebox"
+                            )
                         }
                     }
                 }
                 .onMove { source, destination in
-                    Task { await viewModel.moveBoards(from: source, to: destination) }
+                    Task {
+                        await viewModel
+                            .moveBoards(from: source, to: destination)
+                    }
                 }
             }
             .refreshable {
@@ -164,13 +187,19 @@ struct BoardListCellView: View {
 
                 if let metrics = board.listCell?.metrics, !metrics.isEmpty {
                     HStack(spacing: 12) {
-                        ForEach(Array(metrics.prefix(3).enumerated()), id: \.offset) { _, metric in
+                        ForEach(
+                            Array(metrics.prefix(3).enumerated()),
+                            id: \.offset
+                        ) { _, metric in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(metric.label)
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                 Text(metric.value)
-                                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                                    .font(
+                                        .subheadline.weight(.semibold)
+                                            .monospacedDigit()
+                                    )
                             }
                         }
                     }

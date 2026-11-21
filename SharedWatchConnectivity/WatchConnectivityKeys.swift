@@ -34,13 +34,19 @@ struct WatchVoiceContext: Equatable, Sendable {
     var relayStatus: WatchRelayStatus?
 
     init(applicationContext: [String: Any]) {
-        let rawID = applicationContext[WatchConnectivityKeys.defaultSessionID] as? String
+        let rawID = applicationContext[
+            WatchConnectivityKeys.defaultSessionID
+        ] as? String
         sessionID = rawID?.isEmpty == false ? rawID : nil
 
-        let rawTitle = applicationContext[WatchConnectivityKeys.defaultSessionTitle] as? String
+        let rawTitle = applicationContext[
+            WatchConnectivityKeys.defaultSessionTitle
+        ] as? String
         sessionTitle = rawTitle?.isEmpty == false ? rawTitle : nil
 
-        if let interval = applicationContext[WatchConnectivityKeys.expiresAt] as? TimeInterval {
+        if let interval = applicationContext[
+            WatchConnectivityKeys.expiresAt
+        ] as? TimeInterval {
             expiresAt = Date(timeIntervalSince1970: interval)
         } else {
             expiresAt = nil
@@ -53,14 +59,17 @@ struct WatchVoiceContext: Equatable, Sendable {
         } else {
             lastResponsePreview = nil
         }
-        if let rawError = applicationContext[WatchConnectivityKeys.lastResponseError] as? String {
+        if let rawError = applicationContext[
+            WatchConnectivityKeys.lastResponseError
+        ] as? String {
             let cleaned = TerminalSanitizer.stripEscapeSequences(rawError)
             lastResponseError = cleaned.isEmpty ? nil : cleaned
         } else {
             lastResponseError = nil
         }
 
-        if let raw = applicationContext[WatchConnectivityKeys.relayStatus] as? String {
+        if let raw
+            = applicationContext[WatchConnectivityKeys.relayStatus] as? String {
             relayStatus = WatchRelayStatus(rawValue: raw)
         } else {
             relayStatus = nil

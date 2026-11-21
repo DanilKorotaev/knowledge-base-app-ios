@@ -36,7 +36,10 @@ struct VoiceMessageBubble: View {
                 Button {
                     Task { await togglePlayback() }
                 } label: {
-                    Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                    Image(
+                        systemName: isPlaying ? "pause.circle.fill"
+                            : "play.circle.fill"
+                    )
                         .font(.title2)
                 }
                 .disabled(loadError != nil)
@@ -48,7 +51,10 @@ struct VoiceMessageBubble: View {
                     Button {
                         withAnimation { isExpanded.toggle() }
                     } label: {
-                        Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                        Image(
+                            systemName: isExpanded
+                                ? "chevron.up" : "chevron.down"
+                        )
                             .font(.caption.weight(.semibold))
                     }
                 }
@@ -121,17 +127,18 @@ struct VoiceMessageBubble: View {
 
     private func startTimer() {
         stopTimer()
-        timer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
-            guard let player else { return }
-            if player.duration > 0 {
-                progress = player.currentTime / player.duration
+        timer = Timer
+            .scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
+                guard let player else { return }
+                if player.duration > 0 {
+                    progress = player.currentTime / player.duration
+                }
+                if !player.isPlaying {
+                    isPlaying = false
+                    progress = 0
+                    stopTimer()
+                }
             }
-            if !player.isPlaying {
-                isPlaying = false
-                progress = 0
-                stopTimer()
-            }
-        }
     }
 
     private func stopTimer() {
@@ -140,7 +147,8 @@ struct VoiceMessageBubble: View {
     }
 
     private func localFileURL(from downloadURL: String?) -> URL? {
-        guard let downloadURL, downloadURL.hasPrefix("file://") else { return nil }
+        guard let downloadURL, downloadURL
+            .hasPrefix("file://") else { return nil }
         return URL(string: downloadURL)
     }
 }

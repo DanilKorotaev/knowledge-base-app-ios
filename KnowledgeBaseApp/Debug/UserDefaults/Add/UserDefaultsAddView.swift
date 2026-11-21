@@ -26,14 +26,18 @@ struct UserDefaultsAddView: View {
         .navigationTitle("ud.add_key_title")
         .navigationBarTitleDisplayMode(.inline)
         .kbErrorAlert(error: $viewModel.error)
-        .kbSuccessAlert(isPresented: $viewModel.success, title: L10n.string("ud.value_saved"))
+        .kbSuccessAlert(
+            isPresented: $viewModel.success,
+            title: L10n.string("ud.value_saved")
+        )
         .onChange(of: viewModel.success) { _, success in
             if success {
                 dismiss()
             }
         }
         .onReceive(
-            NotificationCenter.default.publisher(for: .userDefaultsInspectorDidChange)
+            NotificationCenter.default
+                .publisher(for: .userDefaultsInspectorDidChange)
         ) { notification in
             let changedKey = notification
                 .userInfo?[UserDefaultsInspectorNotificationKeys.key] as? String
@@ -83,7 +87,8 @@ struct UserDefaultsAddView: View {
                     .textFieldStyle(RoundedBorderTextFieldStyle())
             }
 
-            if let selected = viewModel.selectedRegistryKey, viewModel.keyInputMode == .registry {
+            if let selected = viewModel.selectedRegistryKey,
+                viewModel.keyInputMode == .registry {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(selected.key.rawValue)
                         .font(.caption)
@@ -131,7 +136,10 @@ struct UserDefaultsAddView: View {
                 TextEditor(text: $viewModel.stringValue)
                     .frame(minHeight: 80)
                     .cornerRadius(8.0)
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.gray, lineWidth: 1))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color.gray, lineWidth: 1)
+                    )
                     .autocapitalization(.none)
             case .data, .unknown:
                 Text("ud.type_not_creatable")

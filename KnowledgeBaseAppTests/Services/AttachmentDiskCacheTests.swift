@@ -8,7 +8,10 @@ final class AttachmentDiskCacheTests: XCTestCase {
     override func setUp() {
         super.setUp()
         cacheDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("attachment-cache-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent(
+                "attachment-cache-\(UUID().uuidString)",
+                isDirectory: true
+            )
         cache = FileAttachmentDiskCache(baseURL: cacheDir, maxBytes: 200)
     }
 
@@ -72,11 +75,23 @@ final class AttachmentDiskCacheTests: XCTestCase {
             sessionId: nil,
             messageId: nil
         )
-        cache.store(data: Data(repeating: 1, count: 80), key: "a", metadata: metaA)
+        cache.store(
+            data: Data(repeating: 1, count: 80),
+            key: "a",
+            metadata: metaA
+        )
         Thread.sleep(forTimeInterval: 0.01)
-        cache.store(data: Data(repeating: 2, count: 80), key: "b", metadata: metaB)
+        cache.store(
+            data: Data(repeating: 2, count: 80),
+            key: "b",
+            metadata: metaB
+        )
         Thread.sleep(forTimeInterval: 0.01)
-        cache.store(data: Data(repeating: 3, count: 80), key: "c", metadata: metaC)
+        cache.store(
+            data: Data(repeating: 3, count: 80),
+            key: "c",
+            metadata: metaC
+        )
 
         let keys = Set(cache.allEntries().map(\.cacheKey))
         XCTAssertFalse(keys.contains("a"))
@@ -117,7 +132,10 @@ final class AttachmentDiskCacheTests: XCTestCase {
 final class CachingAttachmentLoaderTests: XCTestCase {
     func testSecondFetchUsesCache() async throws {
         let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("caching-loader-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent(
+                "caching-loader-\(UUID().uuidString)",
+                isDirectory: true
+            )
         defer { try? FileManager.default.removeItem(at: dir) }
         let disk = FileAttachmentDiskCache(baseURL: dir)
         let inner = CountingAttachmentLoader(payload: Data([0xFF, 0xD8, 0xFF]))
@@ -132,7 +150,8 @@ final class CachingAttachmentLoaderTests: XCTestCase {
     }
 }
 
-private final class CountingAttachmentLoader: KBAttachmentLoaderProtocol, @unchecked Sendable {
+private final class CountingAttachmentLoader:
+    KBAttachmentLoaderProtocol, @unchecked Sendable {
     let payload: Data
     private(set) var fetchCount = 0
     private let lock = NSLock()

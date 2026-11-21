@@ -5,7 +5,11 @@ final class CrashReportingPolicyTests: XCTestCase {
     func testReleaseErrorIsMirroredForAnyTag() {
         XCTAssertTrue(
             CrashBreadcrumbPolicy
-                .shouldMirror(tags: [.userDefaultsService], level: .error, buildLevel: .release)
+                .shouldMirror(
+                    tags: [.userDefaultsService],
+                    level: .error,
+                    buildLevel: .release
+                )
         )
     }
 
@@ -22,26 +26,40 @@ final class CrashReportingPolicyTests: XCTestCase {
 
     func testDebugLinesStayOffCrashlytics() {
         XCTAssertFalse(
-            CrashBreadcrumbPolicy.shouldMirror(tags: [.network], level: .info, buildLevel: .debug)
+            CrashBreadcrumbPolicy.shouldMirror(
+                tags: [.network],
+                level: .info,
+                buildLevel: .debug
+            )
         )
     }
 
     func testReleaseInfoOnlyForUsefulTags() {
         XCTAssertTrue(
             CrashBreadcrumbPolicy
-                .shouldMirror(tags: [.network, .http], level: .info, buildLevel: .release)
-        )
-        XCTAssertFalse(
-            CrashBreadcrumbPolicy.shouldMirror(tags: [.chat], level: .info, buildLevel: .release)
+                .shouldMirror(
+                    tags: [.network, .http],
+                    level: .info,
+                    buildLevel: .release
+                )
         )
         XCTAssertFalse(
             CrashBreadcrumbPolicy
-                .shouldMirror(tags: [.userDefaultsService], level: .info, buildLevel: .release)
+                .shouldMirror(tags: [.chat], level: .info, buildLevel: .release)
+        )
+        XCTAssertFalse(
+            CrashBreadcrumbPolicy
+                .shouldMirror(
+                    tags: [.userDefaultsService],
+                    level: .info,
+                    buildLevel: .release
+                )
         )
     }
 
     func testSanitizerDropsAuthAndTruncates() {
-        XCTAssertNil(CrashBreadcrumbPolicy.sanitized("Authorization: Bearer secret"))
+        XCTAssertNil(CrashBreadcrumbPolicy.sanitized("Authorization: "
+            + "Bearer secret"))
         let long = String(repeating: "a", count: 800)
         XCTAssertEqual(
             CrashBreadcrumbPolicy.sanitized(long)?.count,

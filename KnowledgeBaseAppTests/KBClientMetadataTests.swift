@@ -16,21 +16,38 @@ final class KBClientMetadataTests: XCTestCase {
         )
         meta.apply(to: &request)
 
-        XCTAssertEqual(request.value(forHTTPHeaderField: KBClientMetadata.versionHeader), "1.2.3")
-        XCTAssertEqual(request.value(forHTTPHeaderField: KBClientMetadata.buildHeader), "99")
-        XCTAssertEqual(request.value(forHTTPHeaderField: KBClientMetadata.platformHeader), "ios")
-        XCTAssertEqual(request.value(forHTTPHeaderField: KBClientMetadata.osHeader), "18.5")
         XCTAssertEqual(
-            request.value(forHTTPHeaderField: KBClientMetadata.logSessionHeader),
+            request.value(forHTTPHeaderField: KBClientMetadata.versionHeader),
+            "1.2.3"
+        )
+        XCTAssertEqual(
+            request.value(forHTTPHeaderField: KBClientMetadata.buildHeader),
+            "99"
+        )
+        XCTAssertEqual(
+            request.value(forHTTPHeaderField: KBClientMetadata.platformHeader),
+            "ios"
+        )
+        XCTAssertEqual(
+            request.value(forHTTPHeaderField: KBClientMetadata.osHeader),
+            "18.5"
+        )
+        XCTAssertEqual(
+            request
+                .value(forHTTPHeaderField: KBClientMetadata.logSessionHeader),
             "log-session-abc"
         )
         XCTAssertEqual(
             request.value(forHTTPHeaderField: KBClientMetadata.timezoneHeader),
             "Europe/Moscow"
         )
-        XCTAssertEqual(request.value(forHTTPHeaderField: KBClientMetadata.localeHeader), "ru")
         XCTAssertEqual(
-            request.value(forHTTPHeaderField: KBClientMetadata.structuredUIHeader),
+            request.value(forHTTPHeaderField: KBClientMetadata.localeHeader),
+            "ru"
+        )
+        XCTAssertEqual(
+            request
+                .value(forHTTPHeaderField: KBClientMetadata.structuredUIHeader),
             StructuredUIPreference.headerValue
         )
         XCTAssertEqual(
@@ -75,18 +92,32 @@ final class KBClientMetadataTests: XCTestCase {
         interceptor.adapt(original, for: Session()) { result in
             switch result {
             case .success(let request):
-                XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer secret")
                 XCTAssertEqual(
-                    request.value(forHTTPHeaderField: KBClientMetadata.versionHeader),
+                    request.value(forHTTPHeaderField: "Authorization"),
+                    "Bearer secret"
+                )
+                XCTAssertEqual(
+                    request.value(
+                        forHTTPHeaderField: KBClientMetadata.versionHeader
+                    ),
                     "2.0.0"
                 )
-                XCTAssertEqual(request.value(forHTTPHeaderField: KBClientMetadata.buildHeader), "7")
                 XCTAssertEqual(
-                    request.value(forHTTPHeaderField: KBClientMetadata.timezoneHeader),
+                    request.value(
+                        forHTTPHeaderField: KBClientMetadata.buildHeader
+                    ),
+                    "7"
+                )
+                XCTAssertEqual(
+                    request.value(
+                        forHTTPHeaderField: KBClientMetadata.timezoneHeader
+                    ),
                     "America/Los_Angeles"
                 )
                 XCTAssertEqual(
-                    request.value(forHTTPHeaderField: KBClientMetadata.localeHeader),
+                    request.value(
+                        forHTTPHeaderField: KBClientMetadata.localeHeader
+                    ),
                     "en_US"
                 )
                 XCTAssertEqual(

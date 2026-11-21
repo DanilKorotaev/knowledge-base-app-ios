@@ -99,7 +99,9 @@ struct BoardDateRangePickerView: View {
             }
             .buttonStyle(.plain)
             .disabled(!pageOffsets.contains(monthOffset - 1))
-            .accessibilityLabel(Text(L10n.string("boards.period.previous_month")))
+            .accessibilityLabel(
+                Text(L10n.string("boards.period.previous_month"))
+            )
 
             Text(monthTitle(for: month(for: monthOffset)))
                 .font(.headline)
@@ -127,7 +129,10 @@ struct BoardDateRangePickerView: View {
 
     private var weekdayHeader: some View {
         HStack(spacing: 0) {
-            ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
+            ForEach(
+                Array(weekdaySymbols.enumerated()),
+                id: \.offset
+            ) { _, symbol in
                 Text(symbol)
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)
@@ -140,7 +145,8 @@ struct BoardDateRangePickerView: View {
     private func dayGrid(for visibleMonth: Date) -> some View {
         let days = daysInMonth(visibleMonth)
         return LazyVGrid(
-            columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7),
+            columns:
+                Array(repeating: GridItem(.flexible(), spacing: 0), count: 7),
             spacing: rowSpacing
         ) {
             ForEach(Array(days.enumerated()), id: \.offset) { _, day in
@@ -158,7 +164,9 @@ struct BoardDateRangePickerView: View {
         VStack(spacing: 6) {
             Text(selectionSummary)
                 .font(.subheadline.weight(.medium))
-                .foregroundStyle(draftStart != nil ? Color.primary : Color.secondary)
+                .foregroundStyle(
+                    draftStart != nil ? Color.primary : Color.secondary
+                )
                 .frame(maxWidth: .infinity)
             Text(hintText)
                 .font(.caption)
@@ -194,7 +202,10 @@ extension BoardDateRangePickerView {
                                 .padding(4)
                         } else if isToday {
                             Circle()
-                                .strokeBorder(Color.accentColor.opacity(0.55), lineWidth: 1.5)
+                                .strokeBorder(
+                                    Color.accentColor.opacity(0.55),
+                                    lineWidth: 1.5
+                                )
                                 .padding(4)
                         }
                     }
@@ -229,7 +240,8 @@ extension BoardDateRangePickerView {
     }
 
     private func dayRole(_ day: Date) -> DayRole {
-        guard let start = displayStart, let end = displayEnd else { return .none }
+        guard let start = displayStart, let end
+            = displayEnd else { return .none }
         let d = calendar.startOfDay(for: day)
         if d < start || d > end { return .none }
         if calendar.isDate(start, inSameDayAs: end) {
@@ -276,7 +288,8 @@ extension BoardDateRangePickerView {
     // MARK: - Helpers
 
     private func month(for offset: Int) -> Date {
-        calendar.date(byAdding: .month, value: offset, to: baseMonth) ?? baseMonth
+        calendar.date(byAdding: .month, value: offset, to: baseMonth)
+            ?? baseMonth
     }
 
     private func monthTitle(for date: Date) -> String {
@@ -289,14 +302,17 @@ extension BoardDateRangePickerView {
     private var weekdaySymbols: [String] {
         let formatter = DateFormatter()
         formatter.locale = locale
-        let symbols = formatter.shortWeekdaySymbols ?? formatter.veryShortWeekdaySymbols ?? []
+        let symbols = formatter.shortWeekdaySymbols
+            ?? formatter.veryShortWeekdaySymbols ?? []
         let first = calendar.firstWeekday - 1
-        guard symbols.count == 7, (0 ..< 7).contains(first) else { return symbols }
+        guard symbols.count == 7, (0 ..< 7)
+            .contains(first) else { return symbols }
         return Array(symbols[first...]) + Array(symbols[..<first])
     }
 
     private func daysInMonth(_ visibleMonth: Date) -> [Date?] {
-        guard let monthInterval = calendar.dateInterval(of: .month, for: visibleMonth),
+        guard let monthInterval = calendar
+            .dateInterval(of: .month, for: visibleMonth),
               let firstWeekday = calendar
                   .dateComponents([.weekday], from: monthInterval.start).weekday
         else {
@@ -307,7 +323,8 @@ extension BoardDateRangePickerView {
         var cursor = monthInterval.start
         while cursor < monthInterval.end {
             days.append(cursor)
-            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+            guard let next = calendar
+                .date(byAdding: .day, value: 1, to: cursor) else { break }
             cursor = next
         }
         while !days.count.isMultiple(of: 7) {
@@ -325,7 +342,8 @@ extension BoardDateRangePickerView {
         guard let start = displayStart, let end = displayEnd else {
             return L10n.string("boards.period.range_none")
         }
-        return BoardPeriodSelection.normalizeRange(from: start, to: end, calendar: calendar)
+        return BoardPeriodSelection
+            .normalizeRange(from: start, to: end, calendar: calendar)
             .displayLabel(calendar: calendar)
     }
 

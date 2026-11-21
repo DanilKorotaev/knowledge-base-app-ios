@@ -4,7 +4,8 @@ import UIKit
 
 /// Installs a background tap dismiss on the enclosing Form/`UITableView` /
 /// `UIScrollView` without stealing taps from controls and text fields.
-private final class FormKeyboardDismissInstallerView: UIView, UIGestureRecognizerDelegate {
+private final class FormKeyboardDismissInstallerView:
+    UIView, UIGestureRecognizerDelegate {
     private let tap = UITapGestureRecognizer()
     private weak var attachedScroll: UIScrollView?
 
@@ -80,7 +81,8 @@ private final class FormKeyboardDismissInstallerView: UIView, UIGestureRecognize
     ) -> Bool {
         var view = touch.view
         while let current = view {
-            if current is UIControl || current is UITextField || current is UITextView {
+            if current is UIControl || current is UITextField
+                || current is UITextView {
                 return false
             }
             let name = String(describing: type(of: current))
@@ -99,7 +101,8 @@ private final class FormKeyboardDismissInstallerView: UIView, UIGestureRecognize
 
     func gestureRecognizer(
         _ gestureRecognizer: UIGestureRecognizer,
-        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+        shouldRecognizeSimultaneouslyWith otherGestureRecognizer:
+            UIGestureRecognizer
     ) -> Bool {
         true
     }
@@ -110,7 +113,10 @@ private struct FormKeyboardDismissInstaller: UIViewRepresentable {
         FormKeyboardDismissInstallerView()
     }
 
-    func updateUIView(_ uiView: FormKeyboardDismissInstallerView, context: Context) {}
+    func updateUIView(
+        _ uiView: FormKeyboardDismissInstallerView,
+        context: Context
+    ) {}
 }
 
 extension View {

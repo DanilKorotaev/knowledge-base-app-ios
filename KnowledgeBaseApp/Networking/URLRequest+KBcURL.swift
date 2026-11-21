@@ -15,7 +15,8 @@ extension URLRequest {
                 let maxBodyBytes = max(1_024, settings.maxHTTPBodyLogBytes)
                 if httpBody.count > maxBodyBytes {
                     dataPart = "--data "
-                        + "'<\(httpBody.count) bytes — truncated (limit \(maxBodyBytes))>'"
+                        + "'<\(httpBody.count) bytes — truncated "
+                            + "(limit \(maxBodyBytes))>'"
                 } else {
                     dataPart = Self.kbCURLDataPart(from: httpBody)
                 }
@@ -34,11 +35,13 @@ extension URLRequest {
            let pretty = try? JSONSerialization
                .data(withJSONObject: object, options: .prettyPrinted),
            let prettyString = String(data: pretty, encoding: .utf8) {
-            let escaped = prettyString.replacingOccurrences(of: "'", with: "'\\''")
+            let escaped = prettyString
+                .replacingOccurrences(of: "'", with: "'\\''")
             return "--data '\(escaped)'"
         }
         if let bodyString = String(data: httpBody, encoding: .utf8) {
-            let escaped = bodyString.replacingOccurrences(of: "'", with: "'\\''")
+            let escaped = bodyString
+                .replacingOccurrences(of: "'", with: "'\\''")
             return "--data '\(escaped)'"
         }
         return "--data '<\(httpBody.count) bytes binary>'"

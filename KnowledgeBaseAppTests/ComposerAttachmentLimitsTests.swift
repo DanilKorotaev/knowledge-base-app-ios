@@ -2,7 +2,8 @@
 import XCTest
 
 final class ComposerAttachmentLimitsTests: XCTestCase {
-    private func attachment(filename: String, size: Int64? = nil) -> PendingAttachment {
+    private func attachment(filename: String, size: Int64? = nil)
+        -> PendingAttachment {
         PendingAttachment(
             localURL: URL(fileURLWithPath: "/tmp/\(filename)"),
             kind: .file,
@@ -40,14 +41,27 @@ final class ComposerAttachmentLimitsTests: XCTestCase {
     }
 
     func testRemainingFileSlots() {
-        XCTAssertEqual(ComposerAttachmentLimits.remainingFileSlots(currentCount: 0), 10)
-        XCTAssertEqual(ComposerAttachmentLimits.remainingFileSlots(currentCount: 9), 1)
-        XCTAssertEqual(ComposerAttachmentLimits.remainingFileSlots(currentCount: 10), 0)
-        XCTAssertEqual(ComposerAttachmentLimits.remainingFileSlots(currentCount: 11), 0)
+        XCTAssertEqual(
+            ComposerAttachmentLimits.remainingFileSlots(currentCount: 0),
+            10
+        )
+        XCTAssertEqual(
+            ComposerAttachmentLimits.remainingFileSlots(currentCount: 9),
+            1
+        )
+        XCTAssertEqual(
+            ComposerAttachmentLimits.remainingFileSlots(currentCount: 10),
+            0
+        )
+        XCTAssertEqual(
+            ComposerAttachmentLimits.remainingFileSlots(currentCount: 11),
+            0
+        )
     }
 
     func testValidationErrorMessagesAreLocalized() {
-        let tooMany = ComposerAttachmentLimits.ValidationError.tooManyFiles(max: 10).message
+        let tooMany = ComposerAttachmentLimits.ValidationError
+            .tooManyFiles(max: 10).message
         XCTAssertFalse(tooMany.isEmpty)
         XCTAssertTrue(tooMany.contains("10"))
 

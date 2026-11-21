@@ -21,7 +21,8 @@ final class UserDefaultsInspectorLogger {
     ]
 
     private init(
-        settings: UserDefaultsServiceSettingsDescription = UserDefaultsInspectorSettings.shared,
+        settings: UserDefaultsServiceSettingsDescription
+            = UserDefaultsInspectorSettings.shared,
         notificationCenter: NotificationCenter = .default
     ) {
         self.isVerboseLoggingEnabled = settings.isVerboseLoggingEnabled
@@ -52,20 +53,24 @@ final class UserDefaultsInspectorLogger {
 
     private func handle(_ notification: Notification) {
         guard
-            let event = notification.userInfo?["event"] as? UserDefaultsServiceEvent,
+            let event = notification
+                .userInfo?["event"] as? UserDefaultsServiceEvent,
             !ignoredKeys.contains(where: { $0.rawValue == event.key })
         else {
             return
         }
         let operation = event.isWrite ? "write" : "read"
         let ignoredSuffix = event.isIgnored ? " [ignored]" : ""
-        if isVerboseLoggingEnabled, let valueDescription = makeValueDescription(from: event.value) {
+        if isVerboseLoggingEnabled, let valueDescription
+            = makeValueDescription(from: event.value) {
             logger.debugInfo("[\(operation)] "
-                + "\(event.operation.rawValue)\(ignoredSuffix) key=\(event.key ?? "nil") "
+                + "\(event.operation.rawValue)\(ignoredSuffix) "
+                    + "key=\(event.key ?? "nil") "
                 + "value=\n\(valueDescription)")
         } else {
             logger.debugInfo("[\(operation)] "
-                + "\(event.operation.rawValue)\(ignoredSuffix) key=\(event.key ?? "nil")")
+                + "\(event.operation.rawValue)\(ignoredSuffix) "
+                    + "key=\(event.key ?? "nil")")
         }
     }
 
@@ -73,6 +78,7 @@ final class UserDefaultsInspectorLogger {
         guard let value else {
             return nil
         }
-        return UserDefaultsDebugValueCodec.makeSnapshot(from: value).valuePreviewText
+        return UserDefaultsDebugValueCodec.makeSnapshot(from: value)
+            .valuePreviewText
     }
 }

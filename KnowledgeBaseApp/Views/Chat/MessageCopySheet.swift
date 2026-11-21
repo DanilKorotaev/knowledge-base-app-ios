@@ -19,7 +19,8 @@ struct MessageCopySheet: View {
                     didCopy = true
                 } label: {
                     Label(
-                        didCopy ? L10n.string("chat.copy_done") : L10n.string("chat.copy_all"),
+                        didCopy ? L10n.string("chat.copy_done")
+                            : L10n.string("chat.copy_all"),
                         systemImage: didCopy ? "checkmark" : "doc.on.doc"
                     )
                     .frame(maxWidth: .infinity)
@@ -49,7 +50,8 @@ private struct SelectablePlainTextView: UIViewRepresentable {
         textView.isScrollEnabled = true
         textView.alwaysBounceVertical = true
         textView.backgroundColor = .systemBackground
-        textView.textContainerInset = UIEdgeInsets(top: 16, left: 12, bottom: 16, right: 12)
+        textView.textContainerInset
+            = UIEdgeInsets(top: 16, left: 12, bottom: 16, right: 12)
         textView.textContainer.lineFragmentPadding = 0
         textView.font = UIFont.preferredFont(forTextStyle: .body)
         textView.adjustsFontForContentSizeCategory = true
@@ -72,12 +74,14 @@ private struct SelectablePlainTextView: UIViewRepresentable {
 /// Forces `UIPasteboard.general.string` on Copy so Handoff / Universal Clipboard stay plain text.
 private final class PlainCopyTextView: UITextView {
     override func copy(_ sender: Any?) {
-        let range = selectedTextRange ?? textRange(from: beginningOfDocument, to: endOfDocument)
+        let range = selectedTextRange
+            ?? textRange(from: beginningOfDocument, to: endOfDocument)
         let selected = range.flatMap { text(in: $0) }
         UIPasteboard.general.string = selected ?? text
     }
 
-    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+    override func canPerformAction(_ action: Selector, withSender sender: Any?)
+        -> Bool {
         if action == #selector(copy(_:)) {
             return selectedRange.length > 0 || !(text ?? "").isEmpty
         }

@@ -106,7 +106,8 @@ final class WatchVoiceViewModel {
                 }
                 WKInterfaceDevice.current().play(.success)
                 #else
-                _ = try pendingStore.saveRecording(from: url, sessionID: sessionID)
+                _ = try pendingStore
+                    .saveRecording(from: url, sessionID: sessionID)
                 try? FileManager.default.removeItem(at: url)
                 reloadPending()
                 statusMessage = "Saved locally"
@@ -125,7 +126,8 @@ final class WatchVoiceViewModel {
     }
 
     func speakLastResponse() {
-        guard let text = voiceContext.lastResponsePreview, !text.isEmpty else { return }
+        guard let text = voiceContext.lastResponsePreview,
+            !text.isEmpty else { return }
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(language: "ru-RU")
         AVSpeechSynthesizer().speak(utterance)

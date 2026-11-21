@@ -12,19 +12,35 @@ final class OfflineCacheScopeTests: XCTestCase {
     func testIsolationBetweenUsers() {
         let base = URL(string: "https://api.example.com")!
         let tmp = FileManager.default.temporaryDirectory
-            .appendingPathComponent("scope-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent(
+                "scope-\(UUID().uuidString)",
+                isDirectory: true
+            )
         defer { try? FileManager.default.removeItem(at: tmp) }
 
         let rootA = tmp
-            .appendingPathComponent(OfflineCacheScope.hostKey(from: base), isDirectory: true)
-            .appendingPathComponent(OfflineCacheScope.userKey(userId: 1), isDirectory: true)
+            .appendingPathComponent(
+                OfflineCacheScope.hostKey(from: base),
+                isDirectory: true
+            )
+            .appendingPathComponent(
+                OfflineCacheScope.userKey(userId: 1),
+                isDirectory: true
+            )
         let rootB = tmp
-            .appendingPathComponent(OfflineCacheScope.hostKey(from: base), isDirectory: true)
-            .appendingPathComponent(OfflineCacheScope.userKey(userId: 2), isDirectory: true)
+            .appendingPathComponent(
+                OfflineCacheScope.hostKey(from: base),
+                isDirectory: true
+            )
+            .appendingPathComponent(
+                OfflineCacheScope.userKey(userId: 2),
+                isDirectory: true
+            )
 
         let cacheA = FileOfflineCacheStore(baseURL: rootA)
         let cacheB = FileOfflineCacheStore(baseURL: rootB)
-        let session = KBSession(id: "1", title: "A", messageCount: 0, updatedAt: Date())
+        let session
+            = KBSession(id: "1", title: "A", messageCount: 0, updatedAt: Date())
         cacheA.saveSessions([session])
 
         XCTAssertEqual(cacheA.loadSessions()?.count, 1)

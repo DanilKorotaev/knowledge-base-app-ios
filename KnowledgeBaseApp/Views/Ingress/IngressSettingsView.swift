@@ -60,7 +60,10 @@ struct IngressSettingsView: View {
                 ForEach(tokens) { token in
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Text(token.label.isEmpty ? token.maskedPrefix : token.label)
+                            Text(
+                                token.label.isEmpty
+                                    ? token.maskedPrefix : token.label
+                            )
                             Spacer()
                             if token.isRevoked {
                                 Text("ingress.settings.revoked")
@@ -80,11 +83,16 @@ struct IngressSettingsView: View {
                             HStack {
                                 Button("ingress.settings.copy_path") {
                                     copyToPasteboard(
-                                        token.ingressPath ?? "/api/ingress/\(token.maskedPrefix)"
+                                        token.ingressPath
+                                            ?? "/api/ingress/"
+                                            + "\(token.maskedPrefix)"
                                     )
                                 }
                                 .buttonStyle(.bordered)
-                                Button("ingress.settings.revoke", role: .destructive) {
+                                Button(
+                                    "ingress.settings.revoke",
+                                    role: .destructive
+                                ) {
                                     Task { await revoke(token) }
                                 }
                                 .buttonStyle(.bordered)
@@ -114,17 +122,27 @@ struct IngressSettingsView: View {
                             .foregroundStyle(.secondary)
                         if editingBindingKey == binding.bindingKey {
                             HStack {
-                                TextField("ingress.settings.session_id", text: $bindingSessionDraft)
+                                TextField(
+                                    "ingress.settings.session_id",
+                                    text: $bindingSessionDraft
+                                )
                                     .keyboardType(.numberPad)
                                 Button("common.save") {
-                                    Task { await saveBinding(binding.bindingKey) }
+                                    Task {
+                                        await saveBinding(binding.bindingKey)
+                                    }
                                 }
                                 .buttonStyle(.borderedProminent)
                             }
                             if !sessions.isEmpty {
-                                ScrollView(.horizontal, showsIndicators: false) {
+                                ScrollView(
+                                    .horizontal,
+                                    showsIndicators: false
+                                ) {
                                     HStack {
-                                        ForEach(sessions.prefix(12)) { session in
+                                        ForEach(
+                                            sessions.prefix(12)
+                                        ) { session in
                                             Button {
                                                 bindingSessionDraft = session.id
                                             } label: {
@@ -149,11 +167,17 @@ struct IngressSettingsView: View {
                 Button("ingress.settings.add_alerts_binding") {
                     editingBindingKey = "alerts"
                     bindingSessionDraft = bindings
-                        .first { $0.bindingKey == "alerts" }.map { String($0.sessionId) }
+                        .first { $0.bindingKey == "alerts" }
+                            .map { String($0.sessionId) }
                         ?? ""
-                    if !bindings.contains(where: { $0.bindingKey == "alerts" }) {
+                    if !bindings
+                        .contains(where: { $0.bindingKey == "alerts" }) {
                         bindings.append(
-                            IngressBinding(bindingKey: "alerts", sessionId: 0, updatedAt: nil)
+                            IngressBinding(
+                                bindingKey: "alerts",
+                                sessionId: 0,
+                                updatedAt: nil
+                            )
                         )
                     }
                 }
@@ -227,32 +251,45 @@ struct IngressSettingsView: View {
         .task { await reload() }
         .refreshable { await reload() }
         .sheet(isPresented: $showCreateToken) {
-            NavigationStack {
-                Form {
-                    TextField("ingress.settings.token_label", text: $newTokenLabel)
-                    TextField("ingress.settings.token_channel", text: $newTokenChannel)
-                }
-                .navigationTitle("ingress.settings.create_token")
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("common.cancel") { showCreateToken = false }
-                    }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("common.create") {
-                            Task { await createToken() }
-                        }
-                        .disabled(
-                            newTokenLabel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                        )
-                    }
-                }
-            }
-            .presentationDetents([.medium])
+            createTokenSheet
         }
     }
 }
 
 extension IngressSettingsView {
+    @ViewBuilder
+    private var createTokenSheet: some View {
+        NavigationStack {
+            Form {
+                TextField(
+                    "ingress.settings.token_label",
+                    text: $newTokenLabel
+                )
+                TextField(
+                    "ingress.settings.token_channel",
+                    text: $newTokenChannel
+                )
+            }
+            .navigationTitle("ingress.settings.create_token")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("common.cancel") { showCreateToken = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("common.create") {
+                        Task { await createToken() }
+                    }
+                    .disabled(
+                        newTokenLabel.trimmingCharacters(
+                            in: .whitespacesAndNewlines
+                        ).isEmpty
+                    )
+                }
+            }
+        }
+        .presentationDetents([.medium])
+    }
+
     @MainActor
     private func reload() async {
         isLoading = true
@@ -278,8 +315,10 @@ extension IngressSettingsView {
 
     @MainActor
     private func createToken() async {
-        let label = newTokenLabel.trimmingCharacters(in: .whitespacesAndNewlines)
-        let channel = newTokenChannel.trimmingCharacters(in: .whitespacesAndNewlines)
+        let label = newTokenLabel
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let channel = newTokenChannel
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         do {
             let created = try await client.createToken(
                 IngressCreateTokenBody(
@@ -346,7 +385,8 @@ extension IngressSettingsView {
     }
 
     private func sessionTitle(_ session: KBSession) -> String {
-        let title = session.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let title = session.title
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         if title.isEmpty { return "#\(session.id)" }
         return "#\(session.id) \(title.prefix(28))"
     }

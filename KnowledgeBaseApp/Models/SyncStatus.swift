@@ -38,7 +38,10 @@ enum SyncStatus: Equatable {
         case .refreshing:
             return L10n.string("sync.updating")
         case .upToDate(let date):
-            return L10n.format("sync.updated_format", SyncStatusFormatting.relativeAge(since: date))
+            return L10n.format(
+                "sync.updated_format",
+                SyncStatusFormatting.relativeAge(since: date)
+            )
         case .offline(let date):
             if let date {
                 return L10n.format(
@@ -48,7 +51,8 @@ enum SyncStatus: Equatable {
             }
             return L10n.string("sync.offline")
         case .failed(let message, let date):
-            let base = message.isEmpty ? L10n.string("sync.failed_default") : message
+            let base = message.isEmpty ? L10n
+                .string("sync.failed_default") : message
             guard let date else { return base }
             return L10n.format(
                 "sync.failed_data_format",
@@ -91,6 +95,9 @@ enum SyncNetworkError {
         if !isPathOnline || isOffline(error) {
             return .offline(lastSyncedAt: lastSyncedAt)
         }
-        return .failed(message: error.localizedDescription, lastSyncedAt: lastSyncedAt)
+        return .failed(
+            message: error.localizedDescription,
+            lastSyncedAt: lastSyncedAt
+        )
     }
 }

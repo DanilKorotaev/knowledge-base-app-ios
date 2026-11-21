@@ -42,7 +42,10 @@ struct SessionsArchiveView: View {
                             Button {
                                 Task { await restore(session) }
                             } label: {
-                                Label("sessions.restore", systemImage: "arrow.uturn.backward")
+                                Label(
+                                    "sessions.restore",
+                                    systemImage: "arrow.uturn.backward"
+                                )
                             }
                             .tint(.accentColor)
                         }
@@ -50,7 +53,10 @@ struct SessionsArchiveView: View {
                             Button {
                                 Task { await restore(session) }
                             } label: {
-                                Label("sessions.restore", systemImage: "arrow.uturn.backward")
+                                Label(
+                                    "sessions.restore",
+                                    systemImage: "arrow.uturn.backward"
+                                )
                             }
                         }
                     }

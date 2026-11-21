@@ -24,7 +24,9 @@ final class StreamTextRevealState {
             return
         }
         if !targetText.hasPrefix(revealedText) {
-            revealedText = String(targetText.prefix(commonPrefixLength(revealedText, targetText)))
+            revealedText = String(
+                targetText.prefix(commonPrefixLength(revealedText, targetText))
+            )
         }
         ensureRevealLoop()
     }

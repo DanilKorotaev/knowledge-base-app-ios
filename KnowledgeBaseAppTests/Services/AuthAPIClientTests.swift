@@ -23,7 +23,8 @@ final class AuthAPIClientTests: XCTestCase {
           }
         }
         """.utf8)
-        let decoded = try JSONDecoder().decode(AuthTokenResponse.self, from: json)
+        let decoded = try JSONDecoder()
+            .decode(AuthTokenResponse.self, from: json)
         XCTAssertEqual(decoded.accessToken, "acc")
         XCTAssertEqual(decoded.refreshToken, "ref")
         XCTAssertEqual(decoded.user.login, "alice")
@@ -45,7 +46,8 @@ final class AuthAPIClientTests: XCTestCase {
           ]
         }
         """.utf8)
-        let decoded = try JSONDecoder().decode(AuthNcFoldersResponse.self, from: json)
+        let decoded = try JSONDecoder()
+            .decode(AuthNcFoldersResponse.self, from: json)
         XCTAssertEqual(decoded.current, "/kb")
         XCTAssertEqual(decoded.browsePath, "/kb")
         XCTAssertEqual(decoded.parentPath, "/")
@@ -62,7 +64,8 @@ final class AuthAPIClientTests: XCTestCase {
           "folders": []
         }
         """.utf8)
-        let decoded = try JSONDecoder().decode(AuthNcFoldersResponse.self, from: json)
+        let decoded = try JSONDecoder()
+            .decode(AuthNcFoldersResponse.self, from: json)
         XCTAssertEqual(decoded.browsePath, "/")
         XCTAssertNil(decoded.parentPath)
         XCTAssertFalse(decoded.hasNcAppPassword)
@@ -83,12 +86,14 @@ final class AuthAPIClientTests: XCTestCase {
             String(localized: "auth.error_missing_api_url")
         )
         XCTAssertEqual(
-            AuthAPIError.invalidResponse(statusCode: 401, message: "Access token истёк")
+            AuthAPIError.invalidResponse(statusCode: 401, message: "Access "
+                + "token истёк")
                 .errorDescription,
             String(localized: "auth.session_expired")
         )
         XCTAssertEqual(
-            AuthAPIError.invalidResponse(statusCode: 500, message: "boom").errorDescription,
+            AuthAPIError.invalidResponse(statusCode: 500, message: "boom")
+                .errorDescription,
             "boom"
         )
         XCTAssertEqual(
@@ -98,10 +103,17 @@ final class AuthAPIClientTests: XCTestCase {
     }
 
     func testDefinitiveAuthFailureOnlyFor401403() {
-        XCTAssertTrue(AuthAPIError.invalidResponse(statusCode: 401, message: nil).isUnauthorized)
-        XCTAssertTrue(AuthAPIError.invalidResponse(statusCode: 403, message: nil).isUnauthorized)
+        XCTAssertTrue(
+            AuthAPIError.invalidResponse(statusCode: 401, message: nil)
+                .isUnauthorized
+        )
+        XCTAssertTrue(
+            AuthAPIError.invalidResponse(statusCode: 403, message: nil)
+                .isUnauthorized
+        )
         XCTAssertFalse(
-            AuthAPIError.invalidResponse(statusCode: 500, message: "boom").isUnauthorized
+            AuthAPIError.invalidResponse(statusCode: 500, message: "boom")
+                .isUnauthorized
         )
         XCTAssertFalse(AuthAPIError.decodingFailed.isUnauthorized)
         XCTAssertTrue(
@@ -118,7 +130,8 @@ final class AuthAPIClientTests: XCTestCase {
 
     func testDecodeSignupStatus() throws {
         let json = Data(#"{"open_signup":true}"#.utf8)
-        let decoded = try JSONDecoder().decode(AuthSignupStatus.self, from: json)
+        let decoded = try JSONDecoder()
+            .decode(AuthSignupStatus.self, from: json)
         XCTAssertTrue(decoded.openSignup)
     }
 
@@ -126,7 +139,8 @@ final class AuthAPIClientTests: XCTestCase {
         KeychainTokenStore.clearSession()
         let access = "access-\(UUID().uuidString)"
         let refresh = "refresh-\(UUID().uuidString)"
-        KeychainTokenStore.setSession(accessToken: access, refreshToken: refresh)
+        KeychainTokenStore
+            .setSession(accessToken: access, refreshToken: refresh)
         XCTAssertEqual(KeychainTokenStore.token(), access)
         XCTAssertEqual(KeychainTokenStore.refreshToken(), refresh)
         KeychainTokenStore.clearSession()

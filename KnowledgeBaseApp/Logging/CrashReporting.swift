@@ -7,7 +7,10 @@ enum CrashReporting {
 
     static func start() {
         guard !isConfigured else { return }
-        guard let path = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
+        guard let path = Bundle.main.path(
+            forResource: "GoogleService-Info",
+            ofType: "plist"
+        ),
               let values = NSDictionary(contentsOfFile: path),
               let appID = values["GOOGLE_APP_ID"] as? String,
               !appID.isEmpty else {
@@ -17,7 +20,10 @@ enum CrashReporting {
             FirebaseApp.configure()
         }
         isConfigured = true
-        Crashlytics.crashlytics().setCustomValue(LogSession.shared.id, forKey: "log_session")
+        Crashlytics.crashlytics().setCustomValue(
+            LogSession.shared.id,
+            forKey: "log_session"
+        )
     }
 
     static func log(_ message: String) {
@@ -52,12 +58,16 @@ enum CrashReporting {
     }
 
     private static func applyTestNote(_ note: String) {
-        Crashlytics.crashlytics().setCustomValue(sanitizedNote(note), forKey: "test_note")
+        Crashlytics.crashlytics().setCustomValue(
+            sanitizedNote(note),
+            forKey: "test_note"
+        )
     }
 
     private static func sanitizedNote(_ note: String) -> String {
         let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let safe = CrashBreadcrumbPolicy.sanitized(trimmed), !safe.isEmpty else { return "" }
+        guard let safe = CrashBreadcrumbPolicy.sanitized(trimmed),
+              !safe.isEmpty else { return "" }
         return String(safe.prefix(200))
     }
 }

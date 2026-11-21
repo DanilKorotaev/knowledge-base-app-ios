@@ -8,7 +8,10 @@ final class OfflineCacheStoreTests: XCTestCase {
     override func setUp() {
         super.setUp()
         cacheDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("offline-cache-tests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent(
+                "offline-cache-tests-\(UUID().uuidString)",
+                isDirectory: true
+            )
         store = FileOfflineCacheStore(baseURL: cacheDir)
     }
 
@@ -19,8 +22,18 @@ final class OfflineCacheStoreTests: XCTestCase {
 
     func testSaveAndLoadSessions() {
         let sessions = [
-            KBSession(id: "1", title: "Alpha", messageCount: 2, updatedAt: Date()),
-            KBSession(id: "2", title: "Beta", messageCount: 0, updatedAt: Date())
+            KBSession(
+                id: "1",
+                title: "Alpha",
+                messageCount: 2,
+                updatedAt: Date()
+            ),
+            KBSession(
+                id: "2",
+                title: "Beta",
+                messageCount: 0,
+                updatedAt: Date()
+            )
         ]
         store.saveSessions(sessions)
 
@@ -33,7 +46,9 @@ final class OfflineCacheStoreTests: XCTestCase {
         store.saveSessions([
             KBSession(id: "1", title: "Old", messageCount: 0, updatedAt: Date())
         ])
-        store.upsertSession(KBSession(id: "1", title: "New", messageCount: 3, updatedAt: Date()))
+        store.upsertSession(
+            KBSession(id: "1", title: "New", messageCount: 3, updatedAt: Date())
+        )
 
         XCTAssertEqual(store.loadSessions()?.first?.title, "New")
         XCTAssertEqual(store.loadSessions()?.first?.messageCount, 3)
@@ -41,12 +56,22 @@ final class OfflineCacheStoreTests: XCTestCase {
 
     func testRemoveSessionDeletesSessionsAndMessages() {
         store.saveSessions([
-            KBSession(id: "s1", title: "Chat", messageCount: 1, updatedAt: Date())
+            KBSession(
+                id: "s1",
+                title: "Chat",
+                messageCount: 1,
+                updatedAt: Date()
+            )
         ])
-        let message = KBMessage(id: "m1", role: .user, content: "hi", createdAt: Date())
+        let message
+            = KBMessage(id: "m1", role: .user, content: "hi", createdAt: Date())
         store.saveWindow(
             sessionId: "s1",
-            page: KBMessagesPage(messages: [message], total: 1, hasMoreOlder: false)
+            page: KBMessagesPage(
+                messages: [message],
+                total: 1,
+                hasMoreOlder: false
+            )
         )
 
         store.removeSession(id: "s1")
@@ -58,11 +83,20 @@ final class OfflineCacheStoreTests: XCTestCase {
     func testMessageWindowRoundTripPreservesOrder() {
         let messages = [
             KBMessage(id: "m1", role: .user, content: "one", createdAt: Date()),
-            KBMessage(id: "m2", role: .assistant, content: "two", createdAt: Date())
+            KBMessage(
+                id: "m2",
+                role: .assistant,
+                content: "two",
+                createdAt: Date()
+            )
         ]
         store.saveWindow(
             sessionId: "42",
-            page: KBMessagesPage(messages: messages, total: 10, hasMoreOlder: true)
+            page: KBMessagesPage(
+                messages: messages,
+                total: 10,
+                hasMoreOlder: true
+            )
         )
 
         let loaded = store.loadWindow(sessionId: "42")

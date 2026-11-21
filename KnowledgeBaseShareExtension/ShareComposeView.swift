@@ -62,7 +62,9 @@ struct ShareComposeView: View {
                             }
                             .disabled(
                                 viewModel.newSessionTitle
-                                    .trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                    .trimmingCharacters(
+                                        in: .whitespacesAndNewlines
+                                    ).isEmpty
                             )
                         }
                     }
@@ -83,7 +85,10 @@ struct ShareComposeView: View {
 
                 if !viewModel.attachments.isEmpty {
                     ForEach(viewModel.attachments) { attachment in
-                        Label(attachment.filename, systemImage: attachment.kind.systemImageName)
+                        Label(
+                            attachment.filename,
+                            systemImage: attachment.kind.systemImageName
+                        )
                             .font(.subheadline)
                     }
                 }
@@ -106,12 +111,18 @@ struct ShareComposeView: View {
                 Section {
                     ForEach(viewModel.remoteDestinations) { destination in
                         Button {
-                            Task { await viewModel.runRemoteDestination(destination) }
+                            Task {
+                                await viewModel
+                                    .runRemoteDestination(destination)
+                            }
                         } label: {
                             Label(destination.label, systemImage: "text.quote")
                                 .font(.body.weight(.semibold))
                         }
-                        .disabled(viewModel.phase == .working || viewModel.phase == .loadingPayload)
+                        .disabled(
+                            viewModel.phase == .working
+                                || viewModel.phase == .loadingPayload
+                        )
                     }
                 } header: {
                     Text(L10n.string("share.actions_section"))
@@ -122,10 +133,16 @@ struct ShareComposeView: View {
                 Button {
                     viewModel.showCreateSession = true
                 } label: {
-                    Label(L10n.string("main.new_session"), systemImage: "plus.circle.fill")
+                    Label(
+                        L10n.string("main.new_session"),
+                        systemImage: "plus.circle.fill"
+                    )
                         .font(.body.weight(.semibold))
                 }
-                .disabled(viewModel.phase == .working || viewModel.phase == .loadingPayload)
+                .disabled(
+                    viewModel.phase == .working
+                        || viewModel.phase == .loadingPayload
+                )
 
                 if viewModel.sessions.isEmpty {
                     Text(L10n.string("share.no_sessions"))
@@ -205,12 +222,14 @@ extension ShareComposeView {
 
     /// CommonMark soft-breaks turn lone `\n` into spaces — lyrics become one blob.
     /// Prefer whitespace-preserving inline markdown; fall back to hard-break rewrite.
-    private static func attributedMarkdownPreservingNewlines(_ raw: String) -> AttributedString? {
+    private static func attributedMarkdownPreservingNewlines(_ raw: String)
+        -> AttributedString? {
         let normalized = raw.replacingOccurrences(of: "\r\n", with: "\n")
         let preserving = AttributedString.MarkdownParsingOptions(
             interpretedSyntax: .inlineOnlyPreservingWhitespace
         )
-        if let attributed = try? AttributedString(markdown: normalized, options: preserving) {
+        if let attributed
+            = try? AttributedString(markdown: normalized, options: preserving) {
             return attributed
         }
         // Hard line breaks: two trailing spaces before each newline (CommonMark).
@@ -219,7 +238,8 @@ extension ShareComposeView {
             .joined(separator: "  \n")
         return try? AttributedString(
             markdown: hardBreaks,
-            options: AttributedString.MarkdownParsingOptions(interpretedSyntax: .full)
+            options: AttributedString
+                .MarkdownParsingOptions(interpretedSyntax: .full)
         )
     }
 

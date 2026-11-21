@@ -42,7 +42,10 @@ struct KnowledgeBaseFolderSettingsView: View {
                     Button {
                         Task { await reload(path: parentPath) }
                     } label: {
-                        Label("settings.kb_folder.up", systemImage: "chevron.left")
+                        Label(
+                            "settings.kb_folder.up",
+                            systemImage: "chevron.left"
+                        )
                     }
                     .buttonStyle(.plain)
                     .disabled(isLoading || isSaving)
@@ -82,7 +85,9 @@ struct KnowledgeBaseFolderSettingsView: View {
                         }
                         .buttonStyle(.plain)
                         .disabled(isLoading || isSaving)
-                        .accessibilityIdentifier("settings.kb_folder.row.\(folder.path)")
+                        .accessibilityIdentifier(
+                            "settings.kb_folder.row.\(folder.path)"
+                        )
                     }
                 }
             }
@@ -121,7 +126,10 @@ struct KnowledgeBaseFolderSettingsView: View {
         .sheet(isPresented: $showCreateSheet) {
             NavigationStack {
                 Form {
-                    TextField("settings.kb_folder.name_placeholder", text: $newFolderName)
+                    TextField(
+                        "settings.kb_folder.name_placeholder",
+                        text: $newFolderName
+                    )
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }
@@ -136,7 +144,8 @@ struct KnowledgeBaseFolderSettingsView: View {
                             Task { await createFolder() }
                         }
                         .disabled(
-                            newFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
+                            newFolderName
+                                .trimmingCharacters(in: .whitespacesAndNewlines)
                                 .isEmpty || isSaving
                         )
                     }
@@ -148,7 +157,10 @@ struct KnowledgeBaseFolderSettingsView: View {
             if isSaving {
                 ProgressView()
                     .padding()
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                    .background(
+                        .regularMaterial,
+                        in: RoundedRectangle(cornerRadius: 12)
+                    )
             }
         }
     }
@@ -157,7 +169,8 @@ struct KnowledgeBaseFolderSettingsView: View {
         if browsePath == "/" {
             return String(localized: "settings.kb_folder.home")
         }
-        return browsePath.split(separator: "/").last.map(String.init) ?? browsePath
+        return browsePath.split(separator: "/").last
+            .map(String.init) ?? browsePath
     }
 
     private var useThisFolderTitle: String {
@@ -182,7 +195,8 @@ struct KnowledgeBaseFolderSettingsView: View {
         do {
             let client = try makeClient()
             let token = try await authSession.validAccessToken()
-            let payload = try await client.listNcFolders(accessToken: token, path: path)
+            let payload = try await client
+                .listNcFolders(accessToken: token, path: path)
             apply(payload)
         } catch {
             errorMessage = error.localizedDescription
@@ -198,7 +212,8 @@ struct KnowledgeBaseFolderSettingsView: View {
         do {
             let client = try makeClient()
             let token = try await authSession.validAccessToken()
-            let user = try await client.patchMe(accessToken: token, kbFolder: path)
+            let user = try await client
+                .patchMe(accessToken: token, kbFolder: path)
             authSession.applyUpdatedUser(user)
             current = user.kbFolder ?? path
             await reload(path: browsePath)
@@ -240,7 +255,8 @@ struct KnowledgeBaseFolderSettingsView: View {
     }
 
     private func makeClient() throws -> URLSessionAuthAPIClient {
-        guard let client = URLSessionAuthAPIClient.makeFromConfiguration() else {
+        guard let client = URLSessionAuthAPIClient
+            .makeFromConfiguration() else {
             throw AuthAPIError.missingBaseURL
         }
         return client

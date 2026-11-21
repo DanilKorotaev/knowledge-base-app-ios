@@ -10,8 +10,10 @@ struct ShareRemoteDestination: Identifiable, Equatable, Sendable {
 
 enum ShareRemoteDestinations {
     /// Walk a Structured UI JSON tree for buttons with `action.type == remote_ui` and `share: true`.
-    static func extract(fromBoardDetailJSON data: Data) -> [ShareRemoteDestination] {
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+    static func extract(fromBoardDetailJSON data: Data)
+        -> [ShareRemoteDestination] {
+        guard let root = try? JSONSerialization
+            .jsonObject(with: data) as? [String: Any] else {
             return []
         }
         let document = (root["document"] as? [String: Any]) ?? root
@@ -21,7 +23,10 @@ enum ShareRemoteDestinations {
         return found
     }
 
-    private static func walk(node: [String: Any]?, into found: inout [ShareRemoteDestination]) {
+    private static func walk(
+        node: [String: Any]?,
+        into found: inout [ShareRemoteDestination]
+    ) {
         guard let node else { return }
         if let action = node["action"] as? [String: Any],
            (action["type"] as? String) == "remote_ui",
@@ -32,7 +37,8 @@ enum ShareRemoteDestinations {
             let primaryURL = (
                 action["url"] as? String
             )?.trimmingCharacters(in: .whitespacesAndNewlines)
-            let url = (shareURL?.isEmpty == false ? shareURL : nil) ?? primaryURL
+            let url = (shareURL?.isEmpty == false ? shareURL : nil)
+                ?? primaryURL
             if let url, !url.isEmpty {
                 let id = (node["id"] as? String) ?? url
                 let shareLabel = action["share_label"] as? String
@@ -66,9 +72,13 @@ enum ShareRemoteDestinations {
     ) -> String {
         var result = template
         func replace(_ key: String, _ value: String) {
-            let encoded = value.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-            result = result.replacingOccurrences(of: "{{\(key)}}", with: encoded)
-            result = result.replacingOccurrences(of: "{{ \(key) }}", with: encoded)
+            let encoded = value.addingPercentEncoding(
+                withAllowedCharacters: .urlQueryAllowed
+            ) ?? ""
+            result = result
+                .replacingOccurrences(of: "{{\(key)}}", with: encoded)
+            result = result.replacingOccurrences(of: "{{ "
+                + "\(key) }}", with: encoded)
         }
         replace("shared_url", sharedURL ?? "")
         replace("shared_text", sharedText ?? "")
@@ -78,7 +88,8 @@ enum ShareRemoteDestinations {
 
     /// Flatten Structured UI JSON into readable text for the Share Extension result screen.
     static func plainText(fromDocumentJSON data: Data) -> String {
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+        guard let root = try? JSONSerialization
+            .jsonObject(with: data) as? [String: Any] else {
             return String(data: data, encoding: .utf8) ?? ""
         }
         let document = (root["document"] as? [String: Any]) ?? root
@@ -88,7 +99,10 @@ enum ShareRemoteDestinations {
         return parts.joined(separator: "\n\n")
     }
 
-    private static func collectText(node: [String: Any]?, into parts: inout [String]) {
+    private static func collectText(
+        node: [String: Any]?,
+        into parts: inout [String]
+    ) {
         guard let node else { return }
         let type = node["type"] as? String
         if type == "markdown" || type == "text" || type == "callout",
@@ -97,7 +111,8 @@ enum ShareRemoteDestinations {
             parts.append(text)
         }
         if type == "list_row" {
-            let title = (node["label"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let title = (node["label"] as? String)?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
                 ?? ""
             let subtitle = (
                 node["text"] as? String
@@ -117,7 +132,8 @@ enum ShareRemoteDestinations {
 
     /// Prefer markdown body when the remote document is a lyrics screen.
     static func preferredMarkdown(fromDocumentJSON data: Data) -> String? {
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+        guard let root = try? JSONSerialization
+            .jsonObject(with: data) as? [String: Any] else {
             return nil
         }
         let document = (root["document"] as? [String: Any]) ?? root
@@ -128,7 +144,10 @@ enum ShareRemoteDestinations {
         return markdownParts.joined(separator: "\n\n")
     }
 
-    private static func collectMarkdown(node: [String: Any]?, into parts: inout [String]) {
+    private static func collectMarkdown(
+        node: [String: Any]?,
+        into parts: inout [String]
+    ) {
         guard let node else { return }
         if (node["type"] as? String) == "markdown",
            let text = node["text"] as? String,

@@ -8,9 +8,13 @@ struct TodayPreviewSection: View {
         VStack(alignment: .leading, spacing: 8) {
             metricRow(title: "Steps", value: formatInt(data.steps))
             metricRow(title: "Distance", value: formatKm(data.distanceKm))
-            metricRow(title: "Active kcal", value: formatCalories(data.activeCalories))
+            metricRow(title: "Active "
+                + "kcal", value: formatCalories(data.activeCalories))
             if let sleep = data.sleep {
-                metricRow(title: "Sleep", value: formatSleepMinutes(sleep.totalMinutes))
+                metricRow(
+                    title: "Sleep",
+                    value: formatSleepMinutes(sleep.totalMinutes)
+                )
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

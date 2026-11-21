@@ -49,7 +49,8 @@ final class WatchRecordingService {
     }
 
     func stopRecording() async throws -> URL {
-        guard let recorder, recorder.isRecording else { throw WatchRecordingError.notRecording }
+        guard let recorder, recorder
+            .isRecording else { throw WatchRecordingError.notRecording }
         recorder.stop()
         guard let url = fileURL else { throw WatchRecordingError.notRecording }
         return url

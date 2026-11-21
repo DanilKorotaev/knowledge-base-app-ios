@@ -2,11 +2,19 @@ import Foundation
 
 enum StructuredUIFormDraft {
     private static let formFieldTypes: Set<String> = [
-        "checkbox", "radio_group", "select", "text_field", "date", "time", "slider", "stepper"
+        "checkbox",
+        "radio_group",
+        "select",
+        "text_field",
+        "date",
+        "time",
+        "slider",
+        "stepper"
     ]
 
     /// Seed local draft from server node tree (checkbox / radio / select / text_field).
-    static func seed(from document: KBStructuredUIDocument) -> [String: StructuredUIFormValue] {
+    static func seed(from document: KBStructuredUIDocument)
+        -> [String: StructuredUIFormValue] {
         var values: [String: StructuredUIFormValue] = [:]
 
         func walk(_ node: KBStructuredUINode) {
@@ -122,14 +130,16 @@ enum StructuredUIFormDraft {
         )
     }
 
-    static func summaryLine(from values: [String: StructuredUIFormValue]) -> String {
+    static func summaryLine(from values: [String: StructuredUIFormValue])
+        -> String {
         let parts = values.keys.sorted().compactMap { key -> String? in
             guard let value = values[key] else { return nil }
             switch value {
             case .bool(let flag):
                 return "\(key)=\(flag ? "true" : "false")"
             case .string(let text):
-                let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                let trimmed = text
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !trimmed.isEmpty else { return nil }
                 return "\(key)=\(trimmed)"
             case .strings(let list):

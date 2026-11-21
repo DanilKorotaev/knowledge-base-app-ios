@@ -17,8 +17,10 @@ struct BoardPeriodQuery: Equatable, Sendable {
 
 protocol BoardsAPIClientProtocol: Sendable {
     func fetchBoards() async throws -> [KBBoard]
-    func fetchBoard(id: String, query: BoardPeriodQuery) async throws -> KBBoardDetail
-    func refreshBoard(id: String, query: BoardPeriodQuery) async throws -> KBBoardDetail
+    func fetchBoard(id: String, query: BoardPeriodQuery) async throws
+        -> KBBoardDetail
+    func refreshBoard(id: String, query: BoardPeriodQuery) async throws
+        -> KBBoardDetail
     func cancelQueryJob(id: String) async throws
     func reorderBoards(orderedIds: [String]) async throws -> [KBBoard]
     func fetchArchivedBoards() async throws -> [KBBoard]
@@ -30,14 +32,16 @@ protocol BoardsAPIClientProtocol: Sendable {
 }
 
 extension BoardsAPIClientProtocol {
-    func fetchBoard(id: String, period: String? = nil) async throws -> KBBoardDetail {
+    func fetchBoard(id: String, period: String? = nil) async throws
+        -> KBBoardDetail {
         try await fetchBoard(
             id: id,
             query: BoardPeriodQuery(period: period, dateFrom: nil, dateTo: nil)
         )
     }
 
-    func refreshBoard(id: String, period: String? = nil) async throws -> KBBoardDetail {
+    func refreshBoard(id: String, period: String? = nil) async throws
+        -> KBBoardDetail {
         try await refreshBoard(
             id: id,
             query: BoardPeriodQuery(period: period, dateFrom: nil, dateTo: nil)
@@ -45,26 +49,41 @@ extension BoardsAPIClientProtocol {
     }
 
     func cancelQueryJob(id: String) async throws {
-        throw BoardsAPIError.invalidResponse(statusCode: 501, apiMessage: "cancel not supported")
+        throw BoardsAPIError.invalidResponse(
+            statusCode: 501,
+            apiMessage: "cancel not supported"
+        )
     }
 
     func reorderBoards(orderedIds: [String]) async throws -> [KBBoard] {
         _ = orderedIds
-        throw BoardsAPIError.invalidResponse(statusCode: 501, apiMessage: "reorder not supported")
+        throw BoardsAPIError.invalidResponse(
+            statusCode: 501,
+            apiMessage: "reorder not supported"
+        )
     }
 
     func fetchArchivedBoards() async throws -> [KBBoard] {
-        throw BoardsAPIError.invalidResponse(statusCode: 501, apiMessage: "archive not supported")
+        throw BoardsAPIError.invalidResponse(
+            statusCode: 501,
+            apiMessage: "archive not supported"
+        )
     }
 
     func archiveBoard(id: String) async throws -> KBBoard {
         _ = id
-        throw BoardsAPIError.invalidResponse(statusCode: 501, apiMessage: "archive not supported")
+        throw BoardsAPIError.invalidResponse(
+            statusCode: 501,
+            apiMessage: "archive not supported"
+        )
     }
 
     func restoreBoard(id: String) async throws -> KBBoard {
         _ = id
-        throw BoardsAPIError.invalidResponse(statusCode: 501, apiMessage: "archive not supported")
+        throw BoardsAPIError.invalidResponse(
+            statusCode: 501,
+            apiMessage: "archive not supported"
+        )
     }
 
     func fetchPresets() async throws -> [KBBoardPreset] {
@@ -73,12 +92,18 @@ extension BoardsAPIClientProtocol {
 
     func installPreset(id: String) async throws -> KBBoardDetail {
         _ = id
-        throw BoardsAPIError.invalidResponse(statusCode: 501, apiMessage: "presets not supported")
+        throw BoardsAPIError.invalidResponse(
+            statusCode: 501,
+            apiMessage: "presets not supported"
+        )
     }
 
     func uninstallPreset(id: String) async throws {
         _ = id
-        throw BoardsAPIError.invalidResponse(statusCode: 501, apiMessage: "presets not supported")
+        throw BoardsAPIError.invalidResponse(
+            statusCode: 501,
+            apiMessage: "presets not supported"
+        )
     }
 }
 
@@ -101,7 +126,8 @@ final class StubBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Sendable {
             .sorted { $0.sortOrder < $1.sortOrder }
     }
 
-    func fetchBoard(id: String, query: BoardPeriodQuery) async throws -> KBBoardDetail {
+    func fetchBoard(id: String, query: BoardPeriodQuery) async throws
+        -> KBBoardDetail {
         _ = query
         if lockedArchivedIds().contains(id) {
             throw BoardsAPIError.notFound
@@ -112,7 +138,8 @@ final class StubBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Sendable {
         return detail
     }
 
-    func refreshBoard(id: String, query: BoardPeriodQuery) async throws -> KBBoardDetail {
+    func refreshBoard(id: String, query: BoardPeriodQuery) async throws
+        -> KBBoardDetail {
         try await fetchBoard(id: id, query: query)
     }
 
@@ -122,7 +149,9 @@ final class StubBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Sendable {
 
     func reorderBoards(orderedIds: [String]) async throws -> [KBBoard] {
         let archived = lockedArchivedIds()
-        let byId = Dictionary(uniqueKeysWithValues: DemoBoardsCatalog.boards().map { ($0.id, $0) })
+        let byId = Dictionary(
+            uniqueKeysWithValues: DemoBoardsCatalog.boards().map { ($0.id, $0) }
+        )
         return orderedIds.compactMap { id in
             guard !archived.contains(id) else { return nil }
             return byId[id]
@@ -147,11 +176,15 @@ final class StubBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Sendable {
                     periodUi: board.periodUi
                 )
             }
-            .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+            .sorted {
+                $0.title.localizedCaseInsensitiveCompare($1.title) ==
+                    .orderedAscending
+            }
     }
 
     func archiveBoard(id: String) async throws -> KBBoard {
-        guard let board = DemoBoardsCatalog.boards().first(where: { $0.id == id }) else {
+        guard let board = DemoBoardsCatalog.boards()
+            .first(where: { $0.id == id }) else {
             throw BoardsAPIError.notFound
         }
         lock.lock()
@@ -172,7 +205,8 @@ final class StubBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Sendable {
     }
 
     func restoreBoard(id: String) async throws -> KBBoard {
-        guard let board = DemoBoardsCatalog.boards().first(where: { $0.id == id }) else {
+        guard let board = DemoBoardsCatalog.boards()
+            .first(where: { $0.id == id }) else {
             throw BoardsAPIError.notFound
         }
         lock.lock()
@@ -203,13 +237,15 @@ final class StubBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Sendable {
 
 /// Remote boards client. On **404** for the list endpoint, falls back to `DemoBoardsCatalog`
 /// so the Overview tab works before the backend ships.
-final class URLSessionBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Sendable {
+final class URLSessionBoardsAPIClient:
+    BoardsAPIClientProtocol, @unchecked Sendable {
     private let fallbackBaseURL: URL
     private let transport: KBHTTPTransport
     private let useDemoFallback: Bool
 
     private var baseURL: URL {
-        AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL) ?? fallbackBaseURL
+        AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL)
+            ?? fallbackBaseURL
     }
 
     init(
@@ -219,14 +255,16 @@ final class URLSessionBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Senda
         useDemoFallback: Bool = true
     ) {
         self.fallbackBaseURL = baseURL
-        self.transport = KBHTTPTransport(authToken: authToken, urlSession: urlSession)
+        self.transport
+            = KBHTTPTransport(authToken: authToken, urlSession: urlSession)
         self.useDemoFallback = useDemoFallback
     }
 
     convenience init?() {
         guard let base = AppConfiguration
             .url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
-        let token = AppConfiguration.string(for: AppConfiguration.Keys.authToken)
+        let token = AppConfiguration
+            .string(for: AppConfiguration.Keys.authToken)
         self.init(baseURL: base, authToken: token)
     }
 
@@ -244,26 +282,31 @@ final class URLSessionBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Senda
                 .filter(\.enabled)
                 .sorted { $0.sortOrder < $1.sortOrder }
         } catch let error as BoardsAPIError {
-            if case .invalidResponse(let code, _) = error, code == 404, useDemoFallback {
-                return DemoBoardsCatalog.boards().sorted { $0.sortOrder < $1.sortOrder }
+            if case .invalidResponse(let code, _)
+                = error, code == 404, useDemoFallback {
+                return DemoBoardsCatalog.boards()
+                    .sorted { $0.sortOrder < $1.sortOrder }
             }
             throw error
         }
     }
 
-    func fetchBoard(id: String, query: BoardPeriodQuery) async throws -> KBBoardDetail {
+    func fetchBoard(id: String, query: BoardPeriodQuery) async throws
+        -> KBBoardDetail {
         let url = boardURL(id: id, query: query, refresh: false)
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         do {
             let data = try await performData(request)
-            guard let decoded = try? JSONDecoder().decode(KBBoardDetail.self, from: data) else {
+            guard let decoded = try? JSONDecoder()
+                .decode(KBBoardDetail.self, from: data) else {
                 throw BoardsAPIError.decodingFailed
             }
             return decoded
         } catch let error as BoardsAPIError {
             if case .invalidResponse(let code, _) = error, code == 404 {
-                if useDemoFallback, let demo = DemoBoardsCatalog.detail(id: id) {
+                if useDemoFallback, let demo
+                    = DemoBoardsCatalog.detail(id: id) {
                     return demo
                 }
                 throw BoardsAPIError.notFound
@@ -272,13 +315,15 @@ final class URLSessionBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Senda
         }
     }
 
-    func refreshBoard(id: String, query: BoardPeriodQuery) async throws -> KBBoardDetail {
+    func refreshBoard(id: String, query: BoardPeriodQuery) async throws
+        -> KBBoardDetail {
         let url = boardURL(id: id, query: query, refresh: true)
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         do {
             let data = try await performData(request)
-            guard let decoded = try? JSONDecoder().decode(KBBoardDetail.self, from: data) else {
+            guard let decoded = try? JSONDecoder()
+                .decode(KBBoardDetail.self, from: data) else {
                 throw BoardsAPIError.decodingFailed
             }
             return decoded
@@ -305,7 +350,8 @@ final class URLSessionBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Senda
         let body = ["ordered_ids": orderedIds]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         let data = try await performData(request)
-        guard let decoded = try? JSONDecoder().decode(KBBoardsListResponse.self, from: data) else {
+        guard let decoded = try? JSONDecoder()
+            .decode(KBBoardsListResponse.self, from: data) else {
             throw BoardsAPIError.decodingFailed
         }
         return decoded.boards
@@ -318,11 +364,13 @@ final class URLSessionBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Senda
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         let data = try await performData(request)
-        guard let decoded = try? JSONDecoder().decode(KBBoardsListResponse.self, from: data) else {
+        guard let decoded = try? JSONDecoder()
+            .decode(KBBoardsListResponse.self, from: data) else {
             throw BoardsAPIError.decodingFailed
         }
         return decoded.boards.sorted {
-            $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
+            $0.title.localizedCaseInsensitiveCompare($1.title) ==
+                .orderedAscending
         }
     }
 
@@ -354,7 +402,8 @@ final class URLSessionBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Senda
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         let data = try await performData(request)
-        guard let decoded = try? JSONDecoder().decode(KBBoardDetail.self, from: data) else {
+        guard let decoded = try? JSONDecoder()
+            .decode(KBBoardDetail.self, from: data) else {
             throw BoardsAPIError.decodingFailed
         }
         return decoded
@@ -369,7 +418,8 @@ final class URLSessionBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Senda
         _ = try await performData(request)
     }
 
-    private func postBoardLifecycle(id: String, action: String) async throws -> KBBoard {
+    private func postBoardLifecycle(id: String, action: String) async throws
+        -> KBBoard {
         let url = baseURL
             .appendingPathComponent("api/boards")
             .appendingPathComponent(id)
@@ -380,13 +430,15 @@ final class URLSessionBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Senda
         struct Envelope: Decodable {
             let board: KBBoard
         }
-        guard let decoded = try? JSONDecoder().decode(Envelope.self, from: data) else {
+        guard let decoded = try? JSONDecoder()
+            .decode(Envelope.self, from: data) else {
             throw BoardsAPIError.decodingFailed
         }
         return decoded.board
     }
 
-    private func boardURL(id: String, query: BoardPeriodQuery, refresh: Bool) -> URL {
+    private func boardURL(id: String, query: BoardPeriodQuery, refresh: Bool)
+        -> URL {
         var url = baseURL.appendingPathComponent("api/boards/\(id)")
         if refresh {
             url = url.appendingPathComponent("refresh")

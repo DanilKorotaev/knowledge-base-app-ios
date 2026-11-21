@@ -38,7 +38,8 @@ final class ChatOlderLoadScrollMetricsTests: XCTestCase {
 
     func testMaxScrollOffset_whenContentShorterThanContainer_isZero() {
         XCTAssertEqual(
-            ChatOlderLoadScrollMetrics.maxScrollOffset(contentHeight: 400, containerHeight: 700),
+            ChatOlderLoadScrollMetrics
+                .maxScrollOffset(contentHeight: 400, containerHeight: 700),
             0
         )
     }

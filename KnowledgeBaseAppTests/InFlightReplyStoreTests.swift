@@ -22,7 +22,14 @@ final class InFlightReplyStoreTests: XCTestCase {
     }
 
     func testSaveLoadUpdateAndClear() {
-        store.save(InFlightReplyState(sessionId: "s1", startedAt: Date(), partialText: nil))
+        store
+            .save(
+                InFlightReplyState(
+                    sessionId: "s1",
+                    startedAt: Date(),
+                    partialText: nil
+                )
+            )
         XCTAssertNotNil(store.load(sessionId: "s1"))
 
         store.updatePartial(sessionId: "s1", text: "Hello")
@@ -45,25 +52,44 @@ final class InFlightReplyStoreTests: XCTestCase {
 
 final class StreamInterruptionClassifierTests: XCTestCase {
     func testNetworkErrorsAreResumable() {
-        XCTAssertTrue(StreamInterruptionClassifier.isResumable(URLError(.networkConnectionLost)))
-        XCTAssertTrue(StreamInterruptionClassifier.isResumable(URLError(.timedOut)))
-        XCTAssertTrue(StreamInterruptionClassifier.isResumable(URLError(.cancelled)))
-        XCTAssertTrue(StreamInterruptionClassifier.isResumable(CancellationError()))
+        XCTAssertTrue(
+            StreamInterruptionClassifier
+                .isResumable(URLError(.networkConnectionLost))
+        )
+        XCTAssertTrue(
+            StreamInterruptionClassifier.isResumable(URLError(.timedOut))
+        )
+        XCTAssertTrue(
+            StreamInterruptionClassifier.isResumable(URLError(.cancelled))
+        )
+        XCTAssertTrue(
+            StreamInterruptionClassifier.isResumable(CancellationError())
+        )
     }
 
     func testGenericErrorsAreNotResumable() {
         struct Boom: Error {}
         XCTAssertFalse(StreamInterruptionClassifier.isResumable(Boom()))
-        XCTAssertFalse(StreamInterruptionClassifier.isResumable(URLError(.badServerResponse)))
+        XCTAssertFalse(
+            StreamInterruptionClassifier
+                .isResumable(URLError(.badServerResponse))
+        )
         // Hard connectivity failures before the request is in flight — keep draft for retry.
-        XCTAssertFalse(StreamInterruptionClassifier.isResumable(URLError(.notConnectedToInternet)))
-        XCTAssertFalse(StreamInterruptionClassifier.isResumable(URLError(.cannotConnectToHost)))
+        XCTAssertFalse(
+            StreamInterruptionClassifier
+                .isResumable(URLError(.notConnectedToInternet))
+        )
+        XCTAssertFalse(
+            StreamInterruptionClassifier
+                .isResumable(URLError(.cannotConnectToHost))
+        )
     }
 }
 
 @MainActor
 final class ChatViewModelInFlightResumeTests: XCTestCase {
-    private final class MemoryInFlightStore: InFlightReplyStoreProtocol, @unchecked Sendable {
+    private final class MemoryInFlightStore:
+        InFlightReplyStoreProtocol, @unchecked Sendable {
         var map: [String: InFlightReplyState] = [:]
 
         func load(sessionId: String) -> InFlightReplyState? { map[sessionId] }
@@ -80,12 +106,18 @@ final class ChatViewModelInFlightResumeTests: XCTestCase {
         KBSession(id: id, title: "Test", messageCount: 0, updatedAt: nil)
     }
 
-    func testNetworkDropDuringStreamDoesNotShowErrorAndKeepsWaiting() async throws {
+    func testNetworkDropDuringStreamDoesNotShowErrorAndKeepsWaiting()
+        async throws {
         let store = InMemoryKBStore(demoSession: false)
         let session = store.createSession(title: "Chat")
         store.replaceMessages(
             [
-                KBMessage(id: "u1", role: .user, content: "hello", createdAt: Date())
+                KBMessage(
+                    id: "u1",
+                    role: .user,
+                    content: "hello",
+                    createdAt: Date()
+                )
             ],
             sessionId: session.id
         )
@@ -111,7 +143,10 @@ final class ChatViewModelInFlightResumeTests: XCTestCase {
                 || viewModel.messages.last?.role == .user
         )
         XCTAssertTrue(viewModel.composerDraft.trimmedText.isEmpty)
-        XCTAssertEqual(inFlight.load(sessionId: session.id)?.partialText, "partial")
+        XCTAssertEqual(
+            inFlight.load(sessionId: session.id)?.partialText,
+            "partial"
+        )
     }
 
     func testInitRestoresStreamingUIFromInFlightMarker() {
@@ -119,7 +154,10 @@ final class ChatViewModelInFlightResumeTests: XCTestCase {
         let session = store.createSession(title: "Chat")
         let inFlight = MemoryInFlightStore()
         inFlight.save(
-            InFlightReplyState(sessionId: session.id, startedAt: Date(), partialText: "cached "
+            InFlightReplyState(
+                sessionId: session.id,
+                startedAt: Date(),
+                partialText: "cached "
                 + "chunk")
         )
 
@@ -130,7 +168,8 @@ final class ChatViewModelInFlightResumeTests: XCTestCase {
             inFlightReplyStore: inFlight
         )
 
-        XCTAssertEqual(viewModel.assistantReplyPhase, .streaming(text: "cached chunk"))
+        XCTAssertEqual(viewModel.assistantReplyPhase, .streaming(text: "cached "
+            + "chunk"))
         XCTAssertNotNil(inFlight.load(sessionId: session.id))
     }
 }
@@ -150,7 +189,11 @@ private final class DropAfterPartialStreamChatAPIClient: ChatAPIClientProtocol,
         beforeMessageId: String?
     ) async throws -> KBMessagesPage {
         let messages = store.messages(for: sessionId)
-        return KBMessagesPage(messages: messages, total: messages.count, hasMoreOlder: false)
+        return KBMessagesPage(
+            messages: messages,
+            total: messages.count,
+            hasMoreOlder: false
+        )
     }
 
     func sendTextMessage(

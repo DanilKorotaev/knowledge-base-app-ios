@@ -14,7 +14,10 @@ struct ImagePreviewSheet: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(Color.black)
                 } else {
-                    ContentUnavailableView("preview.unavailable", systemImage: "photo")
+                    ContentUnavailableView(
+                        "preview.unavailable",
+                        systemImage: "photo"
+                    )
                 }
             }
             .navigationTitle("preview.title")

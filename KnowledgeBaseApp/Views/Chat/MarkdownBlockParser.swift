@@ -33,12 +33,15 @@ enum MarkdownBlockParser {
 
         while index < lines.count {
             let line = lines[index]
-            if isTableRow(line), index + 1 < lines.count, isSeparatorRow(lines[index + 1]) {
+            if isTableRow(line), index + 1 < lines
+                .count, isSeparatorRow(lines[index + 1]) {
                 flushText()
                 let header = parseCells(line)
                 index += 2
                 var rows: [[String]] = []
-                while index < lines.count, isTableRow(lines[index]), !isSeparatorRow(lines[index]) {
+                while index < lines.count,
+                    isTableRow(lines[index]),
+                    !isSeparatorRow(lines[index]) {
                     rows.append(parseCells(lines[index]))
                     index += 1
                 }

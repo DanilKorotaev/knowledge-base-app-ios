@@ -9,7 +9,11 @@ struct LogPreviewDetailsView: View {
     @State private var matchCount = 0
     @State private var isKeyboardVisible = false
 
-    init(item: LogPreviewItem, delegate: LogPreviewDetailsViewDelegate, initialSearchText: String) {
+    init(
+        item: LogPreviewItem,
+        delegate: LogPreviewDetailsViewDelegate,
+        initialSearchText: String
+    ) {
         self.item = item
         self.delegate = delegate
         _searchText = State(initialValue: initialSearchText)
@@ -25,18 +29,27 @@ struct LogPreviewDetailsView: View {
         .background(SearchTextFieldConfigurator())
         .navigationTitle("logs.log")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic))
+        .searchable(
+            text: $searchText,
+            placement: .navigationBarDrawer(displayMode: .automatic)
+        )
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
-                    Button("logs.copy_all") { delegate.didCopyAllRequested(for: item) }
+                    Button("logs.copy_all") {
+                        delegate.didCopyAllRequested(for: item)
+                    }
                     if delegate.canCopyCurl(for: item) {
-                        Button("logs.copy_curl") { delegate.didCopyCurlRequested(for: item) }
+                        Button("logs.copy_curl") {
+                            delegate.didCopyCurlRequested(for: item)
+                        }
                     }
                     if delegate.canCopyBody(for: item) {
-                        Button("logs.copy_body") { delegate.didCopyBodyRequested(for: item) }
+                        Button("logs.copy_body") {
+                            delegate.didCopyBodyRequested(for: item)
+                        }
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
@@ -46,11 +59,15 @@ struct LogPreviewDetailsView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if isKeyboardVisible && !searchText.isEmpty {
                 HStack(spacing: 24) {
-                    Button { goToPreviousMatch() } label: { Image(systemName: "chevron.up") }
+                    Button { goToPreviousMatch() } label: {
+                        Image(systemName: "chevron.up")
+                    }
                         .disabled(matchCount == 0)
                     Text(matchCounterText)
                         .foregroundStyle(.secondary)
-                    Button { goToNextMatch() } label: { Image(systemName: "chevron.down") }
+                    Button { goToNextMatch() } label: {
+                        Image(systemName: "chevron.down")
+                    }
                         .disabled(matchCount == 0)
                 }
                 .frame(maxWidth: .infinity)
@@ -60,12 +77,14 @@ struct LogPreviewDetailsView: View {
         }
         .onChange(of: searchText) { _, _ in currentMatchIndex = 0 }
         .onReceive(
-            NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)
+            NotificationCenter.default
+                .publisher(for: UIResponder.keyboardWillShowNotification)
         ) { _ in
             isKeyboardVisible = true
         }
         .onReceive(
-            NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)
+            NotificationCenter.default
+                .publisher(for: UIResponder.keyboardWillHideNotification)
         ) { _ in
             isKeyboardVisible = false
         }

@@ -10,7 +10,8 @@ protocol LogPreviewDetailsViewDelegate: AnyObject {
     func canCopyBody(for item: LogPreviewItem) -> Bool
 }
 
-final class LogPreviewViewModel: ObservableObject, LogPreviewDetailsViewDelegate {
+final class LogPreviewViewModel: ObservableObject,
+    LogPreviewDetailsViewDelegate {
     private let fileURL: URL
     private var logs: [LogPreviewItem] = []
     private let filterRegex: NSRegularExpression? = try? NSRegularExpression(
@@ -37,14 +38,16 @@ final class LogPreviewViewModel: ObservableObject, LogPreviewDetailsViewDelegate
     }
 
     func didShareLogsRequested() {
-        guard let topViewController = KBTopViewController.current else { return }
+        guard let topViewController
+            = KBTopViewController.current else { return }
 
         let activityItems: [Any]
         if searchText.isEmpty && selectedFilters.isEmpty {
             activityItems = [fileURL]
         } else {
             let fileName = fileURL.deletingPathExtension().lastPathComponent
-            let selectedFilterValues = selectedFilters.map(\.value).sorted().joined(separator: "+")
+            let selectedFilterValues
+                = selectedFilters.map(\.value).sorted().joined(separator: "+")
             let sharedFileName = [
                 fileName,
                 searchText.isEmpty ? nil : searchText,
@@ -53,7 +56,9 @@ final class LogPreviewViewModel: ObservableObject, LogPreviewDetailsViewDelegate
             .compactMap { $0 }
             .joined(separator: "+")
             let tempURL = URL(fileURLWithPath: NSTemporaryDirectory())
-                .appendingPathComponent("\(sharedFileName).\(fileURL.pathExtension)")
+                .appendingPathComponent(
+                    "\(sharedFileName).\(fileURL.pathExtension)"
+                )
             do {
                 try items
                     .map(\.message)
@@ -100,7 +105,8 @@ final class LogPreviewViewModel: ObservableObject, LogPreviewDetailsViewDelegate
 
     private func curlMessage(in text: String) -> String? {
         guard let curlIndex = text
-            .range(of: "curl", options: .caseInsensitive)?.lowerBound else { return nil }
+            .range(of: "curl", options: .caseInsensitive)?
+                .lowerBound else { return nil }
         return String(text[curlIndex...])
     }
 
@@ -110,8 +116,10 @@ final class LogPreviewViewModel: ObservableObject, LogPreviewDetailsViewDelegate
             .range(of: marker, options: .caseInsensitive) else { return nil }
         let bodyStart = markerRange.upperBound
         let tail = text[bodyStart...]
-        guard let bodyEnd = tail.range(of: "\n]")?.lowerBound else { return nil }
-        let body = String(tail[..<bodyEnd]).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let bodyEnd = tail.range(of: "\n]")?
+            .lowerBound else { return nil }
+        let body = String(tail[..<bodyEnd])
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         return body.isEmpty ? nil : body
     }
 
@@ -127,7 +135,8 @@ final class LogPreviewViewModel: ObservableObject, LogPreviewDetailsViewDelegate
     }
 
     private func setup() {
-        guard let logData = try? String(contentsOf: fileURL, encoding: .utf8) else { return }
+        guard let logData
+            = try? String(contentsOf: fileURL, encoding: .utf8) else { return }
         let logLines = logData.components(separatedBy: .newlines)
         var rawLogs: [String] = []
         var currentLog: [String] = []
@@ -168,7 +177,9 @@ final class LogPreviewViewModel: ObservableObject, LogPreviewDetailsViewDelegate
     }
 
     private func preview(from message: String) -> String {
-        let lines = message.split(separator: "\n", omittingEmptySubsequences: false).prefix(3)
+        let lines = message
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .prefix(3)
         let text = lines.joined(separator: "\n")
         let maxLength = 500
         if text.count <= maxLength { return text }

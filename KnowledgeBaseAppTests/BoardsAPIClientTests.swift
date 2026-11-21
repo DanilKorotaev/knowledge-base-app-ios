@@ -4,7 +4,8 @@ import Testing
 
 @Suite("BoardsAPIClient")
 struct BoardsAPIClientTests {
-    private func makeClient(useDemoFallback: Bool = true) -> URLSessionBoardsAPIClient {
+    private func makeClient(useDemoFallback: Bool = true)
+        -> URLSessionBoardsAPIClient {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [MockURLProtocol.self]
         let session = URLSession(configuration: config)
@@ -22,7 +23,8 @@ struct BoardsAPIClientTests {
         let boards = try await client.fetchBoards()
         #expect(boards.count == 4)
         #expect(boards.first?.id == DemoBoardsCatalog.demoKPIId)
-        let detail = try await client.fetchBoard(id: DemoBoardsCatalog.demoKPIId)
+        let detail = try await client
+            .fetchBoard(id: DemoBoardsCatalog.demoKPIId)
         #expect(detail.document.screen.type == "vstack")
         let flatTypes = Self.collectTypes(detail.document.screen)
         #expect(flatTypes.contains("metric"))
@@ -36,7 +38,8 @@ struct BoardsAPIClientTests {
     @Test("stub refresh returns same detail")
     func stubRefresh() async throws {
         let client = StubBoardsAPIClient()
-        let detail = try await client.refreshBoard(id: DemoBoardsCatalog.demoJobsId)
+        let detail = try await client
+            .refreshBoard(id: DemoBoardsCatalog.demoJobsId)
         #expect(detail.board.kind == "system")
     }
 
@@ -173,7 +176,8 @@ struct BoardsAPIClientTests {
                   "type": "vstack",
                   "id": "root",
                   "children": [
-                    {"type": "metric", "id": "m1", "label": "Sum", "text": "42"},
+                    {"type": "metric", "id": "m1", "label": "Sum",
+                    "text": "42"},
                     {
                       "type": "table",
                       "id": "t1",
@@ -200,8 +204,11 @@ struct BoardsAPIClientTests {
 
         let detail = try await client.fetchBoard(id: "b1")
         #expect(detail.board.id == "b1")
-        #expect(detail.document.screen.supportedChildren.first?.type == "metric")
-        let table = detail.document.screen.supportedChildren.first { $0.type == "table" }
+        #expect(
+            detail.document.screen.supportedChildren.first?.type == "metric"
+        )
+        let table = detail.document.screen.supportedChildren
+            .first { $0.type == "table" }
         #expect(table?.columns?.count == 1)
         #expect(table?.rows?.count == 2)
     }
@@ -315,7 +322,11 @@ struct BoardsPresetsAPIClientTests {
         let client = makeClient()
         MockURLProtocol.requestHandler = { request in
             #expect(request.httpMethod == "POST")
-            #expect(request.url?.path.hasSuffix("/api/boards/presets/active-jobs/install") == true)
+            #expect(
+                request.url?.path.hasSuffix(
+                    "/api/boards/presets/active-jobs/install"
+                ) == true
+            )
             let body = """
             {
               "ok": true,
@@ -353,7 +364,10 @@ struct BoardsPresetsAPIClientTests {
         let client = makeClient()
         MockURLProtocol.requestHandler = { request in
             #expect(request.httpMethod == "DELETE")
-            #expect(request.url?.path.hasSuffix("/api/boards/presets/active-jobs") == true)
+            #expect(
+                request.url?.path
+                    .hasSuffix("/api/boards/presets/active-jobs") == true
+            )
             let url = try #require(request.url)
             return (
                 try #require(HTTPURLResponse(
@@ -374,9 +388,11 @@ struct BoardsModelTests {
     @Test("list response accepts items alias")
     func itemsAlias() throws {
         let json = Data("""
-        {"items":[{"id":"x","title":"X","kind":"remote","sort_order":1,"enabled":true}],"total":1}
+        {"items":[{"id":"x", "title":"X", "kind":"remote", "sort_order":1,
+        "enabled":true}], "total":1}
         """.utf8)
-        let decoded = try JSONDecoder().decode(KBBoardsListResponse.self, from: json)
+        let decoded = try JSONDecoder()
+            .decode(KBBoardsListResponse.self, from: json)
         #expect(decoded.boards.count == 1)
         #expect(decoded.boards[0].systemImageName == "network")
     }
@@ -401,7 +417,8 @@ struct BoardsModelTests {
           }
         }
         """.utf8)
-        let doc = try JSONDecoder().decode(KBStructuredUIDocument.self, from: json)
+        let doc = try JSONDecoder()
+            .decode(KBStructuredUIDocument.self, from: json)
         #expect(doc.screen.supportedChildren.count == 2)
         #expect(doc.screen.supportedChildren[0].isSupported)
         #expect(doc.screen.supportedChildren[1].rows == [["v"]])
@@ -409,9 +426,13 @@ struct BoardsModelTests {
 
     @Test("default system image by kind")
     func defaultIcons() {
-        #expect(KBBoard(id: "1", title: "A", kind: "system").systemImageName == "gearshape.2")
         #expect(
-            KBBoard(id: "2", title: "B", kind: "cached_view").systemImageName == "square.grid.2x2"
+            KBBoard(id: "1", title: "A", kind: "system")
+                .systemImageName == "gearshape.2"
+        )
+        #expect(
+            KBBoard(id: "2", title: "B", kind: "cached_view")
+                .systemImageName == "square.grid.2x2"
         )
     }
 }
@@ -455,7 +476,10 @@ struct BoardsViewModelTests {
 
     @Test("detail missing sets error")
     func detailMissing() async {
-        let vm = BoardDetailViewModel(boardId: "nope", client: StubBoardsAPIClient())
+        let vm = BoardDetailViewModel(
+            boardId: "nope",
+            client: StubBoardsAPIClient()
+        )
         await vm.load()
         #expect(vm.detail == nil)
         #expect(vm.loadError != nil)

@@ -24,7 +24,8 @@ enum StreamTextRevealEngine {
             if character.isWhitespace || character.isNewline {
                 break
             }
-            if character == "." || character == "!" || character == "?" || character == ";" {
+            if character == "." || character == "!"
+                || character == "?" || character == ";" {
                 break
             }
         }

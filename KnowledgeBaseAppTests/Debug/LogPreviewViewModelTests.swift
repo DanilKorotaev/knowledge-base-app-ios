@@ -35,7 +35,9 @@ final class LogPreviewViewModelTests: XCTestCase {
 
         viewModel.searchText = "chat"
         RunLoop.main.run(until: Date().addingTimeInterval(0.35))
-        XCTAssertTrue(viewModel.items.allSatisfy { $0.message.lowercased().contains("chat") })
+        XCTAssertTrue(viewModel.items.allSatisfy {
+            $0.message.lowercased().contains("chat")
+        })
 
         if let filter = viewModel.filters.first {
             viewModel.selectedFilters = [filter]

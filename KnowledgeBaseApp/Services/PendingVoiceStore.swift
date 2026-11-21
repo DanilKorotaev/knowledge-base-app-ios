@@ -13,7 +13,8 @@ enum PendingVoiceStore {
         )
         let dir = base.appendingPathComponent(directoryName, isDirectory: true)
         if !FileManager.default.fileExists(atPath: dir.path) {
-            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try FileManager.default
+                .createDirectory(at: dir, withIntermediateDirectories: true)
         }
         return dir
     }
@@ -21,7 +22,8 @@ enum PendingVoiceStore {
     /// Copies `sourceURL` into the pending store (survives tmp cleanup).
     @discardableResult
     static func persistRecording(from sourceURL: URL) throws -> URL {
-        let ext = sourceURL.pathExtension.isEmpty ? "m4a" : sourceURL.pathExtension
+        let ext = sourceURL.pathExtension.isEmpty
+            ? "m4a" : sourceURL.pathExtension
         let dest = try directoryURL()
             .appendingPathComponent("\(UUID().uuidString).\(ext)")
         if FileManager.default.fileExists(atPath: dest.path) {

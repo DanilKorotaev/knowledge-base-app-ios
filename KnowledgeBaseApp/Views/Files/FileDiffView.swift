@@ -33,9 +33,15 @@ struct FileDiffView: View {
 
                 switch diffMode {
                 case .unified:
-                    UnifiedFileDiffView(beforeText: file.beforeText, afterText: file.afterText)
+                    UnifiedFileDiffView(
+                        beforeText: file.beforeText,
+                        afterText: file.afterText
+                    )
                 case .split:
-                    SplitFileDiffView(beforeText: file.beforeText, afterText: file.afterText)
+                    SplitFileDiffView(
+                        beforeText: file.beforeText,
+                        afterText: file.afterText
+                    )
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

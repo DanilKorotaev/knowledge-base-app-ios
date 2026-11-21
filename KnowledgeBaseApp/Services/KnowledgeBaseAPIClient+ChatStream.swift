@@ -26,7 +26,8 @@ extension URLSessionKnowledgeBaseAPIClient {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("text/event-stream, application/json;q=0.9", forHTTPHeaderField: "Accept")
+        request.setValue("text/event-stream, "
+            + "application/json;q=0.9", forHTTPHeaderField: "Accept")
 
         struct Body: Encodable {
             let content: String
@@ -34,7 +35,9 @@ extension URLSessionKnowledgeBaseAPIClient {
         }
 
         request.httpBody = try JSONEncoder()
-            .encode(Body(content: trimmed, use_knowledge_base: useKnowledgeBase))
+            .encode(
+                Body(content: trimmed, use_knowledge_base: useKnowledgeBase)
+            )
         Self.applySSETimeout(to: &request)
 
         let (bytes, http) = try await transport.bytes(for: request)
@@ -46,7 +49,8 @@ extension URLSessionKnowledgeBaseAPIClient {
             )
         }
 
-        let mime = http.value(forHTTPHeaderField: "Content-Type")?.lowercased() ?? ""
+        let mime = http.value(forHTTPHeaderField: "Content-Type")?
+            .lowercased() ?? ""
         if mime.contains("text/event-stream") {
             return streamAssistantChunksFromSSE(bytes: bytes)
         }
@@ -60,15 +64,20 @@ extension URLSessionKnowledgeBaseAPIClient {
         }
 
         let messages: [KBMessage]
-        if let env = try? decoder.decode(Envelope.self, from: data), let m = env.messages {
+        if let env = try? decoder.decode(Envelope.self, from: data),
+            let m = env.messages {
             messages = m
         } else if let list = try? decoder.decode([KBMessage].self, from: data) {
             messages = list
         } else {
-            messages = try await messagesFromPostResponse(data: data, sessionId: sessionId)
+            messages = try await messagesFromPostResponse(
+                data: data,
+                sessionId: sessionId
+            )
         }
 
-        guard let assistant = messages.last(where: { $0.role == .assistant }) else {
+        guard let assistant = messages
+            .last(where: { $0.role == .assistant }) else {
             return AsyncThrowingStream { $0.finish() }
         }
         return streamAssistantByWord(assistant.content)
@@ -97,7 +106,8 @@ extension URLSessionKnowledgeBaseAPIClient {
         let boundary = "Boundary-\(UUID().uuidString)"
         request.setValue("multipart/form-data; "
             + "boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        request.setValue("text/event-stream, application/json;q=0.9", forHTTPHeaderField: "Accept")
+        request.setValue("text/event-stream, "
+            + "application/json;q=0.9", forHTTPHeaderField: "Accept")
 
         let fileData = try Data(contentsOf: audioFileURL)
         request.httpBody = Self.multipartVoiceMessageBody(
@@ -118,7 +128,8 @@ extension URLSessionKnowledgeBaseAPIClient {
             )
         }
 
-        let mime = http.value(forHTTPHeaderField: "Content-Type")?.lowercased() ?? ""
+        let mime = http.value(forHTTPHeaderField: "Content-Type")?
+            .lowercased() ?? ""
         if mime.contains("text/event-stream") {
             return streamAssistantChunksFromSSE(bytes: bytes)
         }
@@ -132,15 +143,20 @@ extension URLSessionKnowledgeBaseAPIClient {
         }
 
         let messages: [KBMessage]
-        if let env = try? decoder.decode(Envelope.self, from: data), let m = env.messages {
+        if let env = try? decoder.decode(Envelope.self, from: data),
+            let m = env.messages {
             messages = m
         } else if let list = try? decoder.decode([KBMessage].self, from: data) {
             messages = list
         } else {
-            messages = try await messagesFromPostResponse(data: data, sessionId: sessionId)
+            messages = try await messagesFromPostResponse(
+                data: data,
+                sessionId: sessionId
+            )
         }
 
-        guard let assistant = messages.last(where: { $0.role == .assistant }) else {
+        guard let assistant = messages
+            .last(where: { $0.role == .assistant }) else {
             return AsyncThrowingStream { $0.finish() }
         }
         return streamAssistantByWord(assistant.content)
@@ -167,7 +183,8 @@ extension URLSessionKnowledgeBaseAPIClient {
         let boundary = "Boundary-\(UUID().uuidString)"
         request.setValue("multipart/form-data; "
             + "boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        request.setValue("text/event-stream, application/json;q=0.9", forHTTPHeaderField: "Accept")
+        request.setValue("text/event-stream, "
+            + "application/json;q=0.9", forHTTPHeaderField: "Accept")
 
         request.httpBody = try Self.multipartComposeBody(
             boundary: boundary,
@@ -185,7 +202,8 @@ extension URLSessionKnowledgeBaseAPIClient {
             )
         }
 
-        let mime = http.value(forHTTPHeaderField: "Content-Type")?.lowercased() ?? ""
+        let mime = http.value(forHTTPHeaderField: "Content-Type")?
+            .lowercased() ?? ""
         if mime.contains("text/event-stream") {
             return streamAssistantChunksFromSSE(bytes: bytes)
         }
@@ -213,7 +231,8 @@ extension URLSessionKnowledgeBaseAPIClient {
 
         var ackEvent: AssistantStreamEvent?
         let messages: [KBMessage]
-        if let env = try? decoder.decode(Envelope.self, from: data), let m = env.messages {
+        if let env = try? decoder.decode(Envelope.self, from: data),
+            let m = env.messages {
             messages = m
             if let ack = env.userMessageAcked {
                 ackEvent = .userMessageAcked(
@@ -224,10 +243,14 @@ extension URLSessionKnowledgeBaseAPIClient {
         } else if let list = try? decoder.decode([KBMessage].self, from: data) {
             messages = list
         } else {
-            messages = try await messagesFromPostResponse(data: data, sessionId: sessionId)
+            messages = try await messagesFromPostResponse(
+                data: data,
+                sessionId: sessionId
+            )
         }
 
-        guard let assistant = messages.last(where: { $0.role == .assistant }) else {
+        guard let assistant = messages
+            .last(where: { $0.role == .assistant }) else {
             if let ackEvent {
                 return AsyncThrowingStream { continuation in
                     continuation.yield(ackEvent)
@@ -253,7 +276,8 @@ extension URLSessionKnowledgeBaseAPIClient {
         }
     }
 
-    private func collectAsyncBytes(_ bytes: URLSession.AsyncBytes) async throws -> Data {
+    private func collectAsyncBytes(_ bytes: URLSession.AsyncBytes) async throws
+        -> Data {
         var data = Data()
         for try await byte in bytes {
             data.append(byte)
@@ -284,7 +308,8 @@ extension URLSessionKnowledgeBaseAPIClient {
         AsyncThrowingStream { continuation in
             Task {
                 do {
-                    try await self.consumeSSE(bytes: bytes, continuation: continuation)
+                    try await self
+                        .consumeSSE(bytes: bytes, continuation: continuation)
                 } catch {
                     continuation.finish(throwing: error)
                 }
@@ -294,7 +319,8 @@ extension URLSessionKnowledgeBaseAPIClient {
 
     private func consumeSSE(
         bytes: URLSession.AsyncBytes,
-        continuation: AsyncThrowingStream<AssistantStreamEvent, Error>.Continuation
+        continuation: AsyncThrowingStream<AssistantStreamEvent, Error>
+            .Continuation
     ) async throws {
         var pending = Data()
         var sawDoneEvent = false
@@ -307,11 +333,16 @@ extension URLSessionKnowledgeBaseAPIClient {
             while let range = pending.range(of: Data([10, 10])) {
                 let eventBytes = pending[..<range.lowerBound]
                 pending = Data(pending[range.upperBound...])
-                guard let block = String(bytes: eventBytes, encoding: .utf8) else { continue }
-                guard let payload = SSEventParser.dataPayload(fromSingleEventBlock: block) else {
+                guard let block = String(
+                    bytes: eventBytes,
+                    encoding: .utf8
+                ) else { continue }
+                guard let payload = SSEventParser
+                    .dataPayload(fromSingleEventBlock: block) else {
                     continue
                 }
-                if Self.handleSSEChatPayload(payload, continuation: continuation) {
+                if Self
+                    .handleSSEChatPayload(payload, continuation: continuation) {
                     sawDoneEvent = true
                     break
                 }
@@ -319,7 +350,8 @@ extension URLSessionKnowledgeBaseAPIClient {
             if sawDoneEvent { break }
         }
         if !sawDoneEvent, !pending.isEmpty {
-            sawDoneEvent = Self.finishSSETail(pending, continuation: continuation)
+            sawDoneEvent = Self
+                .finishSSETail(pending, continuation: continuation)
         }
         if !sawDoneEvent {
             continuation.finish()
@@ -328,10 +360,12 @@ extension URLSessionKnowledgeBaseAPIClient {
 
     private static func finishSSETail(
         _ pending: Data,
-        continuation: AsyncThrowingStream<AssistantStreamEvent, Error>.Continuation
+        continuation: AsyncThrowingStream<AssistantStreamEvent, Error>
+            .Continuation
     ) -> Bool {
         guard let block = String(bytes: pending, encoding: .utf8),
-              let payload = SSEventParser.dataPayload(fromSingleEventBlock: block)
+              let payload = SSEventParser
+                  .dataPayload(fromSingleEventBlock: block)
         else {
             return false
         }
@@ -341,15 +375,18 @@ extension URLSessionKnowledgeBaseAPIClient {
     /// - Returns: `true` if the stream ended with `done` (continuation already finished).
     private static func handleSSEChatPayload(
         _ payload: String,
-        continuation: AsyncThrowingStream<AssistantStreamEvent, Error>.Continuation
+        continuation: AsyncThrowingStream<AssistantStreamEvent, Error>
+            .Continuation
     ) -> Bool {
         let trimmed = payload.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return false }
         if let jsonData = trimmed.data(using: .utf8),
-           let evt = try? JSONDecoder().decode(ChatSSEEvent.self, from: jsonData) {
+           let evt = try? JSONDecoder()
+               .decode(ChatSSEEvent.self, from: jsonData) {
             if let err = evt.error, !err.isEmpty {
                 continuation.finish(
-                    throwing: KnowledgeBaseAPIError.invalidResponse(statusCode: -1, apiMessage: err)
+                    throwing: KnowledgeBaseAPIError
+                        .invalidResponse(statusCode: -1, apiMessage: err)
                 )
                 return true
             }

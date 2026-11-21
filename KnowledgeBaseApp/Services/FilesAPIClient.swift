@@ -56,6 +56,10 @@ final class StubFilesAPIClient: FilesAPIClientProtocol, @unchecked Sendable {
         else {
             throw FilesAPIError.decodingFailed
         }
-        return KBFileOpenLink(webURL: web, nextcloudDeepLink: deep, path: "notes/meeting.md")
+        return KBFileOpenLink(
+            webURL: web,
+            nextcloudDeepLink: deep,
+            path: "notes/meeting.md"
+        )
     }
 }

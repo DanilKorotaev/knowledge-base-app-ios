@@ -4,17 +4,29 @@ import XCTest
 final class AssistantReplyPhaseTests: XCTestCase {
     func testShowsPendingSpinner_onlyWhileWaitingOrEmptyStream() {
         XCTAssertTrue(AssistantReplyPhase.waiting.showsPendingSpinner)
-        XCTAssertTrue(AssistantReplyPhase.streaming(text: "").showsPendingSpinner)
-        XCTAssertFalse(AssistantReplyPhase.streaming(text: "hi").showsPendingSpinner)
-        XCTAssertFalse(AssistantReplyPhase.finalizing(text: "hi").showsPendingSpinner)
+        XCTAssertTrue(
+            AssistantReplyPhase.streaming(text: "").showsPendingSpinner
+        )
+        XCTAssertFalse(
+            AssistantReplyPhase.streaming(text: "hi").showsPendingSpinner
+        )
+        XCTAssertFalse(
+            AssistantReplyPhase.finalizing(text: "hi").showsPendingSpinner
+        )
         XCTAssertFalse(AssistantReplyPhase.idle.showsPendingSpinner)
     }
 
     func testShowsTypingIndicator_whileWaitingOrEmptyStream() {
         XCTAssertTrue(AssistantReplyPhase.waiting.showsTypingIndicator)
-        XCTAssertTrue(AssistantReplyPhase.streaming(text: "").showsTypingIndicator)
-        XCTAssertFalse(AssistantReplyPhase.streaming(text: "chunk").showsTypingIndicator)
-        XCTAssertFalse(AssistantReplyPhase.finalizing(text: "done").showsTypingIndicator)
+        XCTAssertTrue(
+            AssistantReplyPhase.streaming(text: "").showsTypingIndicator
+        )
+        XCTAssertFalse(
+            AssistantReplyPhase.streaming(text: "chunk").showsTypingIndicator
+        )
+        XCTAssertFalse(
+            AssistantReplyPhase.finalizing(text: "done").showsTypingIndicator
+        )
     }
 
     func testNotificationRoundTrip() {
@@ -27,10 +39,12 @@ final class AssistantReplyPhaseTests: XCTestCase {
         for phase in phases {
             var userInfo: [String: Any] = [
                 KBNotificationUserInfoKey.sessionId: "s1",
-                KBNotificationUserInfoKey.assistantReplyPhaseKind: phase.notificationKind
+                KBNotificationUserInfoKey.assistantReplyPhaseKind:
+                    phase.notificationKind
             ]
             if !phase.displayText.isEmpty {
-                userInfo[KBNotificationUserInfoKey.assistantReplyPhaseText] = phase.displayText
+                userInfo[KBNotificationUserInfoKey.assistantReplyPhaseText]
+                    = phase.displayText
             }
             let notification = Notification(
                 name: AssistantReplyPhaseNotification.name,
@@ -45,11 +59,12 @@ final class AssistantReplyPhaseTests: XCTestCase {
     }
 
     func testStreamConsumer_phasesEndInFinalizing() async throws {
-        let stream = AsyncThrowingStream<AssistantStreamEvent, Error> { continuation in
-            continuation.yield(.delta("a"))
-            continuation.yield(.delta("b"))
-            continuation.finish()
-        }
+        let stream
+            = AsyncThrowingStream<AssistantStreamEvent, Error> { continuation in
+                continuation.yield(.delta("a"))
+                continuation.yield(.delta("b"))
+                continuation.finish()
+            }
         var updates: [AssistantReplyStreamUpdate] = []
         try await AssistantReplyStreamConsumer.consume(stream) { update in
             updates.append(update)
@@ -65,11 +80,12 @@ final class AssistantReplyPhaseTests: XCTestCase {
     }
 
     func testStreamConsumer_activityClearsOnFirstDelta() async throws {
-        let stream = AsyncThrowingStream<AssistantStreamEvent, Error> { continuation in
-            continuation.yield(.activity(label: "Запускаю тесты…"))
-            continuation.yield(.delta("Hi"))
-            continuation.finish()
-        }
+        let stream
+            = AsyncThrowingStream<AssistantStreamEvent, Error> { continuation in
+                continuation.yield(.activity(label: "Запускаю тесты…"))
+                continuation.yield(.delta("Hi"))
+                continuation.finish()
+            }
         var updates: [AssistantReplyStreamUpdate] = []
         try await AssistantReplyStreamConsumer.consume(stream) { update in
             updates.append(update)
@@ -89,7 +105,10 @@ final class AssistantReplyPhaseTests: XCTestCase {
                 KBNotificationUserInfoKey.assistantReplyPhaseKind: "idle"
             ]
         )
-        XCTAssertEqual(AssistantReplyPhaseNotification.parse(notification)?.phase, .idle)
+        XCTAssertEqual(
+            AssistantReplyPhaseNotification.parse(notification)?.phase,
+            .idle
+        )
     }
 
     func testNotificationRoundTrip_withActivityLabel() {
@@ -104,7 +123,8 @@ final class AssistantReplyPhaseTests: XCTestCase {
             userInfo: [
                 KBNotificationUserInfoKey.sessionId: "s3",
                 KBNotificationUserInfoKey.assistantReplyPhaseKind: "waiting",
-                KBNotificationUserInfoKey.assistantReplyActivityLabel: "Читаю README.md…"
+                KBNotificationUserInfoKey
+                    .assistantReplyActivityLabel: "Читаю README.md…"
             ]
         )
         let parsed = AssistantReplyPhaseNotification.parse(notification)
@@ -115,8 +135,16 @@ final class AssistantReplyPhaseTests: XCTestCase {
     func testShowsPlaceholderAndDisplayText() {
         XCTAssertFalse(AssistantReplyPhase.idle.showsPlaceholder)
         XCTAssertTrue(AssistantReplyPhase.waiting.showsPlaceholder)
-        XCTAssertEqual(AssistantReplyPhase.streaming(text: "x").displayText, "x")
-        XCTAssertEqual(AssistantReplyPhase.finalizing(text: "done").displayText, "done")
-        XCTAssertNil(AssistantReplyPhase(notificationKind: "unknown", text: nil))
+        XCTAssertEqual(
+            AssistantReplyPhase.streaming(text: "x").displayText,
+            "x"
+        )
+        XCTAssertEqual(
+            AssistantReplyPhase.finalizing(text: "done").displayText,
+            "done"
+        )
+        XCTAssertNil(
+            AssistantReplyPhase(notificationKind: "unknown", text: nil)
+        )
     }
 }

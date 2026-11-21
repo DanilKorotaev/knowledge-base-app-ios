@@ -6,7 +6,8 @@ enum WorkoutTypeSlug {
     private static let snakeCaseByRawValue: [UInt: String] = [
         HKWorkoutActivityType.americanFootball.rawValue: "american_football",
         HKWorkoutActivityType.archery.rawValue: "archery",
-        HKWorkoutActivityType.australianFootball.rawValue: "australian_football",
+        HKWorkoutActivityType.australianFootball
+            .rawValue: "australian_football",
         HKWorkoutActivityType.badminton.rawValue: "badminton",
         HKWorkoutActivityType.baseball.rawValue: "baseball",
         HKWorkoutActivityType.basketball.rawValue: "basketball",
@@ -18,12 +19,14 @@ enum WorkoutTypeSlug {
         HKWorkoutActivityType.curling.rawValue: "curling",
         HKWorkoutActivityType.cycling.rawValue: "cycling",
         HKWorkoutActivityType.dance.rawValue: "dance",
-        HKWorkoutActivityType.danceInspiredTraining.rawValue: "dance_inspired_training",
+        HKWorkoutActivityType.danceInspiredTraining
+            .rawValue: "dance_inspired_training",
         HKWorkoutActivityType.elliptical.rawValue: "elliptical",
         HKWorkoutActivityType.equestrianSports.rawValue: "equestrian_sports",
         HKWorkoutActivityType.fencing.rawValue: "fencing",
         HKWorkoutActivityType.fishing.rawValue: "fishing",
-        HKWorkoutActivityType.functionalStrengthTraining.rawValue: "functional_strength_training",
+        HKWorkoutActivityType.functionalStrengthTraining
+            .rawValue: "functional_strength_training",
         HKWorkoutActivityType.golf.rawValue: "golf",
         HKWorkoutActivityType.gymnastics.rawValue: "gymnastics",
         HKWorkoutActivityType.handball.rawValue: "handball",
@@ -35,7 +38,8 @@ enum WorkoutTypeSlug {
         HKWorkoutActivityType.mindAndBody.rawValue: "mind_and_body",
         HKWorkoutActivityType.paddleSports.rawValue: "paddle_sports",
         HKWorkoutActivityType.play.rawValue: "play",
-        HKWorkoutActivityType.preparationAndRecovery.rawValue: "preparation_and_recovery",
+        HKWorkoutActivityType.preparationAndRecovery
+            .rawValue: "preparation_and_recovery",
         HKWorkoutActivityType.racquetball.rawValue: "racquetball",
         HKWorkoutActivityType.rowing.rawValue: "rowing",
         HKWorkoutActivityType.rugby.rawValue: "rugby",
@@ -52,7 +56,8 @@ enum WorkoutTypeSlug {
         HKWorkoutActivityType.tableTennis.rawValue: "table_tennis",
         HKWorkoutActivityType.tennis.rawValue: "tennis",
         HKWorkoutActivityType.trackAndField.rawValue: "track_and_field",
-        HKWorkoutActivityType.traditionalStrengthTraining.rawValue: "traditional_strength_training",
+        HKWorkoutActivityType.traditionalStrengthTraining
+            .rawValue: "traditional_strength_training",
         HKWorkoutActivityType.volleyball.rawValue: "volleyball",
         HKWorkoutActivityType.walking.rawValue: "walking",
         HKWorkoutActivityType.waterFitness.rawValue: "water_fitness",
@@ -62,7 +67,8 @@ enum WorkoutTypeSlug {
         HKWorkoutActivityType.yoga.rawValue: "yoga",
         HKWorkoutActivityType.barre.rawValue: "barre",
         HKWorkoutActivityType.coreTraining.rawValue: "core_training",
-        HKWorkoutActivityType.crossCountrySkiing.rawValue: "cross_country_skiing",
+        HKWorkoutActivityType.crossCountrySkiing
+            .rawValue: "cross_country_skiing",
         HKWorkoutActivityType.downhillSkiing.rawValue: "downhill_skiing",
         HKWorkoutActivityType.flexibility.rawValue: "flexibility",
         HKWorkoutActivityType.highIntensityIntervalTraining
@@ -73,7 +79,8 @@ enum WorkoutTypeSlug {
         HKWorkoutActivityType.snowboarding.rawValue: "snowboarding",
         HKWorkoutActivityType.stairs.rawValue: "stairs",
         HKWorkoutActivityType.stepTraining.rawValue: "step_training",
-        HKWorkoutActivityType.wheelchairWalkPace.rawValue: "wheelchair_walk_pace",
+        HKWorkoutActivityType.wheelchairWalkPace
+            .rawValue: "wheelchair_walk_pace",
         HKWorkoutActivityType.wheelchairRunPace.rawValue: "wheelchair_run_pace",
         HKWorkoutActivityType.taiChi.rawValue: "tai_chi",
         HKWorkoutActivityType.mixedCardio.rawValue: "mixed_cardio",
@@ -96,7 +103,8 @@ enum WorkoutTypeSlug {
         if let slug = snakeCaseByRawValue[activity.rawValue] {
             return slug
         }
-        return legacySnakeCase(from: activity) ?? "activity_\(activity.rawValue)"
+        return legacySnakeCase(from: activity)
+            ?? "activity_\(activity.rawValue)"
     }
 
     static func displayName(for activity: HKWorkoutActivityType) -> String {
@@ -106,10 +114,12 @@ enum WorkoutTypeSlug {
     }
 
     /// Pre-iOS 18 `String(describing:)` returned `HKWorkoutActivityType.running`.
-    private static func legacySnakeCase(from activity: HKWorkoutActivityType) -> String? {
+    private static func legacySnakeCase(from activity: HKWorkoutActivityType)
+        -> String? {
         let described = String(describing: activity)
         guard described.hasPrefix("HKWorkoutActivityType.") else { return nil }
-        let caseName = String(described.dropFirst("HKWorkoutActivityType.".count))
+        let caseName
+            = String(described.dropFirst("HKWorkoutActivityType.".count))
         guard !caseName.contains("(") else { return nil }
         return caseName.camelCaseToSnakeCase()
     }

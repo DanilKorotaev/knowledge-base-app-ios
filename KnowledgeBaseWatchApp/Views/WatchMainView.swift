@@ -21,7 +21,10 @@ struct WatchMainView: View {
         }
         .navigationTitle(viewModel.phase == .idle ? "Knowledge Base" : "")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(viewModel.phase == .recording ? .hidden : .visible, for: .navigationBar)
+        .toolbar(
+            viewModel.phase == .recording ? .hidden : .visible,
+            for: .navigationBar
+        )
         .onAppear {
             viewModel.onAppear()
             if autoStartRecording {
@@ -37,7 +40,8 @@ struct WatchMainView: View {
             viewModel.syncRelayStatusMessage()
         }
         .onReceive(
-            NotificationCenter.default.publisher(for: .watchStartRecordingImmediately)
+            NotificationCenter.default
+                .publisher(for: .watchStartRecordingImmediately)
         ) { _ in
             if viewModel.phase == .idle {
                 viewModel.startRecording()
@@ -68,7 +72,8 @@ struct WatchMainView: View {
                         .foregroundStyle(.orange)
                 }
 
-                if let preview = viewModel.voiceContext.lastResponsePreview, !preview.isEmpty {
+                if let preview = viewModel.voiceContext
+                    .lastResponsePreview, !preview.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Last reply")
                             .font(.caption2)
@@ -82,7 +87,8 @@ struct WatchMainView: View {
                     }
                 }
 
-                if let error = viewModel.voiceContext.lastResponseError, !error.isEmpty {
+                if let error = viewModel.voiceContext.lastResponseError,
+                    !error.isEmpty {
                     Text(error)
                         .font(.caption2)
                         .foregroundStyle(.red)
@@ -96,8 +102,10 @@ struct WatchMainView: View {
                         .multilineTextAlignment(.center)
                 }
 
-                if !viewModel.isPhoneReachable, viewModel.voiceContext.relayStatus != .processing {
-                    Text("iPhone not reachable — file still queues via Bluetooth")
+                if !viewModel.isPhoneReachable, viewModel.voiceContext
+                    .relayStatus != .processing {
+                    Text("iPhone not reachable — file "
+                        + "still queues via Bluetooth")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -111,7 +119,8 @@ struct WatchMainView: View {
     private var relayStatusBanner: some View {
         switch viewModel.voiceContext.relayStatus {
         case .processing:
-            Label("Processing on iPhone…", systemImage: "iphone.and.arrow.forward")
+            Label("Processing on "
+                + "iPhone…", systemImage: "iphone.and.arrow.forward")
                 .font(.caption2)
                 .foregroundStyle(.orange)
         case .success:
@@ -197,7 +206,12 @@ private struct MeterStrip: View {
                     .fill(Color.gray.opacity(0.25))
                 Capsule()
                     .fill(Color.red.opacity(0.9))
-                    .frame(width: max(geo.size.width * CGFloat(level), geo.size.width * 0.04))
+                    .frame(
+                        width: max(
+                            geo.size.width * CGFloat(level),
+                            geo.size.width * 0.04
+                        )
+                    )
             }
         }
     }

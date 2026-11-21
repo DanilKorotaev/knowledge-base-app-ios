@@ -11,7 +11,8 @@ actor WatchVoiceRelayCoordinator {
         let recordingID: String
 
         var hintedSessionID: String? {
-            let raw = metadata[WatchConnectivityKeys.defaultSessionID] as? String
+            let raw
+                = metadata[WatchConnectivityKeys.defaultSessionID] as? String
             return raw?.isEmpty == false ? raw : nil
         }
     }
@@ -24,12 +25,20 @@ actor WatchVoiceRelayCoordinator {
         await drain()
     }
 
-    func publishStatus(_ status: WatchRelayStatus, preview: String?, error: String?) {
+    func publishStatus(
+        _ status: WatchRelayStatus,
+        preview: String?,
+        error: String?
+    ) {
         let session = WCSession.default
         guard session.activationState == .activated else { return }
 
-        var context = Self.baseContext(from: DefaultVoiceSessionStore.shared.load())
-        Self.mergeRelayFields(into: &context, from: session.receivedApplicationContext)
+        var context = Self
+            .baseContext(from: DefaultVoiceSessionStore.shared.load())
+        Self.mergeRelayFields(
+            into: &context,
+            from: session.receivedApplicationContext
+        )
         context[WatchConnectivityKeys.relayStatus] = status.rawValue
         if let preview {
             context[WatchConnectivityKeys.lastResponsePreview] = preview
@@ -40,9 +49,11 @@ actor WatchVoiceRelayCoordinator {
         }
         do {
             try session.updateApplicationContext(context)
-            WatchRelayLogger.info("Relay status=\(status.rawValue) pushed to Watch")
+            WatchRelayLogger.info("Relay "
+                + "status=\(status.rawValue) pushed to Watch")
         } catch {
-            WatchRelayLogger.error("Failed pushing relay status: \(error.localizedDescription)")
+            WatchRelayLogger.error("Failed pushing relay "
+                + "status: \(error.localizedDescription)")
         }
     }
 
@@ -62,7 +73,8 @@ actor WatchVoiceRelayCoordinator {
         let localAudioURL = relay.localAudioURL
         WatchRelayLogger.info(
             "Processing relay "
-                + "recordingId=\(recordingID) hintedSession=\(relay.hintedSessionID ?? "nil") "
+                + "recordingId=\(recordingID) "
+                    + "hintedSession=\(relay.hintedSessionID ?? "nil") "
                 + "path=\(localAudioURL.lastPathComponent)"
         )
 
@@ -70,11 +82,12 @@ actor WatchVoiceRelayCoordinator {
 
         var backgroundTaskID: UIBackgroundTaskIdentifier = .invalid
         backgroundTaskID = await MainActor.run {
-            UIApplication.shared.beginBackgroundTask(withName: "WatchVoiceRelay") {
-                if backgroundTaskID != .invalid {
-                    UIApplication.shared.endBackgroundTask(backgroundTaskID)
+            UIApplication.shared
+                .beginBackgroundTask(withName: "WatchVoiceRelay") {
+                    if backgroundTaskID != .invalid {
+                        UIApplication.shared.endBackgroundTask(backgroundTaskID)
+                    }
                 }
-            }
         }
 
         defer {
@@ -87,8 +100,10 @@ actor WatchVoiceRelayCoordinator {
         }
 
         guard let client = URLSessionKnowledgeBaseAPIClient() else {
-            WatchRelayLogger.error("API client unavailable — check Secrets/API config on iPhone")
-            publishStatus(.error, preview: nil, error: "API not configured on iPhone.")
+            WatchRelayLogger.error("API client unavailable "
+                + "— check Secrets/API config on iPhone")
+            publishStatus(.error, preview: nil, error: "API "
+                + "not configured on iPhone.")
             return
         }
 
@@ -101,23 +116,34 @@ actor WatchVoiceRelayCoordinator {
                 try await client.fetchSessions()
             }
             WatchRelayLogger
-                .info("Relay success recordingId=\(recordingID) previewChars=\(preview.count)")
+                .info("Relay success recordingId=\(recordingID) "
+                    + "previewChars=\(preview.count)")
             publishStatus(.success, preview: preview, error: nil)
         } catch {
             WatchRelayLogger
-                .error("Relay failed recordingId=\(recordingID): \(error.localizedDescription)")
-            publishStatus(.error, preview: nil, error: error.localizedDescription)
+                .error("Relay failed recordingId=\(recordingID): "
+                    + "\(error.localizedDescription)")
+            publishStatus(
+                .error,
+                preview: nil,
+                error: error.localizedDescription
+            )
         }
     }
 
-    private static func baseContext(from preference: DefaultVoiceSessionPreference?)
+    private static func baseContext(
+        from preference: DefaultVoiceSessionPreference?
+    )
         -> [String: Any] {
         var context: [String: Any] = [:]
         if let preference, preference.isValid() {
-            context[WatchConnectivityKeys.defaultSessionID] = preference.sessionId
-            context[WatchConnectivityKeys.defaultSessionTitle] = preference.sessionTitle
+            context[WatchConnectivityKeys.defaultSessionID]
+                = preference.sessionId
+            context[WatchConnectivityKeys.defaultSessionTitle]
+                = preference.sessionTitle
             if let expiresAt = preference.expiresAt {
-                context[WatchConnectivityKeys.expiresAt] = expiresAt.timeIntervalSince1970
+                context[WatchConnectivityKeys.expiresAt]
+                    = expiresAt.timeIntervalSince1970
             }
         } else {
             context[WatchConnectivityKeys.defaultSessionID] = ""

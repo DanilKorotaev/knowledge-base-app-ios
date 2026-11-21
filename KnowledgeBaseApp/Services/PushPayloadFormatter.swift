@@ -13,7 +13,8 @@ enum PushPayloadFormatter {
         return text
     }
 
-    private static func normalizeDictionary(_ dictionary: [AnyHashable: Any]) -> [String: Any] {
+    private static func normalizeDictionary(_ dictionary: [AnyHashable: Any])
+        -> [String: Any] {
         var result: [String: Any] = [:]
         for (key, value) in dictionary {
             result[String(describing: key)] = normalize(value)

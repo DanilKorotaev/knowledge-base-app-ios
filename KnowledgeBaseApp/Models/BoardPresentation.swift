@@ -61,7 +61,10 @@ enum StructuredUIMetricDisplay {
 }
 
 enum StructuredUITableDisplay {
-    static func columnCount(columns: [KBStructuredUITableColumn], rows: [[String]]) -> Int {
+    static func columnCount(
+        columns: [KBStructuredUITableColumn],
+        rows: [[String]]
+    ) -> Int {
         max(columns.count, rows.map(\.count).max() ?? 0)
     }
 
@@ -81,7 +84,10 @@ enum StructuredUITableDisplay {
     /// Auto horizontal scroll when column count exceeds this (unless JSON overrides).
     static let autoScrollColumnThreshold = 3
 
-    static func allowsHorizontalScroll(scrollHorizontal: Bool?, columnCount: Int) -> Bool {
+    static func allowsHorizontalScroll(
+        scrollHorizontal: Bool?,
+        columnCount: Int
+    ) -> Bool {
         if let scrollHorizontal { return scrollHorizontal }
         return columnCount > autoScrollColumnThreshold
     }
@@ -91,7 +97,10 @@ enum StructuredUITableDisplay {
         column: KBStructuredUITableColumn?
     ) -> Bool {
         if column?.id == "date" { return true }
-        return isoDayRegex.firstMatch(in: raw, range: NSRange(raw.startIndex..., in: raw)) != nil
+        return isoDayRegex.firstMatch(
+            in: raw,
+            range: NSRange(raw.startIndex..., in: raw)
+        ) != nil
             && raw.count == 10
     }
 

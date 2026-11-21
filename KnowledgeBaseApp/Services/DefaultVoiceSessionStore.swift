@@ -11,14 +11,18 @@ final class DefaultVoiceSessionStore: DefaultVoiceSessionStoreProtocol {
 
     private let userDefaults: UserDefaultsServiceDescription
 
-    init(userDefaults: UserDefaultsServiceDescription = UserDefaultsService.shared) {
+    init(
+        userDefaults: UserDefaultsServiceDescription
+            = UserDefaultsService.shared
+    ) {
         self.userDefaults = userDefaults
     }
 
     func load() -> DefaultVoiceSessionPreference? {
         guard let data = userDefaults
             .object(forKey: .defaultVoiceSession) as? Data else { return nil }
-        return try? JSONDecoder().decode(DefaultVoiceSessionPreference.self, from: data)
+        return try? JSONDecoder()
+            .decode(DefaultVoiceSessionPreference.self, from: data)
     }
 
     func save(_ preference: DefaultVoiceSessionPreference) {

@@ -4,7 +4,8 @@ import XCTest
 final class StreamTextRevealEngineTests: XCTestCase {
     func testRevealsAtLeastOneCharacter() {
         let target = "Hello world"
-        let end = StreamTextRevealEngine.nextRevealEndIndex(in: target, revealedCount: 0)
+        let end = StreamTextRevealEngine
+            .nextRevealEndIndex(in: target, revealedCount: 0)
         XCTAssertGreaterThan(end, 0)
         XCTAssertLessThanOrEqual(end, target.count)
     }
@@ -41,6 +42,10 @@ final class StreamTextRevealEngineTests: XCTestCase {
 
     func testReturnsRevealedCountWhenComplete() {
         let target = "Done"
-        XCTAssertEqual(StreamTextRevealEngine.nextRevealEndIndex(in: target, revealedCount: 4), 4)
+        XCTAssertEqual(
+            StreamTextRevealEngine
+                .nextRevealEndIndex(in: target, revealedCount: 4),
+            4
+        )
     }
 }

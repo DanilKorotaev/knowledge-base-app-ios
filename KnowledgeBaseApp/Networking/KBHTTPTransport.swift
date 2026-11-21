@@ -9,7 +9,8 @@ final class KBHTTPTransport: @unchecked Sendable {
 
     private let session: Session
     private let streamingSession: URLSession
-    private let apiLogger = KBApiLogger(logger: makeLogger(tags: [.network, .http]))
+    private let apiLogger
+        = KBApiLogger(logger: makeLogger(tags: [.network, .http]))
     private let clientMetadata: KBClientMetadata
     private let lock = NSLock()
     private var authToken: String?
@@ -24,7 +25,8 @@ final class KBHTTPTransport: @unchecked Sendable {
         self.authToken = authToken
         self.useE2EIntegrationUser = useE2EIntegrationUser
         self.clientMetadata = clientMetadata
-        guard let configuration = urlSession.configuration.copy() as? URLSessionConfiguration else {
+        guard let configuration = urlSession.configuration
+            .copy() as? URLSessionConfiguration else {
             preconditionFailure("URLSessionConfiguration.copy() "
                 + "must return URLSessionConfiguration")
         }
@@ -57,7 +59,8 @@ final class KBHTTPTransport: @unchecked Sendable {
             return first
         }
         do {
-            let newToken = try await AuthSessionStore.shared.refreshAccessToken()
+            let newToken = try await AuthSessionStore.shared
+                .refreshAccessToken()
             updateAuth(token: newToken)
             // Force the just-issued access token on retry. Preferring Keychain alone can
             // race with delete+add writes and re-send the expired Bearer → false logout.
@@ -76,7 +79,8 @@ final class KBHTTPTransport: @unchecked Sendable {
                 )
             } else {
                 apiLogger.logger.releaseInfo(
-                    "Auth refresh deferred (keeping session): \(error.localizedDescription)"
+                    "Auth refresh deferred (keeping session): "
+                        + "\(error.localizedDescription)"
                 )
             }
             return first
@@ -89,7 +93,8 @@ final class KBHTTPTransport: @unchecked Sendable {
     ) async throws -> (Data, HTTPURLResponse) {
         let id = UUID().uuidString
         let start = CACurrentMediaTime()
-        let interceptor = makeInterceptor(requestId: id, forceAuthToken: forceAuthToken)
+        let interceptor
+            = makeInterceptor(requestId: id, forceAuthToken: forceAuthToken)
         let emptyCodes = Set(200 ..< 600)
         let response = await session.request(request, interceptor: interceptor)
             .serializingData(emptyResponseCodes: emptyCodes)
@@ -97,13 +102,19 @@ final class KBHTTPTransport: @unchecked Sendable {
         switch response.result {
         case let .success(data):
             guard let http = response.response else {
-                throw KnowledgeBaseAPIError.invalidResponse(statusCode: -1, apiMessage: nil)
+                throw KnowledgeBaseAPIError
+                    .invalidResponse(statusCode: -1, apiMessage: nil)
             }
             apiLogger.log(response: http, data: data, id: id, startTime: start)
             return (data, http)
         case let .failure(error):
             if let http = response.response {
-                apiLogger.log(response: http, data: response.data, id: id, startTime: start)
+                apiLogger.log(
+                    response: http,
+                    data: response.data,
+                    id: id,
+                    startTime: start
+                )
                 return (response.data ?? Data(), http)
             }
             apiLogger.log(error: error, id: id, response: nil)
@@ -117,16 +128,19 @@ final class KBHTTPTransport: @unchecked Sendable {
     }
 
     /// Streaming (SSE): URLSession bytes + same auth/logging as Alamofire requests.
-    func bytes(for request: URLRequest) async throws -> (URLSession.AsyncBytes, HTTPURLResponse) {
+    func bytes(for request: URLRequest) async throws
+        -> (URLSession.AsyncBytes, HTTPURLResponse) {
         let id = UUID().uuidString
         let start = CACurrentMediaTime()
         var adapted = request
         applyCommonHeaders(to: &adapted)
         apiLogger.log(request: adapted, id: id)
         do {
-            let (bytes, response) = try await streamingSession.bytes(for: adapted)
+            let (bytes, response) = try await streamingSession
+                .bytes(for: adapted)
             guard let http = response as? HTTPURLResponse else {
-                throw KnowledgeBaseAPIError.invalidResponse(statusCode: -1, apiMessage: nil)
+                throw KnowledgeBaseAPIError
+                    .invalidResponse(statusCode: -1, apiMessage: nil)
             }
             apiLogger.log(response: http, data: nil, id: id, startTime: start)
             return (bytes, http)
@@ -158,7 +172,8 @@ final class KBHTTPTransport: @unchecked Sendable {
         let e2e = useE2EIntegrationUser
         lock.unlock()
         if let token = resolvedAuthToken(), !token.isEmpty {
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            request.setValue("Bearer "
+                + "\(token)", forHTTPHeaderField: "Authorization")
         }
         if e2e {
             request.setValue("1", forHTTPHeaderField: "X-KB-App-E2E")
@@ -168,7 +183,8 @@ final class KBHTTPTransport: @unchecked Sendable {
 
     /// Prefer live Keychain/session token so account switch does not keep a stale Bearer.
     private func resolvedAuthToken() -> String? {
-        if let live = KeychainTokenStore.token()?.trimmingCharacters(in: .whitespacesAndNewlines),
+        if let live = KeychainTokenStore.token()?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
            !live.isEmpty {
             return live
         }

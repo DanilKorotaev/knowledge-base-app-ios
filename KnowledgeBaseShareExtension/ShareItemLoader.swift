@@ -8,16 +8,22 @@ struct SharePayload: Equatable {
 }
 
 enum ShareItemLoader {
-    static func load(from extensionContext: NSExtensionContext?) async -> SharePayload {
-        guard let items = extensionContext?.inputItems as? [NSExtensionItem] else {
+    static func load(from extensionContext: NSExtensionContext?) async
+        -> SharePayload {
+        guard let items = extensionContext?
+            .inputItems as? [NSExtensionItem] else {
             return SharePayload()
         }
 
         var textParts: [String] = []
         var attachments: [PendingAttachment] = []
         let scratch = FileManager.default.temporaryDirectory
-            .appendingPathComponent("kb-share-\(UUID().uuidString)", isDirectory: true)
-        try? FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
+            .appendingPathComponent(
+                "kb-share-\(UUID().uuidString)",
+                isDirectory: true
+            )
+        try? FileManager.default
+            .createDirectory(at: scratch, withIntermediateDirectories: true)
 
         for item in items {
             guard let providers = item.attachments else { continue }
@@ -30,7 +36,8 @@ enum ShareItemLoader {
                     textParts.append(plain)
                     continue
                 }
-                if let attachment = await loadFileAttachment(from: provider, into: scratch) {
+                if let attachment
+                    = await loadFileAttachment(from: provider, into: scratch) {
                     if ComposerAttachmentLimits.validateAdding(
                         currentAttachments: attachments,
                         newAttachment: attachment
@@ -50,36 +57,42 @@ enum ShareItemLoader {
         return payload
     }
 
-    private static func loadPlainText(from provider: NSItemProvider) async -> String? {
+    private static func loadPlainText(from provider: NSItemProvider) async
+        -> String? {
         let type = UTType.plainText.identifier
-        guard provider.hasItemConformingToTypeIdentifier(type) else { return nil }
+        guard provider
+            .hasItemConformingToTypeIdentifier(type) else { return nil }
         return await withCheckedContinuation { continuation in
-            provider.loadItem(forTypeIdentifier: type, options: nil) { item, _ in
-                if let string = item as? String {
-                    continuation.resume(returning: string)
-                } else if let data = item as? Data,
-                    let string = String(data: data, encoding: .utf8) {
-                    continuation.resume(returning: string)
-                } else {
-                    continuation.resume(returning: nil)
+            provider
+                .loadItem(forTypeIdentifier: type, options: nil) { item, _ in
+                    if let string = item as? String {
+                        continuation.resume(returning: string)
+                    } else if let data = item as? Data,
+                        let string = String(data: data, encoding: .utf8) {
+                        continuation.resume(returning: string)
+                    } else {
+                        continuation.resume(returning: nil)
+                    }
                 }
-            }
         }
     }
 
-    private static func loadURLString(from provider: NSItemProvider) async -> String? {
+    private static func loadURLString(from provider: NSItemProvider) async
+        -> String? {
         let type = UTType.url.identifier
-        guard provider.hasItemConformingToTypeIdentifier(type) else { return nil }
+        guard provider
+            .hasItemConformingToTypeIdentifier(type) else { return nil }
         return await withCheckedContinuation { continuation in
-            provider.loadItem(forTypeIdentifier: type, options: nil) { item, _ in
-                if let url = item as? URL, !url.isFileURL {
-                    continuation.resume(returning: url.absoluteString)
-                } else if let string = item as? String {
-                    continuation.resume(returning: string)
-                } else {
-                    continuation.resume(returning: nil)
+            provider
+                .loadItem(forTypeIdentifier: type, options: nil) { item, _ in
+                    if let url = item as? URL, !url.isFileURL {
+                        continuation.resume(returning: url.absoluteString)
+                    } else if let string = item as? String {
+                        continuation.resume(returning: string)
+                    } else {
+                        continuation.resume(returning: nil)
+                    }
                 }
-            }
         }
     }
 
@@ -94,7 +107,8 @@ enum ShareItemLoader {
             UTType.quickTimeMovie.identifier,
             UTType.avi.identifier
         ]
-        for type in videoTypes where provider.hasItemConformingToTypeIdentifier(type) {
+        for type in videoTypes where provider
+            .hasItemConformingToTypeIdentifier(type) {
             if let attachment = await copyProviderItem(
                 provider,
                 typeIdentifier: type,
@@ -111,7 +125,8 @@ enum ShareItemLoader {
             UTType.png.identifier,
             UTType.heic.identifier
         ]
-        for type in imageTypes where provider.hasItemConformingToTypeIdentifier(type) {
+        for type in imageTypes where provider
+            .hasItemConformingToTypeIdentifier(type) {
             if let attachment = await copyProviderItem(
                 provider,
                 typeIdentifier: type,
@@ -122,8 +137,13 @@ enum ShareItemLoader {
             }
         }
 
-        let fileTypes = [UTType.fileURL.identifier, UTType.pdf.identifier, UTType.data.identifier]
-        for type in fileTypes where provider.hasItemConformingToTypeIdentifier(type) {
+        let fileTypes = [
+            UTType.fileURL.identifier,
+            UTType.pdf.identifier,
+            UTType.data.identifier
+        ]
+        for type in fileTypes where provider
+            .hasItemConformingToTypeIdentifier(type) {
             if let attachment = await copyProviderItem(
                 provider,
                 typeIdentifier: type,
@@ -143,7 +163,10 @@ enum ShareItemLoader {
         preferredKind: PendingAttachmentKind
     ) async -> PendingAttachment? {
         await withCheckedContinuation { continuation in
-            provider.loadItem(forTypeIdentifier: typeIdentifier, options: nil) { item, _ in
+            provider.loadItem(
+                forTypeIdentifier: typeIdentifier,
+                options: nil
+            ) { item, _ in
                 let result = materializeAttachment(
                     item: item,
                     into: directory,
@@ -160,10 +183,18 @@ enum ShareItemLoader {
         preferredKind: PendingAttachmentKind
     ) -> PendingAttachment? {
         if let url = item as? URL {
-            return materializeFileURL(url, into: directory, preferredKind: preferredKind)
+            return materializeFileURL(
+                url,
+                into: directory,
+                preferredKind: preferredKind
+            )
         }
         if let data = item as? Data {
-            return materializeData(data, into: directory, preferredKind: preferredKind)
+            return materializeData(
+                data,
+                into: directory,
+                preferredKind: preferredKind
+            )
         }
         if preferredKind == .image,
            let image = item as? UIImage,
@@ -183,8 +214,10 @@ enum ShareItemLoader {
         defer {
             if didAccess { url.stopAccessingSecurityScopedResource() }
         }
-        let filename = url.lastPathComponent.isEmpty ? "share.bin" : url.lastPathComponent
-        let dest = directory.appendingPathComponent("\(UUID().uuidString)-\(filename)")
+        let filename = url.lastPathComponent.isEmpty
+            ? "share.bin" : url.lastPathComponent
+        let dest = directory
+            .appendingPathComponent("\(UUID().uuidString)-\(filename)")
         do {
             if fileManager.fileExists(atPath: dest.path) {
                 try fileManager.removeItem(at: dest)
@@ -206,7 +239,8 @@ enum ShareItemLoader {
         )
         let kind = inferred.preferring(preferredKind)
         let size = (
-            try? fileManager.attributesOfItem(atPath: dest.path)[.size] as? NSNumber
+            try? fileManager
+                .attributesOfItem(atPath: dest.path)[.size] as? NSNumber
         )?.int64Value
         return PendingAttachment(
             localURL: dest,
@@ -216,7 +250,9 @@ enum ShareItemLoader {
             fileSize: size
         )
     }
+}
 
+extension ShareItemLoader {
     private static func materializeData(
         _ data: Data,
         into directory: URL,
@@ -229,7 +265,8 @@ enum ShareItemLoader {
         case .file: ext = "bin"
         }
         let filename = "share.\(ext)"
-        let dest = directory.appendingPathComponent("\(UUID().uuidString)-\(filename)")
+        let dest = directory
+            .appendingPathComponent("\(UUID().uuidString)-\(filename)")
         do {
             try data.write(to: dest)
         } catch {
@@ -250,9 +287,11 @@ enum ShareItemLoader {
         )
     }
 
-    private static func materializeJPEG(_ data: Data, into directory: URL) -> PendingAttachment? {
+    private static func materializeJPEG(_ data: Data, into directory: URL)
+        -> PendingAttachment? {
         let filename = "share.jpg"
-        let dest = directory.appendingPathComponent("\(UUID().uuidString)-\(filename)")
+        let dest = directory
+            .appendingPathComponent("\(UUID().uuidString)-\(filename)")
         do {
             try data.write(to: dest)
         } catch {
@@ -269,7 +308,8 @@ enum ShareItemLoader {
 }
 
 private extension PendingAttachmentKind {
-    func preferring(_ preferred: PendingAttachmentKind) -> PendingAttachmentKind {
+    func preferring(_ preferred: PendingAttachmentKind)
+        -> PendingAttachmentKind {
         switch preferred {
         case .video where self == .file: return .video
         case .image where self == .file: return .image

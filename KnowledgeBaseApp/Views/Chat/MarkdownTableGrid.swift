@@ -20,7 +20,12 @@ struct MarkdownTableGrid: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            rowView(cells: header, bold: true, fill: headerFill, drawBottomBorder: true)
+            rowView(
+                cells: header,
+                bold: true,
+                fill: headerFill,
+                drawBottomBorder: true
+            )
             ForEach(Array(rows.enumerated()), id: \.offset) { index, cells in
                 rowView(
                     cells: cells,

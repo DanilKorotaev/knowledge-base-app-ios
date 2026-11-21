@@ -2,7 +2,8 @@
 import XCTest
 
 @MainActor
-final class SuccessTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
+final class SuccessTranscribeChatAPIClient:
+    ChatAPIClientProtocol, @unchecked Sendable {
     let store: InMemoryKBStore
 
     init(store: InMemoryKBStore) {
@@ -14,7 +15,11 @@ final class SuccessTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked Se
         limit: Int,
         beforeMessageId: String?
     ) async throws -> KBMessagesPage {
-        KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
+        KBMessagesPage(
+            messages: store.messages(for: sessionId),
+            total: 0,
+            hasMoreOlder: false
+        )
     }
 
     func sendTextMessage(
@@ -86,7 +91,8 @@ final class SuccessTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked Se
 }
 
 @MainActor
-final class FailingTranscribeThenSuccessChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
+final class FailingTranscribeThenSuccessChatAPIClient:
+    ChatAPIClientProtocol, @unchecked Sendable {
     let store: InMemoryKBStore
     private var attempts = 0
 
@@ -99,7 +105,11 @@ final class FailingTranscribeThenSuccessChatAPIClient: ChatAPIClientProtocol, @u
         limit: Int,
         beforeMessageId: String?
     ) async throws -> KBMessagesPage {
-        KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
+        KBMessagesPage(
+            messages: store.messages(for: sessionId),
+            total: 0,
+            hasMoreOlder: false
+        )
     }
 
     func sendTextMessage(
@@ -127,7 +137,8 @@ final class FailingTranscribeThenSuccessChatAPIClient: ChatAPIClientProtocol, @u
         attempts += 1
         if attempts == 1 {
             // Non-transient: auto-retry must not swallow this before the manual Retry UI.
-            throw KnowledgeBaseAPIError.invalidResponse(statusCode: 422, apiMessage: nil)
+            throw KnowledgeBaseAPIError
+                .invalidResponse(statusCode: 422, apiMessage: nil)
         }
         return "Привет из повторной транскрибации"
     }
@@ -176,7 +187,8 @@ final class FailingTranscribeThenSuccessChatAPIClient: ChatAPIClientProtocol, @u
 }
 
 @MainActor
-final class CountingTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
+final class CountingTranscribeChatAPIClient:
+    ChatAPIClientProtocol, @unchecked Sendable {
     let store: InMemoryKBStore
     private(set) var transcribeCallCount = 0
 
@@ -189,7 +201,11 @@ final class CountingTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked S
         limit: Int,
         beforeMessageId: String?
     ) async throws -> KBMessagesPage {
-        KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
+        KBMessagesPage(
+            messages: store.messages(for: sessionId),
+            total: 0,
+            hasMoreOlder: false
+        )
     }
 
     func sendTextMessage(
@@ -262,7 +278,8 @@ final class CountingTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked S
 }
 
 @MainActor
-final class SlowCountingTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
+final class SlowCountingTranscribeChatAPIClient:
+    ChatAPIClientProtocol, @unchecked Sendable {
     let store: InMemoryKBStore
     let delayNanoseconds: UInt64
     private(set) var transcribeCallCount = 0
@@ -277,7 +294,11 @@ final class SlowCountingTranscribeChatAPIClient: ChatAPIClientProtocol, @uncheck
         limit: Int,
         beforeMessageId: String?
     ) async throws -> KBMessagesPage {
-        KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
+        KBMessagesPage(
+            messages: store.messages(for: sessionId),
+            total: 0,
+            hasMoreOlder: false
+        )
     }
 
     func sendTextMessage(

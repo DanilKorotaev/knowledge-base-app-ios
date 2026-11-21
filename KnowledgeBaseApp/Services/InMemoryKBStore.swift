@@ -70,7 +70,12 @@ final class InMemoryKBStore: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         guard let index = _sessions.firstIndex(where: { $0.id == id }) else {
-            return KBSession(id: id, title: "Missing", messageCount: 0, updatedAt: Date())
+            return KBSession(
+                id: id,
+                title: "Missing",
+                messageCount: 0,
+                updatedAt: Date()
+            )
         }
         let session = _sessions.remove(at: index)
         _archived.insert(session, at: 0)
@@ -82,7 +87,12 @@ final class InMemoryKBStore: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         guard let index = _archived.firstIndex(where: { $0.id == id }) else {
-            return KBSession(id: id, title: "Missing", messageCount: 0, updatedAt: Date())
+            return KBSession(
+                id: id,
+                title: "Missing",
+                messageCount: 0,
+                updatedAt: Date()
+            )
         }
         let session = _archived.remove(at: index)
         _sessions.insert(session, at: 0)
@@ -92,7 +102,8 @@ final class InMemoryKBStore: @unchecked Sendable {
     func updateSessionTitle(id: String, title: String) {
         lock.lock()
         defer { lock.unlock() }
-        guard let index = _sessions.firstIndex(where: { $0.id == id }) else { return }
+        guard let index = _sessions
+            .firstIndex(where: { $0.id == id }) else { return }
         let old = _sessions[index]
         _sessions[index] = KBSession(
             id: old.id,
@@ -105,7 +116,8 @@ final class InMemoryKBStore: @unchecked Sendable {
 
     /// Appends a new session (stub / offline).
     @discardableResult
-    func createSession(title: String, useKnowledgeBase: Bool = true) -> KBSession {
+    func createSession(title: String, useKnowledgeBase: Bool = true)
+        -> KBSession {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let name = trimmed.isEmpty ? "New session" : trimmed
         lock.lock()
@@ -165,7 +177,8 @@ final class InMemoryKBStore: @unchecked Sendable {
                 id: "demo-md",
                 role: .assistant,
                 content: "**Summary**\n\n- "
-                    + "First point\n- Second point\n\nSee `docs/plan.md` for details.",
+                    + "First point\n- Second point\n\nSee "
+                        + "`docs/plan.md` for details.",
                 createdAt: Date().addingTimeInterval(-120),
                 contentFormat: .markdown
             ),

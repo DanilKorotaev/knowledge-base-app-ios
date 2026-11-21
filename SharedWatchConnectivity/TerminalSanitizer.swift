@@ -9,16 +9,26 @@ enum TerminalSanitizer {
         let esc = "\u{1B}"
 
         if let regex = try? NSRegularExpression(
-            pattern: NSRegularExpression.escapedPattern(for: esc) + "\\[[0-?]*[ -/]*[@-~]"
+            pattern: NSRegularExpression.escapedPattern(for: esc)
+                + "\\[[0-?]*[ -/]*[@-~]"
         ) {
             let range = NSRange(result.startIndex..<result.endIndex, in: result)
-            result = regex.stringByReplacingMatches(in: result, range: range, withTemplate: "")
+            result = regex.stringByReplacingMatches(
+                in: result,
+                range: range,
+                withTemplate: ""
+            )
         }
 
         // Orphan CSI tail when ESC byte was dropped in transit/storage.
-        if let bare = try? NSRegularExpression(pattern: "\\[[0-?]*[ -/]*[@-~]$") {
+        if let bare = try? NSRegularExpression(pattern: "\\[[0-?]*[ "
+            + "-/]*[@-~]$") {
             let range = NSRange(result.startIndex..<result.endIndex, in: result)
-            result = bare.stringByReplacingMatches(in: result, range: range, withTemplate: "")
+            result = bare.stringByReplacingMatches(
+                in: result,
+                range: range,
+                withTemplate: ""
+            )
         }
 
         return result.trimmingCharacters(in: .whitespacesAndNewlines)

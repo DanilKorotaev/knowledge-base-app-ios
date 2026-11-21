@@ -32,7 +32,8 @@ protocol AttachmentDiskCacheProtocol: Sendable {
 }
 
 /// Disk cache for downloaded attachment bytes with JSON index + LRU eviction.
-final class FileAttachmentDiskCache: AttachmentDiskCacheProtocol, @unchecked Sendable {
+final class FileAttachmentDiskCache:
+    AttachmentDiskCacheProtocol, @unchecked Sendable {
     static let shared = FileAttachmentDiskCache()
 
     private struct IndexFile: Codable {
@@ -57,13 +58,17 @@ final class FileAttachmentDiskCache: AttachmentDiskCacheProtocol, @unchecked Sen
         self.fixedBaseURL = baseURL != nil
         self.baseURL = baseURL
             ?? OfflineCacheScope.attachmentsRoot(
-                apiBaseURL: AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL),
+                apiBaseURL: AppConfiguration
+                    .url(for: AppConfiguration.Keys.apiBaseURL),
                 userId: nil,
                 fileManager: fileManager
             )
         encoder.dateEncodingStrategy = .iso8601
         decoder.dateDecodingStrategy = .iso8601
-        try? fileManager.createDirectory(at: filesDirectoryURL, withIntermediateDirectories: true)
+        try? fileManager.createDirectory(
+            at: filesDirectoryURL,
+            withIntermediateDirectories: true
+        )
     }
 
     func rebindToCurrentUser(userId: Int?) {
@@ -71,11 +76,15 @@ final class FileAttachmentDiskCache: AttachmentDiskCacheProtocol, @unchecked Sen
         lock.lock()
         defer { lock.unlock() }
         baseURL = OfflineCacheScope.attachmentsRoot(
-            apiBaseURL: AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL),
+            apiBaseURL: AppConfiguration
+                .url(for: AppConfiguration.Keys.apiBaseURL),
             userId: userId,
             fileManager: fileManager
         )
-        try? fileManager.createDirectory(at: filesDirectoryURL, withIntermediateDirectories: true)
+        try? fileManager.createDirectory(
+            at: filesDirectoryURL,
+            withIntermediateDirectories: true
+        )
     }
 
     private var indexFileURL: URL {
@@ -90,7 +99,8 @@ final class FileAttachmentDiskCache: AttachmentDiskCacheProtocol, @unchecked Sen
         lock.lock()
         defer { lock.unlock() }
         var index = loadIndexLocked()
-        guard let entryIndex = index.entries.firstIndex(where: { $0.cacheKey == key }) else {
+        guard let entryIndex = index.entries
+            .firstIndex(where: { $0.cacheKey == key }) else {
             return nil
         }
         let fileURL = diskFileURL(forKey: key)
@@ -134,7 +144,8 @@ final class FileAttachmentDiskCache: AttachmentDiskCacheProtocol, @unchecked Sen
             lastAccessAt: now,
             createdAt: now
         )
-        if let existing = index.entries.firstIndex(where: { $0.cacheKey == key }) {
+        if let existing = index.entries
+            .firstIndex(where: { $0.cacheKey == key }) {
             index.entries[existing] = entry
         } else {
             index.entries.append(entry)
@@ -147,7 +158,8 @@ final class FileAttachmentDiskCache: AttachmentDiskCacheProtocol, @unchecked Sen
         lock.lock()
         defer { lock.unlock() }
         var index = loadIndexLocked()
-        guard let i = index.entries.firstIndex(where: { $0.cacheKey == key }) else { return }
+        guard let i = index.entries
+            .firstIndex(where: { $0.cacheKey == key }) else { return }
         index.entries[i].lastAccessAt = Date()
         saveIndexLocked(index)
     }
@@ -166,7 +178,10 @@ final class FileAttachmentDiskCache: AttachmentDiskCacheProtocol, @unchecked Sen
         defer { lock.unlock() }
         saveIndexLocked(IndexFile(entries: []))
         if let files = try? fileManager
-            .contentsOfDirectory(at: filesDirectoryURL, includingPropertiesForKeys: nil) {
+            .contentsOfDirectory(
+                at: filesDirectoryURL,
+                includingPropertiesForKeys: nil
+            ) {
             for url in files {
                 try? fileManager.removeItem(at: url)
             }
@@ -176,7 +191,8 @@ final class FileAttachmentDiskCache: AttachmentDiskCacheProtocol, @unchecked Sen
     func allEntries() -> [CachedAttachmentEntry] {
         lock.lock()
         defer { lock.unlock() }
-        return loadIndexLocked().entries.sorted { $0.lastAccessAt > $1.lastAccessAt }
+        return loadIndexLocked().entries
+            .sorted { $0.lastAccessAt > $1.lastAccessAt }
     }
 
     func totalByteSize() -> Int64 {
@@ -267,6 +283,9 @@ enum CacheByteFormatting {
 
 enum AttachmentCacheAgeFormatting {
     static func relative(since date: Date) -> String {
-        L10n.format("offline.opened_format", SyncStatusFormatting.relativeAge(since: date))
+        L10n.format(
+            "offline.opened_format",
+            SyncStatusFormatting.relativeAge(since: date)
+        )
     }
 }

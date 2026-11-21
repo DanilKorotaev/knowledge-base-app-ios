@@ -19,10 +19,16 @@ final class SyncStatusTests: XCTestCase {
 
     func testDisplayText_offlineWithoutDate() {
         AppLanguageStore.shared.setOverride(.russian)
-        XCTAssertEqual(SyncStatus.offline(lastSyncedAt: nil).displayText, "Офлайн")
+        XCTAssertEqual(
+            SyncStatus.offline(lastSyncedAt: nil).displayText,
+            "Офлайн"
+        )
 
         AppLanguageStore.shared.setOverride(.english)
-        XCTAssertEqual(SyncStatus.offline(lastSyncedAt: nil).displayText, "Offline")
+        XCTAssertEqual(
+            SyncStatus.offline(lastSyncedAt: nil).displayText,
+            "Offline"
+        )
     }
 
     func testDisplayText_failedIncludesMessage() {
@@ -40,7 +46,9 @@ final class SyncStatusTests: XCTestCase {
     func testIsProminent_onlyForActiveProblems() {
         XCTAssertTrue(SyncStatus.refreshing.isProminent)
         XCTAssertTrue(SyncStatus.offline(lastSyncedAt: nil).isProminent)
-        XCTAssertTrue(SyncStatus.failed(message: "x", lastSyncedAt: nil).isProminent)
+        XCTAssertTrue(
+            SyncStatus.failed(message: "x", lastSyncedAt: nil).isProminent
+        )
         XCTAssertFalse(SyncStatus.upToDate(lastSyncedAt: Date()).isProminent)
     }
 
@@ -51,7 +59,10 @@ final class SyncStatusTests: XCTestCase {
         )
         XCTAssertTrue(SyncNetworkError.isOffline(offline))
 
-        let other = NSError(domain: NSURLErrorDomain, code: URLError.badServerResponse.rawValue)
+        let other = NSError(
+            domain: NSURLErrorDomain,
+            code: URLError.badServerResponse.rawValue
+        )
         XCTAssertFalse(SyncNetworkError.isOffline(other))
     }
 

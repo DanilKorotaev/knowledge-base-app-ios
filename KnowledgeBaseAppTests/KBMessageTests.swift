@@ -12,7 +12,8 @@ final class KBMessageTests: XCTestCase {
           "external": {
             "summary": "CI failed",
             "detail": "1 test",
-            "participant": {"key": "ci", "label": "CI", "avatar_url": "/api/ingress/avatars/abc"},
+            "participant": {"key": "ci", "label": "CI",
+            "avatar_url": "/api/ingress/avatars/abc"},
             "links": [{"title": "Run", "url": "https://example.com"}]
           }
         }
@@ -25,13 +26,20 @@ final class KBMessageTests: XCTestCase {
         XCTAssertEqual(message.externalSummary, "CI failed")
         XCTAssertEqual(message.external?.detail, "1 test")
         XCTAssertEqual(message.external?.participant?.label, "CI")
-        XCTAssertEqual(message.external?.participant?.avatarURL, "/api/ingress/avatars/abc")
-        XCTAssertEqual(MessageCopyContent.text(for: message)?.contains("https://example.com"), true)
+        XCTAssertEqual(
+            message.external?.participant?.avatarURL,
+            "/api/ingress/avatars/abc"
+        )
+        XCTAssertEqual(
+            MessageCopyContent.text(for: message)?.contains("https://example.com"),
+            true
+        )
     }
 
     func testDecodeMessageJSON() throws {
         let json = Data("""
-        {"id":"m1","role":"user","content":"Hello","created_at":"2026-04-04T12:00:00Z"}
+        {"id":"m1", "role":"user", "content":"Hello",
+        "created_at":"2026-04-04T12:00:00Z"}
         """.utf8)
 
         let decoder = JSONDecoder()
@@ -284,8 +292,14 @@ extension KBMessageTests {
     }
 
     func testResolvedContentFormat_defaultsByRole() {
-        let assistant = KBMessage(id: "a", role: .assistant, content: "hi", createdAt: nil)
-        let user = KBMessage(id: "u", role: .user, content: "hi", createdAt: nil)
+        let assistant = KBMessage(
+            id: "a",
+            role: .assistant,
+            content: "hi",
+            createdAt: nil
+        )
+        let user
+            = KBMessage(id: "u", role: .user, content: "hi", createdAt: nil)
 
         XCTAssertEqual(assistant.resolvedContentFormat, .markdown)
         XCTAssertEqual(user.resolvedContentFormat, .plain)
@@ -295,18 +309,30 @@ extension KBMessageTests {
         let error = KBMessage(
             id: "e",
             role: .assistant,
-            content: "❌ Произошла ошибка. Попробуйте позже или обратитесь к администратору.",
+            content: "❌ Произошла ошибка. Попробуйте "
+                + "позже или обратитесь к администратору.",
             createdAt: nil
         )
         let recorded = "Готово, "
             + "всё записано."
-        let ok = KBMessage(id: "ok", role: .assistant, content: recorded, createdAt: nil)
-        let user = KBMessage(id: "u", role: .user, content: "❌ Произошла ошибка", createdAt: nil)
+        let ok = KBMessage(
+            id: "ok",
+            role: .assistant,
+            content: recorded,
+            createdAt: nil
+        )
+        let user = KBMessage(
+            id: "u",
+            role: .user,
+            content: "❌ " + "Произошла ошибка",
+            createdAt: nil
+        )
 
         XCTAssertTrue(error.isPipelineErrorMessage)
         XCTAssertFalse(ok.isPipelineErrorMessage)
         XCTAssertFalse(user.isPipelineErrorMessage)
-        XCTAssertTrue(PipelineErrorMessageClassifier.isPipelineErrorMessage("An "
+        XCTAssertTrue(
+            PipelineErrorMessageClassifier.isPipelineErrorMessage("An "
             + "error occurred. Try again later."))
     }
 
@@ -318,7 +344,12 @@ extension KBMessageTests {
         - one
         - two
         """
-        let message = KBMessage(id: "a", role: .assistant, content: markdown, createdAt: nil)
+        let message = KBMessage(
+            id: "a",
+            role: .assistant,
+            content: markdown,
+            createdAt: nil
+        )
         XCTAssertEqual(MessageCopyContent.text(for: message), markdown)
     }
 
@@ -340,7 +371,8 @@ extension KBMessageTests {
                 )
             ]
         )
-        XCTAssertEqual(MessageCopyContent.text(for: message), "hello from voice")
+        XCTAssertEqual(MessageCopyContent.text(for: message), "hello "
+            + "from voice")
     }
 
     func testImageAndVoiceAttachmentFilters() {

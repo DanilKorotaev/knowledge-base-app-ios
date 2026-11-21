@@ -14,7 +14,10 @@ struct ComposerFileChipView: View {
                     .font(.caption)
                     .lineLimit(1)
                 if let size = attachment.fileSize {
-                    Text(ByteCountFormatter.string(fromByteCount: size, countStyle: .file))
+                    Text(
+                        ByteCountFormatter
+                            .string(fromByteCount: size, countStyle: .file)
+                    )
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -44,7 +47,8 @@ struct ComposerVoiceChipView: View {
                 .foregroundStyle(.secondary)
             Text(
                 clip.transcriptionSegment.isEmpty
-                    ? String(localized: "voice.note") : clip.transcriptionSegment
+                    ? String(localized: "voice.note")
+                        : clip.transcriptionSegment
             )
                 .font(.caption)
                 .lineLimit(2)

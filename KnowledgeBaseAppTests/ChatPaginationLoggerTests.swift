@@ -19,11 +19,13 @@ final class ChatPaginationLoggerTests: XCTestCase {
             isNear: true,
             geometrySnapshot: "offsetY=-120.0"
         )
-        ChatPaginationLogger.oldestMessageAppeared(messageId: "m1", firstMessageId: "m1")
+        ChatPaginationLogger
+            .oldestMessageAppeared(messageId: "m1", firstMessageId: "m1")
         ChatPaginationLogger.scrollIntent(.scrollToBottom)
         ChatPaginationLogger.paginationSuppressed(untilSeconds: 0.5)
         ChatPaginationLogger.requestBlocked("not ready", context: "test")
-        ChatPaginationLogger.requestStarted(source: "scroll-geometry", anchorId: "m0")
+        ChatPaginationLogger
+            .requestStarted(source: "scroll-geometry", anchorId: "m0")
         ChatPaginationLogger.initialLoadStarted(sessionId: "42")
         ChatPaginationLogger.pageApplied(
             kind: "older",
@@ -33,7 +35,8 @@ final class ChatPaginationLoggerTests: XCTestCase {
             windowCount: 10
         )
         ChatPaginationLogger.loadFailed("older", error: "network")
-        ChatPaginationLogger.streamingDelta(index: 1, deltaChars: 12, totalChars: 12)
+        ChatPaginationLogger
+            .streamingDelta(index: 1, deltaChars: 12, totalChars: 12)
         ChatPaginationLogger.streamingFinished(chunks: 3, totalChars: 48)
     }
 
@@ -49,8 +52,16 @@ final class ChatPaginationLoggerTests: XCTestCase {
     }
 
     func testScrollPaginationSampleEquatableIgnoresSnapshot() {
-        let a = ScrollPaginationSample(isNearOldestEdge: true, offsetBucket: 1, snapshot: "a")
-        let b = ScrollPaginationSample(isNearOldestEdge: true, offsetBucket: 1, snapshot: "b")
+        let a = ScrollPaginationSample(
+            isNearOldestEdge: true,
+            offsetBucket: 1,
+            snapshot: "a"
+        )
+        let b = ScrollPaginationSample(
+            isNearOldestEdge: true,
+            offsetBucket: 1,
+            snapshot: "b"
+        )
         XCTAssertEqual(a, b)
     }
 }

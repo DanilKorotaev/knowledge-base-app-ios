@@ -2,12 +2,16 @@ import Foundation
 
 protocol AuthAPIClientProtocol: Sendable {
     func signupStatus() async throws -> AuthSignupStatus
-    func login(login: String, password: String) async throws -> AuthTokenResponse
-    func register(login: String, password: String, email: String?) async throws -> AuthTokenResponse
+    func login(login: String, password: String) async throws
+        -> AuthTokenResponse
+    func register(login: String, password: String, email: String?) async throws
+        -> AuthTokenResponse
     func refresh(refreshToken: String) async throws -> AuthTokenResponse
     func me(accessToken: String) async throws -> AuthUserDTO
-    func patchMe(accessToken: String, kbFolder: String) async throws -> AuthUserDTO
-    func listNcFolders(accessToken: String, path: String) async throws -> AuthNcFoldersResponse
+    func patchMe(accessToken: String, kbFolder: String) async throws
+        -> AuthUserDTO
+    func listNcFolders(accessToken: String, path: String) async throws
+        -> AuthNcFoldersResponse
     func createNcFolder(
         accessToken: String,
         name: String,
@@ -79,7 +83,8 @@ struct URLSessionAuthAPIClient: AuthAPIClientProtocol {
         try await get(path: "api/auth/signup-status", authorized: false)
     }
 
-    func login(login: String, password: String) async throws -> AuthTokenResponse {
+    func login(login: String, password: String) async throws
+        -> AuthTokenResponse {
         try await post(
             path: "api/auth/login",
             body: ["login": login, "password": password],
@@ -96,7 +101,11 @@ struct URLSessionAuthAPIClient: AuthAPIClientProtocol {
         if let email, !email.isEmpty {
             body["email"] = email
         }
-        return try await post(path: "api/auth/register", body: body, authorized: false)
+        return try await post(
+            path: "api/auth/register",
+            body: body,
+            authorized: false
+        )
     }
 
     func refresh(refreshToken: String) async throws -> AuthTokenResponse {
@@ -116,7 +125,8 @@ struct URLSessionAuthAPIClient: AuthAPIClientProtocol {
         return envelope.user
     }
 
-    func patchMe(accessToken: String, kbFolder: String) async throws -> AuthUserDTO {
+    func patchMe(accessToken: String, kbFolder: String) async throws
+        -> AuthUserDTO {
         let envelope: AuthMeResponse = try await patch(
             path: "api/auth/me",
             body: ["kb_folder": kbFolder],
@@ -203,7 +213,8 @@ struct URLSessionAuthAPIClient: AuthAPIClientProtocol {
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if authorized, let accessToken, !accessToken.isEmpty {
-            request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+            request.setValue("Bearer "
+                + "\(accessToken)", forHTTPHeaderField: "Authorization")
         }
         return try await perform(request)
     }
@@ -219,7 +230,8 @@ struct URLSessionAuthAPIClient: AuthAPIClientProtocol {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if authorized, let accessToken, !accessToken.isEmpty {
-            request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+            request.setValue("Bearer "
+                + "\(accessToken)", forHTTPHeaderField: "Authorization")
         }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         return try await perform(request)
@@ -234,19 +246,22 @@ struct URLSessionAuthAPIClient: AuthAPIClientProtocol {
         request.httpMethod = "PATCH"
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer "
+            + "\(accessToken)", forHTTPHeaderField: "Authorization")
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         return try await perform(request)
     }
 
-    private func perform<T: Decodable>(_ request: URLRequest) async throws -> T {
+    private func perform<T: Decodable>(_ request: URLRequest) async throws
+        -> T {
         let (data, response) = try await urlSession.data(for: request)
         guard let http = response as? HTTPURLResponse else {
             throw AuthAPIError.invalidResponse(statusCode: -1, message: nil)
         }
         if !(200 ..< 300).contains(http.statusCode) {
             let message = Self.apiMessage(from: data)
-            throw AuthAPIError.invalidResponse(statusCode: http.statusCode, message: message)
+            throw AuthAPIError
+                .invalidResponse(statusCode: http.statusCode, message: message)
         }
         do {
             return try decoder.decode(T.self, from: data)
@@ -257,7 +272,8 @@ struct URLSessionAuthAPIClient: AuthAPIClientProtocol {
 
     private static func apiMessage(from data: Data) -> String? {
         guard
-            let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+            let obj = try? JSONSerialization
+                .jsonObject(with: data) as? [String: Any]
         else { return nil }
         if let detail = obj["detail"] as? String { return detail }
         if let message = obj["message"] as? String { return message }

@@ -1,7 +1,8 @@
 import Foundation
 
 enum CrashBreadcrumbPolicy {
-    static let infoTags: Set<LoggerTag> = [.network, .http, .push, .health, .watch, .voice]
+    static let infoTags:
+        Set<LoggerTag> = [.network, .http, .push, .health, .watch, .voice]
     static let maxCharacters = 500
 
     static func shouldMirror(

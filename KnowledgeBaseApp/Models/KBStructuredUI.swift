@@ -26,14 +26,16 @@ struct KBStructuredUIDocument: Codable, Equatable, Sendable {
         Self.nodeHasAppActions(screen)
     }
 
-    private static func nodeHasInteractiveControls(_ node: KBStructuredUINode) -> Bool {
+    private static func nodeHasInteractiveControls(_ node: KBStructuredUINode)
+        -> Bool {
         switch node.type {
         case "button", "list_row", "checkbox", "radio_group",
             "select", "text_field", "date", "time", "slider",
             "stepper", "confirm":
             return true
         default:
-            return node.supportedChildren.contains(where: nodeHasInteractiveControls)
+            return node.supportedChildren
+                .contains(where: nodeHasInteractiveControls)
         }
     }
 
@@ -285,19 +287,25 @@ struct KBStructuredUINode: Codable, Equatable, Sendable {
         text = try container.decodeIfPresent(String.self, forKey: .text)
         label = try container.decodeIfPresent(String.self, forKey: .label)
         actionId = try container.decodeIfPresent(String.self, forKey: .actionId)
-        action = try container.decodeIfPresent(KBAppAction.self, forKey: .action)
-        children = try container.decodeIfPresent([KBStructuredUINode].self, forKey: .children)
-        placeholder = try container.decodeIfPresent(String.self, forKey: .placeholder)
+        action = try container
+            .decodeIfPresent(KBAppAction.self, forKey: .action)
+        children = try container
+            .decodeIfPresent([KBStructuredUINode].self, forKey: .children)
+        placeholder = try container
+            .decodeIfPresent(String.self, forKey: .placeholder)
         maxLength = try container.decodeIfPresent(Int.self, forKey: .maxLength)
-        options = try container.decodeIfPresent([KBStructuredUIOption].self, forKey: .options)
+        options = try container
+            .decodeIfPresent([KBStructuredUIOption].self, forKey: .options)
         multi = try container.decodeIfPresent(Bool.self, forKey: .multi)
         submit = try container.decodeIfPresent(Bool.self, forKey: .submit)
         url = try container.decodeIfPresent(String.self, forKey: .url)
-        downloadURL = try container.decodeIfPresent(String.self, forKey: .downloadURL)
+        downloadURL = try container
+            .decodeIfPresent(String.self, forKey: .downloadURL)
         fileName = try container.decodeIfPresent(String.self, forKey: .fileName)
         fileSize = try container.decodeIfPresent(Int.self, forKey: .fileSize)
         alt = try container.decodeIfPresent(String.self, forKey: .alt)
-        contentMode = try container.decodeIfPresent(String.self, forKey: .contentMode)
+        contentMode = try container
+            .decodeIfPresent(String.self, forKey: .contentMode)
         variant = try container.decodeIfPresent(String.self, forKey: .variant)
         height = try container.decodeIfPresent(Int.self, forKey: .height)
         current = try container.decodeIfPresent(Int.self, forKey: .current)
@@ -306,15 +314,23 @@ struct KBStructuredUINode: Codable, Equatable, Sendable {
         minimum = try container.decodeIfPresent(Double.self, forKey: .minimum)
         maximum = try container.decodeIfPresent(Double.self, forKey: .maximum)
         step = try container.decodeIfPresent(Double.self, forKey: .step)
-        columns = try container.decodeIfPresent([KBStructuredUITableColumn].self, forKey: .columns)
+        columns = try container
+            .decodeIfPresent([KBStructuredUITableColumn].self, forKey: .columns)
         rows = try container.decodeIfPresent([[String]].self, forKey: .rows)
-        scrollHorizontal = try container.decodeIfPresent(Bool.self, forKey: .scrollHorizontal)
-        series = try container.decodeIfPresent([KBStructuredUISeriesPoint].self, forKey: .series)
-        systemImage = try container.decodeIfPresent(String.self, forKey: .systemImage)
+        scrollHorizontal = try container
+            .decodeIfPresent(Bool.self, forKey: .scrollHorizontal)
+        series = try container
+            .decodeIfPresent([KBStructuredUISeriesPoint].self, forKey: .series)
+        systemImage = try container
+            .decodeIfPresent(String.self, forKey: .systemImage)
         swipeActions = try container
-            .decodeIfPresent([KBStructuredUISwipeAction].self, forKey: .swipeActions)
+            .decodeIfPresent(
+                [KBStructuredUISwipeAction].self,
+                forKey: .swipeActions
+            )
 
-        if type == "progress", let fraction = try? container.decode(Double.self, forKey: .value) {
+        if type == "progress", let fraction = try? container
+            .decode(Double.self, forKey: .value) {
             value = nil
             progressFraction = fraction
         } else if let formValue = try? container
@@ -362,18 +378,23 @@ struct KBStructuredUINode: Codable, Equatable, Sendable {
         try container.encodeIfPresent(step, forKey: .step)
         try container.encodeIfPresent(columns, forKey: .columns)
         try container.encodeIfPresent(rows, forKey: .rows)
-        try container.encodeIfPresent(scrollHorizontal, forKey: .scrollHorizontal)
+        try container
+            .encodeIfPresent(scrollHorizontal, forKey: .scrollHorizontal)
         try container.encodeIfPresent(series, forKey: .series)
         try container.encodeIfPresent(systemImage, forKey: .systemImage)
         try container.encodeIfPresent(swipeActions, forKey: .swipeActions)
     }
+}
 
+extension KBStructuredUINode {
     var isSupported: Bool {
         switch type {
         case "vstack", "hstack", "text", "button", "list_row",
             "checkbox", "radio_group", "select", "text_field",
-             "image", "link", "file", "divider", "callout", "spacer", "progress", "date", "time",
-             "slider", "stepper", "confirm", "markdown", "metric", "table", "chart", "timer":
+            "image", "link", "file", "divider", "callout",
+            "spacer", "progress", "date", "time", "slider",
+            "stepper", "confirm", "markdown", "metric",
+            "table", "chart", "timer":
             return true
         default:
             return false

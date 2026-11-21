@@ -15,8 +15,10 @@ enum ComposerAttachmentLimits {
             case .tooManyFiles(let max):
                 return L10n.format("composer.attachment_limit_files", max)
             case .fileTooLarge(let filename, let maxBytes):
-                let limit = ByteCountFormatter.string(fromByteCount: maxBytes, countStyle: .file)
-                return L10n.format("composer.attachment_limit_size", filename, limit)
+                let limit = ByteCountFormatter
+                    .string(fromByteCount: maxBytes, countStyle: .file)
+                return L10n
+                    .format("composer.attachment_limit_size", filename, limit)
             }
         }
     }
@@ -29,7 +31,10 @@ enum ComposerAttachmentLimits {
             return .tooManyFiles(max: maxFileAttachments)
         }
         if let size = newAttachment.fileSize, size > maxBytesPerAttachment {
-            return .fileTooLarge(filename: newAttachment.filename, maxBytes: maxBytesPerAttachment)
+            return .fileTooLarge(
+                filename: newAttachment.filename,
+                maxBytes: maxBytesPerAttachment
+            )
         }
         return nil
     }

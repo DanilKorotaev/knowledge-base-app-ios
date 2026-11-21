@@ -9,7 +9,8 @@ enum RemoteUIURLBuilder {
         sharedURL: String? = nil,
         sharedText: String? = nil
     ) -> String? {
-        guard var result = template?.trimmingCharacters(in: .whitespacesAndNewlines),
+        guard var result = template?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
               !result.isEmpty
         else { return nil }
 
@@ -29,7 +30,9 @@ enum RemoteUIURLBuilder {
         while let match = result.firstMatch(of: pattern) {
             let key = String(match.1)
             let raw = replacements[key] ?? ""
-            let encoded = raw.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+            let encoded = raw.addingPercentEncoding(
+                withAllowedCharacters: .urlQueryAllowed
+            ) ?? ""
             result.replaceSubrange(match.range, with: encoded)
         }
         return result

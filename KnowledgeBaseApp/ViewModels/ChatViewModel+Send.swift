@@ -30,7 +30,8 @@ extension ChatViewModel {
 
         // After draft→server promote, media may live under the new session draft folder.
         // Rebuild the route from remapped URLs so upload does not read deleted `draft:` paths.
-        let resolvedSnapshot = remappedComposerDraftForCurrentSession(sendSnapshot)
+        let resolvedSnapshot
+            = remappedComposerDraftForCurrentSession(sendSnapshot)
         let route = ChatComposerSendPlanner.route(for: resolvedSnapshot)
         if case .unsupported(let message) = route {
             errorMessage = message
@@ -52,9 +53,16 @@ extension ChatViewModel {
                 retryDraft: ChatComposerDraft(text: text)
             )
         case .singleAttachment(let attachment):
-            succeeded = await sendSingleAttachment(attachment, retryDraft: resolvedSnapshot)
+            succeeded = await sendSingleAttachment(
+                attachment,
+                retryDraft: resolvedSnapshot
+            )
         case .singleVoice(let clip, let text):
-            succeeded = await sendSingleVoice(clip: clip, text: text, retryDraft: resolvedSnapshot)
+            succeeded = await sendSingleVoice(
+                clip: clip,
+                text: text,
+                retryDraft: resolvedSnapshot
+            )
         case .compose(let draft):
             succeeded = await sendComposedMessage(draft)
         }
@@ -66,7 +74,9 @@ extension ChatViewModel {
     }
 
     /// Creates the server session on first send for local drafts; no-op otherwise.
-    func ensureServerSessionIfNeeded(using draft: ChatComposerDraft? = nil) async throws {
+    func ensureServerSessionIfNeeded(
+        using draft: ChatComposerDraft? = nil
+    ) async throws {
         guard session.isLocalDraft else { return }
 
         if let existing = sessionPromotionTask {
@@ -87,7 +97,8 @@ extension ChatViewModel {
                     apiMessage: "Cannot create session: missing session client"
                 )
             }
-            let created = try await creator.createSession(title: title, useKnowledgeBase: useKB)
+            let created = try await creator
+                .createSession(title: title, useKnowledgeBase: useKB)
             self.promoteLocalDraft(from: oldId, to: created)
             return created
         }
@@ -103,22 +114,29 @@ extension ChatViewModel {
     }
 
     /// Prefer media paths already copied into the current session's draft store.
-    private func remappedComposerDraftForCurrentSession(_ snapshot: ChatComposerDraft)
+    private func remappedComposerDraftForCurrentSession(
+        _ snapshot: ChatComposerDraft
+    )
         -> ChatComposerDraft {
-        guard let stored = composerDraftStore.load(sessionId: session.id)?.draft else {
+        guard let stored
+            = composerDraftStore.load(sessionId: session.id)?.draft else {
             return snapshot
         }
         var result = snapshot
-        let voiceById = Dictionary(uniqueKeysWithValues: stored.voiceClips.map { ($0.id, $0) })
+        let voiceById = Dictionary(
+            uniqueKeysWithValues: stored.voiceClips.map { ($0.id, $0) }
+        )
         result.voiceClips = snapshot.voiceClips.map { voiceById[$0.id] ?? $0 }
         let attachmentById = Dictionary(
             uniqueKeysWithValues: stored.attachments.map { ($0.id, $0) }
         )
-        result.attachments = snapshot.attachments.map { attachmentById[$0.id] ?? $0 }
+        result.attachments = snapshot.attachments
+            .map { attachmentById[$0.id] ?? $0 }
         return result
     }
 
-    private static func suggestedTitle(from draft: ChatComposerDraft) -> String {
+    private static func suggestedTitle(from draft: ChatComposerDraft)
+        -> String {
         draft.suggestedSessionTitle
     }
 
@@ -140,7 +158,9 @@ extension ChatViewModel {
             isSending = true
             defer { isSending = false }
             do {
-                try await ensureServerSessionIfNeeded(using: ChatComposerDraft(text: trimmed))
+                try await ensureServerSessionIfNeeded(
+                    using: ChatComposerDraft(text: trimmed)
+                )
             } catch {
                 errorMessage = error.localizedDescription
                 return
@@ -158,7 +178,8 @@ extension ChatViewModel {
     }
 
     func beginSendAttempt() {
-        preSendLastMessageId = messages.last { !$0.id.hasPrefix("kb-optimistic-") }?.id
+        preSendLastMessageId = messages
+            .last { !$0.id.hasPrefix("kb-optimistic-") }?.id
         userMessageAckedForCurrentSend = false
     }
 
@@ -233,9 +254,14 @@ extension ChatViewModel {
                 retryDraft: ChatComposerDraft(text: text)
             )
         case .singleAttachment(let attachment):
-            succeeded = await sendSingleAttachment(attachment, retryDraft: resolved)
+            succeeded
+                = await sendSingleAttachment(attachment, retryDraft: resolved)
         case .singleVoice(let clip, let text):
-            succeeded = await sendSingleVoice(clip: clip, text: text, retryDraft: resolved)
+            succeeded = await sendSingleVoice(
+                clip: clip,
+                text: text,
+                retryDraft: resolved
+            )
         case .compose(let composed):
             succeeded = await sendComposedMessage(composed)
         }

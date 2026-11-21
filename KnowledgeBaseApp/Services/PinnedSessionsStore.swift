@@ -16,17 +16,21 @@ final class PinnedSessionsStore: PinnedSessionsStoreProtocol {
     private let sharedSuite: UserDefaults?
 
     init(
-        userDefaults: UserDefaultsServiceDescription = UserDefaultsService.shared,
+        userDefaults: UserDefaultsServiceDescription
+            = UserDefaultsService.shared,
         sharedSuite: UserDefaults? = AppGroupContainer.sharedDefaults
     ) {
         self.userDefaults = userDefaults
         self.sharedSuite = sharedSuite
         AppGroupContainer
-            .migrateUserDefaultsValue(forKey: UserDefaultsKey.pinnedSessionIds.rawValue)
+            .migrateUserDefaultsValue(
+                forKey: UserDefaultsKey.pinnedSessionIds.rawValue
+            )
     }
 
     func loadOrderedIds() -> [String] {
-        if let data = sharedSuite?.data(forKey: UserDefaultsKey.pinnedSessionIds.rawValue)
+        if let data = sharedSuite?
+            .data(forKey: UserDefaultsKey.pinnedSessionIds.rawValue)
             ?? (userDefaults.object(forKey: .pinnedSessionIds) as? Data) {
             return (try? JSONDecoder().decode([String].self, from: data)) ?? []
         }
@@ -62,6 +66,7 @@ final class PinnedSessionsStore: PinnedSessionsStoreProtocol {
     private func save(_ ids: [String]) {
         guard let data = try? JSONEncoder().encode(ids) else { return }
         userDefaults.set(data, forKey: .pinnedSessionIds)
-        sharedSuite?.set(data, forKey: UserDefaultsKey.pinnedSessionIds.rawValue)
+        sharedSuite?
+            .set(data, forKey: UserDefaultsKey.pinnedSessionIds.rawValue)
     }
 }

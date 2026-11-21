@@ -109,7 +109,11 @@ struct ChatStreamFailingAPIClient: ChatAPIClientProtocol {
         beforeMessageId: String?
     ) async throws -> KBMessagesPage {
         let messages = store.messages(for: sessionId)
-        return KBMessagesPage(messages: messages, total: messages.count, hasMoreOlder: false)
+        return KBMessagesPage(
+            messages: messages,
+            total: messages.count,
+            hasMoreOlder: false
+        )
     }
 
     func sendTextMessage(

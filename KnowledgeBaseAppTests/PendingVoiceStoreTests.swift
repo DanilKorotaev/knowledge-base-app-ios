@@ -6,8 +6,12 @@ final class PendingVoiceStoreTests: XCTestCase {
 
     override func setUpWithError() throws {
         tempRoot = FileManager.default.temporaryDirectory
-            .appendingPathComponent("pending-voice-store-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+            .appendingPathComponent(
+                "pending-voice-store-\(UUID().uuidString)",
+                isDirectory: true
+            )
+        try FileManager.default
+            .createDirectory(at: tempRoot, withIntermediateDirectories: true)
     }
 
     override func tearDownWithError() throws {

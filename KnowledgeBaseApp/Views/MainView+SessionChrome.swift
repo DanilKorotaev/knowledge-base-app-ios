@@ -42,7 +42,10 @@ extension MainView {
                         sessionPendingVoiceDefault = nil
                     },
                     onConfirm: {
-                        voiceRouting.setDefaultVoiceSession(session, ttl: selectedVoiceDefaultTTL)
+                        voiceRouting.setDefaultVoiceSession(
+                            session,
+                            ttl: selectedVoiceDefaultTTL
+                        )
                         sessionPendingVoiceDefault = nil
                     }
                 )
@@ -50,7 +53,10 @@ extension MainView {
             .sheet(isPresented: postRecordReviewPresented) {
                 postRecordReviewSheet
             }
-            .alert("main.recording_alert", isPresented: recordingErrorPresented) {
+            .alert(
+                "main.recording_alert",
+                isPresented: recordingErrorPresented
+            ) {
                 Button("common.ok", role: .cancel) {
                     voiceViewModel.clearError()
                 }
@@ -75,7 +81,10 @@ extension MainView {
                     onSave: { Task { await saveRenameAndDismiss() } }
                 )
             }
-            .alert("main.delete_session_title", isPresented: deleteConfirmPresented) {
+            .alert(
+                "main.delete_session_title",
+                isPresented: deleteConfirmPresented
+            ) {
                 Button("common.delete", role: .destructive) {
                     guard let session = sessionPendingDelete else { return }
                     Task { await deleteSessionConfirmed(session) }
@@ -85,10 +94,18 @@ extension MainView {
                 }
             } message: {
                 if let session = sessionPendingDelete {
-                    Text(L10n.format("main.delete_session_message_format", session.title))
+                    Text(
+                        L10n.format(
+                            "main.delete_session_message_format",
+                            session.title
+                        )
+                    )
                 }
             }
-            .alert("main.session_alert", isPresented: sessionActionErrorPresented) {
+            .alert(
+                "main.session_alert",
+                isPresented: sessionActionErrorPresented
+            ) {
                 Button("common.ok", role: .cancel) {
                     sessionActionError = nil
                 }
@@ -104,10 +121,16 @@ extension MainView {
             .onChange(of: searchText) { _, newValue in
                 Task { await runSearch(query: newValue) }
             }
-            .onReceive(NotificationCenter.default.publisher(for: .kbSessionThreadDidChange)) { _ in
+            .onReceive(
+                NotificationCenter.default
+                    .publisher(for: .kbSessionThreadDidChange)
+            ) { _ in
                 Task { await loadSessions(showFullScreenLoading: false) }
             }
-            .onReceive(NotificationCenter.default.publisher(for: .kbAuthSessionDidChange)) { _ in
+            .onReceive(
+                NotificationCenter.default
+                    .publisher(for: .kbAuthSessionDidChange)
+            ) { _ in
                 Task { await handleAuthSessionDidChange() }
             }
             .onChange(of: navigationPath.count) { oldCount, newCount in
@@ -126,7 +149,9 @@ extension MainView {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        Task { await loadSessions(showFullScreenLoading: false) }
+                        Task {
+                            await loadSessions(showFullScreenLoading: false)
+                        }
                     } label: {
                         Label("common.refresh", systemImage: "arrow.clockwise")
                     }
@@ -145,14 +170,20 @@ extension MainView {
                     NavigationLink {
                         SessionsArchiveView(client: apiClient)
                     } label: {
-                        Label("sessions.archive.title", systemImage: "archivebox")
+                        Label(
+                            "sessions.archive.title",
+                            systemImage: "archivebox"
+                        )
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         openLocalDraftChat()
                     } label: {
-                        Label("main.new_session", systemImage: "plus.circle.fill")
+                        Label(
+                            "main.new_session",
+                            systemImage: "plus.circle.fill"
+                        )
                     }
                     .accessibilityIdentifier("main.newSession")
                 }
@@ -160,7 +191,10 @@ extension MainView {
                     NavigationLink {
                         ChangedFilesView(filesClient: filesClient)
                     } label: {
-                        Label("main.changed_files", systemImage: "doc.text.magnifyingglass")
+                        Label(
+                            "main.changed_files",
+                            systemImage: "doc.text.magnifyingglass"
+                        )
                     }
                 }
             }
@@ -276,7 +310,8 @@ extension MainView {
         } else if displayedSessions.isEmpty {
             ContentUnavailableView(
                 isSearchActive ? "main.no_matches" : "main.no_sessions",
-                systemImage: isSearchActive ? "magnifyingglass" : "bubble.left.and.bubble.right",
+                systemImage: isSearchActive ? "magnifyingglass"
+                    : "bubble.left.and.bubble.right",
                 description: Text(
                     isSearchActive
                         ? "main.no_matches_hint"
@@ -292,7 +327,9 @@ extension MainView {
         List {
             if sessionsSyncStatus.showsBanner {
                 SyncStatusBannerView(status: sessionsSyncStatus)
-                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    .listRowInsets(
+                        EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0)
+                    )
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
             }
@@ -303,7 +340,9 @@ extension MainView {
                         voiceRouting.dismissDefaultExpiredNotice()
                     }
                 }
-                .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 4, trailing: 0))
+                .listRowInsets(
+                    EdgeInsets(top: 8, leading: 0, bottom: 4, trailing: 0)
+                )
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
             }

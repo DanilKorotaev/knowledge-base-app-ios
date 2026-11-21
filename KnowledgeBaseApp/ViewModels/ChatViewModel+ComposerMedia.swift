@@ -3,7 +3,8 @@ import UIKit
 
 extension ChatViewModel {
     func removeAttachment(id: String) {
-        if let attachment = composerDraft.attachments.first(where: { $0.id == id }) {
+        if let attachment = composerDraft.attachments
+            .first(where: { $0.id == id }) {
             try? FileManager.default.removeItem(at: attachment.localURL)
         }
         composerDraft.attachments.removeAll { $0.id == id }
@@ -28,7 +29,8 @@ extension ChatViewModel {
     }
 
     func retryPendingVoiceCaptureTranscription(id: String) async {
-        guard let index = pendingVoiceCaptures.firstIndex(where: { $0.id == id }) else { return }
+        guard let index = pendingVoiceCaptures
+            .firstIndex(where: { $0.id == id }) else { return }
         pendingVoiceCaptures[index].state = .transcribing
         syncTranscribingVoiceFlag()
         await transcribePendingVoiceCapture(id: id)
@@ -61,7 +63,8 @@ extension ChatViewModel {
     }
 
     var remainingComposerAttachmentSlots: Int {
-        ComposerAttachmentLimits.remainingFileSlots(currentCount: composerDraft.attachments.count)
+        ComposerAttachmentLimits
+            .remainingFileSlots(currentCount: composerDraft.attachments.count)
     }
 
     func reportAttachmentLimitReached() {
@@ -73,7 +76,8 @@ extension ChatViewModel {
     }
 
     @discardableResult
-    private func tryAddPendingAttachment(_ attachment: PendingAttachment) -> Bool {
+    private func tryAddPendingAttachment(_ attachment: PendingAttachment)
+        -> Bool {
         if let error = ComposerAttachmentLimits.validateAdding(
             currentAttachments: composerDraft.attachments,
             newAttachment: attachment
@@ -88,7 +92,8 @@ extension ChatViewModel {
     }
 
     private func cleanupRejectedAttachment(at url: URL) {
-        let tempRoot = FileManager.default.temporaryDirectory.standardizedFileURL
+        let tempRoot = FileManager.default.temporaryDirectory
+            .standardizedFileURL
         if url.standardizedFileURL.path.hasPrefix(tempRoot.path) {
             try? FileManager.default.removeItem(at: url)
         }
@@ -97,7 +102,9 @@ extension ChatViewModel {
     @discardableResult
     func attachDebugLogFile(from sourceURL: URL) -> Bool {
         let dest = FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(UUID().uuidString)-\(sourceURL.lastPathComponent)")
+            .appendingPathComponent(
+                "\(UUID().uuidString)-\(sourceURL.lastPathComponent)"
+            )
         do {
             if FileManager.default.fileExists(atPath: dest.path) {
                 try FileManager.default.removeItem(at: dest)
@@ -108,7 +115,8 @@ extension ChatViewModel {
                 maxBytes: ComposerAttachmentLimits.maxBytesPerAttachment
             )
             let size = (
-                try? FileManager.default.attributesOfItem(atPath: dest.path)[.size] as? NSNumber
+                try? FileManager.default
+                    .attributesOfItem(atPath: dest.path)[.size] as? NSNumber
             )?
                 .int64Value
             let attachment = PendingAttachment(
@@ -131,7 +139,8 @@ extension ChatViewModel {
         to dest: URL,
         maxBytes: Int64
     ) throws {
-        let attrs = try FileManager.default.attributesOfItem(atPath: source.path)
+        let attrs = try FileManager.default
+            .attributesOfItem(atPath: source.path)
         let size = (attrs[.size] as? NSNumber)?.int64Value ?? 0
         if size <= maxBytes {
             try FileManager.default.copyItem(at: source, to: dest)
@@ -182,14 +191,17 @@ extension ChatViewModel {
             }
         }
         let dest = FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(UUID().uuidString)-\(url.lastPathComponent)")
+            .appendingPathComponent(
+                "\(UUID().uuidString)-\(url.lastPathComponent)"
+            )
         do {
             if FileManager.default.fileExists(atPath: dest.path) {
                 try FileManager.default.removeItem(at: dest)
             }
             try FileManager.default.copyItem(at: url, to: dest)
             let size = (
-                try? FileManager.default.attributesOfItem(atPath: dest.path)[.size] as? NSNumber
+                try? FileManager.default
+                    .attributesOfItem(atPath: dest.path)[.size] as? NSNumber
             )?
                 .int64Value
             let data = try? Data(contentsOf: dest)
@@ -239,12 +251,16 @@ extension ChatViewModel {
             if PendingVoiceStore.isManagedURL(audioURL) {
                 persistedURL = audioURL
             } else {
-                persistedURL = try PendingVoiceStore.persistRecording(from: audioURL)
+                persistedURL = try PendingVoiceStore
+                    .persistRecording(from: audioURL)
                 if persistedURL != audioURL {
                     try? FileManager.default.removeItem(at: audioURL)
                 }
             }
-            let capture = PendingVoiceCapture(audioURL: persistedURL, state: .transcribing)
+            let capture = PendingVoiceCapture(
+                audioURL: persistedURL,
+                state: .transcribing
+            )
             captureID = capture.id
             pendingVoiceCaptures.append(capture)
         } catch {
@@ -261,7 +277,8 @@ extension ChatViewModel {
         guard inFlightTranscriptionIDs.insert(id).inserted else { return }
         defer { inFlightTranscriptionIDs.remove(id) }
 
-        guard let index = pendingVoiceCaptures.firstIndex(where: { $0.id == id }) else { return }
+        guard let index = pendingVoiceCaptures
+            .firstIndex(where: { $0.id == id }) else { return }
         let audioURL = pendingVoiceCaptures[index].audioURL
         pendingVoiceCaptures[index].state = .transcribing
         syncTranscribingVoiceFlag()
@@ -273,15 +290,20 @@ extension ChatViewModel {
                 clientTranscriptionId: id
             )
             guard !Task.isCancelled else { return }
-            guard pendingVoiceCaptures.contains(where: { $0.id == id }) else { return }
+            guard pendingVoiceCaptures
+                .contains(where: { $0.id == id }) else { return }
             pendingVoiceCaptures.removeAll { $0.id == id }
-            let clip = PendingVoiceClip(audioURL: audioURL, transcriptionSegment: transcription)
+            let clip = PendingVoiceClip(
+                audioURL: audioURL,
+                transcriptionSegment: transcription
+            )
             composerDraft.voiceClips.append(clip)
             composerDraft.appendTranscription(transcription)
         } catch is CancellationError {
             return
         } catch {
-            guard pendingVoiceCaptures.contains(where: { $0.id == id }) else { return }
+            guard pendingVoiceCaptures
+                .contains(where: { $0.id == id }) else { return }
             guard let failedIndex = pendingVoiceCaptures
                 .firstIndex(where: { $0.id == id }) else { return }
             pendingVoiceCaptures[failedIndex].state = .failed(

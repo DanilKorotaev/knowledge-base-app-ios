@@ -24,7 +24,11 @@ struct RenameSessionSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("common.save", action: onSave)
-                        .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(
+                            title.trimmingCharacters(
+                                in: .whitespacesAndNewlines
+                            ).isEmpty
+                        )
                 }
             }
         }

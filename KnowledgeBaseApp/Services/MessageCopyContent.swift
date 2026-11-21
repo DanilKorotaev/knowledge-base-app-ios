@@ -7,7 +7,8 @@ enum MessageCopyContent {
         if message.role == .external {
             var parts: [String] = [message.externalSummary]
             if let detail = message
-                .external?.detail?.trimmingCharacters(in: .whitespacesAndNewlines),
+                .external?.detail?
+                    .trimmingCharacters(in: .whitespacesAndNewlines),
                !detail.isEmpty {
                 parts.append(detail)
             }
@@ -25,12 +26,14 @@ enum MessageCopyContent {
             return transcription
         }
 
-        if let bubble = message.bubbleTextContent?.trimmingCharacters(in: .whitespacesAndNewlines),
+        if let bubble = message.bubbleTextContent?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
            !bubble.isEmpty {
             return bubble
         }
 
-        let raw = message.content.trimmingCharacters(in: .whitespacesAndNewlines)
+        let raw = message.content
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         if !raw.isEmpty, !isVoiceMarker(raw) {
             return raw
         }

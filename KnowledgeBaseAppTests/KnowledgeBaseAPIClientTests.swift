@@ -33,7 +33,10 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
 
         MockURLProtocol.requestHandler = { request in
             XCTAssertEqual(request.httpMethod, "GET")
-            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer tok")
+            XCTAssertEqual(
+                request.value(forHTTPHeaderField: "Authorization"),
+                "Bearer tok"
+            )
             XCTAssertTrue(request.url?.path.hasSuffix("/api/sessions") == true)
             let response = try XCTUnwrap(HTTPURLResponse(
                 url: try XCTUnwrap(request.url),
@@ -85,7 +88,8 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
 
     func testKBChangedFileDecodesSnakeCaseJSON() throws {
         let json = Data("""
-        {"id":"c1","path":"a.md","change_kind":"modified","before_text":null,"after_text":"# x"}
+        {"id":"c1", "path":"a.md", "change_kind":"modified", "before_text":null,
+        "after_text":"# x"}
         """.utf8)
         let file = try JSONDecoder().decode(KBChangedFile.self, from: json)
         XCTAssertEqual(file.changeKind, "modified")
@@ -137,7 +141,10 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
 
         MockURLProtocol.requestHandler = { request in
             XCTAssertEqual(request.httpMethod, "POST")
-            XCTAssertTrue(request.url?.path.contains("/api/query/voice/transcribe") == true)
+            XCTAssertTrue(
+                request.url?.path
+                    .contains("/api/query/voice/transcribe") == true
+            )
             let response = try XCTUnwrap(HTTPURLResponse(
                 url: try XCTUnwrap(request.url),
                 statusCode: 200,
@@ -154,7 +161,10 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
 
         let client = makeClient(config: config)
         let text = try await client
-            .transcribeVoiceRecording(audioFileURL: temp, clientTranscriptionId: nil)
+            .transcribeVoiceRecording(
+                audioFileURL: temp,
+                clientTranscriptionId: nil
+            )
         XCTAssertEqual(text, "Recognized phrase")
 
         MockURLProtocol.requestHandler = nil
@@ -172,7 +182,9 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
 
         MockURLProtocol.requestHandler = { request in
             XCTAssertEqual(request.httpMethod, "POST")
-            XCTAssertTrue(request.url?.path.contains("/api/query/voice") == true)
+            XCTAssertTrue(
+                request.url?.path.contains("/api/query/voice") == true
+            )
             let response = try XCTUnwrap(HTTPURLResponse(
                 url: try XCTUnwrap(request.url),
                 statusCode: 200,
@@ -222,22 +234,31 @@ extension KnowledgeBaseAPIClientTests {
 
         MockURLProtocol.requestHandler = { request in
             XCTAssertEqual(request.httpMethod, "POST")
-            XCTAssertTrue(request.url?.path.hasSuffix("/api/sessions/s1/messages") == true)
             XCTAssertTrue(
-                request.value(forHTTPHeaderField: "Accept")?.contains("text/event-stream") == true
+                request.url?.path.hasSuffix("/api/sessions/s1/messages") == true
+            )
+            XCTAssertTrue(
+                request.value(forHTTPHeaderField: "Accept")?
+                    .contains("text/event-stream") == true
             )
             let response = try XCTUnwrap(HTTPURLResponse(
                 url: try XCTUnwrap(request.url),
                 statusCode: 200,
                 httpVersion: nil,
-                headerFields: ["Content-Type": "text/event-stream; charset=utf-8"]
+                headerFields: [
+                    "Content-Type": "text/event-stream; charset=utf-8"
+                ]
             ))
             return (response, sse)
         }
 
         let client = makeClient(config: config)
         let stream = try await client
-            .streamTextMessage(sessionId: "s1", text: "hello", useKnowledgeBase: true)
+            .streamTextMessage(
+                sessionId: "s1",
+                text: "hello",
+                useKnowledgeBase: true
+            )
 
         var parts: [String] = []
         for try await event in stream {
@@ -272,14 +293,20 @@ extension KnowledgeBaseAPIClientTests {
                 url: try XCTUnwrap(request.url),
                 statusCode: 200,
                 httpVersion: nil,
-                headerFields: ["Content-Type": "text/event-stream; charset=utf-8"]
+                headerFields: [
+                    "Content-Type": "text/event-stream; charset=utf-8"
+                ]
             ))
             return (response, sse)
         }
 
         let client = makeClient(config: config)
         let stream = try await client
-            .streamTextMessage(sessionId: "s1", text: "hello", useKnowledgeBase: true)
+            .streamTextMessage(
+                sessionId: "s1",
+                text: "hello",
+                useKnowledgeBase: true
+            )
 
         var events: [AssistantStreamEvent] = []
         for try await event in stream {
@@ -326,19 +353,27 @@ extension KnowledgeBaseAPIClientTests {
 
         MockURLProtocol.requestHandler = { request in
             XCTAssertEqual(request.httpMethod, "POST")
-            XCTAssertTrue(request.url?.path.hasSuffix("/api/sessions/s1/messages") == true)
+            XCTAssertTrue(
+                request.url?.path.hasSuffix("/api/sessions/s1/messages") == true
+            )
             let response = try XCTUnwrap(HTTPURLResponse(
                 url: try XCTUnwrap(request.url),
                 statusCode: 200,
                 httpVersion: nil,
-                headerFields: ["Content-Type": "text/event-stream; charset=utf-8"]
+                headerFields: [
+                    "Content-Type": "text/event-stream; charset=utf-8"
+                ]
             ))
             return (response, sse)
         }
 
         let client = makeClient(config: config)
         let stream = try await client
-            .streamTextMessage(sessionId: "s1", text: "hello", useKnowledgeBase: true)
+            .streamTextMessage(
+                sessionId: "s1",
+                text: "hello",
+                useKnowledgeBase: true
+            )
 
         var parts: [String] = []
         for try await event in stream {
@@ -374,7 +409,11 @@ extension KnowledgeBaseAPIClientTests {
 
         let client = makeClient(config: config, authToken: nil)
         let stream = try await client
-            .streamTextMessage(sessionId: "s1", text: "x", useKnowledgeBase: true)
+            .streamTextMessage(
+                sessionId: "s1",
+                text: "x",
+                useKnowledgeBase: true
+            )
 
         var accumulated = ""
         for try await event in stream {
@@ -399,7 +438,8 @@ extension KnowledgeBaseAPIClientTests {
     func testStubUpdateSessionChangesTitle() async throws {
         let store = InMemoryKBStore(demoSession: true)
         let client = StubKnowledgeBaseAPIClient(store: store)
-        let updated = try await client.updateSession(id: "demo-session", title: "Renamed")
+        let updated = try await client
+            .updateSession(id: "demo-session", title: "Renamed")
         XCTAssertEqual(updated.title, "Renamed")
         let sessions = try await client.fetchSessions()
         XCTAssertEqual(sessions.first?.title, "Renamed")
@@ -411,7 +451,9 @@ extension KnowledgeBaseAPIClientTests {
 
         MockURLProtocol.requestHandler = { request in
             XCTAssertEqual(request.httpMethod, "DELETE")
-            XCTAssertTrue(request.url?.path.hasSuffix("/api/sessions/42") == true)
+            XCTAssertTrue(
+                request.url?.path.hasSuffix("/api/sessions/42") == true
+            )
             let response = try XCTUnwrap(HTTPURLResponse(
                 url: try XCTUnwrap(request.url),
                 statusCode: 200,
@@ -431,12 +473,15 @@ extension KnowledgeBaseAPIClientTests {
         config.protocolClasses = [MockURLProtocol.self]
 
         let json = Data("""
-        {"session":{"id":"42","title":"New","message_count":0,"updated_at":"2026-06-01T12:00:00Z"}}
+        {"session":{"id":"42", "title":"New", "message_count":0,
+        "updated_at":"2026-06-01T12:00:00Z"}}
         """.utf8)
 
         MockURLProtocol.requestHandler = { request in
             XCTAssertEqual(request.httpMethod, "PATCH")
-            XCTAssertTrue(request.url?.path.hasSuffix("/api/sessions/42") == true)
+            XCTAssertTrue(
+                request.url?.path.hasSuffix("/api/sessions/42") == true
+            )
             let response = try XCTUnwrap(HTTPURLResponse(
                 url: try XCTUnwrap(request.url),
                 statusCode: 200,
@@ -451,49 +496,4 @@ extension KnowledgeBaseAPIClientTests {
         XCTAssertEqual(session.title, "New")
         MockURLProtocol.requestHandler = nil
     }
-    private func makeClient(
-        config: URLSessionConfiguration,
-        authToken: String? = "tok"
-    ) -> URLSessionKnowledgeBaseAPIClient {
-        let base = URL(string: "https://kb.test")!
-        return URLSessionKnowledgeBaseAPIClient(
-            baseURL: base,
-            authToken: authToken,
-            urlSession: URLSession(configuration: config)
-        )
-    }
-}
-
-// MARK: - Test URLProtocol
-
-final class MockURLProtocol: URLProtocol {
-    nonisolated(unsafe) static var requestHandler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
-
-    override class func canInit(with request: URLRequest) -> Bool {
-        true
-    }
-
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest {
-        request
-    }
-
-    override func startLoading() {
-        guard let handler = MockURLProtocol.requestHandler else {
-            client?.urlProtocol(
-                self,
-                didFailWithError: URLError(.badURL)
-            )
-            return
-        }
-        do {
-            let (response, data) = try handler(request)
-            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-            client?.urlProtocol(self, didLoad: data)
-            client?.urlProtocolDidFinishLoading(self)
-        } catch {
-            client?.urlProtocol(self, didFailWithError: error)
-        }
-    }
-
-    override func stopLoading() {}
 }

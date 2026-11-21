@@ -8,7 +8,10 @@ struct AttachmentImageGrid: View {
     private var columns: [GridItem] {
         attachments.count <= 1
             ? [GridItem(.flexible(), spacing: 8)]
-            : [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)]
+            : [
+                GridItem(.flexible(), spacing: 6),
+                GridItem(.flexible(), spacing: 6)
+            ]
     }
 
     var body: some View {
@@ -46,7 +49,9 @@ private struct AuthenticatedAttachmentImage: View {
                 Image(uiImage: image)
                     .resizable()
                     .modifier(ImageLayoutModifier(layout: layout))
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    )
                     .onTapGesture { onTap(image) }
             } else if failed {
                 placeholder(systemName: "photo.badge.exclamationmark")
@@ -95,7 +100,8 @@ private struct AuthenticatedAttachmentImage: View {
     }
 
     private func localFileURL(from downloadURL: String?) -> URL? {
-        guard let downloadURL, downloadURL.hasPrefix("file://") else { return nil }
+        guard let downloadURL, downloadURL
+            .hasPrefix("file://") else { return nil }
         return URL(string: downloadURL)
     }
 }
@@ -112,7 +118,12 @@ private struct ImageLayoutModifier: ViewModifier {
         case .thumbnail:
             content
                 .scaledToFill()
-                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 120, maxHeight: 120)
+                .frame(
+                    minWidth: 0,
+                    maxWidth: .infinity,
+                    minHeight: 120,
+                    maxHeight: 120
+                )
                 .clipped()
         }
     }
@@ -192,9 +203,11 @@ struct FullscreenImageViewer: View {
     private var dismissDragGesture: some Gesture {
         DragGesture(minimumDistance: 12, coordinateSpace: .global)
             .onChanged { value in
-                guard canDismissByDrag, value.translation.height > 0 else { return }
+                guard canDismissByDrag, value.translation
+                    .height > 0 else { return }
                 dragOffset = value.translation.height
-                backgroundOpacity = Double(max(0.35, 1 - value.translation.height / 320))
+                backgroundOpacity
+                    = Double(max(0.35, 1 - value.translation.height / 320))
             }
             .onEnded { value in
                 guard canDismissByDrag else { return }
@@ -203,7 +216,9 @@ struct FullscreenImageViewer: View {
                 if shouldDismiss {
                     dismissAnimated()
                 } else {
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+                    withAnimation(
+                        .spring(response: 0.32, dampingFraction: 0.86)
+                    ) {
                         dragOffset = 0
                         backgroundOpacity = 1
                     }

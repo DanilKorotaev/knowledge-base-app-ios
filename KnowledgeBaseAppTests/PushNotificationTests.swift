@@ -8,17 +8,21 @@ final class PushNotificationPayloadTests: XCTestCase {
     }
 
     func testParseSessionIdFromUserInfo() {
-        let info: [AnyHashable: Any] = ["session_id": "7", "type": "chat_reply_ready"]
+        let info: [AnyHashable: Any]
+            = ["session_id": "7", "type": "chat_reply_ready"]
         XCTAssertEqual(PushNotificationService.sessionId(from: info), "7")
     }
 
     func testParseSessionIdFromUserInfoInt() {
-        let info: [AnyHashable: Any] = ["session_id": 125, "type": "chat_reply_ready"]
+        let info: [AnyHashable: Any]
+            = ["session_id": 125, "type": "chat_reply_ready"]
         XCTAssertEqual(PushNotificationService.sessionId(from: info), "125")
     }
 
     func testParseSessionIdIgnoresEmptyString() {
-        XCTAssertNil(PushNotificationService.sessionId(from: ["session_id": ""]))
+        XCTAssertNil(
+            PushNotificationService.sessionId(from: ["session_id": ""])
+        )
     }
 
     func testIgnoresUnrelatedURL() {
@@ -147,8 +151,10 @@ final class PushNotificationLoggerTests: XCTestCase {
             presentation: "banner,sound"
         )
         PushNotificationLogger.receivedInBackground(userInfo: userInfo)
-        PushNotificationLogger.openedFromColdLaunch(userInfo: userInfo, sessionId: "125")
-        PushNotificationLogger.navigatingToSession(sessionId: "125", source: "test")
+        PushNotificationLogger
+            .openedFromColdLaunch(userInfo: userInfo, sessionId: "125")
+        PushNotificationLogger
+            .navigatingToSession(sessionId: "125", source: "test")
         PushNotificationLogger.consumedPendingSession(sessionId: "125")
     }
 }

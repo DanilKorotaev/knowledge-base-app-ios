@@ -77,13 +77,16 @@ final class HealthSyncViewModel {
         self.calendar = calendar
         let client = apiClient ?? StubHealthAPIClient()
         self.apiClient = client
-        self.syncService = KBHealthSyncService(healthKit: healthKit, apiClient: client)
-        self.archiveBuilder = HealthDataArchiveBuilder(healthKit: healthKit, calendar: calendar)
+        self.syncService
+            = KBHealthSyncService(healthKit: healthKit, apiClient: client)
+        self.archiveBuilder
+            = HealthDataArchiveBuilder(healthKit: healthKit, calendar: calendar)
         self.lastSyncedAt = SyncRunStore.lastSuccessfulSyncAt
         self.isHealthDataAvailable = healthKit.isHealthDataAvailable
 
         let today = calendar.startOfDay(for: Date())
-        let defaultStart = calendar.date(byAdding: .day, value: -30, to: today) ?? today
+        let defaultStart = calendar
+            .date(byAdding: .day, value: -30, to: today) ?? today
         self.historyRangeEnd = today
         self.historyRangeStart = defaultStart
         self.archiveRangeEnd = today
@@ -122,7 +125,8 @@ final class HealthSyncViewModel {
         do {
             todayPreview = try await syncService.loadTodayPreview()
             phase = .idle
-        } catch let error as HealthKitServiceError where error == .authorizationRequired {
+        } catch let error as HealthKitServiceError where error ==
+            .authorizationRequired {
             needsHealthAuthorization = true
             todayPreview = nil
             phase = .idle
@@ -145,25 +149,28 @@ final class HealthSyncViewModel {
 
     func syncRecent() async {
         activeOperation = .recent
-        await runSync(operationKind: .recent) { try await self.syncService.syncRecent() }
+        await runSync(operationKind: .recent) {
+            try await self.syncService.syncRecent()
+        }
         activeOperation = .none
     }
 
     func syncHistoryRange() {
         guard !isBusy else { return }
         Self.historySyncTask?.cancel()
-        Self.historySyncTask = Task.detached(priority: .userInitiated) { @MainActor in
-            self.activeOperation = .history
-            await self.runSync(operationKind: .history) {
-                try await self.syncService.syncDailyHistory(
-                    from: self.historyRangeStart,
-                    to: self.historyRangeEnd,
-                    ignoreBackfillCheckpoint: self.forceDailyHistoryReexport
-                )
+        Self.historySyncTask = Task
+            .detached(priority: .userInitiated) { @MainActor in
+                self.activeOperation = .history
+                await self.runSync(operationKind: .history) {
+                    try await self.syncService.syncDailyHistory(
+                        from: self.historyRangeStart,
+                        to: self.historyRangeEnd,
+                        ignoreBackfillCheckpoint: self.forceDailyHistoryReexport
+                    )
+                }
+                self.activeOperation = .none
+                Self.historySyncTask = nil
             }
-            self.activeOperation = .none
-            Self.historySyncTask = nil
-        }
     }
 }
 
@@ -175,7 +182,9 @@ extension HealthSyncViewModel {
         }
         if await healthKit.needsReadAuthorization() {
             needsHealthAuthorization = true
-            presentError(String(localized: "health.error.authorization_required"))
+            presentError(
+                String(localized: "health.error.authorization_required")
+            )
             return
         }
 
@@ -189,7 +198,11 @@ extension HealthSyncViewModel {
                 includeWorkouts: archiveIncludesWorkouts
             ) { [weak self] stage, count in
                 Task { @MainActor in
-                    self?.phase = .syncing(stage: stage, uploadedCount: count, totalCount: nil)
+                    self?.phase = .syncing(
+                        stage: stage,
+                        uploadedCount: count,
+                        totalCount: nil
+                    )
                 }
             }
             exportArchiveURL = url
@@ -216,7 +229,8 @@ extension HealthSyncViewModel {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         do {
-            let settings = try await apiClient.updateSettings(healthDataRelative: trimmed)
+            let settings = try await apiClient
+                .updateSettings(healthDataRelative: trimmed)
             healthDataRelative = settings.healthDataRelative
         } catch {
             presentError(Self.userFacingMessage(for: error))
@@ -233,22 +247,29 @@ extension HealthSyncViewModel {
         }
         if await healthKit.needsReadAuthorization() {
             needsHealthAuthorization = true
-            presentError(String(localized: "health.error.authorization_required"))
+            presentError(
+                String(localized: "health.error.authorization_required")
+            )
             return
         }
         syncService.onProgress = { [weak self] stage, count, total in
             Task { @MainActor in
-                self?.phase = .syncing(stage: stage, uploadedCount: count, totalCount: total)
+                self?.phase = .syncing(
+                    stage: stage,
+                    uploadedCount: count,
+                    totalCount: total
+                )
             }
         }
         phase = .syncing(stage: "starting", uploadedCount: 0, totalCount: nil)
         var backgroundTaskID: UIBackgroundTaskIdentifier = .invalid
-        backgroundTaskID = UIApplication.shared.beginBackgroundTask(withName: "HealthSync") {
-            if backgroundTaskID != .invalid {
-                UIApplication.shared.endBackgroundTask(backgroundTaskID)
-                backgroundTaskID = .invalid
+        backgroundTaskID = UIApplication.shared
+            .beginBackgroundTask(withName: "HealthSync") {
+                if backgroundTaskID != .invalid {
+                    UIApplication.shared.endBackgroundTask(backgroundTaskID)
+                    backgroundTaskID = .invalid
+                }
             }
-        }
         defer {
             if backgroundTaskID != .invalid {
                 UIApplication.shared.endBackgroundTask(backgroundTaskID)
@@ -275,7 +296,10 @@ extension HealthSyncViewModel {
             HealthSyncLogger.historyFailed(error.localizedDescription)
             let message = Self.userFacingMessage(for: error)
             presentError(message)
-            Self.scheduleCompletionNotification(success: false, message: message)
+            Self.scheduleCompletionNotification(
+                success: false,
+                message: message
+            )
         }
     }
 
@@ -289,7 +313,8 @@ extension HealthSyncViewModel {
     }
 
     private func presentSuccess(title: String, message: String) {
-        presentedAlert = PresentedAlert(kind: .success, title: title, message: message)
+        presentedAlert
+            = PresentedAlert(kind: .success, title: title, message: message)
     }
 
     private func alignHistoryPickersWithRemoteState() {
@@ -305,7 +330,8 @@ extension HealthSyncViewModel {
         }
     }
 
-    private static func successMessage(for operation: ActiveOperation) -> String {
+    private static func successMessage(for operation: ActiveOperation)
+        -> String {
         switch operation {
         case .recent:
             return String(localized: "health.sync.recent_success")
@@ -318,7 +344,10 @@ extension HealthSyncViewModel {
         }
     }
 
-    private static func scheduleCompletionNotification(success: Bool, message: String) {
+    private static func scheduleCompletionNotification(
+        success: Bool,
+        message: String
+    ) {
         let content = UNMutableNotificationContent()
         content.title = success
             ? String(localized: "health.alert.success_title")
@@ -330,21 +359,26 @@ extension HealthSyncViewModel {
             content: content,
             trigger: nil
         )
-        UNUserNotificationCenter.current().add(request, withCompletionHandler: nil)
+        UNUserNotificationCenter.current()
+            .add(request, withCompletionHandler: nil)
     }
 
     private static func userFacingMessage(for error: Error) -> String {
         let description = error.localizedDescription
-        if description.localizedCaseInsensitiveContains("healthkit entitlement") {
+        if description.localizedCaseInsensitiveContains("healthkit "
+            + "entitlement") {
             return String(localized: "health.error.missing_entitlement")
         }
-        if let error = error as? HealthKitServiceError, error == .authorizationRequired {
+        if let error = error as? HealthKitServiceError,
+            error == .authorizationRequired {
             return String(localized: "health.error.authorization_required")
         }
-        if let error = error as? KBHealthSyncServiceError, error == .healthDataUnavailable {
+        if let error = error as? KBHealthSyncServiceError,
+            error == .healthDataUnavailable {
             return String(localized: "health.error.unavailable")
         }
-        if let error = error as? KBHealthSyncServiceError, error == .invalidDateRange {
+        if let error = error as? KBHealthSyncServiceError,
+            error == .invalidDateRange {
             return String(localized: "health.error.invalid_date_range")
         }
         return error.localizedDescription

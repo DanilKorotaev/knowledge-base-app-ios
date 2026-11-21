@@ -40,7 +40,8 @@ final class OutputFileStream {
     }
 
     func write(_ string: String) throws {
-        guard !string.isEmpty, let data = string.data(using: .utf8) else { return }
+        guard !string.isEmpty, let data = string
+            .data(using: .utf8) else { return }
         guard let fileHandle else { return }
         try fileHandle.write(contentsOf: data)
     }

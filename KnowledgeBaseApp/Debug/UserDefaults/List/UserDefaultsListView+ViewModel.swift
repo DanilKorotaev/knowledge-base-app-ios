@@ -57,15 +57,18 @@ extension UserDefaultsListView {
     final class ViewModel: ObservableObject {
         @Published var sections: [SectionItem] = []
         @Published var searchText = "" { didSet { updateItems() } }
-        @Published var filterType: FilterType = .all { didSet { updateItems() } }
-        @Published var sortType: SortType = .category { didSet { updateItems() } }
+        @Published var filterType: FilterType
+            = .all { didSet { updateItems() } }
+        @Published var sortType: SortType =
+            .category { didSet { updateItems() } }
         @Published var showSystemKeys = false { didSet { updateItems() } }
 
         private let service: UserDefaultsInspectorServiceDescription
         private var allItems: [Item] = []
 
         init(
-            service: UserDefaultsInspectorServiceDescription = UserDefaultsInspectorService.shared
+            service: UserDefaultsInspectorServiceDescription
+                = UserDefaultsInspectorService.shared
         ) {
             self.service = service
         }
@@ -124,7 +127,11 @@ extension UserDefaultsListView {
 
             switch sortType {
             case .key:
-                items.sort { $0.key.localizedCaseInsensitiveCompare($1.key) == .orderedAscending }
+                items
+                    .sort {
+                        $0.key.localizedCaseInsensitiveCompare($1.key) ==
+                            .orderedAscending
+                    }
                 sections = [SectionItem(title: nil, items: items)]
             case .category:
                 let otherTitle = L10n.string("ud.category.other")
@@ -142,7 +149,8 @@ extension UserDefaultsListView {
                 }
                 .map { category in
                     let sectionItems = (grouped[category] ?? []).sorted {
-                        $0.key.localizedCaseInsensitiveCompare($1.key) == .orderedAscending
+                        $0.key.localizedCaseInsensitiveCompare($1.key) ==
+                            .orderedAscending
                     }
                     return SectionItem(title: category, items: sectionItems)
                 }

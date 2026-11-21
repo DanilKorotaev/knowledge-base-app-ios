@@ -84,7 +84,10 @@ struct PostRecordingReviewSheet: View {
                                 useKnowledgeBase: voiceRouting.useKnowledgeBase
                             )
                         }
-                        .disabled(!viewModel.canSendTranscription || resolvedSessionId == nil)
+                        .disabled(
+                            !viewModel.canSendTranscription
+                                || resolvedSessionId == nil
+                        )
                     }
                 }
             }
@@ -94,8 +97,18 @@ struct PostRecordingReviewSheet: View {
 
 #Preview {
     PostRecordingReviewSheet(
-        viewModel: VoiceRecordingViewModel(chatClient: StubChatAPIClient(store: InMemoryKBStore())),
-        sessions: [KBSession(id: "demo-session", title: "Demo", messageCount: 0, updatedAt: nil)],
+        viewModel: VoiceRecordingViewModel(
+            chatClient: StubChatAPIClient(store: InMemoryKBStore())
+        ),
+        sessions:
+            [
+                KBSession(
+                    id: "demo-session",
+                    title: "Demo",
+                    messageCount: 0,
+                    updatedAt: nil
+                )
+            ],
         voiceRouting: VoiceRoutingContext()
     )
 }

@@ -1,7 +1,8 @@
 import Foundation
 import Observation
 
-public enum AppLanguagePreference: String, CaseIterable, Identifiable, Sendable {
+public enum AppLanguagePreference:
+    String, CaseIterable, Identifiable, Sendable {
     case system
     case english = "en"
     case russian = "ru"
@@ -46,7 +47,8 @@ public final class AppLanguageStore {
     public var resolvedLanguageCode: String {
         switch override {
         case .system:
-            return Locale.autoupdatingCurrent.language.languageCode?.identifier ?? "en"
+            return Locale.autoupdatingCurrent.language.languageCode?
+                .identifier ?? "en"
         case .english:
             return "en"
         case .russian:
@@ -64,13 +66,16 @@ public final class AppLanguageStore {
         }
     }
 
-    public static func resolvedLocale(from defaults: UserDefaults? = nil) -> Locale {
+    public static func resolvedLocale(from defaults: UserDefaults? = nil)
+        -> Locale {
         _ = defaults
         return AppLanguageStore.shared.resolvedLocale
     }
 
-    private static func readOverride(from defaults: UserDefaults) -> AppLanguagePreference {
-        AppLanguagePreference.from(storageValue: defaults.string(forKey: overrideKey))
+    private static func readOverride(from defaults: UserDefaults)
+        -> AppLanguagePreference {
+        AppLanguagePreference
+            .from(storageValue: defaults.string(forKey: overrideKey))
     }
 
     #if DEBUG

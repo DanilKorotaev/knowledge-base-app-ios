@@ -19,7 +19,8 @@ enum VoiceAudioMerger {
             withMediaType: .audio,
             preferredTrackID: kCMPersistentTrackID_Invalid
         ) else {
-            throw VoiceRecordingError.recorderFailed("Cannot create audio track")
+            throw VoiceRecordingError
+                .recorderFailed("Cannot create audio track")
         }
 
         var cursor = CMTime.zero
@@ -40,7 +41,8 @@ enum VoiceAudioMerger {
             asset: composition,
             presetName: AVAssetExportPresetAppleM4A
         ) else {
-            throw VoiceRecordingError.recorderFailed("Cannot create export session")
+            throw VoiceRecordingError.recorderFailed("Cannot "
+                + "create export session")
         }
 
         export.outputURL = outputURL
@@ -51,7 +53,8 @@ enum VoiceAudioMerger {
         } else {
             await export.export()
             guard export.status == .completed else {
-                let message = export.error?.localizedDescription ?? "Export failed"
+                let message = export.error?
+                    .localizedDescription ?? "Export failed"
                 throw VoiceRecordingError.recorderFailed(message)
             }
         }

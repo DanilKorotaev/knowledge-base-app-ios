@@ -5,7 +5,8 @@ extension UserDefaultsInspectorSettingsView {
     final class ViewModel: ObservableObject {
         @Published var isLoggingEnabled: Bool {
             didSet {
-                tagsProvider.set(isEnabled: isLoggingEnabled, for: .userDefaultsService)
+                tagsProvider
+                    .set(isEnabled: isLoggingEnabled, for: .userDefaultsService)
             }
         }
 
@@ -32,9 +33,11 @@ extension UserDefaultsInspectorSettingsView {
         }
 
         init(
-            settings: UserDefaultsInspectorSettingsDescription = UserDefaultsInspectorSettings
+            settings: UserDefaultsInspectorSettingsDescription
+                = UserDefaultsInspectorSettings
                 .shared,
-            tagsProvider: LoggerTagsProviderDescription = KBLoggerTagsProvider.shared
+            tagsProvider: LoggerTagsProviderDescription
+                = KBLoggerTagsProvider.shared
         ) {
             self.settings = settings
             self.tagsProvider = tagsProvider

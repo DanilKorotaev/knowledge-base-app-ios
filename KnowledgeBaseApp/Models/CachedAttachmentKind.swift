@@ -7,7 +7,8 @@ enum CachedAttachmentKind: Equatable {
     case video
     case other
 
-    static func from(entry: CachedAttachmentEntry, dataHint: Data? = nil) -> CachedAttachmentKind {
+    static func from(entry: CachedAttachmentEntry, dataHint: Data? = nil)
+        -> CachedAttachmentKind {
         if let mime = entry.mimeType?.lowercased() {
             if mime.hasPrefix("image/") { return .image }
             if mime.hasPrefix("audio/") { return .audio }
@@ -19,7 +20,8 @@ enum CachedAttachmentKind: Equatable {
         if !ext.isEmpty, let type = UTType(filenameExtension: ext) {
             if type.conforms(to: .image) { return .image }
             if type.conforms(to: .audio) { return .audio }
-            if type.conforms(to: .movie) || type.conforms(to: .video) { return .video }
+            if type.conforms(to: .movie) || type
+                .conforms(to: .video) { return .video }
         }
 
         if let dataHint, let sniffed = sniff(data: dataHint) {
@@ -33,7 +35,9 @@ enum CachedAttachmentKind: Equatable {
         guard data.count >= 12 else { return nil }
         let bytes = [UInt8](data.prefix(12))
         // JPEG
-        if bytes[0] == 0xFF, bytes[1] == 0xD8, bytes[2] == 0xFF { return .image }
+        if bytes[0] == 0xFF,
+            bytes[1] == 0xD8,
+            bytes[2] == 0xFF { return .image }
         // PNG
         if bytes.starts(with: [0x89, 0x50, 0x4E, 0x47]) { return .image }
         // GIF
@@ -44,8 +48,13 @@ enum CachedAttachmentKind: Equatable {
             if String(data: riff, encoding: .ascii) == "WEBP" { return .image }
         }
         // MP4 / M4A / MOV (ftyp)
-        if bytes[4] == 0x66, bytes[5] == 0x74, bytes[6] == 0x79, bytes[7] == 0x70 {
-            let brand = String(data: data.subdata(in: 8..<min(12, data.count)), encoding: .ascii)
+        if bytes[
+            4
+        ] == 0x66, bytes[5] == 0x74, bytes[6] == 0x79, bytes[7] == 0x70 {
+            let brand = String(
+                data: data.subdata(in: 8..<min(12, data.count)),
+                encoding: .ascii
+            )
                 ?? ""
             if brand.hasPrefix("M4A") || brand.hasPrefix("mp4a") {
                 return .audio
@@ -98,7 +107,8 @@ enum CachedAttachmentPreviewURL {
         for entry: CachedAttachmentEntry,
         kind: CachedAttachmentKind
     ) -> String {
-        if let name = entry.fileName?.trimmingCharacters(in: .whitespacesAndNewlines),
+        if let name = entry.fileName?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
             !name.isEmpty {
             if (name as NSString).pathExtension.isEmpty {
                 return "\(name).\(kind.preferredFilenameExtension)"
@@ -109,7 +119,8 @@ enum CachedAttachmentPreviewURL {
            let ext = type.preferredFilenameExtension {
             return "attachment.\(ext)"
         }
-        let shortKey = entry.cacheKey.split(separator: "/").last.map(String.init) ?? "attachment"
+        let shortKey = entry.cacheKey.split(separator: "/").last
+            .map(String.init) ?? "attachment"
         return "\(shortKey).\(kind.preferredFilenameExtension)"
     }
 
@@ -117,7 +128,8 @@ enum CachedAttachmentPreviewURL {
         for entry: CachedAttachmentEntry,
         kind: CachedAttachmentKind
     ) -> String {
-        if let name = entry.fileName?.trimmingCharacters(in: .whitespacesAndNewlines),
+        if let name = entry.fileName?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
             !name.isEmpty {
             return name
         }

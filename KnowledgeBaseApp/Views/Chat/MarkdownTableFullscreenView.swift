@@ -59,9 +59,12 @@ struct MarkdownTableFullscreenView: View {
     }
 
     private func toggleOrientationHint() {
-        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        let scene = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }.first
         let isLandscape = scene?.interfaceOrientation.isLandscape ?? false
-        let target: UIInterfaceOrientationMask = isLandscape ? .portrait : .landscape
-        scene?.requestGeometryUpdate(.iOS(interfaceOrientations: target)) { _ in }
+        let target: UIInterfaceOrientationMask
+            = isLandscape ? .portrait : .landscape
+        scene?
+            .requestGeometryUpdate(.iOS(interfaceOrientations: target)) { _ in }
     }
 }

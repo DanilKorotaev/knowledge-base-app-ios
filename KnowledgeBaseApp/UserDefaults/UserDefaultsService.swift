@@ -7,8 +7,22 @@ protocol UserDefaultsServiceSettingsDescription: AnyObject {
 }
 
 enum UserDefaultsServiceOperation: String {
-    case object, value, string, array, dictionary, data, integer, bool, float, double, url
-    case set, setValue, removeObject, removePersistentDomain, dictionaryRepresentation
+    case object,
+        value,
+        string,
+        array,
+        dictionary,
+        data,
+        integer,
+        bool,
+        float,
+        double,
+        url
+    case set,
+        setValue,
+        removeObject,
+        removePersistentDomain,
+        dictionaryRepresentation
 }
 
 struct UserDefaultsServiceEvent {
@@ -64,7 +78,8 @@ final class UserDefaultsService: UserDefaultsServiceDescription {
         return value
     }
 
-    func object(forKey key: UserDefaultsKey) -> Any? { object(forKey: key.rawValue) }
+    func object(forKey key: UserDefaultsKey)
+        -> Any? { object(forKey: key.rawValue) }
 
     func string(forKey key: String) -> String? {
         let value = storage.string(forKey: key)
@@ -72,7 +87,8 @@ final class UserDefaultsService: UserDefaultsServiceDescription {
         return value
     }
 
-    func string(forKey key: UserDefaultsKey) -> String? { string(forKey: key.rawValue) }
+    func string(forKey key: UserDefaultsKey)
+        -> String? { string(forKey: key.rawValue) }
 
     func bool(forKey key: String) -> Bool {
         let value = storage.bool(forKey: key)
@@ -80,7 +96,8 @@ final class UserDefaultsService: UserDefaultsServiceDescription {
         return value
     }
 
-    func bool(forKey key: UserDefaultsKey) -> Bool { bool(forKey: key.rawValue) }
+    func bool(forKey key: UserDefaultsKey)
+        -> Bool { bool(forKey: key.rawValue) }
 
     func integer(forKey key: String) -> Int {
         let value = storage.integer(forKey: key)
@@ -88,22 +105,37 @@ final class UserDefaultsService: UserDefaultsServiceDescription {
         return value
     }
 
-    func integer(forKey key: UserDefaultsKey) -> Int { integer(forKey: key.rawValue) }
+    func integer(forKey key: UserDefaultsKey)
+        -> Int { integer(forKey: key.rawValue) }
 
     func set(_ value: Any?, forKey key: String) {
         if shouldIgnoreWrite(forKey: key) {
-            postEvent(operation: .set, key: key, value: value, isWrite: true, isIgnored: true)
+            postEvent(
+                operation: .set,
+                key: key,
+                value: value,
+                isWrite: true,
+                isIgnored: true
+            )
             return
         }
         storage.set(value, forKey: key)
         postEvent(operation: .set, key: key, value: value, isWrite: true)
     }
 
-    func set(_ value: Any?, forKey key: UserDefaultsKey) { set(value, forKey: key.rawValue) }
+    func set(_ value: Any?, forKey key: UserDefaultsKey) {
+        set(value, forKey: key.rawValue)
+    }
 
     func setValue(_ value: Any?, forKey key: String) {
         if shouldIgnoreWrite(forKey: key) {
-            postEvent(operation: .setValue, key: key, value: value, isWrite: true, isIgnored: true)
+            postEvent(
+                operation: .setValue,
+                key: key,
+                value: value,
+                isWrite: true,
+                isIgnored: true
+            )
             return
         }
         storage.setValue(value, forKey: key)
@@ -115,7 +147,9 @@ final class UserDefaultsService: UserDefaultsServiceDescription {
         postEvent(operation: .removeObject, key: key, value: nil, isWrite: true)
     }
 
-    func removeObject(forKey key: UserDefaultsKey) { removeObject(forKey: key.rawValue) }
+    func removeObject(
+        forKey key: UserDefaultsKey
+    ) { removeObject(forKey: key.rawValue) }
 
     func dictionaryRepresentation() -> [String: Any] {
         let value = storage.dictionaryRepresentation()

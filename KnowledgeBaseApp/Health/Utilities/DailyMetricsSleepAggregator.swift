@@ -17,7 +17,8 @@ enum DailyMetricsSleepAggregator {
         let asleepDeep = HKCategoryValueSleepAnalysis.asleepDeep.rawValue
         let asleepREM = HKCategoryValueSleepAnalysis.asleepREM.rawValue
         let asleepCore = HKCategoryValueSleepAnalysis.asleepCore.rawValue
-        let asleepUnspecified = HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue
+        let asleepUnspecified
+            = HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue
         let awakeValue = HKCategoryValueSleepAnalysis.awake.rawValue
 
         for sample in categorySamples {
@@ -64,12 +65,14 @@ enum DailyMetricsSleepAggregator {
         )
     }
 
-    static func sleepWindow(from segments: [SleepSegment]) -> (start: Date, end: Date)? {
+    static func sleepWindow(from segments: [SleepSegment])
+        -> (start: Date, end: Date)? {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime]
         let starts = segments.compactMap { formatter.date(from: $0.start) }
         let ends = segments.compactMap { formatter.date(from: $0.end) }
-        guard let start = starts.min(), let end = ends.max(), end > start else { return nil }
+        guard let start = starts.min(), let end = ends
+            .max(), end > start else { return nil }
         return (start, end)
     }
 
@@ -78,7 +81,8 @@ enum DailyMetricsSleepAggregator {
         case HKCategoryValueSleepAnalysis.asleepDeep.rawValue: return "deep"
         case HKCategoryValueSleepAnalysis.asleepREM.rawValue: return "rem"
         case HKCategoryValueSleepAnalysis.asleepCore.rawValue: return "core"
-        case HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue: return "unspecified"
+        case HKCategoryValueSleepAnalysis.asleepUnspecified
+            .rawValue: return "unspecified"
         case HKCategoryValueSleepAnalysis.awake.rawValue: return "awake"
         default: return "unknown"
         }

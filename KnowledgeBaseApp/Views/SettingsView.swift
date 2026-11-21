@@ -25,7 +25,8 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
-                if let login = authSession.currentUser?.login ?? loginFromTokenFallback {
+                if let login = authSession.currentUser?
+                    .login ?? loginFromTokenFallback {
                     LabeledContent("auth.login", value: login)
                 }
                 if let vault = authSession.currentUser?.vaultRootRelative {
@@ -47,7 +48,10 @@ struct SettingsView: View {
                 if authSession.savedAccounts.count > 1 {
                     ForEach(authSession.savedAccounts) { account in
                         Button {
-                            Task { await authSession.switchToAccount(id: account.id) }
+                            Task {
+                                await authSession
+                                    .switchToAccount(id: account.id)
+                            }
                         } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
@@ -87,7 +91,10 @@ struct SettingsView: View {
                 if let voiceDefaultTitle {
                     LabeledContent("common.session", value: voiceDefaultTitle)
                     if let voiceDefaultExpiry {
-                        LabeledContent("settings.voice_expires", value: voiceDefaultExpiry)
+                        LabeledContent(
+                            "settings.voice_expires",
+                            value: voiceDefaultExpiry
+                        )
                     } else {
                         LabeledContent(
                             "settings.voice_expires",
@@ -135,10 +142,16 @@ struct SettingsView: View {
             }
 
             Section {
-                Picker("settings.language", selection: languagePreferenceBinding) {
-                    Text("settings.language.system").tag(AppLanguagePreference.system)
-                    Text("settings.language.english").tag(AppLanguagePreference.english)
-                    Text("settings.language.russian").tag(AppLanguagePreference.russian)
+                Picker(
+                    "settings.language",
+                    selection: languagePreferenceBinding
+                ) {
+                    Text("settings.language.system")
+                        .tag(AppLanguagePreference.system)
+                    Text("settings.language.english")
+                        .tag(AppLanguagePreference.english)
+                    Text("settings.language.russian")
+                        .tag(AppLanguagePreference.russian)
                 }
             } header: {
                 Text("settings.language")
@@ -161,7 +174,10 @@ struct SettingsView: View {
             } header: {
                 Text("settings.about")
             } footer: {
-                Text(didCopyVersion ? "settings.about.copied" : "settings.about.copy_hint")
+                Text(
+                    didCopyVersion ? "settings.about.copied"
+                        : "settings.about.copy_hint"
+                )
             }
 
             Section("settings.developer") {
@@ -216,14 +232,16 @@ struct SettingsView: View {
     }
 
     private func reloadVoiceDefaultSummary() {
-        guard let preference = DefaultVoiceSessionStore.shared.load(), preference.isValid() else {
+        guard let preference = DefaultVoiceSessionStore.shared.load(),
+            preference.isValid() else {
             voiceDefaultTitle = nil
             voiceDefaultExpiry = nil
             return
         }
         voiceDefaultTitle = preference.sessionTitle
         if let expiresAt = preference.expiresAt {
-            voiceDefaultExpiry = expiresAt.formatted(date: .omitted, time: .shortened)
+            voiceDefaultExpiry = expiresAt
+                .formatted(date: .omitted, time: .shortened)
         } else {
             voiceDefaultExpiry = nil
         }

@@ -8,8 +8,10 @@ protocol HealthKitServiceProtocol {
     /// True when the user still needs to grant read access (Health permission sheet not completed).
     func needsReadAuthorization() async -> Bool
     /// Fetches quantity aggregates, HR/HRV/SpO₂ samples, and sleep segments for the local calendar day containing `date`.
-    func dailyAggregationInput(for date: Date) async throws -> DailyAggregationInput
-    func makeDailyHealthData(from input: DailyAggregationInput) -> DailyHealthData
+    func dailyAggregationInput(for date: Date) async throws
+        -> DailyAggregationInput
+    func makeDailyHealthData(from input: DailyAggregationInput)
+        -> DailyHealthData
     func makeWorkoutData(from input: WorkoutAggregationInput) -> WorkoutData
     /// Incremental workouts via `HKAnchoredObjectQuery`. Pass `nil` anchor for the first run (full history in batches).
     func fetchWorkoutsIncremental(
@@ -106,15 +108,19 @@ final class HealthStoreAdapter: HKBackgroundCapableHealthStore {
         toShare typesToShare: Set<HKSampleType>?,
         read typesToRead: Set<HKObjectType>?
     ) async throws {
-        let _: Void = try await withCheckedThrowingContinuation { continuation in
-            healthStore.requestAuthorization(toShare: typesToShare, read: typesToRead) { _, error in
-                if let error {
-                    continuation.resume(throwing: error)
-                } else {
-                    continuation.resume(returning: ())
+        let _: Void
+            = try await withCheckedThrowingContinuation { continuation in
+                healthStore.requestAuthorization(
+                    toShare: typesToShare,
+                    read: typesToRead
+                ) { _, error in
+                    if let error {
+                        continuation.resume(throwing: error)
+                    } else {
+                        continuation.resume(returning: ())
+                    }
                 }
             }
-        }
     }
 
     func readAuthorizationRequestStatus(
@@ -138,35 +144,46 @@ final class HealthStoreAdapter: HKBackgroundCapableHealthStore {
         for objectType: HKObjectType,
         frequency: HKUpdateFrequency
     ) async throws {
-        let _: Void = try await withCheckedThrowingContinuation { continuation in
-            healthStore
-                .enableBackgroundDelivery(for: objectType, frequency: frequency) { success, error in
-                    if let error {
-                        continuation.resume(throwing: error)
-                    } else if success {
-                        continuation.resume(returning: ())
-                    } else {
-                        continuation.resume(
-                            throwing: HealthKitServiceError.backgroundDeliveryEnableFailed
-                        )
+        let _: Void
+            = try await withCheckedThrowingContinuation { continuation in
+                healthStore
+                    .enableBackgroundDelivery(
+                        for: objectType,
+                        frequency: frequency
+                    ) { success, error in
+                        if let error {
+                            continuation.resume(throwing: error)
+                        } else if success {
+                            continuation.resume(returning: ())
+                        } else {
+                            continuation.resume(
+                                throwing: HealthKitServiceError
+                                    .backgroundDeliveryEnableFailed
+                            )
+                        }
                     }
-                }
-        }
+            }
     }
 
     func disableBackgroundDelivery(for objectType: HKObjectType) async throws {
-        let _: Void = try await withCheckedThrowingContinuation { continuation in
-            healthStore.disableBackgroundDelivery(for: objectType) { success, error in
-                if let error {
-                    continuation.resume(throwing: error)
-                } else if success {
-                    continuation.resume(returning: ())
-                } else {
-                    continuation
-                        .resume(throwing: HealthKitServiceError.backgroundDeliveryEnableFailed)
+        let _: Void
+            = try await withCheckedThrowingContinuation { continuation in
+                healthStore.disableBackgroundDelivery(
+                    for: objectType
+                ) { success, error in
+                        if let error {
+                            continuation.resume(throwing: error)
+                        } else if success {
+                            continuation.resume(returning: ())
+                        } else {
+                            continuation
+                                .resume(
+                                    throwing: HealthKitServiceError
+                                        .backgroundDeliveryEnableFailed
+                                )
+                        }
                 }
             }
-        }
     }
 
     func execute(query: HKQuery) {
@@ -179,12 +196,14 @@ final class HealthStoreAdapter: HKBackgroundCapableHealthStore {
 }
 
 protocol WorkoutRouteProviding: AnyObject {
-    func loadWorkoutRoute(for workout: HKWorkout) async throws -> WorkoutRouteExport?
+    func loadWorkoutRoute(for workout: HKWorkout) async throws
+        -> WorkoutRouteExport?
     func dateOfBirth() -> Date?
 }
 
 extension HealthStoreAdapter: WorkoutRouteProviding {
-    func loadWorkoutRoute(for workout: HKWorkout) async throws -> WorkoutRouteExport? {
+    func loadWorkoutRoute(for workout: HKWorkout) async throws
+        -> WorkoutRouteExport? {
         try await WorkoutRouteLoader.loadRoute(for: workout, store: healthStore)
     }
 

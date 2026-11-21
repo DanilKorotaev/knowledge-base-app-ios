@@ -31,7 +31,8 @@ final class ChatComposerDraftTests: XCTestCase {
     func testSendPlanner_textOnly() {
         var draft = ChatComposerDraft()
         draft.text = "Hello"
-        if case .textOnly(let text) = ChatComposerSendPlanner.route(for: draft) {
+        if case .textOnly(let text)
+            = ChatComposerSendPlanner.route(for: draft) {
             XCTAssertEqual(text, "Hello")
         } else {
             XCTFail("Expected textOnly")
@@ -88,7 +89,8 @@ final class ChatComposerDraftTests: XCTestCase {
             )
         ]
         draft.text = "Edited caption"
-        if case .singleVoice(_, let text) = ChatComposerSendPlanner.route(for: draft) {
+        if case .singleVoice(_, let text)
+            = ChatComposerSendPlanner.route(for: draft) {
             XCTAssertEqual(text, "Edited caption")
         } else {
             XCTFail("Expected singleVoice")
@@ -104,7 +106,8 @@ final class ChatComposerDraftTests: XCTestCase {
             mimeType: "application/pdf"
         )
         draft.attachments = [attachment]
-        if case .singleAttachment(let picked) = ChatComposerSendPlanner.route(for: draft) {
+        if case .singleAttachment(let picked)
+            = ChatComposerSendPlanner.route(for: draft) {
             XCTAssertEqual(picked.id, attachment.id)
         } else {
             XCTFail("Expected singleAttachment")

@@ -33,7 +33,8 @@ final class KBRequestInterceptor: RequestInterceptor, @unchecked Sendable {
     ) {
         var request = urlRequest
         if let token = resolvedBearer() {
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            request.setValue("Bearer "
+                + "\(token)", forHTTPHeaderField: "Authorization")
         }
         if useE2EIntegrationUser {
             request.setValue("1", forHTTPHeaderField: "X-KB-App-E2E")
@@ -53,12 +54,14 @@ final class KBRequestInterceptor: RequestInterceptor, @unchecked Sendable {
     }
 
     private func resolvedBearer() -> String? {
-        if let forced = forceAuthToken?.trimmingCharacters(in: .whitespacesAndNewlines),
+        if let forced = forceAuthToken?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
             !forced.isEmpty {
             return forced
         }
         if let live = KeychainTokenStore
-            .token()?.trimmingCharacters(in: .whitespacesAndNewlines), !live.isEmpty {
+            .token()?.trimmingCharacters(in: .whitespacesAndNewlines),
+                !live.isEmpty {
             return live
         }
         if let authToken, !authToken.isEmpty {

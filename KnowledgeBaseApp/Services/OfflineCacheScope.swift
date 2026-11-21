@@ -3,8 +3,10 @@ import Foundation
 /// Resolves offline cache roots as `KBOfflineCache/<host>/u<userId>/…`
 /// so accounts (and servers) do not share session/attachment files.
 enum OfflineCacheScope {
-    static func applicationSupportRoot(fileManager: FileManager = .default) -> URL {
-        let root = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+    static func applicationSupportRoot(fileManager: FileManager = .default)
+        -> URL {
+        let root = fileManager
+            .urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? fileManager.temporaryDirectory
         return root.appendingPathComponent("KBOfflineCache", isDirectory: true)
     }
@@ -13,8 +15,10 @@ enum OfflineCacheScope {
         let host = baseURL?.host?.lowercased() ?? "default"
         let port = baseURL?.port.map(String.init) ?? ""
         let raw = port.isEmpty ? host : "\(host)_\(port)"
-        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "._-"))
-        let filtered = raw.unicodeScalars.map { allowed.contains($0) ? Character($0) : "_" }
+        let allowed = CharacterSet.alphanumerics
+            .union(CharacterSet(charactersIn: "._-"))
+        let filtered = raw.unicodeScalars
+            .map { allowed.contains($0) ? Character($0) : "_" }
         let key = String(filtered)
         return key.isEmpty ? "default" : key
     }
@@ -32,7 +36,10 @@ enum OfflineCacheScope {
         fileManager: FileManager = .default
     ) -> URL {
         applicationSupportRoot(fileManager: fileManager)
-            .appendingPathComponent(hostKey(from: apiBaseURL), isDirectory: true)
+            .appendingPathComponent(
+                hostKey(from: apiBaseURL),
+                isDirectory: true
+            )
             .appendingPathComponent(userKey(userId: userId), isDirectory: true)
     }
 
@@ -42,7 +49,11 @@ enum OfflineCacheScope {
         userId: Int?,
         fileManager: FileManager = .default
     ) -> URL {
-        storeRoot(apiBaseURL: apiBaseURL, userId: userId, fileManager: fileManager)
+        storeRoot(
+            apiBaseURL: apiBaseURL,
+            userId: userId,
+            fileManager: fileManager
+        )
             .appendingPathComponent("attachments", isDirectory: true)
     }
 }

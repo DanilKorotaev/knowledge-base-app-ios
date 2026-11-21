@@ -39,8 +39,10 @@ struct UserDefaultWithSelf<Value, SelfType: AnyObject> {
 
     var wrappedValue: Value {
         get {
-            guard let owner else { fatalError("UserDefaultWithSelf owner is not set") }
-            return (UserDefaultsService.shared.object(forKey: key) as? Value) ?? defaultValue(owner)
+            guard let owner else { fatalError("UserDefaultWithSelf "
+                + "owner is not set") }
+            return (UserDefaultsService.shared.object(forKey: key) as? Value)
+                ?? defaultValue(owner)
         }
         set {
             UserDefaultsService.shared.set(newValue, forKey: key)

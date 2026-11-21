@@ -10,12 +10,16 @@ enum HeartRateZoneCalculator {
     /// Default age when date of birth is unavailable.
     private static let fallbackAge = 35
 
-    static func estimatedMaxHeartRate(dateOfBirth: Date?, referenceDate: Date = Date()) -> Double {
+    static func estimatedMaxHeartRate(
+        dateOfBirth: Date?,
+        referenceDate: Date = Date()
+    ) -> Double {
         guard let dateOfBirth else {
             return Double(220 - fallbackAge)
         }
         let years = Calendar.current
-            .dateComponents([.year], from: dateOfBirth, to: referenceDate).year ?? fallbackAge
+            .dateComponents([.year], from: dateOfBirth, to: referenceDate)
+                .year ?? fallbackAge
         let age = max(10, min(years, 100))
         return Double(220 - age)
     }
@@ -35,16 +39,20 @@ enum HeartRateZoneCalculator {
             minutes[zoneIndex] += sample.durationMinutes
         }
 
-        let zones: [HeartRateZoneEntry] = thresholds.enumerated().map { index, threshold in
-            HeartRateZoneEntry(
-                zone: index + 1,
-                bpmMin: threshold.min,
-                bpmMax: threshold.max,
-                minutes: minutes[index]
-            )
-        }
+        let zones: [HeartRateZoneEntry]
+            = thresholds.enumerated().map { index, threshold in
+                HeartRateZoneEntry(
+                    zone: index + 1,
+                    bpmMin: threshold.min,
+                    bpmMax: threshold.max,
+                    minutes: minutes[index]
+                )
+            }
 
-        return WorkoutHeartRateZonesSummary(maxHeartRateBpm: maxHeartRateBpm, zones: zones)
+        return WorkoutHeartRateZonesSummary(
+            maxHeartRateBpm: maxHeartRateBpm,
+            zones: zones
+        )
     }
 
     private struct Threshold {
