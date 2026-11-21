@@ -117,12 +117,17 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
 
         struct Body: Encodable {
             let content: String
-            let use_knowledge_base: Bool
+            let useKnowledgeBase: Bool
+
+            enum CodingKeys: String, CodingKey {
+                case content
+                case useKnowledgeBase = "use_knowledge_base"
+            }
         }
 
         let encoder = JSONEncoder()
         request.httpBody = try encoder
-            .encode(Body(content: text, use_knowledge_base: useKnowledgeBase))
+            .encode(Body(content: text, useKnowledgeBase: useKnowledgeBase))
 
         let data = try await performData(request)
 
@@ -456,17 +461,24 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
         struct Body: Encodable {
-            let action_id: String
-            let component_id: String
-            let client_schema_version: Int
+            let actionId: String
+            let componentId: String
+            let clientSchemaVersion: Int
             let values: [String: StructuredUIFormValue]?
+
+            enum CodingKeys: String, CodingKey {
+                case actionId = "action_id"
+                case componentId = "component_id"
+                case clientSchemaVersion = "client_schema_version"
+                case values
+            }
         }
 
         request.httpBody = try JSONEncoder().encode(
             Body(
-                action_id: actionId,
-                component_id: componentId,
-                client_schema_version: clientSchemaVersion,
+                actionId: actionId,
+                componentId: componentId,
+                clientSchemaVersion: clientSchemaVersion,
                 values: values
             )
         )

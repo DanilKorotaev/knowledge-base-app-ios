@@ -60,10 +60,17 @@ final class MessageContentRendererTests: XCTestCase {
                 // After strip, SwiftUI may still synthesize a semantic color — just ensure we
                 // did not keep an opaque near-black from WebKit document styling.
                 let resolved = UIColor(color)
-                var r: CGFloat = 0, g: CGFloat
-                    = 0, b: CGFloat = 0, a: CGFloat = 0
-                resolved.getRed(&r, green: &g, blue: &b, alpha: &a)
-                if a > 0.9, r < 0.08, g < 0.08, b < 0.08 {
+                var red: CGFloat = 0
+                var green: CGFloat = 0
+                var blue: CGFloat = 0
+                var alpha: CGFloat = 0
+                resolved.getRed(
+                    &red,
+                    green: &green,
+                    blue: &blue,
+                    alpha: &alpha
+                )
+                if alpha > 0.9, red < 0.08, green < 0.08, blue < 0.08 {
                     sawForcedBlack = true
                 }
             }

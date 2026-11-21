@@ -242,13 +242,15 @@ extension BoardDateRangePickerView {
     private func dayRole(_ day: Date) -> DayRole {
         guard let start = displayStart, let end
             = displayEnd else { return .none }
-        let d = calendar.startOfDay(for: day)
-        if d < start || d > end { return .none }
+        let dayStart = calendar.startOfDay(for: day)
+        if dayStart < start || dayStart > end { return .none }
         if calendar.isDate(start, inSameDayAs: end) {
-            return calendar.isDate(d, inSameDayAs: start) ? .single : .none
+            return calendar.isDate(dayStart, inSameDayAs: start)
+                ? .single
+                : .none
         }
-        if calendar.isDate(d, inSameDayAs: start) { return .start }
-        if calendar.isDate(d, inSameDayAs: end) { return .end }
+        if calendar.isDate(dayStart, inSameDayAs: start) { return .start }
+        if calendar.isDate(dayStart, inSameDayAs: end) { return .end }
         return .middle
     }
 

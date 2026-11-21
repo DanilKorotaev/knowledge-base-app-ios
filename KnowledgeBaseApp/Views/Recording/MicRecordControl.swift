@@ -144,7 +144,7 @@ private struct RecordingWaveformView: View {
     var body: some View {
         GeometryReader { geo in
             let bars = 24
-            let w = geo.size.width / CGFloat(bars)
+            let barWidth = geo.size.width / CGFloat(bars)
             HStack(spacing: 0) {
                 ForEach(0 ..< bars, id: \.self) { index in
                     let phase = Double(index) / Double(bars) * .pi * 2
@@ -155,7 +155,7 @@ private struct RecordingWaveformView: View {
                     )
                     RoundedRectangle(cornerRadius: 2)
                         .fill(Color.accentColor.opacity(0.85))
-                        .frame(width: max(2, w - 2), height: height)
+                        .frame(width: max(2, barWidth - 2), height: height)
                 }
             }
             .frame(

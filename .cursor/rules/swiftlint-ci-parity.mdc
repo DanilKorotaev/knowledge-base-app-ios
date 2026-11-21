@@ -1,11 +1,11 @@
 ---
-description: Run soft SwiftLint (CI config) in addition to Fastlane tests when changing iOS
+description: Run the CI SwiftLint config in addition to Fastlane tests when changing iOS
 alwaysApply: true
 ---
 
 # SwiftLint / CI parity (mandatory for agents)
 
-CI runs **soft** SwiftLint (`.swiftlint.yml`, zero violations) via `bundle exec fastlane lint` before/alongside tests. Agents must run the same gate when changing Swift sources — not only `fastlane test`.
+CI runs SwiftLint (`.swiftlint-strict.yml`, zero violations) via `bundle exec fastlane lint` before/alongside tests. `.swiftlint.yml` matches the same thresholds and rules. Agents must run the same gate when changing Swift sources — not only `fastlane test`.
 
 ## Required (repo root)
 
@@ -15,31 +15,27 @@ bundle exec fastlane lint
 bundle exec fastlane test
 ```
 
-Equivalent without Fastlane (same soft config):
+Equivalent without Fastlane:
 
 ```bash
 bash scripts/ci/swiftlint.sh
 ```
 
-## Soft vs strict
+## Config
 
-| Config | File | Purpose |
-|--------|------|---------|
-| Soft (CI) | `.swiftlint.yml` | Must stay **0** violations |
-| Strict | `.swiftlint-strict.yml` | Inventory / progressive cleanup only |
+| File | Purpose |
+|------|---------|
+| `.swiftlint-strict.yml` | CI gate. Must stay **0** violations |
+| `.swiftlint.yml` | Same thresholds and rules as CI |
 
-Do **not** fail the soft gate by re-enabling rules without fixing violations. Work the epic: `docs/tasks/pending/task-epic-swiftlint-cleanup.md` (+ inventory md/json).
+Do **not** weaken a threshold or re-enable a disabled rule without a written reason in the epic. The only disabled rule is `static_over_final_class` (`URLProtocol` needs `class func`). `required_deinit` is not opted in.
 
-Refresh strict inventory when closing a rule-group subtask:
-
-```bash
-swiftlint lint --config .swiftlint-strict.yml --reporter summary
-```
+Epic: `docs/tasks/completed/task-epic-swiftlint-cleanup.md`.
 
 ## Do NOT
 
 - Skip lint because “tests passed”
-- Point CI or agents at `.swiftlint-strict.yml` until soft ≈ agreed strict set
+- Point lint at a weaker config than `.swiftlint-strict.yml`
 - Add `swiftlint:disable`, `swiftlint:disable:this`, `swiftlint:disable:next`, or `swiftlint:disable:previous`. The custom rule `forbidden_swiftlint_disable` fails CI. Fix the code. A rule that cannot be fixed belongs in the yml with a written reason in the epic, never in a source comment.
 - Lower a soft or strict threshold to make a phase pass
 

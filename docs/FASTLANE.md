@@ -28,9 +28,9 @@ bundle exec which fastlane
 
 ## Lane: `lint`
 
-Runs **SwiftLint** with the soft CI config (`.swiftlint.yml`) via `scripts/ci/swiftlint.sh`. **Zero violations** required (`--strict`). Needs `swiftlint` on PATH (`brew install swiftlint`).
+Runs **SwiftLint** with `.swiftlint-strict.yml` via `scripts/ci/swiftlint.sh`. **Zero violations** required (`--strict`). `.swiftlint.yml` matches the same thresholds and rules. Needs `swiftlint` on PATH (`brew install swiftlint`).
 
-Strict inventory / progressive cleanup: `.swiftlint-strict.yml` + epic [`docs/tasks/pending/task-epic-swiftlint-cleanup.md`](tasks/pending/task-epic-swiftlint-cleanup.md).
+Epic: [`docs/tasks/completed/task-epic-swiftlint-cleanup.md`](tasks/completed/task-epic-swiftlint-cleanup.md).
 
 ```bash
 bundle exec fastlane lint

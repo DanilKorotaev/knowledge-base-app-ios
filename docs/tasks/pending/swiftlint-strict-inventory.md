@@ -1,6 +1,6 @@
 # SwiftLint strict inventory (2026-10-30)
 
-Пороги жёсткого конфига сменены **2026-11-21** (строка 80/80, метод 70/100, файл 500/800, сложность 10/10). Таблица ниже — снимок на старых порогах, не пересчитывалась. Актуальный порядок работ: `task-epic-swiftlint-cleanup.md`, раздел «План ужесточения».
+Пороги с **2026-11-21**: строка 80/80, метод 70/100, файл 500/800, сложность 10/10. `swiftlint lint --config .swiftlint-strict.yml --strict` — **0** нарушений. Таблица ниже — исторический снимок, не пересчитывалась. Эпик: `../completed/task-epic-swiftlint-cleanup.md`.
 
 Generated with `swiftlint lint --config .swiftlint-strict.yml --reporter json`.
 

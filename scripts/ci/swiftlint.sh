@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Soft SwiftLint gate (`.swiftlint.yml`). Must exit 0 with zero violations.
-# Strict inventory: `swiftlint lint --config .swiftlint-strict.yml`
+# CI SwiftLint gate (`.swiftlint-strict.yml`). Must exit 0 with zero violations.
+# `.swiftlint.yml` matches the same thresholds and rules.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -12,7 +12,7 @@ if ! command -v swiftlint >/dev/null 2>&1; then
   exit 127
 fi
 
-CONFIG="${SWIFTLINT_CONFIG:-.swiftlint.yml}"
+CONFIG="${SWIFTLINT_CONFIG:-.swiftlint-strict.yml}"
 echo "Running SwiftLint with config: ${CONFIG} (swiftlint $(swiftlint version))"
-# --strict: treat warnings as errors so CI fails on any soft-config hit.
+# --strict: treat warnings as errors so CI fails on any violation.
 swiftlint lint --config "$CONFIG" --strict --reporter xcode

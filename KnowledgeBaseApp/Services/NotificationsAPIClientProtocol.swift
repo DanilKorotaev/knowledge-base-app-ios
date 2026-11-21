@@ -116,12 +116,17 @@ final class URLSessionNotificationsAPIClient:
         request.httpMethod = "GET"
         let (data, response) = try await transport.data(for: request)
         try Self.validate(response: response, data: data)
-        struct Envelope: Decodable { var unread_count: Int }
+        struct Envelope: Decodable {
+            var unreadCount: Int
+            enum CodingKeys: String, CodingKey {
+                case unreadCount = "unread_count"
+            }
+        }
         guard let decoded = try? JSONDecoder()
             .decode(Envelope.self, from: data) else {
             throw NotificationsAPIError.decodingFailed
         }
-        return decoded.unread_count
+        return decoded.unreadCount
     }
 
     func markRead(id: String) async throws -> Int {
@@ -131,9 +136,14 @@ final class URLSessionNotificationsAPIClient:
         request.httpMethod = "POST"
         let (data, response) = try await transport.data(for: request)
         try Self.validate(response: response, data: data)
-        struct Envelope: Decodable { var unread_count: Int }
+        struct Envelope: Decodable {
+            var unreadCount: Int
+            enum CodingKeys: String, CodingKey {
+                case unreadCount = "unread_count"
+            }
+        }
         return (try? JSONDecoder().decode(Envelope.self, from: data))?
-            .unread_count ?? 0
+            .unreadCount ?? 0
     }
 
     func markAllRead() async throws {

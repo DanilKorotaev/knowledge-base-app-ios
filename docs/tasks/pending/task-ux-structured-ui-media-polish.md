@@ -18,4 +18,4 @@
 
 ## References
 
-- `StructuredUIResourceFetcher.swift`, `StructuredUIMediaNodes.swift`
+- `StructuredUIResourceFetcher.swift`, `StructuredUIImageNodeView.swift`

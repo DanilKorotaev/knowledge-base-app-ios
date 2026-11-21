@@ -32,7 +32,7 @@ After changing root **`VERSION`**, marketing version is synced in **`fastlane be
 ```bash
 bundle install
 brew install swiftlint       # once per machine if missing
-bundle exec fastlane lint    # soft SwiftLint (.swiftlint.yml) — required
+bundle exec fastlane lint    # SwiftLint (.swiftlint-strict.yml) — required
 bundle exec fastlane test    # required before push to main
 ```
 
@@ -52,8 +52,8 @@ bundle exec fastlane beta
 
 ## Lint (SwiftLint)
 
-- **Soft (CI):** `.swiftlint.yml` — `bundle exec fastlane lint` or `bash scripts/ci/swiftlint.sh`
-- **Strict (inventory only):** `.swiftlint-strict.yml` — see epic `docs/tasks/pending/task-epic-swiftlint-cleanup.md`
+- **CI:** `.swiftlint-strict.yml` — `bundle exec fastlane lint` or `bash scripts/ci/swiftlint.sh`. `.swiftlint.yml` matches the same thresholds and rules.
+- Epic: `docs/tasks/completed/task-epic-swiftlint-cleanup.md`
 - Agents must run soft lint in addition to tests (`.cursor/rules/swiftlint-ci-parity.mdc`).
 - `swiftlint:disable` comments are forbidden. Thresholds ratchet only by the epic plan.
 

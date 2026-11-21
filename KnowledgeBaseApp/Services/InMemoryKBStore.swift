@@ -27,14 +27,14 @@ final class InMemoryKBStore: @unchecked Sendable {
     func sessionsSnapshot() -> [KBSession] {
         lock.lock()
         defer { lock.unlock() }
-        return _sessions.map { s in
-            let n = _messages[s.id]?.count ?? 0
+        return _sessions.map { session in
+            let count = _messages[session.id]?.count ?? 0
             return KBSession(
-                id: s.id,
-                title: s.title,
-                messageCount: n,
-                updatedAt: s.updatedAt,
-                useKnowledgeBase: s.useKnowledgeBase
+                id: session.id,
+                title: session.title,
+                messageCount: count,
+                updatedAt: session.updatedAt,
+                useKnowledgeBase: session.useKnowledgeBase
             )
         }
     }

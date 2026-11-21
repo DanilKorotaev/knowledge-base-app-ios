@@ -252,14 +252,19 @@ private struct UnifiedDiffLine: Identifiable {
         before: [String],
         after: [String]
     ) -> [UnifiedDiffOperation] {
-        let n = before.count
-        let m = after.count
-        var lcs
-            = Array(repeating: Array(repeating: 0, count: m + 1), count: n + 1)
+        let beforeCount = before.count
+        let afterCount = after.count
+        var lcs = Array(
+            repeating: Array(
+                repeating: 0,
+                count: afterCount + 1
+            ),
+            count: beforeCount + 1
+        )
 
-        if n > 0, m > 0 {
-            for i in stride(from: n - 1, through: 0, by: -1) {
-                for j in stride(from: m - 1, through: 0, by: -1) {
+        if beforeCount > 0, afterCount > 0 {
+            for i in stride(from: beforeCount - 1, through: 0, by: -1) {
+                for j in stride(from: afterCount - 1, through: 0, by: -1) {
                     if before[i] == after[j] {
                         lcs[i][j] = lcs[i + 1][j + 1] + 1
                     } else {
@@ -273,7 +278,7 @@ private struct UnifiedDiffLine: Identifiable {
         var j = 0
         var operations: [UnifiedDiffOperation] = []
 
-        while i < n && j < m {
+        while i < beforeCount && j < afterCount {
             if before[i] == after[j] {
                 operations.append(.equal(before[i]))
                 i += 1
@@ -287,11 +292,11 @@ private struct UnifiedDiffLine: Identifiable {
             }
         }
 
-        while i < n {
+        while i < beforeCount {
             operations.append(.delete(before[i]))
             i += 1
         }
-        while j < m {
+        while j < afterCount {
             operations.append(.insert(after[j]))
             j += 1
         }

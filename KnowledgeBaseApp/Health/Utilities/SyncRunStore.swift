@@ -10,7 +10,7 @@ enum SyncRunStore {
     }
 
     static var lastSuccessfulSyncAt: Date? {
-        let t = UserDefaults.standard.double(forKey: lastSuccessKey)
-        return t > 0 ? Date(timeIntervalSince1970: t) : nil
+        let timestamp = UserDefaults.standard.double(forKey: lastSuccessKey)
+        return timestamp > 0 ? Date(timeIntervalSince1970: timestamp) : nil
     }
 }

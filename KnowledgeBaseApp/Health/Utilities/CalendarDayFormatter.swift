@@ -22,12 +22,14 @@ enum CalendarDayFormatter {
         let parts = string.split(separator: "-")
         guard parts.count == 3,
               let y = Int(parts[0]),
-              let m = Int(parts[1]),
-              let d = Int(parts[2])
+              let month = Int(parts[1]),
+              let day = Int(parts[2])
         else {
             return nil
         }
-        return calendar.date(from: DateComponents(year: y, month: m, day: d))
+        return calendar.date(
+            from: DateComponents(year: y, month: month, day: day)
+        )
     }
 
     /// Calendar day key for the local day containing `date` (uses `calendar`’s time zone).

@@ -21,7 +21,7 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 [bundle exec] fastlane ios lint
 ```
 
-Run SwiftLint with soft CI config (.swiftlint.yml). Zero violations required.
+Run SwiftLint (.swiftlint-strict.yml). Zero violations required.
 
 ### ios test
 

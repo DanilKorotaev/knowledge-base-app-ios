@@ -129,11 +129,11 @@ private extension String {
     func camelCaseToSnakeCase() -> String {
         var result = ""
         for scalar in unicodeScalars {
-            let s = String(scalar)
+            let piece = String(scalar)
             if CharacterSet.uppercaseLetters.contains(scalar), !result.isEmpty {
                 result += "_"
             }
-            result += s.lowercased()
+            result += piece.lowercased()
         }
         return result
     }

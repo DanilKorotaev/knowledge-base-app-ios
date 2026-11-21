@@ -39,12 +39,12 @@ When implementing shared services in **`knowledge-base-bot`**, follow that repo�
 | `task-ux-debug-quick-send-logs.md` | Shake-to-send logs + Debug sheet gesture |
 
 | `task-ops-semver-versioning-changelog-gitflow.md` | SemVer + changelog + git-flow (вариант A) |
+| `task-epic-swiftlint-cleanup.md` | SwiftLint CI on the strict config, zero violations |
 
 ## Pending (`pending/`)
 
 | File | Topic | Статус (2026-06-20) |
 |------|--------|---------------------|
-| `task-epic-swiftlint-cleanup.md` | Soft SwiftLint CI + strict inventory / Sendable | 🟡 soft green |
 | `task-backend-kb-app-api-sync.md` | Contract alignment + E2E automation | 🟡 ongoing |
 | `task-feature-push-notifications-chat.md` | APNs when reply ready | 🟡 MVP в коде, E2E на устройстве |
 | `task-feature-watch-app-voice.md` | watchOS companion, complication | 🟡 relay + deep link готовы; **нет WidgetKit complication** |

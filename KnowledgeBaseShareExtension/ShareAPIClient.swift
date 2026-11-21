@@ -56,10 +56,15 @@ final class ShareAPIClient: @unchecked Sendable {
 
         struct Body: Encodable {
             let title: String
-            let use_knowledge_base: Bool
+            let useKnowledgeBase: Bool
+
+            enum CodingKeys: String, CodingKey {
+                case title
+                case useKnowledgeBase = "use_knowledge_base"
+            }
         }
         request.httpBody = try JSONEncoder()
-            .encode(Body(title: title, use_knowledge_base: useKnowledgeBase))
+            .encode(Body(title: title, useKnowledgeBase: useKnowledgeBase))
 
         let data = try await perform(request)
         let decoder = JSONDecoder()

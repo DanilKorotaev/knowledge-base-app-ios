@@ -93,7 +93,7 @@ struct MarkdownTextBlockView: View {
     private func listMarkerLabel(_ marker: MarkdownListMarker) -> String {
         switch marker {
         case .bullet: return "•"
-        case .numbered(let n): return "\(n)."
+        case .numbered(let number): return "\(number)."
         }
     }
 

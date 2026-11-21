@@ -38,13 +38,15 @@ enum StructuredUIMetricDisplay {
         if let text = node.text, !text.isEmpty { return text }
         if let value = node.value {
             switch value {
-            case .string(let s):
-                return s
-            case .number(let n):
-                if n.rounded() == n { return String(Int(n.rounded())) }
-                return String(format: "%.1f", n)
-            case .bool(let b):
-                return b ? "true" : "false"
+            case .string(let text):
+                return text
+            case .number(let number):
+                if number.rounded() == number {
+                    return String(Int(number.rounded()))
+                }
+                return String(format: "%.1f", number)
+            case .bool(let flag):
+                return flag ? "true" : "false"
             case .strings(let list):
                 return list.joined(separator: ", ")
             }

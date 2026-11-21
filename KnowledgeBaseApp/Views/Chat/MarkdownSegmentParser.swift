@@ -52,8 +52,8 @@ enum MarkdownLineParser {
     }
 
     static func isCodeFenceOpening(_ line: String) -> Bool {
-        let t = line.trimmingCharacters(in: .whitespaces)
-        return t.hasPrefix("```") && t.count >= 3
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        return trimmed.hasPrefix("```") && trimmed.count >= 3
     }
 
     static func isCodeFenceClosing(_ line: String) -> Bool {
@@ -61,9 +61,10 @@ enum MarkdownLineParser {
     }
 
     static func codeFenceLanguage(_ line: String) -> String? {
-        let t = line.trimmingCharacters(in: .whitespaces)
-        guard t.hasPrefix("```") else { return nil }
-        let lang = String(t.dropFirst(3)).trimmingCharacters(in: .whitespaces)
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        guard trimmed.hasPrefix("```") else { return nil }
+        let lang = String(trimmed.dropFirst(3))
+            .trimmingCharacters(in: .whitespaces)
         return lang.isEmpty ? nil : lang
     }
 
@@ -92,8 +93,10 @@ enum MarkdownLineParser {
     private static func parseBullet(_ trimmed: String) -> String? {
         guard trimmed.count >= 2 else { return nil }
         let chars = Array(trimmed)
-        let m = chars[0]
-        guard m == "-" || m == "*" || m == "+" else { return nil }
+        let marker = chars[0]
+        guard marker == "-" || marker == "*" || marker == "+" else {
+            return nil
+        }
         guard chars[1] == " " else { return nil }
         let text = String(trimmed.dropFirst(2))
             .trimmingCharacters(in: .whitespaces)
@@ -111,16 +114,16 @@ enum MarkdownLineParser {
     }
 
     static func isBlockquoteLine(_ line: String) -> Bool {
-        let t = line.trimmingCharacters(in: .whitespaces)
-        return t.hasPrefix(">")
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        return trimmed.hasPrefix(">")
     }
 
     static func blockquoteContent(_ line: String) -> String {
-        var t = line.trimmingCharacters(in: .whitespaces)
-        guard t.first == ">" else { return line }
-        t.removeFirst()
-        if t.first == " " { t.removeFirst() }
-        return t
+        var trimmed = line.trimmingCharacters(in: .whitespaces)
+        guard trimmed.first == ">" else { return line }
+        trimmed.removeFirst()
+        if trimmed.first == " " { trimmed.removeFirst() }
+        return trimmed
     }
 }
 

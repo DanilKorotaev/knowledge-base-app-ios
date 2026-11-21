@@ -31,12 +31,17 @@ extension URLSessionKnowledgeBaseAPIClient {
 
         struct Body: Encodable {
             let content: String
-            let use_knowledge_base: Bool
+            let useKnowledgeBase: Bool
+
+            enum CodingKeys: String, CodingKey {
+                case content
+                case useKnowledgeBase = "use_knowledge_base"
+            }
         }
 
         request.httpBody = try JSONEncoder()
             .encode(
-                Body(content: trimmed, use_knowledge_base: useKnowledgeBase)
+                Body(content: trimmed, useKnowledgeBase: useKnowledgeBase)
             )
         Self.applySSETimeout(to: &request)
 
@@ -63,10 +68,10 @@ extension URLSessionKnowledgeBaseAPIClient {
             let messages: [KBMessage]?
         }
 
-        let messages: [KBMessage]
+        var messages: [KBMessage]
         if let env = try? decoder.decode(Envelope.self, from: data),
-            let m = env.messages {
-            messages = m
+            let decoded = env.messages {
+            messages = decoded
         } else if let list = try? decoder.decode([KBMessage].self, from: data) {
             messages = list
         } else {
@@ -142,10 +147,10 @@ extension URLSessionKnowledgeBaseAPIClient {
             let messages: [KBMessage]?
         }
 
-        let messages: [KBMessage]
+        var messages: [KBMessage]
         if let env = try? decoder.decode(Envelope.self, from: data),
-            let m = env.messages {
-            messages = m
+            let decoded = env.messages {
+            messages = decoded
         } else if let list = try? decoder.decode([KBMessage].self, from: data) {
             messages = list
         } else {
@@ -230,10 +235,10 @@ extension URLSessionKnowledgeBaseAPIClient {
         }
 
         var ackEvent: AssistantStreamEvent?
-        let messages: [KBMessage]
+        var messages: [KBMessage]
         if let env = try? decoder.decode(Envelope.self, from: data),
-            let m = env.messages {
-            messages = m
+            let decoded = env.messages {
+            messages = decoded
             if let ack = env.userMessageAcked {
                 ackEvent = .userMessageAcked(
                     messageId: String(ack.messageId),
@@ -407,8 +412,8 @@ extension URLSessionKnowledgeBaseAPIClient {
                 continuation.yield(.activity(label: label))
                 return false
             }
-            if let d = evt.delta, !d.isEmpty {
-                continuation.yield(.delta(d))
+            if let delta = evt.delta, !delta.isEmpty {
+                continuation.yield(.delta(delta))
             }
             if evt.done == true {
                 continuation.finish()

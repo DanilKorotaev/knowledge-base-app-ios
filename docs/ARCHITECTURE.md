@@ -57,7 +57,7 @@ On `kbAuthSessionDidChange`, Main / Boards / Actions clear in-memory state and r
 | Chat | `Views/Chat/`, `ViewModels/ChatViewModel.swift` |
 | Boards / Actions | `Views/Boards/`, `Views/Actions/`, `ViewModels/BoardsViewModel.swift` |
 | Networking | `Services/*APIClient.swift`, `Networking/KBHTTPTransport.swift` |
-| Offline | `Services/OfflineCacheStore.swift`, `AttachmentDiskCache.swift` |
+| Offline | `Services/FileOfflineCacheStore.swift`, `AttachmentDiskCacheProtocol.swift` |
 | Push / Watch / Widgets | dedicated targets + App Intents |
 
 Stubs (`Stub*`) power UI tests (`-UITesting`) without a server.

@@ -1,6 +1,6 @@
 # Epic: SwiftLint cleanup + Swift 6 concurrency warnings
 
-**Статус:** 🟡 in progress (soft CI green; strict thresholds tightened 2026-11-21; refactor phases below)  
+**Статус:** ✅ done (2026-11-21). CI runs `.swiftlint-strict.yml` at zero violations. `.swiftlint.yml` matches its thresholds and rules. Swift 6 Sendable stays a separate tail below.  
 **Категория:** Infra / Code quality  
 **Дата старта:** 2026-10-30
 
@@ -59,10 +59,10 @@ Keep **soft** SwiftLint green in CI (`.swiftlint.yml`) and ratchet it until CI c
   - [x] **8a.** (2026-11-21) `type_name` (3 имени короче 40), `file_header` (сняты чужие шапки Xcode у 12 файлов), `function_parameter_count` warning 5 / error 8. Lint + test.
   - [x] **8b.** (2026-11-21) `pattern_matching_keywords`: общий `let` вынесен из associated values. Lint + test.
   - [x] **8c.** (2026-11-21) `attributes`: атрибуты с аргументами на своей строке, `@ViewBuilder` у свойств на одной строке с объявлением, `@objc` у методов на строке выше. Lint + test.
-  - [ ] 8d. `file_name` (48), `identifier_name` (100).
-- [ ] **9. `required_deinit`.** Правило требует `deinit` у каждого класса (224 срабатывания). Пустые `deinit` не добавлять и комментариями не глушить. Снять правило с `opt_in_rules` жёсткого конфига и записать здесь причину.
-- [ ] **10. `static_over_final_class`.** Четыре `class func` в моках `URLProtocol`. Если их можно выразить иначе — исправить и включить правило. Если язык требует `class func` — правило остаётся выключенным в yml с этой причиной.
-- [ ] **11. Переключить CI** на `.swiftlint-strict.yml`, когда `swiftlint lint --config .swiftlint-strict.yml --strict` даёт 0. Мягкий и жёсткий конфиги после этого совпадают по порогам и правилам.
+  - [x] **8d.** (2026-11-21) `file_name`: файл назван по типу внутри или `Type+…` для extension. `identifier_name`: короткие имена и snake_case поля JSON. Lint + test.
+- [x] **9. `required_deinit`.** (2026-11-21) Правило снято с `opt_in_rules`. Оно требует `deinit` у каждого класса (около 227 срабатываний). Пустой `deinit` ничего не освобождает, поэтому правило выключено в конфиге, а не заглушено в коде.
+- [x] **10. `static_over_final_class`.** (2026-11-21) Правило выключено в обоих конфигах. `URLProtocol` требует переопределяемые `class func` (`canInit`, `canonicalRequest`); `static func` их не переопределяет.
+- [x] **11. CI на `.swiftlint-strict.yml`.** (2026-11-21) `scripts/ci/swiftlint.sh` и Fastlane `lint` вызывают жёсткий конфиг. Мягкий совпадает по порогам и правилам. `swiftlint lint --strict` на обоих — 0.
 
 Swift 6 Sendable (NSLock, HealthKit, UserDefaults stores, `PendingVoiceRelay`, `AnyShape`) — отдельный хвост ниже, не блокирует этапы линта.
 
@@ -70,10 +70,10 @@ Swift 6 Sendable (NSLock, HealthKit, UserDefaults stores, `PendingVoiceRelay`, `
 
 | Role | Path |
 |------|------|
-| Soft (CI / agents) | [`.swiftlint.yml`](../../../.swiftlint.yml) |
-| Strict (inventory) | [`.swiftlint-strict.yml`](../../../.swiftlint-strict.yml) |
-| Inventory (md) | [`swiftlint-strict-inventory.md`](swiftlint-strict-inventory.md) |
-| Inventory (json) | [`swiftlint-strict-inventory.json`](swiftlint-strict-inventory.json) |
+| CI | [`.swiftlint-strict.yml`](../../../.swiftlint-strict.yml) |
+| Same rules | [`.swiftlint.yml`](../../../.swiftlint.yml) |
+| Inventory (md) | [`swiftlint-strict-inventory.md`](../pending/swiftlint-strict-inventory.md) |
+| Inventory (json) | [`swiftlint-strict-inventory.json`](../pending/swiftlint-strict-inventory.json) |
 | CI script | [`scripts/ci/swiftlint.sh`](../../../scripts/ci/swiftlint.sh) |
 | Fastlane | `bundle exec fastlane lint` |
 
@@ -111,10 +111,10 @@ Follow **План ужесточения** above. In particular: no `swiftlint:d
 
 ### Naming / structure
 
-- [ ] `identifier_name` / `type_name` / `file_name` / `file_header`
-- [ ] `required_deinit` (~215 — evaluate whether to keep or drop from strict)
-- [ ] `attributes` / `pattern_matching_keywords`
-- [ ] `static_over_final_class` (4 left — keep disabled: `URLProtocol` mock overrides require `class func`)
+- [x] `identifier_name` / `type_name` / `file_name` / `file_header` (2026-11-21)
+- [x] `required_deinit` — dropped from strict opt-in; empty `deinit` does not release anything
+- [x] `attributes` / `pattern_matching_keywords` (2026-11-21)
+- [x] `static_over_final_class` — stays disabled: `URLProtocol` overrides require `class func`
 
 ### String / Data
 

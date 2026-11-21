@@ -52,12 +52,12 @@ struct StubKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol {
     }
 
     func searchSessions(query: String) async throws -> [KBSession] {
-        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
-        guard !q.isEmpty else { return store.sessionsSnapshot() }
+        guard !trimmed.isEmpty else { return store.sessionsSnapshot() }
         return store.sessionsSnapshot().filter { session in
-            session.title.lowercased().contains(q)
-                || session.id.lowercased().contains(q)
+            session.title.lowercased().contains(trimmed)
+                || session.id.lowercased().contains(trimmed)
         }
     }
 

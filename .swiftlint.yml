@@ -1,9 +1,8 @@
-# Soft CI config — must stay at zero violations.
-# Progressive re-enable lives in docs/tasks/pending/task-epic-swiftlint-cleanup.md
-# Strict inventory: docs/tasks/pending/swiftlint-strict-inventory.md (+ .json)
-# Strict config: .swiftlint-strict.yml
+# Same thresholds and rules as CI (`.swiftlint-strict.yml`). Must stay at zero violations.
+# Epic: docs/tasks/completed/task-epic-swiftlint-cleanup.md
+# Historical inventory: docs/tasks/pending/swiftlint-strict-inventory.md (+ .json)
 #
-# Usage (same as CI / Fastlane lint):
+# Usage:
 #   swiftlint lint --config .swiftlint.yml --strict
 
 included:
@@ -29,17 +28,14 @@ excluded:
   - KnowledgeBaseApp.xcodeproj
   - "**/.build"
 
-# Rules that currently fail under the strict baseline (re-enable via epic subtasks).
+# URLProtocol needs overridable class methods (canInit, canonicalRequest).
+# static func cannot override class func, so the rule stays off.
 disabled_rules:
-  - file_name
-  - identifier_name
-  - required_deinit
   - static_over_final_class
 
-# Soft thresholds ratchet toward .swiftlint-strict.yml. Never loosen them.
-# Strict targets (2026-11-21): line 80/80, function 70/100, file 500/800, complexity 10/10.
-# Plan: docs/tasks/pending/task-epic-swiftlint-cleanup.md
-# Soft line cap is 80 (2026-11-21). --strict treats the warning as the CI gate.
+# Same thresholds as .swiftlint-strict.yml. Do not loosen them.
+# line 80/80, function 70/100, file 500/800, complexity 10/10 (2026-11-21).
+# Epic: docs/tasks/completed/task-epic-swiftlint-cleanup.md
 line_length:
   warning: 80
   error: 80
@@ -66,6 +62,26 @@ function_parameter_count:
 cyclomatic_complexity:
   warning: 10
   error: 10
+
+identifier_name:
+  min_length:
+    warning: 2
+  max_length:
+    warning: 50
+    error: 60
+  excluded:
+    - id
+    - url
+    - URL
+    - x
+    - y
+    - i
+    - j
+    - on
+    - to
+    - ok
+    - qi
+    - hr
 
 nesting:
   type_level: 2
@@ -99,6 +115,7 @@ opt_in_rules:
   - fallthrough
   - fatal_error_message
   - file_header
+  - file_name
   - first_where
   - flatmap_over_map_reduce
   - force_unwrapping
@@ -113,6 +130,7 @@ opt_in_rules:
   - multiline_arguments
   - multiline_function_chains
   - multiline_literal_brackets
+  - multiline_parameters
   - nslocalizedstring_key
   - number_separator
   - object_literal
@@ -142,5 +160,9 @@ opt_in_rules:
   - vertical_whitespace_closing_braces
   - vertical_whitespace_opening_braces
   - yoda_condition
+
+analyzer_rules:
+  - unused_declaration
+  - unused_import
 
 reporter: "xcode"

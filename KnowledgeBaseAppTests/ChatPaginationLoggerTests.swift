@@ -52,16 +52,16 @@ final class ChatPaginationLoggerTests: XCTestCase {
     }
 
     func testScrollPaginationSampleEquatableIgnoresSnapshot() {
-        let a = ScrollPaginationSample(
+        let older = ScrollPaginationSample(
             isNearOldestEdge: true,
             offsetBucket: 1,
-            snapshot: "a"
+            snapshot: "older"
         )
-        let b = ScrollPaginationSample(
+        let newer = ScrollPaginationSample(
             isNearOldestEdge: true,
             offsetBucket: 1,
-            snapshot: "b"
+            snapshot: "newer"
         )
-        XCTAssertEqual(a, b)
+        XCTAssertEqual(older, newer)
     }
 }

@@ -60,13 +60,19 @@ struct AuthNcFoldersResponse: Codable, Equatable, Sendable {
     }
 
     init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        current = try c.decode(String.self, forKey: .current)
-        browsePath = try c
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        current = try container.decode(String.self, forKey: .current)
+        browsePath = try container
             .decodeIfPresent(String.self, forKey: .browsePath) ?? "/"
-        parentPath = try c.decodeIfPresent(String.self, forKey: .parentPath)
-        hasNcAppPassword = try c.decode(Bool.self, forKey: .hasNcAppPassword)
-        folders = try c.decode([AuthNcFolderDTO].self, forKey: .folders)
+        parentPath = try container.decodeIfPresent(
+            String.self,
+            forKey: .parentPath
+        )
+        hasNcAppPassword = try container.decode(
+            Bool.self,
+            forKey: .hasNcAppPassword
+        )
+        folders = try container.decode([AuthNcFolderDTO].self, forKey: .folders)
     }
 }
 

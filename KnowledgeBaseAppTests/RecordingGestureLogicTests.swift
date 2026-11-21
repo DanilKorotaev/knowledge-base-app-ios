@@ -4,11 +4,11 @@ import XCTest
 
 final class RecordingGestureLogicTests: XCTestCase {
     func testCancelWhenSwipeLeftPastThreshold() {
-        let t = CGSize(width: -70, height: 0)
+        let translation = CGSize(width: -70, height: 0)
         XCTAssertTrue(
             RecordingGestureLogic
                 .shouldTriggerCancel(
-                    translation: t,
+                    translation: translation,
                     isLocked: false,
                     alreadyCancelled: false
                 )
@@ -16,7 +16,7 @@ final class RecordingGestureLogicTests: XCTestCase {
         XCTAssertFalse(
             RecordingGestureLogic
                 .shouldTriggerCancel(
-                    translation: t,
+                    translation: translation,
                     isLocked: true,
                     alreadyCancelled: false
                 )
@@ -24,7 +24,7 @@ final class RecordingGestureLogicTests: XCTestCase {
         XCTAssertFalse(
             RecordingGestureLogic
                 .shouldTriggerCancel(
-                    translation: t,
+                    translation: translation,
                     isLocked: false,
                     alreadyCancelled: true
                 )
@@ -32,11 +32,11 @@ final class RecordingGestureLogicTests: XCTestCase {
     }
 
     func testLockWhenSwipeUpPastThreshold() {
-        let t = CGSize(width: 0, height: -60)
+        let translation = CGSize(width: 0, height: -60)
         XCTAssertTrue(
             RecordingGestureLogic
                 .shouldTriggerLock(
-                    translation: t,
+                    translation: translation,
                     isLocked: false,
                     alreadyCancelled: false
                 )
@@ -44,7 +44,7 @@ final class RecordingGestureLogicTests: XCTestCase {
         XCTAssertFalse(
             RecordingGestureLogic
                 .shouldTriggerLock(
-                    translation: t,
+                    translation: translation,
                     isLocked: true,
                     alreadyCancelled: false
                 )
@@ -52,11 +52,11 @@ final class RecordingGestureLogicTests: XCTestCase {
     }
 
     func testNoCancelWhenBarelyMoved() {
-        let t = CGSize(width: -10, height: -10)
+        let translation = CGSize(width: -10, height: -10)
         XCTAssertFalse(
             RecordingGestureLogic
                 .shouldTriggerCancel(
-                    translation: t,
+                    translation: translation,
                     isLocked: false,
                     alreadyCancelled: false
                 )

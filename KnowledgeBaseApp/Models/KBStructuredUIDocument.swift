@@ -83,8 +83,8 @@ struct KBStructuredUISeriesPoint: Codable, Equatable, Sendable {
     enum CodingKeys: String, CodingKey {
         case x
         case y
-        case t
-        case v
+        case timestamp = "t"
+        case pointValue = "v"
     }
 
     init(x: String? = nil, y: Double? = nil) {
@@ -93,14 +93,14 @@ struct KBStructuredUISeriesPoint: Codable, Equatable, Sendable {
     }
 
     init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        x = try c.decodeIfPresent(String.self, forKey: .x)
-            ?? c.decodeIfPresent(String.self, forKey: .t)
-        if let number = try c.decodeIfPresent(Double.self, forKey: .y)
-            ?? c.decodeIfPresent(Double.self, forKey: .v) {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        x = try container.decodeIfPresent(String.self, forKey: .x)
+            ?? container.decodeIfPresent(String.self, forKey: .timestamp)
+        if let number = try container.decodeIfPresent(Double.self, forKey: .y)
+            ?? container.decodeIfPresent(Double.self, forKey: .pointValue) {
             y = number
-        } else if let intY = try c.decodeIfPresent(Int.self, forKey: .y)
-            ?? c.decodeIfPresent(Int.self, forKey: .v) {
+        } else if let intY = try container.decodeIfPresent(Int.self, forKey: .y)
+            ?? container.decodeIfPresent(Int.self, forKey: .pointValue) {
             y = Double(intY)
         } else {
             y = nil
@@ -108,9 +108,9 @@ struct KBStructuredUISeriesPoint: Codable, Equatable, Sendable {
     }
 
     func encode(to encoder: Encoder) throws {
-        var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encodeIfPresent(x, forKey: .x)
-        try c.encodeIfPresent(y, forKey: .y)
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(x, forKey: .x)
+        try container.encodeIfPresent(y, forKey: .y)
     }
 }
 

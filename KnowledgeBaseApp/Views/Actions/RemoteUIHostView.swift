@@ -118,9 +118,13 @@ struct RemoteUIHostView: View {
     }
 
     /// Compare path without query so `…/history?delete=` replaces `…/history`.
-    private static func sameRemotePath(_ a: String?, _ b: String) -> Bool {
-        guard let a, let left = URL(string: a), let right
-            = URL(string: b) else { return false }
+    private static func sameRemotePath(
+        _ leftText: String?,
+        _ rightText: String
+    ) -> Bool {
+        guard let leftText,
+              let left = URL(string: leftText),
+              let right = URL(string: rightText) else { return false }
         return left.scheme == right.scheme
             && left.host == right.host
             && left.port == right.port

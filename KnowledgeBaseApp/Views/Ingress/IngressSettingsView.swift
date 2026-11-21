@@ -295,18 +295,18 @@ extension IngressSettingsView {
         errorText = nil
         defer { isLoading = false }
         do {
-            async let t = client.fetchTokens()
-            async let b = client.fetchBindings()
-            async let r = client.fetchRules()
-            async let a = client.fetchAdapters()
-            async let e = client.fetchEvents(limit: 25)
-            async let s = sessionsClient.fetchSessions()
-            tokens = try await t
-            bindings = try await b
-            rules = try await r.sorted { $0.priority < $1.priority }
-            adapters = try await a
-            events = try await e
-            sessions = (try? await s) ?? []
+            async let tokensTask = client.fetchTokens()
+            async let bindingsTask = client.fetchBindings()
+            async let rulesTask = client.fetchRules()
+            async let adaptersTask = client.fetchAdapters()
+            async let eventsTask = client.fetchEvents(limit: 25)
+            async let sessionsTask = sessionsClient.fetchSessions()
+            tokens = try await tokensTask
+            bindings = try await bindingsTask
+            rules = try await rulesTask.sorted { $0.priority < $1.priority }
+            adapters = try await adaptersTask
+            events = try await eventsTask
+            sessions = (try? await sessionsTask) ?? []
         } catch {
             errorText = error.localizedDescription
         }

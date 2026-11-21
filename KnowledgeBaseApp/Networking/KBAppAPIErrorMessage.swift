@@ -14,8 +14,8 @@ enum KBAppAPIErrorMessage {
         }
 
         if let envelope = try? JSONDecoder()
-            .decode(Envelope.self, from: data), let e = envelope.error {
-            let parts = [e.message, e.detail, e.code]
+            .decode(Envelope.self, from: data), let apiError = envelope.error {
+            let parts = [apiError.message, apiError.detail, apiError.code]
                 .compactMap {
                     $0?.trimmingCharacters(in: .whitespacesAndNewlines)
                 }

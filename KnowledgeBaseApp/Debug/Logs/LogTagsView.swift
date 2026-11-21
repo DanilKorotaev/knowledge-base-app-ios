@@ -78,8 +78,8 @@ final class LogTagsViewModel: ObservableObject {
         if searchText.isEmpty {
             filtered = tags
         } else {
-            let q = searchText.lowercased()
-            filtered = tags.filter { $0.title.lowercased().contains(q) }
+            let query = searchText.lowercased()
+            filtered = tags.filter { $0.title.lowercased().contains(query) }
         }
         items = [allItem] + filtered
     }

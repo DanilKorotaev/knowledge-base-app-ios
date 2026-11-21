@@ -278,9 +278,9 @@ extension HealthKitService {
             to: end,
             options: [.discreteAverage]
         )
-        guard let q = stats?.averageQuantity() else { return nil }
-        let v = q.doubleValue(for: unit)
-        return v > 0 ? v : nil
+        guard let quantity = stats?.averageQuantity() else { return nil }
+        let value = quantity.doubleValue(for: unit)
+        return value > 0 ? value : nil
     }
 
     private func hrvSampleValues(from start: Date, to end: Date) async throws
@@ -329,10 +329,10 @@ extension HealthKitService {
             to: end,
             options: [.discreteMin, .discreteMax, .discreteAverage]
         )
-        guard let s = stats else { return nil }
-        let minV = s.minimumQuantity()?.doubleValue(for: bpm)
-        let maxV = s.maximumQuantity()?.doubleValue(for: bpm)
-        let avgV = s.averageQuantity()?.doubleValue(for: bpm)
+        guard let statistics = stats else { return nil }
+        let minV = statistics.minimumQuantity()?.doubleValue(for: bpm)
+        let maxV = statistics.maximumQuantity()?.doubleValue(for: bpm)
+        let avgV = statistics.averageQuantity()?.doubleValue(for: bpm)
         guard let minV, let maxV, let avgV else { return nil }
         return HeartRateStats(min: minV, max: maxV, average: avgV)
     }

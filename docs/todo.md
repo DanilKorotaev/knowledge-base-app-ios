@@ -10,7 +10,7 @@
 ### Docs / design
 
 - [x] Docs refresh (ARCHITECTURE, CONTRACT boards/presets, UI.md, DOCUMENTATION_MAP) — 2026-10-26
-- [ ] [SwiftLint cleanup epic](tasks/pending/task-epic-swiftlint-cleanup.md) — soft CI green; ratchet to strict (line 80, file 500/800, function 70/100, cyclo 10); no `swiftlint:disable`
+- [x] [SwiftLint cleanup epic](tasks/completed/task-epic-swiftlint-cleanup.md) — CI runs `.swiftlint-strict.yml` at zero violations (2026-11-21)
 - [ ] Figma MCP connect + first Settings frames (see [UI.md](UI.md))
 - [ ] Live screenshots → redesign Settings / account switch (native iOS)
 - [ ] Mac mini: install Figma Desktop + Open Figma MCP plugin (`~/Projects/tools/open-figma-mcp-plugin`) so KB App API `cursor-agent` can use the local bridge (WS 127.0.0.1:18765)

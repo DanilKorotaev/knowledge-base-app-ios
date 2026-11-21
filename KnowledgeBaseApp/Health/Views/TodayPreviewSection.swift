@@ -34,10 +34,10 @@ struct TodayPreviewSection: View {
         .font(.subheadline)
     }
 
-    private func formatInt(_ n: Int) -> String {
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        return f.string(from: NSNumber(value: n)) ?? "\(n)"
+    private func formatInt(_ value: Int) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
     }
 
     private func formatKm(_ km: Double) -> String {
@@ -49,8 +49,8 @@ struct TodayPreviewSection: View {
     }
 
     private func formatSleepMinutes(_ minutes: Double) -> String {
-        let h = Int(minutes / 60)
-        let m = Int(minutes.truncatingRemainder(dividingBy: 60))
-        return String(format: "%dh %dm", h, m)
+        let hours = Int(minutes / 60)
+        let minutesPart = Int(minutes.truncatingRemainder(dividingBy: 60))
+        return String(format: "%dh %dm", hours, minutesPart)
     }
 }

@@ -42,15 +42,17 @@ final class KnowledgeBaseAPIE2ETests: XCTestCase {
         appKey: String
     ) -> String {
         let env = ProcessInfo.processInfo.environment
-        if let v = env[e2eKey]?.trimmingCharacters(in: .whitespacesAndNewlines)
-            .nilIfEmpty { return v }
-        if let v
+        if let value = env[e2eKey]?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .nilIfEmpty { return value }
+        if let value
             = (Bundle.main.object(forInfoDictionaryKey: plistKey) as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
-                .nilIfEmpty { return v }
+                .nilIfEmpty { return value }
         let appEnv = "KBAPP_\(appKey)"
-        if let v = env[appEnv]?.trimmingCharacters(in: .whitespacesAndNewlines)
-            .nilIfEmpty { return v }
+        if let value = env[appEnv]?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .nilIfEmpty { return value }
         return ""
     }
 

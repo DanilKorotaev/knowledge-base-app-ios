@@ -13,18 +13,25 @@ extension URLSessionKnowledgeBaseAPIClient {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
         struct Body: Encodable {
-            let device_token: String
+            let deviceToken: String
             let platform: String
-            let apns_environment: String
-            let app_version: String?
+            let apnsEnvironment: String
+            let appVersion: String?
+
+            enum CodingKeys: String, CodingKey {
+                case deviceToken = "device_token"
+                case platform
+                case apnsEnvironment = "apns_environment"
+                case appVersion = "app_version"
+            }
         }
 
         request.httpBody = try JSONEncoder().encode(
             Body(
-                device_token: token,
+                deviceToken: token,
                 platform: "ios",
-                apns_environment: apnsEnvironment,
-                app_version: appVersion
+                apnsEnvironment: apnsEnvironment,
+                appVersion: appVersion
             )
         )
         _ = try await performData(request)

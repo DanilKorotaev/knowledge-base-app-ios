@@ -43,10 +43,14 @@ extension URLSessionKnowledgeBaseAPIClient: FilesAPIClientProtocol {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
         struct Body: Encodable {
-            let file_id: String
+            let fileId: String
+
+            enum CodingKeys: String, CodingKey {
+                case fileId = "file_id"
+            }
         }
 
-        request.httpBody = try JSONEncoder().encode(Body(file_id: id))
+        request.httpBody = try JSONEncoder().encode(Body(fileId: id))
 
         _ = try await performFilesData(request)
     }
@@ -58,10 +62,14 @@ extension URLSessionKnowledgeBaseAPIClient: FilesAPIClientProtocol {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
         struct Body: Encodable {
-            let file_id: String
+            let fileId: String
+
+            enum CodingKeys: String, CodingKey {
+                case fileId = "file_id"
+            }
         }
 
-        request.httpBody = try JSONEncoder().encode(Body(file_id: fileId))
+        request.httpBody = try JSONEncoder().encode(Body(fileId: fileId))
         let data = try await performFilesData(request)
         do {
             return try JSONDecoder().decode(KBFileOpenLink.self, from: data)

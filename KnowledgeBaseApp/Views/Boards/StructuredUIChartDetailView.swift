@@ -318,35 +318,35 @@ extension StructuredUIChartDetailView {
 
 enum StructuredUIChartDisplay {
     private static let isoDay: DateFormatter = {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = TimeZone.current
-        f.dateFormat = "yyyy-MM-dd"
-        return f
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone.current
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
     }()
 
     private static let axisDay: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = .autoupdatingCurrent
-        f.setLocalizedDateFormatFromTemplate("dMMM")
-        return f
+        let formatter = DateFormatter()
+        formatter.locale = .autoupdatingCurrent
+        formatter.setLocalizedDateFormatFromTemplate("dMMM")
+        return formatter
     }()
 
     private static let detailDay: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = .autoupdatingCurrent
-        f.setLocalizedDateFormatFromTemplate("dMMMyyyy")
-        return f
+        let formatter = DateFormatter()
+        formatter.locale = .autoupdatingCurrent
+        formatter.setLocalizedDateFormatFromTemplate("dMMMyyyy")
+        return formatter
     }()
 
     private static let valueFormatter: NumberFormatter = {
-        let f = NumberFormatter()
-        f.locale = .autoupdatingCurrent
-        f.numberStyle = .decimal
-        f.maximumFractionDigits = 1
-        f.minimumFractionDigits = 0
-        return f
+        let formatter = NumberFormatter()
+        formatter.locale = .autoupdatingCurrent
+        formatter.numberStyle = .decimal
+        formatter.maximumFractionDigits = 1
+        formatter.minimumFractionDigits = 0
+        return formatter
     }()
 
     static func parseDate(_ raw: String) -> Date? {
@@ -377,10 +377,10 @@ enum StructuredUIChartDisplay {
     }
 
     private static let compactAxisDay: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = .autoupdatingCurrent
-        f.setLocalizedDateFormatFromTemplate("dMMMyy")
-        return f
+        let formatter = DateFormatter()
+        formatter.locale = .autoupdatingCurrent
+        formatter.setLocalizedDateFormatFromTemplate("dMMMyy")
+        return formatter
     }()
 
     static func detailLabel(from raw: String) -> String {
@@ -398,14 +398,17 @@ enum StructuredUIChartDisplay {
     static func sparseAxisValues(from labels: [String], count: Int = 3)
         -> [String] {
         guard !labels.isEmpty else { return [] }
-        let n = min(max(count, 1), labels.count)
-        if n == 1 { return [labels[labels.count / 2]] }
-        if n == 2 { return [labels[0], labels[labels.count - 1]] }
+        let labelCount = min(max(count, 1), labels.count)
+        if labelCount == 1 { return [labels[labels.count / 2]] }
+        if labelCount == 2 { return [labels[0], labels[labels.count - 1]] }
         var out: [String] = []
         var seen = Set<String>()
-        for i in 0..<n {
+        for i in 0..<labelCount {
             let idx = Int(
-                round(Double(i) * Double(labels.count - 1) / Double(n - 1))
+                round(
+                    Double(i) * Double(labels.count - 1)
+                        / Double(labelCount - 1)
+                )
             )
             let label = labels[idx]
             if seen.insert(label).inserted {

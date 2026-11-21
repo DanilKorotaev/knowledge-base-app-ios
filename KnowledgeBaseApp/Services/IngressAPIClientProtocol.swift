@@ -73,9 +73,9 @@ struct IngressToken: Codable, Identifiable, Equatable, Hashable {
     }
 
     var maskedPrefix: String {
-        let p = tokenPrefix.trimmingCharacters(in: .whitespacesAndNewlines)
-        if p.isEmpty { return "…" }
-        return p.count <= 8 ? "\(p)…" : "\(String(p.prefix(8)))…"
+        let prefix = tokenPrefix.trimmingCharacters(in: .whitespacesAndNewlines)
+        if prefix.isEmpty { return "…" }
+        return prefix.count <= 8 ? "\(prefix)…" : "\(String(prefix.prefix(8)))…"
     }
 }
 
@@ -189,38 +189,56 @@ enum AnyCodableJSON: Codable, Equatable, Hashable {
 
     var stringValue: String? {
         switch self {
-        case .string(let s): return s
+        case .string(let text): return text
         case .int(let i): return String(i)
-        case .double(let d): return String(d)
-        case .bool(let b): return b ? "true" : "false"
+        case .double(let number): return String(number)
+        case .bool(let flag): return flag ? "true" : "false"
         default: return nil
         }
     }
 
     init(from decoder: Decoder) throws {
-        let c = try decoder.singleValueContainer()
-        if c.decodeNil() { self = .null; return }
-        if let v = try? c.decode(Bool.self) { self = .bool(v); return }
-        if let v = try? c.decode(Int.self) { self = .int(v); return }
-        if let v = try? c.decode(Double.self) { self = .double(v); return }
-        if let v = try? c.decode(String.self) { self = .string(v); return }
-        if let v = try? c
-            .decode([String: AnyCodableJSON].self) { self = .object(v); return }
-        if let v = try? c
-            .decode([AnyCodableJSON].self) { self = .array(v); return }
+        let container = try decoder.singleValueContainer()
+        if container.decodeNil() { self = .null; return }
+        if let decoded = try? container.decode(Bool.self) {
+            self = .bool(decoded)
+            return
+        }
+        if let decoded = try? container.decode(Int.self) {
+            self = .int(decoded)
+            return
+        }
+        if let decoded = try? container.decode(Double.self) {
+            self = .double(decoded)
+            return
+        }
+        if let decoded = try? container.decode(String.self) {
+            self = .string(decoded)
+            return
+        }
+        if let decoded = try? container.decode(
+            [String: AnyCodableJSON].self
+        ) {
+            self = .object(decoded)
+            return
+        }
+        if let decoded = try? container.decode([AnyCodableJSON].self) {
+            self = .array(decoded)
+            return
+        }
         self = .null
     }
 
     func encode(to encoder: Encoder) throws {
-        var c = encoder.singleValueContainer()
+        var container = encoder.singleValueContainer()
         switch self {
-        case .string(let v): try c.encode(v)
-        case .int(let v): try c.encode(v)
-        case .double(let v): try c.encode(v)
-        case .bool(let v): try c.encode(v)
-        case .object(let v): try c.encode(v)
-        case .array(let v): try c.encode(v)
-        case .null: try c.encodeNil()
+        case .string(let decoded): try container.encode(decoded)
+        case .int(let decoded): try container.encode(decoded)
+        case .double(let decoded): try container.encode(decoded)
+        case .bool(let decoded): try container.encode(decoded)
+        case .object(let decoded): try container.encode(decoded)
+        case .array(let decoded): try container.encode(decoded)
+        case .null: try container.encodeNil()
         }
     }
 }
@@ -269,12 +287,17 @@ final class URLSessionIngressAPIClient:
 
     func upsertBinding(key: String, sessionId: Int) async throws {
         struct Body: Encodable {
-            var binding_key: String
-            var session_id: Int
+            var bindingKey: String
+            var sessionId: Int
+
+            enum CodingKeys: String, CodingKey {
+                case bindingKey = "binding_key"
+                case sessionId = "session_id"
+            }
         }
         _ = try await put(
             "api/me/ingress/bindings",
-            body: Body(binding_key: key, session_id: sessionId)
+            body: Body(bindingKey: key, sessionId: sessionId)
         )
     }
 
@@ -412,8 +435,8 @@ final class StubIngressAPIClient:
         )
     }
     func revokeToken(id: String) async throws {
-        tokens = tokens.map { t in
-            var copy = t
+        tokens = tokens.map { token in
+            var copy = token
             if copy.id == id { copy.revokedAt = "revoked" }
             return copy
         }
@@ -435,8 +458,8 @@ final class StubIngressAPIClient:
     }
     func fetchRules() async throws -> [IngressRule] { rules }
     func setRuleEnabled(id: String, enabled: Bool) async throws {
-        rules = rules.map { r in
-            var copy = r
+        rules = rules.map { rule in
+            var copy = rule
             if copy.id == id { copy.enabled = enabled }
             return copy
         }
