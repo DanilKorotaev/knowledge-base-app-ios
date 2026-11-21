@@ -61,7 +61,8 @@ actor WatchVoiceRelayCoordinator {
         let recordingID = relay.recordingID
         let localAudioURL = relay.localAudioURL
         WatchRelayLogger.info(
-            "Processing relay recordingId=\(recordingID) hintedSession=\(relay.hintedSessionID ?? "nil") path=\(localAudioURL.lastPathComponent)"
+            "Processing relay recordingId=\(recordingID) hintedSession=\(relay.hintedSessionID ?? "nil") "
+                + "path=\(localAudioURL.lastPathComponent)"
         )
 
         publishStatus(.processing, preview: nil, error: nil)

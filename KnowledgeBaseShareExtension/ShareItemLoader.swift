@@ -94,21 +94,41 @@ enum ShareItemLoader {
             UTType.avi.identifier
         ]
         for type in videoTypes where provider.hasItemConformingToTypeIdentifier(type) {
-            if let attachment = await copyProviderItem(provider, typeIdentifier: type, into: directory, preferredKind: .video) {
+            if let attachment = await copyProviderItem(
+                provider,
+                typeIdentifier: type,
+                into: directory,
+                preferredKind: .video
+            ) {
                 return attachment
             }
         }
 
-        let imageTypes = [UTType.image.identifier, UTType.jpeg.identifier, UTType.png.identifier, UTType.heic.identifier]
+        let imageTypes = [
+            UTType.image.identifier,
+            UTType.jpeg.identifier,
+            UTType.png.identifier,
+            UTType.heic.identifier
+        ]
         for type in imageTypes where provider.hasItemConformingToTypeIdentifier(type) {
-            if let attachment = await copyProviderItem(provider, typeIdentifier: type, into: directory, preferredKind: .image) {
+            if let attachment = await copyProviderItem(
+                provider,
+                typeIdentifier: type,
+                into: directory,
+                preferredKind: .image
+            ) {
                 return attachment
             }
         }
 
         let fileTypes = [UTType.fileURL.identifier, UTType.pdf.identifier, UTType.data.identifier]
         for type in fileTypes where provider.hasItemConformingToTypeIdentifier(type) {
-            if let attachment = await copyProviderItem(provider, typeIdentifier: type, into: directory, preferredKind: .file) {
+            if let attachment = await copyProviderItem(
+                provider,
+                typeIdentifier: type,
+                into: directory,
+                preferredKind: .file
+            ) {
                 return attachment
             }
         }

@@ -123,7 +123,8 @@ final class ShareAPIClient: @unchecked Sendable {
         guard draft.canSend else { return }
 
         ShareFileLogger.info(
-            "sendComposed session=\(sessionId) textLen=\(draft.text.count) attachments=\(draft.attachments.count) useKB=\(useKnowledgeBase)"
+            "sendComposed session=\(sessionId) textLen=\(draft.text.count) attachments=\(draft.attachments.count) "
+                + "useKB=\(useKnowledgeBase)"
         )
 
         let url = baseURL
@@ -142,7 +143,11 @@ final class ShareAPIClient: @unchecked Sendable {
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         // Prefer SSE so the server returns headers after persisting uploads and keeps work after disconnect.
         request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
-        request.httpBody = try multipartComposeBody(boundary: boundary, draft: draft, useKnowledgeBase: useKnowledgeBase)
+        request.httpBody = try multipartComposeBody(
+            boundary: boundary,
+            draft: draft,
+            useKnowledgeBase: useKnowledgeBase
+        )
 
         let (bytes, response) = try await urlSession.bytes(for: request)
         guard let http = response as? HTTPURLResponse else {

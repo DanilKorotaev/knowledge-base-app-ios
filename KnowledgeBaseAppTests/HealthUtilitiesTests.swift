@@ -127,7 +127,10 @@ private final class ViewModelHealthKitMock: HealthKitServiceProtocol {
         HealthKitService(healthStore: HealthStoreMock()).makeWorkoutData(from: input)
     }
 
-    func fetchWorkoutsIncremental(anchor: Data?, limit: Int) async throws -> (workouts: [WorkoutAggregationInput], newAnchor: Data?) {
+    func fetchWorkoutsIncremental(
+        anchor: Data?,
+        limit: Int
+    ) async throws -> (workouts: [WorkoutAggregationInput], newAnchor: Data?) {
         ([], anchor)
     }
 }
@@ -135,9 +138,14 @@ private final class ViewModelHealthKitMock: HealthKitServiceProtocol {
 private final class HealthStoreMock: HealthStoreProtocol, DailyHealthKitDataProviding {
     var isHealthDataAvailable = true
 
-    func requestAuthorization(toShare typesToShare: Set<HKSampleType>?, read typesToRead: Set<HKObjectType>?) async throws {}
+    func requestAuthorization(
+        toShare typesToShare: Set<HKSampleType>?,
+        read typesToRead: Set<HKObjectType>?
+    ) async throws {}
 
-    func readAuthorizationRequestStatus(read typesToRead: Set<HKObjectType>) async throws -> HKAuthorizationRequestStatus {
+    func readAuthorizationRequestStatus(
+        read typesToRead: Set<HKObjectType>
+    ) async throws -> HKAuthorizationRequestStatus {
         .unnecessary
     }
 

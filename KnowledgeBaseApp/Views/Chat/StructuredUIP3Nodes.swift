@@ -101,7 +101,8 @@ struct StructuredUIStepperNodeView: View {
     private var stepperBinding: Binding<Int> {
         Binding(
             get: {
-                let raw = Int((draftValues[node.id]?.numberValue ?? node.value?.numberValue ?? Double(minValue)).rounded())
+                let raw = Int((draftValues[node.id]?.numberValue ?? node.value?.numberValue
+                    ?? Double(minValue)).rounded())
                 return min(max(raw, minValue), maxValue)
             },
             set: { draftValues[node.id] = .number(Double($0)) }

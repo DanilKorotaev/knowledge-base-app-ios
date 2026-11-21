@@ -53,7 +53,13 @@ struct HealthKitServiceTests {
             oxygenSaturationValues: [96, 98],
             heartRateValues: [40, 200],
             heartRateSummary: HeartRateStats(min: 60, max: 120, average: 90),
-            sleep: SleepSummary(totalMinutes: 420, deepMinutes: 90, remMinutes: 100, lightMinutes: 180, awakeMinutes: 50),
+            sleep: SleepSummary(
+                totalMinutes: 420,
+                deepMinutes: 90,
+                remMinutes: 100,
+                lightMinutes: 180,
+                awakeMinutes: 50
+            ),
             activityRings: nil,
             weightKg: nil,
             syncedAt: "2026-03-30T10:00:00Z"
@@ -111,7 +117,13 @@ struct HealthKitServiceTests {
             oxygenSaturationValues: [96, 98],
             heartRateValues: [60, 90, 120],
             heartRateSummary: nil,
-            sleep: SleepSummary(totalMinutes: 420, deepMinutes: 90, remMinutes: 100, lightMinutes: 180, awakeMinutes: 50),
+            sleep: SleepSummary(
+                totalMinutes: 420,
+                deepMinutes: 90,
+                remMinutes: 100,
+                lightMinutes: 180,
+                awakeMinutes: 50
+            ),
             activityRings: nil,
             weightKg: nil,
             syncedAt: "2026-03-30T10:00:00Z"
@@ -170,11 +182,16 @@ private final class HealthStoreMock: HealthStoreProtocol, DailyHealthKitDataProv
 
     var isHealthDataAvailable: Bool { available }
 
-    func requestAuthorization(toShare typesToShare: Set<HKSampleType>?, read typesToRead: Set<HKObjectType>?) async throws {
+    func requestAuthorization(
+        toShare typesToShare: Set<HKSampleType>?,
+        read typesToRead: Set<HKObjectType>?
+    ) async throws {
         requestAuthorizationCallCount += 1
     }
 
-    func readAuthorizationRequestStatus(read typesToRead: Set<HKObjectType>) async throws -> HKAuthorizationRequestStatus {
+    func readAuthorizationRequestStatus(
+        read typesToRead: Set<HKObjectType>
+    ) async throws -> HKAuthorizationRequestStatus {
         .unnecessary
     }
 

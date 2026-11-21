@@ -31,7 +31,11 @@ protocol ChatAPIClientProtocol: Sendable {
     ) async throws -> VoiceRecordingSendResult
 
     /// Assistant reply as SSE events (`activity` progress + `delta` text). Implementations add the user message before the first yield (stub); HTTP runs `POST …/messages` first, then yields assistant events.
-    func streamTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error>
+    func streamTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error>
 
     /// Text + voice file: `POST …/messages/voice` (multipart + SSE). Saves audio and transcription on the server.
     func streamVoiceMessage(

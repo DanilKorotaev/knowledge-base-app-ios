@@ -26,7 +26,11 @@ final class KBRequestInterceptor: RequestInterceptor, @unchecked Sendable {
         self.apiLogger = apiLogger
     }
 
-    func adapt(_ urlRequest: URLRequest, for session: Session, completion: @escaping (Result<URLRequest, Error>) -> Void) {
+    func adapt(
+        _ urlRequest: URLRequest,
+        for session: Session,
+        completion: @escaping (Result<URLRequest, Error>) -> Void
+    ) {
         var request = urlRequest
         if let token = resolvedBearer() {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")

@@ -110,7 +110,8 @@ final class ChatViewModelLazyDraftTests: XCTestCase {
         viewModel.persistComposerDraftNow()
 
         let remappedURL = try XCTUnwrap(viewModel.composerDraft.voiceClips.first?.audioURL)
-        XCTAssertTrue(remappedURL.path.contains(draftId.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? draftId))
+        XCTAssertTrue(remappedURL.path.contains(draftId.addingPercentEncoding(withAllowedCharacters: .alphanumerics)
+            ?? draftId))
 
         await viewModel.sendComposed()
 
@@ -169,7 +170,10 @@ private final class FileRequiringVoiceChatAPIClient: ChatAPIClientProtocol, @unc
     }
 
     func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
-        try await StubChatAPIClient(store: store).transcribeVoiceRecording(audioFileURL: audioFileURL, clientTranscriptionId: clientTranscriptionId)
+        try await StubChatAPIClient(store: store).transcribeVoiceRecording(
+            audioFileURL: audioFileURL,
+            clientTranscriptionId: clientTranscriptionId
+        )
     }
 
     func sendVoiceRecording(

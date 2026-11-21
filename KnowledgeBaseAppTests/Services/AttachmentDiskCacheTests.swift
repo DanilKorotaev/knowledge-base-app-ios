@@ -23,7 +23,12 @@ final class AttachmentDiskCacheTests: XCTestCase {
         cache.store(
             data: data,
             key: key,
-            metadata: CachedAttachmentMetadata(fileName: "photo.jpg", mimeType: "image/jpeg", sessionId: "1", messageId: "2")
+            metadata: CachedAttachmentMetadata(
+                fileName: "photo.jpg",
+                mimeType: "image/jpeg",
+                sessionId: "1",
+                messageId: "2"
+            )
         )
 
         XCTAssertEqual(cache.data(forKey: key), data)
@@ -33,7 +38,11 @@ final class AttachmentDiskCacheTests: XCTestCase {
 
     func testRemoveSingleEntry() {
         let key = "api/sessions/9/attachments/1/file"
-        cache.store(data: Data([1, 2, 3]), key: key, metadata: CachedAttachmentMetadata(fileName: nil, mimeType: nil, sessionId: nil, messageId: nil))
+        cache.store(
+            data: Data([1, 2, 3]),
+            key: key,
+            metadata: CachedAttachmentMetadata(fileName: nil, mimeType: nil, sessionId: nil, messageId: nil)
+        )
         cache.remove(key: key)
         XCTAssertNil(cache.data(forKey: key))
         XCTAssertTrue(cache.allEntries().isEmpty)
@@ -72,7 +81,12 @@ final class AttachmentDiskCacheTests: XCTestCase {
         cache.store(
             data: Data([0x01, 0x02]),
             key: key,
-            metadata: CachedAttachmentMetadata(fileName: "clip.mp4", mimeType: "video/mp4", sessionId: "1", messageId: "2")
+            metadata: CachedAttachmentMetadata(
+                fileName: "clip.mp4",
+                mimeType: "video/mp4",
+                sessionId: "1",
+                messageId: "2"
+            )
         )
         let url = cache.fileURL(forKey: key)
         XCTAssertNotNil(url)

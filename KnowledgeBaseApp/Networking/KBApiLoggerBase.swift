@@ -43,7 +43,8 @@ class KBApiLoggerBase {
         if settings.truncateLargeHTTPBodies {
             let maxBodyBytes = max(1_024, settings.maxHTTPBodyLogBytes)
             if body.count > maxBodyBytes {
-                return "HTTP Body: [\(body.count) bytes — truncated (limit \(maxBodyBytes)); disable in Debug → Logs → Settings to keep full body]"
+                return "HTTP Body: [\(body.count) bytes — truncated (limit \(maxBodyBytes)); disable in Debug → Logs → "
+                    + "Settings to keep full body]"
             }
         }
         let bodyText: String

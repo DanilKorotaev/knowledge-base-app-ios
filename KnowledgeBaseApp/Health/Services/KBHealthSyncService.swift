@@ -264,7 +264,8 @@ extension KBHealthSyncService {
         var uploaded = 0
         var index = pendingUploads.startIndex
         while index < pendingUploads.endIndex {
-            let end = pendingUploads.index(index, offsetBy: uploadBatchSize, limitedBy: pendingUploads.endIndex) ?? pendingUploads.endIndex
+            let end = pendingUploads.index(index, offsetBy: uploadBatchSize, limitedBy: pendingUploads.endIndex)
+                ?? pendingUploads.endIndex
             let batch = Array(pendingUploads[index ..< end])
             let files = batch.map { HealthSyncFileUpload(path: $0.1, data: $0.0) }
             uploaded += batch.count

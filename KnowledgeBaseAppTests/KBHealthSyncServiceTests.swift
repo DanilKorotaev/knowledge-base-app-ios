@@ -247,7 +247,10 @@ private final class MockHealthKitService: HealthKitServiceProtocol {
         HealthKitService().makeWorkoutData(from: input)
     }
 
-    func fetchWorkoutsIncremental(anchor: Data?, limit: Int) async throws -> (workouts: [WorkoutAggregationInput], newAnchor: Data?) {
+    func fetchWorkoutsIncremental(
+        anchor: Data?,
+        limit: Int
+    ) async throws -> (workouts: [WorkoutAggregationInput], newAnchor: Data?) {
         if workoutBatches.isEmpty {
             return ([], anchor)
         }

@@ -47,8 +47,7 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
             return (response, json)
         }
 
-        let base = URL(string: "https://kb.test")!
-        let client = URLSessionKnowledgeBaseAPIClient(baseURL: base, authToken: "tok", urlSession: URLSession(configuration: config))
+        let client = makeClient(config: config)
         let sessions = try await client.fetchSessions()
 
         XCTAssertEqual(sessions.count, 1)
@@ -70,8 +69,7 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
             return (response, Data())
         }
 
-        let base = URL(string: "https://kb.test")!
-        let client = URLSessionKnowledgeBaseAPIClient(baseURL: base, authToken: nil, urlSession: URLSession(configuration: config))
+        let client = makeClient(config: config, authToken: nil)
 
         do {
             _ = try await client.fetchSessions()
@@ -115,8 +113,7 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
             return (response, body)
         }
 
-        let base = URL(string: "https://kb.test")!
-        let client = URLSessionKnowledgeBaseAPIClient(baseURL: base, authToken: nil, urlSession: URLSession(configuration: config))
+        let client = makeClient(config: config, authToken: nil)
 
         do {
             _ = try await client.fetchSessions()
@@ -157,8 +154,7 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
         try Data([0, 1, 2]).write(to: temp)
         defer { try? FileManager.default.removeItem(at: temp) }
 
-        let base = URL(string: "https://kb.test")!
-        let client = URLSessionKnowledgeBaseAPIClient(baseURL: base, authToken: "tok", urlSession: URLSession(configuration: config))
+        let client = makeClient(config: config)
         let text = try await client.transcribeVoiceRecording(audioFileURL: temp, clientTranscriptionId: nil)
         XCTAssertEqual(text, "Recognized phrase")
 
@@ -170,7 +166,8 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
         config.protocolClasses = [MockURLProtocol.self]
 
         let payload = Data("""
-        {"messages":[{"id":"m1","role":"user","content":"voice","created_at":"2026-01-01T12:00:00Z"}],"transcription":"Hello from Whisper"}
+        {"messages":[{"id":"m1","role":"user","content":"voice","created_at":"2026-01-01T12:00:00Z"}],
+        "transcription":"Hello from Whisper"}
         """.utf8)
 
         MockURLProtocol.requestHandler = { request in
@@ -189,8 +186,7 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
         try Data([0, 1, 2]).write(to: temp)
         defer { try? FileManager.default.removeItem(at: temp) }
 
-        let base = URL(string: "https://kb.test")!
-        let client = URLSessionKnowledgeBaseAPIClient(baseURL: base, authToken: "tok", urlSession: URLSession(configuration: config))
+        let client = makeClient(config: config)
         let result = try await client.sendVoiceRecording(
             sessionId: "demo-session",
             audioFileURL: temp,
@@ -236,8 +232,7 @@ extension KnowledgeBaseAPIClientTests {
             return (response, sse)
         }
 
-        let base = URL(string: "https://kb.test")!
-        let client = URLSessionKnowledgeBaseAPIClient(baseURL: base, authToken: "tok", urlSession: URLSession(configuration: config))
+        let client = makeClient(config: config)
         let stream = try await client.streamTextMessage(sessionId: "s1", text: "hello", useKnowledgeBase: true)
 
         var parts: [String] = []
@@ -278,8 +273,7 @@ extension KnowledgeBaseAPIClientTests {
             return (response, sse)
         }
 
-        let base = URL(string: "https://kb.test")!
-        let client = URLSessionKnowledgeBaseAPIClient(baseURL: base, authToken: "tok", urlSession: URLSession(configuration: config))
+        let client = makeClient(config: config)
         let stream = try await client.streamTextMessage(sessionId: "s1", text: "hello", useKnowledgeBase: true)
 
         var events: [AssistantStreamEvent] = []
@@ -303,7 +297,9 @@ extension KnowledgeBaseAPIClientTests {
     }
 
     func testChatSSEEventDecodesUserMessageAck() throws {
-        let json = Data(#"{"user_message_acked":{"message_id":42,"client_message_id":"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"}}"#.utf8)
+        let json = Data("""
+        {"user_message_acked":{"message_id":42,"client_message_id":"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"}}
+        """.utf8)
         let event = try JSONDecoder().decode(ChatSSEEvent.self, from: json)
         XCTAssertEqual(event.userMessageAcked?.messageId, 42)
         XCTAssertEqual(event.userMessageAcked?.clientMessageId, "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee")
@@ -314,7 +310,10 @@ extension KnowledgeBaseAPIClientTests {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [MockURLProtocol.self]
 
-        let sse = Data("data: {\"delta\":\"Hi\"}\r\n\r\ndata: {\"delta\":\"!\"}\r\n\r\ndata: {\"done\":true}\r\n\r\n".utf8)
+        let sseText = "data: {\"delta\":\"Hi\"}\r\n\r\n"
+            + "data: {\"delta\":\"!\"}\r\n\r\n"
+            + "data: {\"done\":true}\r\n\r\n"
+        let sse = Data(sseText.utf8)
 
         MockURLProtocol.requestHandler = { request in
             XCTAssertEqual(request.httpMethod, "POST")
@@ -328,8 +327,7 @@ extension KnowledgeBaseAPIClientTests {
             return (response, sse)
         }
 
-        let base = URL(string: "https://kb.test")!
-        let client = URLSessionKnowledgeBaseAPIClient(baseURL: base, authToken: "tok", urlSession: URLSession(configuration: config))
+        let client = makeClient(config: config)
         let stream = try await client.streamTextMessage(sessionId: "s1", text: "hello", useKnowledgeBase: true)
 
         var parts: [String] = []
@@ -363,8 +361,7 @@ extension KnowledgeBaseAPIClientTests {
             return (response, json)
         }
 
-        let base = URL(string: "https://kb.test")!
-        let client = URLSessionKnowledgeBaseAPIClient(baseURL: base, authToken: nil, urlSession: URLSession(configuration: config))
+        let client = makeClient(config: config, authToken: nil)
         let stream = try await client.streamTextMessage(sessionId: "s1", text: "x", useKnowledgeBase: true)
 
         var accumulated = ""
@@ -412,8 +409,7 @@ extension KnowledgeBaseAPIClientTests {
             return (response, Data(#"{"success":true}"#.utf8))
         }
 
-        let base = URL(string: "https://kb.test")!
-        let client = URLSessionKnowledgeBaseAPIClient(baseURL: base, authToken: "tok", urlSession: URLSession(configuration: config))
+        let client = makeClient(config: config)
         try await client.deleteSession(id: "42")
         MockURLProtocol.requestHandler = nil
     }
@@ -438,11 +434,21 @@ extension KnowledgeBaseAPIClientTests {
             return (response, json)
         }
 
-        let base = URL(string: "https://kb.test")!
-        let client = URLSessionKnowledgeBaseAPIClient(baseURL: base, authToken: "tok", urlSession: URLSession(configuration: config))
+        let client = makeClient(config: config)
         let session = try await client.updateSession(id: "42", title: "New")
         XCTAssertEqual(session.title, "New")
         MockURLProtocol.requestHandler = nil
+    }
+    private func makeClient(
+        config: URLSessionConfiguration,
+        authToken: String? = "tok"
+    ) -> URLSessionKnowledgeBaseAPIClient {
+        let base = URL(string: "https://kb.test")!
+        return URLSessionKnowledgeBaseAPIClient(
+            baseURL: base,
+            authToken: authToken,
+            urlSession: URLSession(configuration: config)
+        )
     }
 }
 

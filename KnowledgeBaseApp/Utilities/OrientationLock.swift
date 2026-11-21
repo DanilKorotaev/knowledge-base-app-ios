@@ -11,8 +11,10 @@ enum OrientationLock {
     }
 
     private static func applyToActiveScene() {
-        guard let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene
-            ?? UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
+        let scenes = UIApplication.shared.connectedScenes
+        let active = scenes.first { $0.activationState == .foregroundActive }
+        guard let scene = active as? UIWindowScene
+            ?? scenes.compactMap({ $0 as? UIWindowScene }).first else {
             return
         }
         let orientations: UIInterfaceOrientationMask = mask

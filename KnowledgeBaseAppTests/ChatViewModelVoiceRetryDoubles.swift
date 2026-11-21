@@ -17,7 +17,13 @@ final class SuccessTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked Se
         []
     }
 
-    func sendAttachment(sessionId: String, fileURL: URL, filename: String, mimeType: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendAttachment(
+        sessionId: String,
+        fileURL: URL,
+        filename: String,
+        mimeType: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         []
     }
 
@@ -25,11 +31,20 @@ final class SuccessTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked Se
         "Транскрипция после handoff"
     }
 
-    func sendVoiceRecording(sessionId: String, audioFileURL: URL, transcriptionHint: String, useKnowledgeBase: Bool) async throws -> VoiceRecordingSendResult {
+    func sendVoiceRecording(
+        sessionId: String,
+        audioFileURL: URL,
+        transcriptionHint: String,
+        useKnowledgeBase: Bool
+    ) async throws -> VoiceRecordingSendResult {
         VoiceRecordingSendResult(messages: [], transcription: transcriptionHint)
     }
 
-    func streamTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    func streamTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         AsyncThrowingStream { $0.finish() }
     }
 
@@ -68,7 +83,13 @@ final class FailingTranscribeThenSuccessChatAPIClient: ChatAPIClientProtocol, @u
         []
     }
 
-    func sendAttachment(sessionId: String, fileURL: URL, filename: String, mimeType: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendAttachment(
+        sessionId: String,
+        fileURL: URL,
+        filename: String,
+        mimeType: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         []
     }
 
@@ -81,11 +102,20 @@ final class FailingTranscribeThenSuccessChatAPIClient: ChatAPIClientProtocol, @u
         return "Привет из повторной транскрибации"
     }
 
-    func sendVoiceRecording(sessionId: String, audioFileURL: URL, transcriptionHint: String, useKnowledgeBase: Bool) async throws -> VoiceRecordingSendResult {
+    func sendVoiceRecording(
+        sessionId: String,
+        audioFileURL: URL,
+        transcriptionHint: String,
+        useKnowledgeBase: Bool
+    ) async throws -> VoiceRecordingSendResult {
         VoiceRecordingSendResult(messages: [], transcription: transcriptionHint)
     }
 
-    func streamTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    func streamTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         AsyncThrowingStream { $0.finish() }
     }
 
@@ -124,7 +154,13 @@ final class CountingTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked S
         []
     }
 
-    func sendAttachment(sessionId: String, fileURL: URL, filename: String, mimeType: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendAttachment(
+        sessionId: String,
+        fileURL: URL,
+        filename: String,
+        mimeType: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         []
     }
 
@@ -133,11 +169,20 @@ final class CountingTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked S
         return "Возобновлённая транскрипция"
     }
 
-    func sendVoiceRecording(sessionId: String, audioFileURL: URL, transcriptionHint: String, useKnowledgeBase: Bool) async throws -> VoiceRecordingSendResult {
+    func sendVoiceRecording(
+        sessionId: String,
+        audioFileURL: URL,
+        transcriptionHint: String,
+        useKnowledgeBase: Bool
+    ) async throws -> VoiceRecordingSendResult {
         VoiceRecordingSendResult(messages: [], transcription: transcriptionHint)
     }
 
-    func streamTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    func streamTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         AsyncThrowingStream { $0.finish() }
     }
 
@@ -178,7 +223,13 @@ final class SlowCountingTranscribeChatAPIClient: ChatAPIClientProtocol, @uncheck
         []
     }
 
-    func sendAttachment(sessionId: String, fileURL: URL, filename: String, mimeType: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendAttachment(
+        sessionId: String,
+        fileURL: URL,
+        filename: String,
+        mimeType: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         []
     }
 
@@ -188,11 +239,20 @@ final class SlowCountingTranscribeChatAPIClient: ChatAPIClientProtocol, @uncheck
         return "Single-flight transcription"
     }
 
-    func sendVoiceRecording(sessionId: String, audioFileURL: URL, transcriptionHint: String, useKnowledgeBase: Bool) async throws -> VoiceRecordingSendResult {
+    func sendVoiceRecording(
+        sessionId: String,
+        audioFileURL: URL,
+        transcriptionHint: String,
+        useKnowledgeBase: Bool
+    ) async throws -> VoiceRecordingSendResult {
         VoiceRecordingSendResult(messages: [], transcription: transcriptionHint)
     }
 
-    func streamTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    func streamTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         AsyncThrowingStream { $0.finish() }
     }
 
@@ -230,7 +290,13 @@ final class AlwaysFailingTranscribeChatAPIClient: ChatAPIClientProtocol, @unchec
         []
     }
 
-    func sendAttachment(sessionId: String, fileURL: URL, filename: String, mimeType: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendAttachment(
+        sessionId: String,
+        fileURL: URL,
+        filename: String,
+        mimeType: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         []
     }
 
@@ -238,11 +304,20 @@ final class AlwaysFailingTranscribeChatAPIClient: ChatAPIClientProtocol, @unchec
         throw URLError(.notConnectedToInternet)
     }
 
-    func sendVoiceRecording(sessionId: String, audioFileURL: URL, transcriptionHint: String, useKnowledgeBase: Bool) async throws -> VoiceRecordingSendResult {
+    func sendVoiceRecording(
+        sessionId: String,
+        audioFileURL: URL,
+        transcriptionHint: String,
+        useKnowledgeBase: Bool
+    ) async throws -> VoiceRecordingSendResult {
         VoiceRecordingSendResult(messages: [], transcription: transcriptionHint)
     }
 
-    func streamTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    func streamTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         AsyncThrowingStream { $0.finish() }
     }
 
@@ -281,7 +356,13 @@ final class TransientThenSuccessTranscribeChatAPIClient: ChatAPIClientProtocol, 
         []
     }
 
-    func sendAttachment(sessionId: String, fileURL: URL, filename: String, mimeType: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendAttachment(
+        sessionId: String,
+        fileURL: URL,
+        filename: String,
+        mimeType: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         []
     }
 
@@ -293,11 +374,20 @@ final class TransientThenSuccessTranscribeChatAPIClient: ChatAPIClientProtocol, 
         return "Авто-ретрай ок"
     }
 
-    func sendVoiceRecording(sessionId: String, audioFileURL: URL, transcriptionHint: String, useKnowledgeBase: Bool) async throws -> VoiceRecordingSendResult {
+    func sendVoiceRecording(
+        sessionId: String,
+        audioFileURL: URL,
+        transcriptionHint: String,
+        useKnowledgeBase: Bool
+    ) async throws -> VoiceRecordingSendResult {
         VoiceRecordingSendResult(messages: [], transcription: transcriptionHint)
     }
 
-    func streamTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    func streamTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         AsyncThrowingStream { $0.finish() }
     }
 

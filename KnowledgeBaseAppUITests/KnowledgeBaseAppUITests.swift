@@ -67,7 +67,8 @@ final class KnowledgeBaseAppUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Demo: summary"].waitForExistence(timeout: 3))
         // List cell metrics from DemoBoardsCatalog.
-        XCTAssertTrue(app.staticTexts["Total"].exists || app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "12 450")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["Total"].exists
+            || app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "12 450")).firstMatch.exists)
         // Jobs board belongs on Actions — not Overview.
         XCTAssertFalse(app.descendants(matching: .any)["board.row.demo-active-jobs"].exists)
     }
@@ -89,7 +90,10 @@ final class KnowledgeBaseAppUITests: XCTestCase {
         )
         XCTAssertTrue(app.staticTexts["Demo summary"].waitForExistence(timeout: 5))
         XCTAssertTrue(
-            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "12 450")).firstMatch.waitForExistence(timeout: 5)
+            app.staticTexts
+                .containing(NSPredicate(format: "label CONTAINS %@", "12 450"))
+                .firstMatch
+                .waitForExistence(timeout: 5)
         )
         XCTAssertTrue(app.staticTexts["Recent rows"].waitForExistence(timeout: 5)
             || app.staticTexts["Alpha"].waitForExistence(timeout: 5))

@@ -59,7 +59,8 @@ struct StubChatAPIClient: ChatAPIClientProtocol {
         mimeType: String,
         useKnowledgeBase: Bool
     ) async throws -> [KBMessage] {
-        let size = (try? FileManager.default.attributesOfItem(atPath: fileURL.path)[.size] as? NSNumber)?.int64Value ?? 0
+        let size = (try? FileManager.default.attributesOfItem(atPath: fileURL.path)[.size] as? NSNumber)?.int64Value
+            ?? 0
         var list = store.messages(for: sessionId)
         let user = KBMessage(
             id: UUID().uuidString,
@@ -83,7 +84,8 @@ struct StubChatAPIClient: ChatAPIClientProtocol {
 
     func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
         _ = clientTranscriptionId
-        let size = (try? FileManager.default.attributesOfItem(atPath: audioFileURL.path)[.size] as? NSNumber)?.int64Value ?? 0
+        let attributes = try? FileManager.default.attributesOfItem(atPath: audioFileURL.path)
+        let size = (attributes?[.size] as? NSNumber)?.int64Value ?? 0
         try await Task.sleep(nanoseconds: 200_000_000)
         return "Stub Whisper transcription (\(size) bytes)"
     }
@@ -94,7 +96,8 @@ struct StubChatAPIClient: ChatAPIClientProtocol {
         transcriptionHint: String,
         useKnowledgeBase: Bool
     ) async throws -> VoiceRecordingSendResult {
-        let size = (try? FileManager.default.attributesOfItem(atPath: audioFileURL.path)[.size] as? NSNumber)?.int64Value ?? 0
+        let attributes = try? FileManager.default.attributesOfItem(atPath: audioFileURL.path)
+        let size = (attributes?[.size] as? NSNumber)?.int64Value ?? 0
         var list = store.messages(for: sessionId)
         let hint = transcriptionHint.trimmingCharacters(in: .whitespacesAndNewlines)
         let userLine = hint.isEmpty
@@ -134,7 +137,8 @@ extension StubChatAPIClient {
             return AsyncThrowingStream { $0.finish() }
         }
 
-        let size = (try? FileManager.default.attributesOfItem(atPath: audioFileURL.path)[.size] as? NSNumber)?.intValue ?? 0
+        let size = (try? FileManager.default.attributesOfItem(atPath: audioFileURL.path)[.size] as? NSNumber)?.intValue
+            ?? 0
         var list = store.messages(for: sessionId)
         let voiceAtt = KBAttachment(
             id: UUID().uuidString,
@@ -181,7 +185,11 @@ extension StubChatAPIClient {
         }
     }
 
-    func streamTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    func streamTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             return AsyncThrowingStream { $0.finish() }

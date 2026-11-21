@@ -110,7 +110,8 @@ struct UserDefaultsDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             SelectableValueTextView(
                 text: viewModel.valuePreviewText,
-                isMonospaced: viewModel.valueType == .json || (viewModel.valueType == .data && viewModel.decodedDataAsJSON),
+                isMonospaced: viewModel.valueType == .json || (viewModel.valueType == .data
+                    && viewModel.decodedDataAsJSON),
                 measuredHeight: $valueTextHeight
             )
             .frame(height: max(25, valueTextHeight))
@@ -191,7 +192,10 @@ private struct SelectableValueTextView: UIViewRepresentable {
 
     func updateUIView(_ uiView: UITextView, context: Context) {
         uiView.font = isMonospaced
-            ? UIFont.monospacedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .caption1).pointSize, weight: .regular)
+            ? UIFont.monospacedSystemFont(
+                ofSize: UIFont.preferredFont(forTextStyle: .caption1).pointSize,
+                weight: .regular
+            )
             : UIFont.preferredFont(forTextStyle: .body)
         uiView.textColor = UIColor(Color.primary)
         uiView.text = text

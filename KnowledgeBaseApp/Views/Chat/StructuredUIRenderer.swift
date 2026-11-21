@@ -259,7 +259,8 @@ private extension StructuredUINodeView {
                     draftValues[node.id] = .bool(next)
                 } label: {
                     HStack(spacing: 10) {
-                        Image(systemName: (draftValues[node.id]?.boolValue ?? false) ? "checkmark.square.fill" : "square")
+                        Image(systemName: (draftValues[node.id]?.boolValue
+                            ?? false) ? "checkmark.square.fill" : "square")
                             .foregroundStyle(
                                 (draftValues[node.id]?.boolValue ?? false) ? Color.accentColor : Color.secondary
                             )

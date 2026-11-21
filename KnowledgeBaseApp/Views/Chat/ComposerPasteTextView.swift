@@ -251,13 +251,15 @@ enum ComposerPasteLogger {
 
     static func loadStarted(maxCount: Int, hasImages: Bool, providerCount: Int, types: String) {
         logger.debugInfo(
-            "[composer-paste] load start max=\(maxCount) hasImages=\(hasImages) providers=\(providerCount) types=\(types)"
+            "[composer-paste] load start max=\(maxCount) hasImages=\(hasImages) providers=\(providerCount) "
+                + "types=\(types)"
         )
     }
 
     static func loadFinished(count: Int, attempt: Int, usedFallbackImage: Bool, source: String) {
         logger.debugInfo(
-            "[composer-paste] load done count=\(count) attempt=\(attempt) fallbackImage=\(usedFallbackImage) source=\(source)"
+            "[composer-paste] load done count=\(count) attempt=\(attempt) fallbackImage=\(usedFallbackImage) "
+                + "source=\(source)"
         )
     }
 

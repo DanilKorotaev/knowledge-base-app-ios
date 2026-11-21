@@ -183,7 +183,12 @@ extension MessageContentRendererTests {
 
     func testMarkdownSegmentParserNormalizesCarriageReturns() {
         let segments = MarkdownSegmentParser.segments(from: "One\r\nTwo\r")
-        XCTAssertTrue(segments.contains { if case .paragraph(let text) = $0 { return text.contains("One") && text.contains("Two") }; return false })
+        XCTAssertTrue(segments.contains { segment in
+            if case .paragraph(let text) = segment {
+                return text.contains("One") && text.contains("Two")
+            }
+            return false
+        })
     }
 
     func testMarkdownSegmentParserNumberedListSegment() {
@@ -227,15 +232,26 @@ extension MessageContentRendererTests {
         > quote two
         """
         let segments = MarkdownSegmentParser.segments(from: md)
-        XCTAssertTrue(segments.contains { if case .paragraph(let s) = $0 { return s == "Intro line" } else { return false } })
-        XCTAssertTrue(segments.contains { if case .list(let items) = $0 { return items.count == 2 && items[0].text == "first" } else { return false } })
+        XCTAssertTrue(segments.contains { segment in
+            if case .paragraph(let text) = segment { return text == "Intro line" }
+            return false
+        })
+        XCTAssertTrue(segments.contains { segment in
+            if case .list(let items) = segment {
+                return items.count == 2 && items[0].text == "first"
+            }
+            return false
+        })
         XCTAssertTrue(segments.contains {
             if case .codeBlock(let lang, let code) = $0 {
                 return lang == "swift" && code.contains("let x")
             }
             return false
         })
-        XCTAssertTrue(segments.contains { if case .blockquote(let lines) = $0 { return lines == ["quote one", "quote two"] } else { return false } })
+        XCTAssertTrue(segments.contains { segment in
+            if case .blockquote(let lines) = segment { return lines == ["quote one", "quote two"] }
+            return false
+        })
     }
 
     func testMarkdownNestedListIndent() {

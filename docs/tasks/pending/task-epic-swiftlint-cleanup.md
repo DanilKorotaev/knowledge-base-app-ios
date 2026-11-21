@@ -51,9 +51,9 @@ Keep **soft** SwiftLint green in CI (`.swiftlint.yml`) and ratchet it until CI c
   - [x] `KnowledgeBaseAPIClient+Chat.swift` (849): SSE-стримы в `KnowledgeBaseAPIClient+ChatStream.swift`.
 - [x] **5. Файлы 500–800** (2026-11-21). Оставшиеся источники разрезаны по швам (отправка, ответ, хром списка, дифф, буфер, заглушки чата, черновик формы, тесты чата). Мягкий `file_length` → warning 500 / error 800.
 - [x] **6. Длина типа** (2026-11-21). 28 тел длиннее 250 разрезаны: хвост типа переехал в `extension` в том же файле, `StructuredUINodeView.body` — в `layoutNode` / `controlNode`. Инициализатор `ChatViewModel` остался в классе. Мягкий `type_body_length` → warning 250 / error 400. Lint + test.
-- [ ] **7. Длина строки до 80**, лесенкой, чтобы CI не краснел на всех 3130 сразу. Сейчас мягкий порог warning 160 / error 200.
-  - [ ] 7a. Все строки ≤ 120, мягкий порог warning 100 / error 120. Lint + test.
-  - [ ] 7b. Все строки ≤ 100, мягкий порог warning 80 / error 100. Lint + test.
+- [ ] **7. Длина строки до 80**, лесенкой. `--strict` роняет CI уже на warning, поэтому мягкий warning и есть потолок этапа, а не следующая ступень.
+  - [x] **7a.** (2026-11-21) Все строки ≤ 120. Мягкий `line_length` → warning 120 / error 120. Warning 100 не включён: строк 101–120 ещё сотни, и с `--strict` это снова красный CI.
+  - [ ] 7b. Все строки ≤ 100, мягкий порог warning 100 / error 100. Lint + test.
   - [ ] 7c. Все строки ≤ 80, мягкий порог warning 80 / error 80. Lint + test.
 - [ ] **8. Имена и структура**, которые всё ещё выключены в мягком конфиге: `type_name` (3), `function_parameter_count` (2), `file_header` (12), `file_name` (34), `attributes` (46), `pattern_matching_keywords` (30), `identifier_name` (102). Группами, после каждой группы lint + test.
 - [ ] **9. `required_deinit`.** Правило требует `deinit` у каждого класса (224 срабатывания). Пустые `deinit` не добавлять и комментариями не глушить. Снять правило с `opt_in_rules` жёсткого конфига и записать здесь причину.

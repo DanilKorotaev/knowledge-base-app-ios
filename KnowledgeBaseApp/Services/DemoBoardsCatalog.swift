@@ -125,7 +125,8 @@ extension DemoBoardsCatalog {
                 KBStructuredUINode(
                     type: "callout",
                     id: "hint",
-                    text: "This screen is driven by JSON from the server. The app does not hardcode your knowledge base structure.",
+                    text: "This screen is driven by JSON from the server. The app does not hardcode your knowledge "
+                        + "base structure.",
                     variant: "info"
                 ),
                 KBStructuredUINode(

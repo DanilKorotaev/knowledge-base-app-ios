@@ -5,7 +5,8 @@ final class KBSessionTests: XCTestCase {
     func testDecodeArrayJSON() throws {
         let json = Data("""
         [
-          {"id":"s1","title":"Workout","message_count":12,"updated_at":"2026-03-29T10:00:00Z","use_knowledge_base":false}
+          {"id":"s1","title":"Workout","message_count":12,"updated_at":"2026-03-29T10:00:00Z",
+          "use_knowledge_base":false}
         ]
         """.utf8)
 

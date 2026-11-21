@@ -8,7 +8,11 @@ extension URLSessionKnowledgeBaseAPIClient {
         request.timeoutInterval = sseRequestTimeout
     }
 
-    func streamTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    func streamTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             return AsyncThrowingStream { $0.finish() }
@@ -270,7 +274,9 @@ extension URLSessionKnowledgeBaseAPIClient {
 
     /// Разбор SSE по границам `\n\n` после нормализации `\r\n` → `\n` (иначе `\r\n\r\n` не даёт пары LF-LF в сырых байтах).
     /// `AsyncBytes.lines` здесь не подходит: пустые строки между событиями часто опускаются, и несколько `data:` сливаются в один блок.
-    private func streamAssistantChunksFromSSE(bytes: URLSession.AsyncBytes) -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    private func streamAssistantChunksFromSSE(
+        bytes: URLSession.AsyncBytes
+    ) -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         AsyncThrowingStream { continuation in
             Task {
                 do {

@@ -211,7 +211,8 @@ extension ShareComposeViewModel {
             text: composerText,
             attachments: attachments
         )
-        if result == nil && composerText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && attachments.isEmpty {
+        if result == nil && composerText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && attachments.isEmpty {
             phase = .ready
             return false
         }
@@ -240,7 +241,8 @@ extension ShareComposeViewModel {
             ?? true
 
         ShareFileLogger.info(
-            "send merge session=\(sessionId) outgoingTextLen=\(outgoing.text.count) outgoingAttachments=\(outgoing.attachments.count)"
+            "send merge session=\(sessionId) outgoingTextLen=\(outgoing.text.count) "
+                + "outgoingAttachments=\(outgoing.attachments.count)"
         )
 
         do {

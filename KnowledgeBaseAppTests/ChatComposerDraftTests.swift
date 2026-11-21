@@ -11,7 +11,12 @@ final class ChatComposerDraftTests: XCTestCase {
 
         draft = ChatComposerDraft()
         draft.attachments = [
-            PendingAttachment(localURL: URL(fileURLWithPath: "/tmp/a.jpg"), kind: .image, filename: "a.jpg", mimeType: "image/jpeg")
+            PendingAttachment(
+                localURL: URL(fileURLWithPath: "/tmp/a.jpg"),
+                kind: .image,
+                filename: "a.jpg",
+                mimeType: "image/jpeg"
+            )
         ]
         XCTAssertTrue(draft.canSend)
     }
@@ -36,8 +41,18 @@ final class ChatComposerDraftTests: XCTestCase {
     func testSendPlanner_rejectsMultipleAttachments() {
         var draft = ChatComposerDraft()
         draft.attachments = [
-            PendingAttachment(localURL: URL(fileURLWithPath: "/tmp/1"), kind: .file, filename: "1", mimeType: "text/plain"),
-            PendingAttachment(localURL: URL(fileURLWithPath: "/tmp/2"), kind: .file, filename: "2", mimeType: "text/plain")
+            PendingAttachment(
+                localURL: URL(fileURLWithPath: "/tmp/1"),
+                kind: .file,
+                filename: "1",
+                mimeType: "text/plain"
+            ),
+            PendingAttachment(
+                localURL: URL(fileURLWithPath: "/tmp/2"),
+                kind: .file,
+                filename: "2",
+                mimeType: "text/plain"
+            )
         ]
         if case .compose = ChatComposerSendPlanner.route(for: draft) {
             XCTAssertTrue(true)
@@ -50,7 +65,12 @@ final class ChatComposerDraftTests: XCTestCase {
         var draft = ChatComposerDraft()
         draft.text = "Caption"
         draft.attachments = [
-            PendingAttachment(localURL: URL(fileURLWithPath: "/tmp/1"), kind: .image, filename: "1.jpg", mimeType: "image/jpeg")
+            PendingAttachment(
+                localURL: URL(fileURLWithPath: "/tmp/1"),
+                kind: .image,
+                filename: "1.jpg",
+                mimeType: "image/jpeg"
+            )
         ]
         if case .compose = ChatComposerSendPlanner.route(for: draft) {
             XCTAssertTrue(true)
@@ -120,7 +140,12 @@ final class ChatComposerDraftTests: XCTestCase {
         var draft = ChatComposerDraft()
         draft.text = "text"
         draft.attachments = [
-            PendingAttachment(localURL: URL(fileURLWithPath: "/tmp/a"), kind: .file, filename: "a", mimeType: "text/plain")
+            PendingAttachment(
+                localURL: URL(fileURLWithPath: "/tmp/a"),
+                kind: .file,
+                filename: "a",
+                mimeType: "text/plain"
+            )
         ]
         draft.voiceClips = [
             PendingVoiceClip(audioURL: URL(fileURLWithPath: "/tmp/v.m4a"), transcriptionSegment: "voice")

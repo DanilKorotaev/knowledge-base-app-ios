@@ -112,7 +112,12 @@ struct KBAppAction: Codable, Equatable, Sendable, Hashable {
         KBAppAction(type: "compose_camera", sessionId: sessionId, message: message)
     }
 
-    static func remoteUI(url: String, title: String? = nil, share: Bool = false, shareLabel: String? = nil) -> KBAppAction {
+    static func remoteUI(
+        url: String,
+        title: String? = nil,
+        share: Bool = false,
+        shareLabel: String? = nil
+    ) -> KBAppAction {
         KBAppAction(
             type: "remote_ui",
             title: title,

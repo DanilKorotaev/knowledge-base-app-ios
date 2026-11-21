@@ -28,7 +28,8 @@ struct KBStructuredUIDocument: Codable, Equatable, Sendable {
 
     private static func nodeHasInteractiveControls(_ node: KBStructuredUINode) -> Bool {
         switch node.type {
-        case "button", "list_row", "checkbox", "radio_group", "select", "text_field", "date", "time", "slider", "stepper", "confirm":
+        case "button", "list_row", "checkbox", "radio_group", "select", "text_field", "date", "time", "slider",
+            "stepper", "confirm":
             return true
         default:
             return node.supportedChildren.contains(where: nodeHasInteractiveControls)
@@ -438,7 +439,10 @@ extension StructuredUIFormValue: Codable {
         }
         throw DecodingError.typeMismatch(
             StructuredUIFormValue.self,
-            DecodingError.Context(codingPath: decoder.codingPath, debugDescription: "Expected bool, number, string, or [string]")
+            DecodingError.Context(
+                codingPath: decoder.codingPath,
+                debugDescription: "Expected bool, number, string, or [string]"
+            )
         )
     }
 

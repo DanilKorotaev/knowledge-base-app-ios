@@ -11,7 +11,8 @@ enum PushNotificationLogger {
         presentation: String
     ) {
         logger.debugInfo(
-            "[push] foreground received focused=\(focusedSessionId ?? "nil") presentation=\(presentation) payload=\(PushPayloadFormatter.json(userInfo))"
+            "[push] foreground received focused=\(focusedSessionId ?? "nil") presentation=\(presentation) "
+                + "payload=\(PushPayloadFormatter.json(userInfo))"
         )
     }
 

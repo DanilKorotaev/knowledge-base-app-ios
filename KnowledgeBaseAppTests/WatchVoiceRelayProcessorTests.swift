@@ -224,7 +224,11 @@ private final class RelayWatchChatAPIClient: ChatAPIClientProtocol {
         VoiceRecordingSendResult(messages: [], transcription: nil)
     }
 
-    func streamTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    func streamTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         AsyncThrowingStream { $0.finish() }
     }
 

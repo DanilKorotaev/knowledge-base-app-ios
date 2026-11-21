@@ -41,7 +41,8 @@ final class PushNotificationService: NSObject, UNUserNotificationCenterDelegate 
     func requestAuthorizationAndRegister() {
         Task {
             do {
-                let granted = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+                let granted = try await UNUserNotificationCenter.current()
+                    .requestAuthorization(options: [.alert, .sound, .badge])
                 guard granted else { return }
                 await MainActor.run {
                     UIApplication.shared.registerForRemoteNotifications()

@@ -58,7 +58,8 @@ final class LogPreviewViewModelTests: XCTestCase {
 
     func testLongPreviewIsTruncated() {
         let longLine = String(repeating: "x", count: 600)
-        let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("kb-long-\(UUID().uuidString).log")
+        let url = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("kb-long-\(UUID().uuidString).log")
         defer { try? FileManager.default.removeItem(at: url) }
         try? "2026-05-17 10:00:00 [✅ INFO] [Common] \n\(longLine)".write(to: url, atomically: true, encoding: .utf8)
 

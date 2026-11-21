@@ -12,7 +12,10 @@ protocol HealthKitServiceProtocol {
     func makeDailyHealthData(from input: DailyAggregationInput) -> DailyHealthData
     func makeWorkoutData(from input: WorkoutAggregationInput) -> WorkoutData
     /// Incremental workouts via `HKAnchoredObjectQuery`. Pass `nil` anchor for the first run (full history in batches).
-    func fetchWorkoutsIncremental(anchor: Data?, limit: Int) async throws -> (workouts: [WorkoutAggregationInput], newAnchor: Data?)
+    func fetchWorkoutsIncremental(
+        anchor: Data?,
+        limit: Int
+    ) async throws -> (workouts: [WorkoutAggregationInput], newAnchor: Data?)
 }
 
 enum HealthKitServiceError: Error, Equatable {
@@ -68,8 +71,13 @@ struct WorkoutAggregationInput {
 
 protocol HealthStoreProtocol {
     var isHealthDataAvailable: Bool { get }
-    func requestAuthorization(toShare typesToShare: Set<HKSampleType>?, read typesToRead: Set<HKObjectType>?) async throws
-    func readAuthorizationRequestStatus(read typesToRead: Set<HKObjectType>) async throws -> HKAuthorizationRequestStatus
+    func requestAuthorization(
+        toShare typesToShare: Set<HKSampleType>?,
+        read typesToRead: Set<HKObjectType>?
+    ) async throws
+    func readAuthorizationRequestStatus(
+        read typesToRead: Set<HKObjectType>
+    ) async throws -> HKAuthorizationRequestStatus
 }
 
 /// HealthKit APIs needed for background delivery and observer queries (same `HKHealthStore` as reads).
@@ -91,7 +99,10 @@ final class HealthStoreAdapter: HKBackgroundCapableHealthStore {
         HKHealthStore.isHealthDataAvailable()
     }
 
-    func requestAuthorization(toShare typesToShare: Set<HKSampleType>?, read typesToRead: Set<HKObjectType>?) async throws {
+    func requestAuthorization(
+        toShare typesToShare: Set<HKSampleType>?,
+        read typesToRead: Set<HKObjectType>?
+    ) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             healthStore.requestAuthorization(toShare: typesToShare, read: typesToRead) { _, error in
                 if let error {
@@ -103,9 +114,14 @@ final class HealthStoreAdapter: HKBackgroundCapableHealthStore {
         }
     }
 
-    func readAuthorizationRequestStatus(read typesToRead: Set<HKObjectType>) async throws -> HKAuthorizationRequestStatus {
+    func readAuthorizationRequestStatus(
+        read typesToRead: Set<HKObjectType>
+    ) async throws -> HKAuthorizationRequestStatus {
         try await withCheckedThrowingContinuation { continuation in
-            healthStore.getRequestStatusForAuthorization(toShare: Set<HKSampleType>(), read: typesToRead) { status, error in
+            healthStore.getRequestStatusForAuthorization(
+                toShare: Set<HKSampleType>(),
+                read: typesToRead
+            ) { status, error in
                 if let error {
                     continuation.resume(throwing: error)
                 } else {

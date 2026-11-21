@@ -107,7 +107,8 @@ extension ClipboardMediaImporter {
                     continuation(image)
                 } else if let data = item as? Data, let image = UIImage(data: data) {
                     continuation(image)
-                } else if let url = item as? URL, let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
+                } else if let url = item as? URL, let data = try? Data(contentsOf: url),
+                    let image = UIImage(data: data) {
                     continuation(image)
                 } else {
                     continuation(nil)

@@ -2,11 +2,17 @@ import Foundation
 import HealthKit
 
 protocol WorkoutAnchoredQueryProviding: AnyObject {
-    func fetchWorkouts(anchor: HKQueryAnchor?, limit: Int) async throws -> (workouts: [HKWorkout], newAnchor: HKQueryAnchor?)
+    func fetchWorkouts(
+        anchor: HKQueryAnchor?,
+        limit: Int
+    ) async throws -> (workouts: [HKWorkout], newAnchor: HKQueryAnchor?)
 }
 
 extension HealthStoreAdapter: WorkoutAnchoredQueryProviding {
-    func fetchWorkouts(anchor: HKQueryAnchor?, limit: Int) async throws -> (workouts: [HKWorkout], newAnchor: HKQueryAnchor?) {
+    func fetchWorkouts(
+        anchor: HKQueryAnchor?,
+        limit: Int
+    ) async throws -> (workouts: [HKWorkout], newAnchor: HKQueryAnchor?) {
         try await withCheckedThrowingContinuation { continuation in
             let type = HKObjectType.workoutType()
             let query = HKAnchoredObjectQuery(

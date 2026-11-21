@@ -23,7 +23,10 @@ final class KBClientMetadataTests: XCTestCase {
         XCTAssertEqual(request.value(forHTTPHeaderField: KBClientMetadata.logSessionHeader), "log-session-abc")
         XCTAssertEqual(request.value(forHTTPHeaderField: KBClientMetadata.timezoneHeader), "Europe/Moscow")
         XCTAssertEqual(request.value(forHTTPHeaderField: KBClientMetadata.localeHeader), "ru")
-        XCTAssertEqual(request.value(forHTTPHeaderField: KBClientMetadata.structuredUIHeader), StructuredUIPreference.headerValue)
+        XCTAssertEqual(
+            request.value(forHTTPHeaderField: KBClientMetadata.structuredUIHeader),
+            StructuredUIPreference.headerValue
+        )
         XCTAssertEqual(
             request.value(forHTTPHeaderField: "User-Agent"),
             "KnowledgeBaseApp/1.2.3 (ios 18.5; build 99)"
@@ -69,7 +72,10 @@ final class KBClientMetadataTests: XCTestCase {
                 XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer secret")
                 XCTAssertEqual(request.value(forHTTPHeaderField: KBClientMetadata.versionHeader), "2.0.0")
                 XCTAssertEqual(request.value(forHTTPHeaderField: KBClientMetadata.buildHeader), "7")
-                XCTAssertEqual(request.value(forHTTPHeaderField: KBClientMetadata.timezoneHeader), "America/Los_Angeles")
+                XCTAssertEqual(
+                    request.value(forHTTPHeaderField: KBClientMetadata.timezoneHeader),
+                    "America/Los_Angeles"
+                )
                 XCTAssertEqual(request.value(forHTTPHeaderField: KBClientMetadata.localeHeader), "en_US")
                 XCTAssertEqual(
                     request.value(forHTTPHeaderField: "User-Agent"),

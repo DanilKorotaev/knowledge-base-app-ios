@@ -20,7 +20,11 @@ enum ShareLogPaths {
 
     static func existingLogFileURLs(fileManager: FileManager = .default) -> [URL] {
         guard let dir = logsDirectory(fileManager: fileManager),
-              let files = try? fileManager.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey], options: [.skipsHiddenFiles])
+              let files = try? fileManager.contentsOfDirectory(
+                  at: dir,
+                  includingPropertiesForKeys: [.contentModificationDateKey],
+                  options: [.skipsHiddenFiles]
+              )
         else {
             return []
         }

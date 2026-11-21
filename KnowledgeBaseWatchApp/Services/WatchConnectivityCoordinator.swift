@@ -62,7 +62,8 @@ final class WatchConnectivityCoordinator: NSObject, WCSessionDelegate {
                     WatchRelayLog.info("iPhone ack wake recordingId=\(recordingID)")
                 },
                 errorHandler: { error in
-                    WatchRelayLog.error("sendMessage wake failed recordingId=\(recordingID): \(error.localizedDescription)")
+                    WatchRelayLog.error("sendMessage wake failed recordingId=\(recordingID): "
+                        + "\(error.localizedDescription)")
                 }
             )
             WatchRelayLog.info("sendMessage wake queued recordingId=\(recordingID)")
@@ -127,7 +128,8 @@ final class WatchConnectivityCoordinator: NSObject, WCSessionDelegate {
             if let error {
                 WatchRelayLog.error("WCSession activation failed: \(error.localizedDescription)")
             } else {
-                WatchRelayLog.info("WCSession activated state=\(activationState.rawValue) reachable=\(session.isReachable)")
+                WatchRelayLog.info("WCSession activated state=\(activationState.rawValue) "
+                    + "reachable=\(session.isReachable)")
             }
             refreshFromSession(session)
         }
@@ -145,7 +147,8 @@ final class WatchConnectivityCoordinator: NSObject, WCSessionDelegate {
         Task { @MainActor in
             applyVoiceContext(WatchVoiceContext(applicationContext: applicationContext))
             let status = voiceContext.relayStatus?.rawValue ?? "nil"
-            WatchRelayLog.info("Received application context relayStatus=\(status) sessionId=\(voiceContext.sessionID ?? "nil")")
+            WatchRelayLog.info("Received application context relayStatus=\(status) "
+                + "sessionId=\(voiceContext.sessionID ?? "nil")")
             if voiceContext.relayStatus == .success || voiceContext.relayStatus == .error {
                 purgeTransferredAudioFiles()
             }

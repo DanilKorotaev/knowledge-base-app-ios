@@ -432,7 +432,9 @@ extension HealthKitService {
         )
     }
 
-    private func heartRateSamplesDuringWorkout(_ workout: HKWorkout) async throws -> [WorkoutAggregationInput.HeartRateSample] {
+    private func heartRateSamplesDuringWorkout(
+        _ workout: HKWorkout
+    ) async throws -> [WorkoutAggregationInput.HeartRateSample] {
         guard let hrType = HKQuantityType.quantityType(forIdentifier: .heartRate) else { return [] }
         let samples = try await queryStore.quantitySamples(
             for: hrType,

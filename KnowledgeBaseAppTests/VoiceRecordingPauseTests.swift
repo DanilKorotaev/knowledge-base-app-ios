@@ -27,7 +27,10 @@ final class VoiceRecordingSessionLogicTests: XCTestCase {
 final class VoiceRecordingViewModelPauseTests: XCTestCase {
     func testPauseAndResumeInLockedMode() async {
         let service = MockVoiceRecordingService()
-        let viewModel = VoiceRecordingViewModel(recordingService: service, chatClient: StubChatAPIClient(store: InMemoryKBStore()))
+        let viewModel = VoiceRecordingViewModel(
+            recordingService: service,
+            chatClient: StubChatAPIClient(store: InMemoryKBStore())
+        )
 
         viewModel.handleDragChanged(.zero)
         try? await Task.sleep(for: .milliseconds(50))
@@ -50,7 +53,10 @@ final class VoiceRecordingViewModelPauseTests: XCTestCase {
 
     func testBackgroundAutoPauseWhileLockedRecording() async {
         let service = MockVoiceRecordingService()
-        let viewModel = VoiceRecordingViewModel(recordingService: service, chatClient: StubChatAPIClient(store: InMemoryKBStore()))
+        let viewModel = VoiceRecordingViewModel(
+            recordingService: service,
+            chatClient: StubChatAPIClient(store: InMemoryKBStore())
+        )
 
         viewModel.handleDragChanged(.zero)
         try? await Task.sleep(for: .milliseconds(50))
@@ -66,7 +72,10 @@ final class VoiceRecordingViewModelPauseTests: XCTestCase {
 
     func testBackgroundDoesNotPauseAlreadyPausedSession() async {
         let service = MockVoiceRecordingService()
-        let viewModel = VoiceRecordingViewModel(recordingService: service, chatClient: StubChatAPIClient(store: InMemoryKBStore()))
+        let viewModel = VoiceRecordingViewModel(
+            recordingService: service,
+            chatClient: StubChatAPIClient(store: InMemoryKBStore())
+        )
 
         viewModel.handleDragChanged(.zero)
         try? await Task.sleep(for: .milliseconds(50))

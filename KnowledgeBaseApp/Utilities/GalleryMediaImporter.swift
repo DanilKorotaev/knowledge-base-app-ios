@@ -49,7 +49,10 @@ enum GalleryMediaImporter {
         guard let transferred = try await item.loadTransferable(type: GalleryVideoFile.self) else {
             throw ImportError.unreadable
         }
-        let filename = suggestedFilename(for: item, fallbackExtension: transferred.url.pathExtension.isEmpty ? "mp4" : transferred.url.pathExtension)
+        let filename = suggestedFilename(
+            for: item,
+            fallbackExtension: transferred.url.pathExtension.isEmpty ? "mp4" : transferred.url.pathExtension
+        )
         let dest = FileManager.default.temporaryDirectory
             .appendingPathComponent("\(UUID().uuidString)-\(filename)")
         if FileManager.default.fileExists(atPath: dest.path) {

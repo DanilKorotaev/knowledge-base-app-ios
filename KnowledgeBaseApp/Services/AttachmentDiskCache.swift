@@ -234,7 +234,11 @@ enum AttachmentCacheKey {
         return path
     }
 
-    static func metadata(from downloadPath: String, fileName: String? = nil, mimeType: String? = nil) -> CachedAttachmentMetadata {
+    static func metadata(
+        from downloadPath: String,
+        fileName: String? = nil,
+        mimeType: String? = nil
+    ) -> CachedAttachmentMetadata {
         let normalized = normalize(downloadPath: downloadPath)
         var sessionId: String?
         var messageId: String?

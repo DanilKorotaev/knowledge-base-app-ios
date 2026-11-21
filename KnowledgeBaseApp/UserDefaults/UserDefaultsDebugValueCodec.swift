@@ -216,7 +216,10 @@ enum UserDefaultsDebugValueCodec {
         var archivedValuePaths: [String: UserDefaultsInspectorArchivedValueStrategy] = [:]
         guard let normalizedValue = normalizedJSONValue(from: value, path: "", archivedValuePaths: &archivedValuePaths),
               JSONSerialization.isValidJSONObject(normalizedValue),
-              let data = try? JSONSerialization.data(withJSONObject: normalizedValue, options: [.prettyPrinted, .sortedKeys]),
+              let data = try? JSONSerialization.data(
+                  withJSONObject: normalizedValue,
+                  options: [.prettyPrinted, .sortedKeys]
+              ),
               let string = String(data: data, encoding: .utf8)
         else {
             return PrettyJSONResult(pretty: String(describing: value), archivedValuePaths: [:])
@@ -242,12 +245,14 @@ extension UserDefaultsDebugValueCodec {
         case let array as [Any]:
             return array.enumerated().map { index, item in
                 let nextPath = "\(path)[\(index)]"
-                return normalizedJSONValue(from: item, path: nextPath, archivedValuePaths: &archivedValuePaths) ?? NSNull()
+                return normalizedJSONValue(from: item, path: nextPath, archivedValuePaths: &archivedValuePaths)
+                    ?? NSNull()
             }
         case let array as NSArray:
             return array.enumerated().map { index, item in
                 let nextPath = "\(path)[\(index)]"
-                return normalizedJSONValue(from: item, path: nextPath, archivedValuePaths: &archivedValuePaths) ?? NSNull()
+                return normalizedJSONValue(from: item, path: nextPath, archivedValuePaths: &archivedValuePaths)
+                    ?? NSNull()
             }
         case let data as Data:
             return normalizedJSONDataValue(from: data, path: path, archivedValuePaths: &archivedValuePaths)
@@ -308,17 +313,20 @@ extension UserDefaultsDebugValueCodec {
         if let archivedObject = decodedArchivedObject(from: data),
            !(archivedObject is NSData) {
             archivedValuePaths[path] = .keyedArchive
-            return normalizedJSONValue(from: archivedObject, path: path, archivedValuePaths: &archivedValuePaths) ?? NSNull()
+            return normalizedJSONValue(from: archivedObject, path: path, archivedValuePaths: &archivedValuePaths)
+                ?? NSNull()
         }
 
         var format = PropertyListSerialization.PropertyListFormat.binary
         if let plistObject = try? PropertyListSerialization.propertyList(from: data, options: [], format: &format) {
             archivedValuePaths[path] = .plist
-            return normalizedJSONValue(from: plistObject, path: path, archivedValuePaths: &archivedValuePaths) ?? NSNull()
+            return normalizedJSONValue(from: plistObject, path: path, archivedValuePaths: &archivedValuePaths)
+                ?? NSNull()
         }
 
         if let jsonObject = try? JSONSerialization.jsonObject(with: data) {
-            return normalizedJSONValue(from: jsonObject, path: path, archivedValuePaths: &archivedValuePaths) ?? NSNull()
+            return normalizedJSONValue(from: jsonObject, path: path, archivedValuePaths: &archivedValuePaths)
+                ?? NSNull()
         }
 
         if let utf8String = String(data: data, encoding: .utf8), utf8String.isEmpty == false {

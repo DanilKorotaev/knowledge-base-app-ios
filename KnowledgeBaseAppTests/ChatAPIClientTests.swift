@@ -166,7 +166,8 @@ final class ChatAPIClientTests: XCTestCase {
     func testStubVoiceReturnsTranscriptionWhenHintEmpty() async throws {
         let (store, sessionId) = emptyStoreWithSession()
         let client = StubChatAPIClient(store: store)
-        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("kb-voice-empty-\(UUID().uuidString).m4a")
+        let temp = FileManager.default.temporaryDirectory
+            .appendingPathComponent("kb-voice-empty-\(UUID().uuidString).m4a")
         try Data([0, 1]).write(to: temp)
         defer { try? FileManager.default.removeItem(at: temp) }
 

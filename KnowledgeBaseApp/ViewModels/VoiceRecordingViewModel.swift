@@ -116,13 +116,21 @@ final class VoiceRecordingViewModel {
             Task { await startRecordingAsync() }
         }
 
-        if RecordingGestureLogic.shouldTriggerCancel(translation: translation, isLocked: lockedByGesture, alreadyCancelled: cancelledByGesture) {
+        if RecordingGestureLogic.shouldTriggerCancel(
+            translation: translation,
+            isLocked: lockedByGesture,
+            alreadyCancelled: cancelledByGesture
+        ) {
             cancelledByGesture = true
             Task { await cancelDueToGesture() }
             return
         }
 
-        if RecordingGestureLogic.shouldTriggerLock(translation: translation, isLocked: lockedByGesture, alreadyCancelled: cancelledByGesture) {
+        if RecordingGestureLogic.shouldTriggerLock(
+            translation: translation,
+            isLocked: lockedByGesture,
+            alreadyCancelled: cancelledByGesture
+        ) {
             lockedByGesture = true
             phase = .locked
             lockedRecordingState = .recording

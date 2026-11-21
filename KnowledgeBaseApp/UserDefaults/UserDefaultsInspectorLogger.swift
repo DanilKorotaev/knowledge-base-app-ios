@@ -60,7 +60,8 @@ final class UserDefaultsInspectorLogger {
         let operation = event.isWrite ? "write" : "read"
         let ignoredSuffix = event.isIgnored ? " [ignored]" : ""
         if isVerboseLoggingEnabled, let valueDescription = makeValueDescription(from: event.value) {
-            logger.debugInfo("[\(operation)] \(event.operation.rawValue)\(ignoredSuffix) key=\(event.key ?? "nil") value=\n\(valueDescription)")
+            logger.debugInfo("[\(operation)] \(event.operation.rawValue)\(ignoredSuffix) key=\(event.key ?? "nil") "
+                + "value=\n\(valueDescription)")
         } else {
             logger.debugInfo("[\(operation)] \(event.operation.rawValue)\(ignoredSuffix) key=\(event.key ?? "nil")")
         }

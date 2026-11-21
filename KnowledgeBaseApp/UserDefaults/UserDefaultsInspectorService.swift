@@ -73,7 +73,8 @@ final class UserDefaultsInspectorService: UserDefaultsInspectorServiceDescriptio
     }
 
     func save(update: UserDefaultsInspectorUpdate, for key: String) throws -> UserDefaultsInspectorItem {
-        let action: UserDefaultsInspectorChangeAction = userDefaultsService.object(forKey: key) == nil ? .added : .updated
+        let existingValue = userDefaultsService.object(forKey: key)
+        let action: UserDefaultsInspectorChangeAction = existingValue == nil ? .added : .updated
         let storedValue = try UserDefaultsDebugValueCodec.makeStoredValue(for: update)
         userDefaultsService.set(storedValue, forKey: key)
 

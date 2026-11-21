@@ -8,7 +8,12 @@ protocol AuthAPIClientProtocol: Sendable {
     func me(accessToken: String) async throws -> AuthUserDTO
     func patchMe(accessToken: String, kbFolder: String) async throws -> AuthUserDTO
     func listNcFolders(accessToken: String, path: String) async throws -> AuthNcFoldersResponse
-    func createNcFolder(accessToken: String, name: String, parent: String, select: Bool) async throws -> AuthNcFoldersResponse
+    func createNcFolder(
+        accessToken: String,
+        name: String,
+        parent: String,
+        select: Bool
+    ) async throws -> AuthNcFoldersResponse
     func changePassword(accessToken: String, currentPassword: String?, newPassword: String) async throws
     func logout(accessToken: String?, refreshToken: String?) async throws
 }

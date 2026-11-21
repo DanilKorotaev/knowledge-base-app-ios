@@ -64,7 +64,8 @@ final class WatchVoiceSessionContextSync: NSObject, WCSessionDelegate {
 
     func session(_ session: WCSession, didReceive file: WCSessionFile) {
         let metadata = file.metadata ?? [:]
-        WatchRelayLogger.info("Received voice file from Watch metadata=\(String(describing: metadata)) path=\(file.fileURL.lastPathComponent)")
+        WatchRelayLogger.info("Received voice file from Watch metadata=\(String(describing: metadata)) "
+            + "path=\(file.fileURL.lastPathComponent)")
 
         let type = metadata[WatchConnectivityKeys.messageType] as? String
         guard type == WatchConnectivityKeys.voiceQuery else {
@@ -75,7 +76,10 @@ final class WatchVoiceSessionContextSync: NSObject, WCSessionDelegate {
 
         let recordingID = metadata[WatchConnectivityKeys.recordingID] as? String ?? "unknown"
         // WCSession inbox URLs are short-lived — copy on this callback thread before any async work.
-        guard let localAudioURL = WatchRelayAudioInbox.copyIncomingAudio(from: file.fileURL, recordingID: recordingID) else {
+        guard let localAudioURL = WatchRelayAudioInbox.copyIncomingAudio(
+            from: file.fileURL,
+            recordingID: recordingID
+        ) else {
             WatchRelayLogger.error("Failed to copy incoming audio for recordingId=\(recordingID)")
             try? FileManager.default.removeItem(at: file.fileURL)
             Task {
@@ -140,7 +144,8 @@ final class WatchVoiceSessionContextSync: NSObject, WCSessionDelegate {
             try session.updateApplicationContext(context)
             pendingPreference = nil
             WatchRelayLogger.info(
-                "Pushed voice context sessionId=\(preference?.sessionId ?? "nil") title=\(preference?.sessionTitle ?? "nil")"
+                "Pushed voice context sessionId=\(preference?.sessionId ?? "nil") "
+                    + "title=\(preference?.sessionTitle ?? "nil")"
             )
         } catch {
             WatchRelayLogger.error("updateApplicationContext failed: \(error.localizedDescription)")

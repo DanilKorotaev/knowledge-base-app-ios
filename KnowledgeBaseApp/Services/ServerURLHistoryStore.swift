@@ -49,7 +49,8 @@ enum ServerURLHistoryStore {
 
     private static func loadRaw() -> [String] {
         AppGroupContainer.migrateUserDefaultsValue(forKey: UserDefaultsKey.serverURLHistory.rawValue)
-        if let shared = AppGroupContainer.sharedDefaults?.stringArray(forKey: UserDefaultsKey.serverURLHistory.rawValue),
+        let historyKey = UserDefaultsKey.serverURLHistory.rawValue
+        if let shared = AppGroupContainer.sharedDefaults?.stringArray(forKey: historyKey),
            !shared.isEmpty {
             return shared
         }

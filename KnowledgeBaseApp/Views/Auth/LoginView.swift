@@ -135,7 +135,8 @@ struct LoginView: View {
         Form {
             if let confirmedBaseURL {
                 Section {
-                    LabeledContent("auth.server_section", value: confirmedBaseURL.host ?? confirmedBaseURL.absoluteString)
+                    LabeledContent("auth.server_section", value: confirmedBaseURL.host
+                        ?? confirmedBaseURL.absoluteString)
                     Button("auth.change_server") {
                         step = .server
                         errorMessage = nil

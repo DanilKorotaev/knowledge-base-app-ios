@@ -31,7 +31,11 @@ final class LogTagsViewModel: ObservableObject {
             LoggerTagViewItem(tag: $0, title: $0.rawValue, isEnabled: tagsProvider.isEnabled(tag: $0))
         }
         tags = tagItems
-        allItem = LoggerTagViewItem(tag: nil, title: L10n.string("logs.filter_all"), isEnabled: tagItems.allSatisfy(\.isEnabled))
+        allItem = LoggerTagViewItem(
+            tag: nil,
+            title: L10n.string("logs.filter_all"),
+            isEnabled: tagItems.allSatisfy(\.isEnabled)
+        )
     }
 
     func didLoadView() {

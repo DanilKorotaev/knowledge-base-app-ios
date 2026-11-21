@@ -142,7 +142,11 @@ struct RichMessageBubbleView: View {
         }
         .padding(message.role == .user ? 12 : 0)
         .background(message.role == .user ? Color.accentColor.opacity(0.22) : Color.clear)
-        .clipShape(message.role == .user ? AnyShape(RoundedRectangle(cornerRadius: 18, style: .continuous)) : AnyShape(Rectangle()))
+        .clipShape(
+            message.role == .user
+                ? AnyShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                : AnyShape(Rectangle())
+        )
     }
 
     private static var maxBubbleWidth: CGFloat {

@@ -51,15 +51,26 @@ struct SelectableLogTextView: UIViewRepresentable {
     private func highlightedText() -> NSAttributedString {
         let attributed = NSMutableAttributedString(
             string: text,
-            attributes: [.font: UIFont.monospacedSystemFont(ofSize: 12, weight: .regular), .foregroundColor: UIColor.label]
+            attributes: [
+                .font: UIFont.monospacedSystemFont(ofSize: 12, weight: .regular),
+                .foregroundColor: UIColor.label
+            ]
         )
         let ranges = matchedRanges(in: text, query: searchText)
         for range in ranges {
-            attributed.addAttribute(.backgroundColor, value: UIColor.systemYellow.withAlphaComponent(0.35), range: range)
+            attributed.addAttribute(
+                .backgroundColor,
+                value: UIColor.systemYellow.withAlphaComponent(0.35),
+                range: range
+            )
         }
         if !ranges.isEmpty {
             let index = min(max(selectedMatchIndex, 0), ranges.count - 1)
-            attributed.addAttribute(.backgroundColor, value: UIColor.systemYellow.withAlphaComponent(0.75), range: ranges[index])
+            attributed.addAttribute(
+                .backgroundColor,
+                value: UIColor.systemYellow.withAlphaComponent(0.75),
+                range: ranges[index]
+            )
         }
         return attributed
     }

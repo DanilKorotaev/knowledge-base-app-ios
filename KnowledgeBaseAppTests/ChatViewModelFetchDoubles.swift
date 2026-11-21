@@ -43,7 +43,11 @@ struct SlowConnectStreamChatAPIClient: ChatAPIClientProtocol {
         VoiceRecordingSendResult(messages: [], transcription: nil)
     }
 
-    func streamTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    func streamTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         if connectDelayNanoseconds > 0 {
             try await Task.sleep(nanoseconds: connectDelayNanoseconds)
         }
@@ -114,7 +118,11 @@ struct ChatStreamFailingAPIClient: ChatAPIClientProtocol {
         VoiceRecordingSendResult(messages: [], transcription: nil)
     }
 
-    func streamTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    func streamTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         AsyncThrowingStream { continuation in
             continuation.finish(throwing: StreamError())
         }
@@ -170,7 +178,11 @@ struct FailingFetchChatAPIClient: ChatAPIClientProtocol {
         VoiceRecordingSendResult(messages: [], transcription: nil)
     }
 
-    func streamTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    func streamTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         AsyncThrowingStream { $0.finish() }
     }
 
@@ -235,7 +247,11 @@ struct FailingOlderFetchChatAPIClient: ChatAPIClientProtocol {
         VoiceRecordingSendResult(messages: [], transcription: nil)
     }
 
-    func streamTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    func streamTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         try await StubChatAPIClient(store: store).streamTextMessage(
             sessionId: sessionId,
             text: text,
@@ -315,7 +331,10 @@ struct LimitProbeChatAPIClient: ChatAPIClientProtocol {
     }
 
     func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
-        try await StubChatAPIClient(store: store).transcribeVoiceRecording(audioFileURL: audioFileURL, clientTranscriptionId: clientTranscriptionId)
+        try await StubChatAPIClient(store: store).transcribeVoiceRecording(
+            audioFileURL: audioFileURL,
+            clientTranscriptionId: clientTranscriptionId
+        )
     }
 
     func sendVoiceRecording(
@@ -332,7 +351,11 @@ struct LimitProbeChatAPIClient: ChatAPIClientProtocol {
         )
     }
 
-    func streamTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    func streamTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         try await StubChatAPIClient(store: store).streamTextMessage(
             sessionId: sessionId,
             text: text,

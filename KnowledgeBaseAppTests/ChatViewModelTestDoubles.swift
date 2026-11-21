@@ -76,7 +76,10 @@ final class ActivityStreamChatAPIClient: ChatAPIClientProtocol {
     }
 
     func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
-        try await StubChatAPIClient(store: store).transcribeVoiceRecording(audioFileURL: audioFileURL, clientTranscriptionId: clientTranscriptionId)
+        try await StubChatAPIClient(store: store).transcribeVoiceRecording(
+            audioFileURL: audioFileURL,
+            clientTranscriptionId: clientTranscriptionId
+        )
     }
 
     func sendVoiceRecording(
@@ -199,7 +202,10 @@ final class DelayedAssistantReplyChatAPIClient: ChatAPIClientProtocol, @unchecke
     }
 
     func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
-        try await StubChatAPIClient(store: store).transcribeVoiceRecording(audioFileURL: audioFileURL, clientTranscriptionId: clientTranscriptionId)
+        try await StubChatAPIClient(store: store).transcribeVoiceRecording(
+            audioFileURL: audioFileURL,
+            clientTranscriptionId: clientTranscriptionId
+        )
     }
 
     func sendVoiceRecording(

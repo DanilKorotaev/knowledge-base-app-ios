@@ -111,7 +111,9 @@ struct UserDefaultsInspectorUpdate {
 }
 
 extension Notification.Name {
-    static let userDefaultsInspectorDidChange = Notification.Name("com.coredan.KnowledgeBaseApp.userDefaultsInspectorDidChange")
+    static let userDefaultsInspectorDidChange = Notification.Name(
+        "com.coredan.KnowledgeBaseApp.userDefaultsInspectorDidChange"
+    )
 }
 
 enum UserDefaultsInspectorNotificationKeys {
