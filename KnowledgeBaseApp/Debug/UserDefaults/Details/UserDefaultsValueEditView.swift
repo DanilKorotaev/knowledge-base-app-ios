@@ -1,11 +1,3 @@
-//
-//  UserDefaultsValueEditView.swift
-//  KnowledgeBaseApp
-//
-//  Created by Korotaev Danil on 16.04.2026.
-//  Copyright © 2026 allgoritm. All rights reserved.
-//
-
 import SwiftUI
 import UIKit
 

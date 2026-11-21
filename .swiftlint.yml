@@ -32,13 +32,11 @@ excluded:
 # Rules that currently fail under the strict baseline (re-enable via epic subtasks).
 disabled_rules:
   - attributes
-  - file_header
   - file_name
   - identifier_name
   - pattern_matching_keywords
   - required_deinit
   - static_over_final_class
-  - type_name
 
 # Soft thresholds ratchet toward .swiftlint-strict.yml. Never loosen them.
 # Strict targets (2026-11-21): line 80/80, function 70/100, file 500/800, complexity 10/10.
@@ -64,7 +62,7 @@ function_body_length:
   error: 100
 
 function_parameter_count:
-  warning: 7
+  warning: 5
   error: 8
 
 cyclomatic_complexity:
@@ -101,6 +99,7 @@ opt_in_rules:
   - extension_access_modifier
   - fallthrough
   - fatal_error_message
+  - file_header
   - first_where
   - flatmap_over_map_reduce
   - force_unwrapping

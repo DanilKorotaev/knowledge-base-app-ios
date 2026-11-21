@@ -1,11 +1,3 @@
-//
-//  UserDefaultsDebugValueCodec.swift
-//  KnowledgeBaseApp
-//
-//  Created by danil.korotaev on 17.04.2026.
-//  Copyright © 2026 allgoritm. All rights reserved.
-//
-
 import Foundation
 
 enum UserDefaultsDebugValueCodec {
@@ -84,7 +76,7 @@ enum UserDefaultsDebugValueCodec {
         var dataSize = ""
         var decodedDataAsJSON = false
         var archivedValuePaths:
-            [String: UserDefaultsInspectorArchivedValueStrategy] = [:]
+            [String: UserDefaultsArchivedValueStrategy] = [:]
     }
 
     private static func snapshot(
@@ -232,13 +224,13 @@ enum UserDefaultsDebugValueCodec {
     private struct PrettyJSONResult {
         let pretty: String
         let archivedValuePaths:
-            [String: UserDefaultsInspectorArchivedValueStrategy]
+            [String: UserDefaultsArchivedValueStrategy]
     }
 
     private static func prettyJSONWithMetadata(_ value: Any)
         -> PrettyJSONResult {
         var archivedValuePaths:
-            [String: UserDefaultsInspectorArchivedValueStrategy] = [:]
+            [String: UserDefaultsArchivedValueStrategy] = [:]
         guard let normalizedValue = normalizedJSONValue(
             from: value,
             path: "",

@@ -1,11 +1,3 @@
-//
-//  UserDefaultsDebugModels.swift
-//  KnowledgeBaseApp
-//
-//  Created by danil.korotaev on 17.04.2026.
-//  Copyright © 2026 allgoritm. All rights reserved.
-//
-
 import Foundation
 
 enum UserDefaultsInspectorChangeAction: String {
@@ -15,7 +7,7 @@ enum UserDefaultsInspectorChangeAction: String {
     case reset
 }
 
-enum UserDefaultsInspectorArchivedValueStrategy {
+enum UserDefaultsArchivedValueStrategy {
     case keyedArchive
     case plist
 
@@ -37,7 +29,7 @@ struct UserDefaultsInspectorValueSnapshot {
     let dateValue: Date
     let dataSize: String
     let decodedDataAsJSON: Bool
-    let archivedValuePaths: [String: UserDefaultsInspectorArchivedValueStrategy]
+    let archivedValuePaths: [String: UserDefaultsArchivedValueStrategy]
 
     var archivedFieldsDetailed: [String] {
         archivedValuePaths
@@ -108,7 +100,7 @@ struct UserDefaultsInspectorUpdate {
     let boolValue: Bool
     let dateValue: Date
     let decodedDataAsJSON: Bool
-    let archivedValuePaths: [String: UserDefaultsInspectorArchivedValueStrategy]
+    let archivedValuePaths: [String: UserDefaultsArchivedValueStrategy]
 }
 
 extension Notification.Name {

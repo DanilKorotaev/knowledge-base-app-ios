@@ -4,11 +4,11 @@ import XCTest
 final class UserDefaultsDebugModelsTests: XCTestCase {
     func testArchivedValueStrategyDisplayName() {
         XCTAssertEqual(
-            UserDefaultsInspectorArchivedValueStrategy.keyedArchive.displayName,
+            UserDefaultsArchivedValueStrategy.keyedArchive.displayName,
             "NSKeyedArchiver"
         )
         XCTAssertEqual(
-            UserDefaultsInspectorArchivedValueStrategy.plist.displayName,
+            UserDefaultsArchivedValueStrategy.plist.displayName,
             "PropertyList"
         )
     }

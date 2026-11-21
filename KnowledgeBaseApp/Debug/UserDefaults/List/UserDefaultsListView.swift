@@ -1,11 +1,3 @@
-//
-//  UserDefaultsListView.swift
-//  KnowledgeBaseApp
-//
-//  Created by danil.korotaev on 15.04.2026.
-//  Copyright © 2026 allgoritm. All rights reserved.
-//
-
 import SwiftUI
 
 struct UserDefaultsListView: View {

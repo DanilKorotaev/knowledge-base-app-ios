@@ -34,7 +34,7 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
             .appendingPathComponent("voice-retry-\(UUID().uuidString).m4a")
         try Data("voice-bytes".utf8).write(to: source)
 
-        let client = FailingTranscribeThenSuccessChatAPIClient(store: store)
+        let client = FailingTranscribeThenSuccessClient(store: store)
         let viewModel = ChatViewModel(
             session: session,
             client: client,
@@ -80,7 +80,7 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
             .appendingPathComponent("voice-auto-retry-\(UUID().uuidString).m4a")
         try Data("voice-bytes".utf8).write(to: source)
 
-        let client = TransientThenSuccessTranscribeChatAPIClient(store: store)
+        let client = TransientThenSuccessTranscribeClient(store: store)
         let viewModel = ChatViewModel(
             session: session,
             client: client,

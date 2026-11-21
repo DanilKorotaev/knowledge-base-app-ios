@@ -148,24 +148,22 @@ final class KBHealthSyncService {
             cursor = min(cursor, resumeCursor)
         }
 
-        let totalDays = inclusiveDayCount(from: range.start, to: cursor)
-        let uploadTotal = max(totalDays, 1)
+        progress.totalDays = inclusiveDayCount(from: range.start, to: cursor)
+        progress.uploadTotal = max(progress.totalDays, 1)
         let resumeKey = CalendarDayFormatter.yyyyMMdd(for: cursor)
         HealthSyncLogger.historyStarted(
             from: CalendarDayFormatter.yyyyMMdd(for: range.start),
             to: CalendarDayFormatter.yyyyMMdd(for: range.end),
             resumeFrom: resumeKey,
-            totalDays: totalDays
+            totalDays: progress.totalDays
         )
 
-        onProgress?("history", 0, totalDays)
+        onProgress?("history", 0, progress.totalDays)
         while cursor >= range.start {
             try await appendHistoryDay(
                 cursor: cursor,
                 encoder: encoder,
                 progress: &progress,
-                totalDays: totalDays,
-                uploadTotal: uploadTotal,
                 remoteState: remoteState
             )
             guard let previous = calendar
@@ -174,13 +172,9 @@ final class KBHealthSyncService {
         }
 
         try await flushDailyBatchIfNeeded(
-            &progress.pendingBatch,
-            uploadedDailyFiles: &progress.uploadedDailyFiles,
-            uploadTotal: uploadTotal,
+            progress: &progress,
             encoder: encoder,
             remoteState: remoteState,
-            mergedOldest: progress.mergedOldest,
-            latestDaily: progress.latestDaily,
             force: true
         )
 
@@ -188,8 +182,7 @@ final class KBHealthSyncService {
             now: now,
             encoder: encoder,
             remoteState: remoteState,
-            progress: progress,
-            uploadTotal: uploadTotal
+            progress: progress
         )
     }
 }
@@ -199,8 +192,7 @@ extension KBHealthSyncService {
         now: Date,
         encoder: JSONEncoder,
         remoteState: SyncState?,
-        progress: DailyHistoryProgress,
-        uploadTotal: Int
+        progress: DailyHistoryProgress
     ) async throws {
         let state = SyncState(
             lastSyncedAt: CalendarDayFormatter.iso8601UTCSeconds(from: now),
@@ -210,15 +202,19 @@ extension KBHealthSyncService {
             notes: remoteState?.notes
         )
         let stateData = try encoder.encode(state)
-        onProgress?("uploading", progress.uploadedDailyFiles + 1, uploadTotal)
+        onProgress?(
+            "uploading",
+            progress.uploadedDailyFiles + 1,
+            progress.uploadTotal
+        )
         _ = try await apiClient.uploadSyncFiles([
             HealthSyncFileUpload(path: Self.syncStatePath, data: stateData)
         ])
         SyncRunStore.recordSuccess(at: clock())
-        onProgress?("done", uploadTotal, uploadTotal)
+        onProgress?("done", progress.uploadTotal, progress.uploadTotal)
         HealthSyncLogger.historyFinished(
             uploaded: progress.uploadedDailyFiles,
-            total: uploadTotal,
+            total: progress.uploadTotal,
             oldest: progress.mergedOldest
         )
     }
@@ -229,14 +225,14 @@ extension KBHealthSyncService {
         var latestDaily: String?
         var processedDays = 0
         var uploadedDailyFiles = 0
+        var totalDays = 0
+        var uploadTotal = 1
     }
 
     private func appendHistoryDay(
         cursor: Date,
         encoder: JSONEncoder,
         progress: inout DailyHistoryProgress,
-        totalDays: Int,
-        uploadTotal: Int,
         remoteState: SyncState?
     ) async throws {
         let dayKey = CalendarDayFormatter.yyyyMMdd(for: cursor)
@@ -258,15 +254,15 @@ extension KBHealthSyncService {
             progress.latestDaily = input.date
         }
         progress.processedDays += 1
-        onProgress?("history", progress.processedDays, totalDays)
+        onProgress?(
+            "history",
+            progress.processedDays,
+            progress.totalDays
+        )
         try await flushDailyBatchIfNeeded(
-            &progress.pendingBatch,
-            uploadedDailyFiles: &progress.uploadedDailyFiles,
-            uploadTotal: uploadTotal,
+            progress: &progress,
             encoder: encoder,
-            remoteState: remoteState,
-            mergedOldest: progress.mergedOldest,
-            latestDaily: progress.latestDaily
+            remoteState: remoteState
         )
     }
 
@@ -319,30 +315,30 @@ extension KBHealthSyncService {
     }
 
     private func flushDailyBatchIfNeeded(
-        _ pendingBatch: inout [(Data, String)],
-        uploadedDailyFiles: inout Int,
-        uploadTotal: Int,
+        progress: inout DailyHistoryProgress,
         encoder: JSONEncoder,
         remoteState: SyncState?,
-        mergedOldest: String?,
-        latestDaily: String?,
         force: Bool = false
     ) async throws {
-        guard force || pendingBatch.count >= uploadBatchSize else { return }
-        guard !pendingBatch.isEmpty else { return }
-        uploadedDailyFiles += pendingBatch.count
-        onProgress?("uploading", uploadedDailyFiles, uploadTotal)
-        let files = pendingBatch
+        let pendingCount = progress.pendingBatch.count
+        guard force || pendingCount >= uploadBatchSize else { return }
+        guard pendingCount > 0 else { return }
+        progress.uploadedDailyFiles += pendingCount
+        onProgress?(
+            "uploading",
+            progress.uploadedDailyFiles,
+            progress.uploadTotal
+        )
+        let files = progress.pendingBatch
             .map { HealthSyncFileUpload(path: $0.1, data: $0.0) }
         _ = try await apiClient.uploadSyncFiles(files)
-        let batchCount = pendingBatch.count
-        pendingBatch.removeAll(keepingCapacity: true)
+        progress.pendingBatch.removeAll(keepingCapacity: true)
 
         let checkpoint = SyncState(
             lastSyncedAt: CalendarDayFormatter.iso8601UTCSeconds(from: clock()),
-            lastDailyExportDate: latestDaily,
+            lastDailyExportDate: progress.latestDaily,
             workoutQueryAnchor: remoteState?.workoutQueryAnchor,
-            dailyBackfillOldestCompleted: mergedOldest,
+            dailyBackfillOldestCompleted: progress.mergedOldest,
             notes: remoteState?.notes
         )
         let stateData = try encoder.encode(checkpoint)
@@ -350,10 +346,10 @@ extension KBHealthSyncService {
             HealthSyncFileUpload(path: Self.syncStatePath, data: stateData)
         ])
         HealthSyncLogger.batchUploaded(
-            days: batchCount,
-            uploaded: uploadedDailyFiles,
-            total: uploadTotal,
-            oldest: mergedOldest
+            days: pendingCount,
+            uploaded: progress.uploadedDailyFiles,
+            total: progress.uploadTotal,
+            oldest: progress.mergedOldest
         )
     }
 }

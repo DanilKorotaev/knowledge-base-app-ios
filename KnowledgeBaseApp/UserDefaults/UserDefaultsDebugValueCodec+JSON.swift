@@ -5,7 +5,7 @@ extension UserDefaultsDebugValueCodec {
         from value: Any,
         path: String,
         archivedValuePaths:
-            inout [String: UserDefaultsInspectorArchivedValueStrategy]
+            inout [String: UserDefaultsArchivedValueStrategy]
     ) -> Any? {
         if let object = normalizedDictionary(
             from: value,
@@ -62,7 +62,7 @@ extension UserDefaultsDebugValueCodec {
         from value: Any,
         path: String,
         archivedValuePaths:
-            inout [String: UserDefaultsInspectorArchivedValueStrategy]
+            inout [String: UserDefaultsArchivedValueStrategy]
     ) -> Any? {
         if let dictionary = value as? [String: Any] {
             var result: [String: Any] = [:]
@@ -97,7 +97,7 @@ extension UserDefaultsDebugValueCodec {
         from data: Data,
         path: String,
         archivedValuePaths:
-            inout [String: UserDefaultsInspectorArchivedValueStrategy]
+            inout [String: UserDefaultsArchivedValueStrategy]
     ) -> Any {
         if let archivedObject = decodedArchivedObject(from: data),
            !(archivedObject is NSData) {
@@ -141,7 +141,7 @@ extension UserDefaultsDebugValueCodec {
 
     static func applyingArchivedValueStrategies(
         to jsonObject: Any,
-        archivedValuePaths: [String: UserDefaultsInspectorArchivedValueStrategy]
+        archivedValuePaths: [String: UserDefaultsArchivedValueStrategy]
     ) -> Any {
         guard archivedValuePaths.isEmpty == false else {
             return jsonObject
@@ -166,7 +166,7 @@ extension UserDefaultsDebugValueCodec {
 
     private static func encodedValue(
         for value: Any,
-        strategy: UserDefaultsInspectorArchivedValueStrategy
+        strategy: UserDefaultsArchivedValueStrategy
     ) -> Any? {
         switch strategy {
         case .keyedArchive:

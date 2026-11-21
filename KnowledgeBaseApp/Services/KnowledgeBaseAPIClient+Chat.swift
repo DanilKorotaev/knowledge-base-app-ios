@@ -258,9 +258,11 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         let filename = audioFileURL.lastPathComponent
         request.httpBody = Self.multipartVoiceQueryBody(
             boundary: boundary,
-            sessionId: sessionId,
-            useKnowledgeBase: useKnowledgeBase,
-            transcriptionHint: transcriptionHint,
+            fields: VoiceQueryFields(
+                sessionId: sessionId,
+                useKnowledgeBase: useKnowledgeBase,
+                transcriptionHint: transcriptionHint
+            ),
             fileData: fileData,
             filename: filename
         )
@@ -367,11 +369,15 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         return data
     }
 
+    private struct VoiceQueryFields {
+        let sessionId: String
+        let useKnowledgeBase: Bool
+        let transcriptionHint: String
+    }
+
     private static func multipartVoiceQueryBody(
         boundary: String,
-        sessionId: String,
-        useKnowledgeBase: Bool,
-        transcriptionHint: String,
+        fields: VoiceQueryFields,
         fileData: Data,
         filename: String
     ) -> Data {
@@ -382,17 +388,17 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         data.append(Data("--\(boundary)\(crlf)".utf8))
         data.append(Data(("Content-Disposition: form-data; "
             + "name=\"session_id\"\(crlf)\(crlf)").utf8))
-        data.append(Data("\(sessionId)\(crlf)".utf8))
+        data.append(Data("\(fields.sessionId)\(crlf)".utf8))
 
         data.append(Data("--\(boundary)\(crlf)".utf8))
         data.append(Data(("Content-Disposition: "
             + "form-data; name=\"use_knowledge_base\"\(crlf)\(crlf)").utf8))
-        data.append(Data("\(useKnowledgeBase)\(crlf)".utf8))
+        data.append(Data("\(fields.useKnowledgeBase)\(crlf)".utf8))
 
         data.append(Data("--\(boundary)\(crlf)".utf8))
         data.append(Data(("Content-Disposition: "
             + "form-data; name=\"transcription_hint\"\(crlf)\(crlf)").utf8))
-        data.append(Data("\(transcriptionHint)\(crlf)".utf8))
+        data.append(Data("\(fields.transcriptionHint)\(crlf)".utf8))
 
         data.append(Data("--\(boundary)\(crlf)".utf8))
         data.append(

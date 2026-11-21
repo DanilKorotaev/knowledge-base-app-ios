@@ -1,11 +1,3 @@
-//
-//  UserDefaultsInspectorService.swift
-//  KnowledgeBaseApp
-//
-//  Created by danil.korotaev on 17.04.2026.
-//  Copyright © 2026 allgoritm. All rights reserved.
-//
-
 import Foundation
 
 protocol UserDefaultsInspectorServiceDescription {

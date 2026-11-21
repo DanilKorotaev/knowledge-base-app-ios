@@ -91,7 +91,7 @@ final class SuccessTranscribeChatAPIClient:
 }
 
 @MainActor
-final class FailingTranscribeThenSuccessChatAPIClient:
+final class FailingTranscribeThenSuccessClient:
     ChatAPIClientProtocol, @unchecked Sendable {
     let store: InMemoryKBStore
     private var attempts = 0

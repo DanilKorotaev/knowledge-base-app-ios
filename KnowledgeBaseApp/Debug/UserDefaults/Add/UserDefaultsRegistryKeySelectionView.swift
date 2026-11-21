@@ -1,11 +1,3 @@
-//
-//  UserDefaultsRegistryKeySelectionView.swift
-//  KnowledgeBaseApp
-//
-//  Created by Korotaev Danil on 17.04.2026.
-//  Copyright © 2026 allgoritm. All rights reserved.
-//
-
 import SwiftUI
 
 struct UserDefaultsRegistryKeySelectionView: View {

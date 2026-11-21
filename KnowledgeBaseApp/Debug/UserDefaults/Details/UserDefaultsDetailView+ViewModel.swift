@@ -1,11 +1,3 @@
-//
-//  UserDefaultsDetailView+ViewModel.swift
-//  KnowledgeBaseApp
-//
-//  Created by danil.korotaev on 15.04.2026.
-//  Copyright © 2026 allgoritm. All rights reserved.
-//
-
 import Foundation
 import SwiftUI
 
@@ -26,7 +18,7 @@ extension UserDefaultsDetailView {
         private var runtimeTypeName: String
         private(set) var decodedDataAsJSON: Bool = false
         private var archivedValuePaths:
-            [String: UserDefaultsInspectorArchivedValueStrategy] = [:]
+            [String: UserDefaultsArchivedValueStrategy] = [:]
 
         init(
             key: String,
