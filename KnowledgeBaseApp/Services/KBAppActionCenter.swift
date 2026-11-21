@@ -43,6 +43,25 @@ final class KBAppActionCenter {
 
     func perform(_ action: KBAppAction) {
         switch action.type {
+        case "open_session", "open_board", "open_tab", "compose_camera":
+            performNavigation(action)
+        case "alert", "remote_ui":
+            performPrompt(action)
+        case "open_debug_menu":
+            pendingOpenDebugMenu = true
+        case "share_logs":
+            pendingShareLogs = true
+        case "open_chart_detail":
+            // Handled locally by the board / structured UI host (needs series from the node).
+            break
+        default:
+            // Forward-compatible: unknown types are ignored until a client build supports them.
+            break
+        }
+    }
+
+    private func performNavigation(_ action: KBAppAction) {
+        switch action.type {
         case "open_session":
             guard let sessionId = action.sessionId?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !sessionId.isEmpty
@@ -65,10 +84,13 @@ final class KBAppActionCenter {
                 message: (message?.isEmpty == false) ? message : nil
             )
             pendingTab = .sessions
-        case "open_debug_menu":
-            pendingOpenDebugMenu = true
-        case "share_logs":
-            pendingShareLogs = true
+        default:
+            break
+        }
+    }
+
+    private func performPrompt(_ action: KBAppAction) {
+        switch action.type {
         case "alert":
             let title = action.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let message = action.message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -77,9 +99,6 @@ final class KBAppActionCenter {
                 title: title.isEmpty ? L10n.string("common.ok") : title,
                 message: message
             )
-        case "open_chart_detail":
-            // Handled locally by the board / structured UI host (needs series from the node).
-            break
         case "remote_ui":
             guard let url = action.url?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !url.isEmpty
@@ -91,7 +110,6 @@ final class KBAppActionCenter {
             )
             pendingTab = .actions
         default:
-            // Forward-compatible: unknown types are ignored until a client build supports them.
             break
         }
     }

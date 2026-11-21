@@ -19,104 +19,106 @@ enum UserDefaultsDebugValueCodec {
     static func makeSnapshot(from rawValue: Any?) -> UserDefaultsInspectorValueSnapshot {
         let valueType = detectType(rawValue)
         let typeName = rawValue.map { String(describing: type(of: $0)) } ?? "nil"
-
         switch valueType {
         case .bool:
             let boolValue = rawValue as? Bool ?? false
-            return .init(
+            return snapshot(
                 typeName: typeName,
                 valueType: valueType,
-                stringValue: "\(boolValue)",
-                boolValue: boolValue,
-                dateValue: Date(),
-                dataSize: "",
-                decodedDataAsJSON: false,
-                archivedValuePaths: [:]
+                fields: SnapshotFields(stringValue: "\(boolValue)", boolValue: boolValue)
             )
         case .integer, .double:
-            return .init(
+            let text = rawValue.map { "\($0)" } ?? ""
+            return snapshot(
                 typeName: typeName,
                 valueType: valueType,
-                stringValue: rawValue.map { "\($0)" } ?? "",
-                boolValue: false,
-                dateValue: Date(),
-                dataSize: "",
-                decodedDataAsJSON: false,
-                archivedValuePaths: [:]
+                fields: SnapshotFields(stringValue: text)
             )
         case .string:
-            return .init(
+            return snapshot(
                 typeName: typeName,
                 valueType: valueType,
-                stringValue: rawValue as? String ?? "",
-                boolValue: false,
-                dateValue: Date(),
-                dataSize: "",
-                decodedDataAsJSON: false,
-                archivedValuePaths: [:]
+                fields: SnapshotFields(stringValue: rawValue as? String ?? "")
             )
         case .date:
-            return .init(
+            return snapshot(
                 typeName: typeName,
                 valueType: valueType,
-                stringValue: "",
-                boolValue: false,
-                dateValue: rawValue as? Date ?? Date(),
-                dataSize: "",
-                decodedDataAsJSON: false,
-                archivedValuePaths: [:]
+                fields: SnapshotFields(dateValue: rawValue as? Date ?? Date())
             )
         case .data:
-            if let data = rawValue as? Data,
-               let jsonObject = try? JSONSerialization.jsonObject(with: data),
-               JSONSerialization.isValidJSONObject(jsonObject) {
-                let normalized = prettyJSONWithMetadata(jsonObject)
-                return .init(
-                    typeName: typeName,
-                    valueType: valueType,
+            return dataSnapshot(rawValue: rawValue, typeName: typeName, valueType: valueType)
+        case .json:
+            let normalized = prettyJSONWithMetadata(rawValue as Any)
+            return snapshot(
+                typeName: typeName,
+                valueType: valueType,
+                fields: SnapshotFields(
                     stringValue: normalized.pretty,
-                    boolValue: false,
-                    dateValue: Date(),
-                    dataSize: "",
+                    archivedValuePaths: normalized.archivedValuePaths
+                )
+            )
+        case .unknown:
+            let text = rawValue.map { String(describing: $0) } ?? ""
+            return snapshot(
+                typeName: typeName,
+                valueType: valueType,
+                fields: SnapshotFields(stringValue: text)
+            )
+        }
+    }
+
+    private struct SnapshotFields {
+        var stringValue = ""
+        var boolValue = false
+        var dateValue = Date()
+        var dataSize = ""
+        var decodedDataAsJSON = false
+        var archivedValuePaths: [String: UserDefaultsInspectorArchivedValueStrategy] = [:]
+    }
+
+    private static func snapshot(
+        typeName: String,
+        valueType: UserDefaultsValueType,
+        fields: SnapshotFields
+    ) -> UserDefaultsInspectorValueSnapshot {
+        .init(
+            typeName: typeName,
+            valueType: valueType,
+            stringValue: fields.stringValue,
+            boolValue: fields.boolValue,
+            dateValue: fields.dateValue,
+            dataSize: fields.dataSize,
+            decodedDataAsJSON: fields.decodedDataAsJSON,
+            archivedValuePaths: fields.archivedValuePaths
+        )
+    }
+
+    private static func dataSnapshot(
+        rawValue: Any?,
+        typeName: String,
+        valueType: UserDefaultsValueType
+    ) -> UserDefaultsInspectorValueSnapshot {
+        if let data = rawValue as? Data,
+           let jsonObject = try? JSONSerialization.jsonObject(with: data),
+           JSONSerialization.isValidJSONObject(jsonObject) {
+            let normalized = prettyJSONWithMetadata(jsonObject)
+            return snapshot(
+                typeName: typeName,
+                valueType: valueType,
+                fields: SnapshotFields(
+                    stringValue: normalized.pretty,
                     decodedDataAsJSON: true,
                     archivedValuePaths: normalized.archivedValuePaths
                 )
-            }
-            let size = (rawValue as? Data).map { "\($0.count) bytes" } ?? "nil"
-            return .init(
-                typeName: typeName,
-                valueType: valueType,
-                stringValue: "",
-                boolValue: false,
-                dateValue: Date(),
-                dataSize: size,
-                decodedDataAsJSON: false,
-                archivedValuePaths: [:]
-            )
-        case .json:
-            let normalized = prettyJSONWithMetadata(rawValue as Any)
-            return .init(
-                typeName: typeName,
-                valueType: valueType,
-                stringValue: normalized.pretty,
-                boolValue: false,
-                dateValue: Date(),
-                dataSize: "",
-                decodedDataAsJSON: false,
-                archivedValuePaths: normalized.archivedValuePaths
-            )
-        case .unknown:
-            return .init(
-                typeName: typeName,
-                valueType: valueType,
-                stringValue: rawValue.map { String(describing: $0) } ?? "",
-                boolValue: false,
-                dateValue: Date(),
-                dataSize: "",
-                decodedDataAsJSON: false,
-                archivedValuePaths: [:]
             )
         }
+        let size = (rawValue as? Data).map { "\($0.count) bytes" } ?? "nil"
+        return snapshot(
+            typeName: typeName,
+            valueType: valueType,
+            fields: SnapshotFields(dataSize: size)
+        )
     }
 
     static func makeStoredValue(for update: UserDefaultsInspectorUpdate) throws -> Any {
@@ -124,49 +126,65 @@ enum UserDefaultsDebugValueCodec {
         case .bool:
             return update.boolValue
         case .integer:
-            guard let intVal = Int(update.stringValue) else {
-                throw UserDefaultsInspectorServiceError.invalidNumber
-            }
-            return intVal
+            return try storedInteger(from: update)
         case .double:
-            guard let doubleVal = Double(update.stringValue) else {
-                throw UserDefaultsInspectorServiceError.invalidNumber
-            }
-            return doubleVal
+            return try storedDouble(from: update)
         case .string:
             return update.stringValue
         case .date:
             return update.dateValue
         case .data:
-            guard update.decodedDataAsJSON else {
-                throw UserDefaultsInspectorServiceError.dataNotEditable
-            }
-            guard let data = update.stringValue.data(using: .utf8),
-                  let jsonObject = try? JSONSerialization.jsonObject(with: data)
-            else {
-                throw UserDefaultsInspectorServiceError.invalidJSON
-            }
-            let transformed = applyingArchivedValueStrategies(
-                to: jsonObject,
-                archivedValuePaths: update.archivedValuePaths
-            )
-            guard let serialized = try? JSONSerialization.data(withJSONObject: transformed) else {
-                throw UserDefaultsInspectorServiceError.invalidJSON
-            }
-            return serialized
+            return try storedData(from: update)
         case .json:
-            guard let data = update.stringValue.data(using: .utf8),
-                  let jsonObject = try? JSONSerialization.jsonObject(with: data)
-            else {
-                throw UserDefaultsInspectorServiceError.invalidJSON
-            }
-            return applyingArchivedValueStrategies(
-                to: jsonObject,
-                archivedValuePaths: update.archivedValuePaths
-            )
+            return try storedJSON(from: update)
         case .unknown:
             return update.stringValue
         }
+    }
+
+    private static func storedInteger(from update: UserDefaultsInspectorUpdate) throws -> Int {
+        guard let intVal = Int(update.stringValue) else {
+            throw UserDefaultsInspectorServiceError.invalidNumber
+        }
+        return intVal
+    }
+
+    private static func storedDouble(from update: UserDefaultsInspectorUpdate) throws -> Double {
+        guard let doubleVal = Double(update.stringValue) else {
+            throw UserDefaultsInspectorServiceError.invalidNumber
+        }
+        return doubleVal
+    }
+
+    private static func storedData(from update: UserDefaultsInspectorUpdate) throws -> Data {
+        guard update.decodedDataAsJSON else {
+            throw UserDefaultsInspectorServiceError.dataNotEditable
+        }
+        guard let data = update.stringValue.data(using: .utf8),
+              let jsonObject = try? JSONSerialization.jsonObject(with: data)
+        else {
+            throw UserDefaultsInspectorServiceError.invalidJSON
+        }
+        let transformed = applyingArchivedValueStrategies(
+            to: jsonObject,
+            archivedValuePaths: update.archivedValuePaths
+        )
+        guard let serialized = try? JSONSerialization.data(withJSONObject: transformed) else {
+            throw UserDefaultsInspectorServiceError.invalidJSON
+        }
+        return serialized
+    }
+
+    private static func storedJSON(from update: UserDefaultsInspectorUpdate) throws -> Any {
+        guard let data = update.stringValue.data(using: .utf8),
+              let jsonObject = try? JSONSerialization.jsonObject(with: data)
+        else {
+            throw UserDefaultsInspectorServiceError.invalidJSON
+        }
+        return applyingArchivedValueStrategies(
+            to: jsonObject,
+            archivedValuePaths: update.archivedValuePaths
+        )
     }
 
     static func detectType(_ value: Any?) -> UserDefaultsValueType {
@@ -211,23 +229,14 @@ enum UserDefaultsDebugValueCodec {
         path: String,
         archivedValuePaths: inout [String: UserDefaultsInspectorArchivedValueStrategy]
     ) -> Any? {
+        if let object = normalizedDictionary(
+            from: value,
+            path: path,
+            archivedValuePaths: &archivedValuePaths
+        ) {
+            return object
+        }
         switch value {
-        case let dictionary as [String: Any]:
-            var result: [String: Any] = [:]
-            for (key, item) in dictionary {
-                let nextPath = path.isEmpty ? key : "\(path).\(key)"
-                result[key] = normalizedJSONValue(from: item, path: nextPath, archivedValuePaths: &archivedValuePaths) ?? NSNull()
-            }
-            return result
-        case let dictionary as NSDictionary:
-            var result: [String: Any] = [:]
-            for case let key as NSString in dictionary.allKeys {
-                let raw = dictionary[key] ?? NSNull()
-                let keyString = key as String
-                let nextPath = path.isEmpty ? keyString : "\(path).\(keyString)"
-                result[keyString] = normalizedJSONValue(from: raw, path: nextPath, archivedValuePaths: &archivedValuePaths) ?? NSNull()
-            }
-            return result
         case let array as [Any]:
             return array.enumerated().map { index, item in
                 let nextPath = "\(path)[\(index)]"
@@ -253,6 +262,40 @@ enum UserDefaultsDebugValueCodec {
         default:
             return String(describing: value)
         }
+    }
+
+    private static func normalizedDictionary(
+        from value: Any,
+        path: String,
+        archivedValuePaths: inout [String: UserDefaultsInspectorArchivedValueStrategy]
+    ) -> Any? {
+        if let dictionary = value as? [String: Any] {
+            var result: [String: Any] = [:]
+            for (key, item) in dictionary {
+                let nextPath = path.isEmpty ? key : "\(path).\(key)"
+                result[key] = normalizedJSONValue(
+                    from: item,
+                    path: nextPath,
+                    archivedValuePaths: &archivedValuePaths
+                ) ?? NSNull()
+            }
+            return result
+        }
+        if let dictionary = value as? NSDictionary {
+            var result: [String: Any] = [:]
+            for case let key as NSString in dictionary.allKeys {
+                let raw = dictionary[key] ?? NSNull()
+                let keyString = key as String
+                let nextPath = path.isEmpty ? keyString : "\(path).\(keyString)"
+                result[keyString] = normalizedJSONValue(
+                    from: raw,
+                    path: nextPath,
+                    archivedValuePaths: &archivedValuePaths
+                ) ?? NSNull()
+            }
+            return result
+        }
+        return nil
     }
 
     private static func normalizedJSONDataValue(

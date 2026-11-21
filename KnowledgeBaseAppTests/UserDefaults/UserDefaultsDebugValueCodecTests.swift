@@ -185,4 +185,57 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
         XCTAssertEqual(snapshot.valueType, .json)
         XCTAssertTrue(snapshot.stringValue.contains("a"))
     }
+
+    func testNestedDictionarySnapshotNormalizesDateAndData() {
+        let when = Date(timeIntervalSince1970: 1_700_000_000)
+        let nested: [String: Any] = [
+            "when": when,
+            "blob": Data("hello".utf8),
+            "flag": NSNumber(value: true),
+            "items": [1, "two"]
+        ]
+        let snapshot = UserDefaultsDebugValueCodec.makeSnapshot(from: nested)
+        XCTAssertEqual(snapshot.valueType, .json)
+        XCTAssertTrue(snapshot.stringValue.contains("hello"))
+        XCTAssertTrue(snapshot.stringValue.contains("true"))
+        XCTAssertTrue(snapshot.stringValue.contains("2023"))
+    }
+
+    func testNSDictionaryAndNestedPlistSnapshots() throws {
+        let bridged = NSDictionary(dictionary: ["name": "kb"])
+        let fromBridge = UserDefaultsDebugValueCodec.makeSnapshot(from: bridged)
+        XCTAssertTrue(fromBridge.stringValue.contains("kb"))
+
+        let plist = try PropertyListSerialization.data(
+            fromPropertyList: ["key": "value"],
+            format: .binary,
+            options: 0
+        )
+        let fromPlist = UserDefaultsDebugValueCodec.makeSnapshot(from: ["file": plist])
+        XCTAssertEqual(fromPlist.valueType, .json)
+        XCTAssertEqual(fromPlist.archivedValuePaths["file"]?.displayName, "PropertyList")
+        XCTAssertTrue(fromPlist.stringValue.contains("value"))
+    }
+
+    func testMakeStoredValueStringAndUnknown() throws {
+        let stringUpdate = UserDefaultsInspectorUpdate(
+            valueType: .string,
+            stringValue: "note",
+            boolValue: false,
+            dateValue: Date(),
+            decodedDataAsJSON: false,
+            archivedValuePaths: [:]
+        )
+        XCTAssertEqual(try UserDefaultsDebugValueCodec.makeStoredValue(for: stringUpdate) as? String, "note")
+
+        let unknown = UserDefaultsInspectorUpdate(
+            valueType: .unknown,
+            stringValue: "raw",
+            boolValue: false,
+            dateValue: Date(),
+            decodedDataAsJSON: false,
+            archivedValuePaths: [:]
+        )
+        XCTAssertEqual(try UserDefaultsDebugValueCodec.makeStoredValue(for: unknown) as? String, "raw")
+    }
 }

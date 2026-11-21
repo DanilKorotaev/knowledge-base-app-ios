@@ -180,8 +180,18 @@ actor IngressAvatarCache {
     }
 
     private func cacheFileURL(for url: URL) -> URL {
-        let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
-            .appendingPathComponent("ingress-avatars", isDirectory: true)
+        let caches = FileManager.default.urls(
+            for: .cachesDirectory,
+            in: .userDomainMask
+        ).first
+        let base = caches ?? URL(
+            fileURLWithPath: NSTemporaryDirectory(),
+            isDirectory: true
+        )
+        let dir = base.appendingPathComponent(
+            "ingress-avatars",
+            isDirectory: true
+        )
         let name = String(url.absoluteString.hashValue)
         return dir.appendingPathComponent(name)
     }

@@ -141,20 +141,7 @@ struct StructuredUIChartDetailView: View {
                     .foregroundStyle(Color.accentColor.opacity(0.85))
                 }
             }
-            if let selectedDate,
-               let match = datedPoints.min(by: {
-                   abs($0.date.timeIntervalSince(selectedDate)) < abs($1.date.timeIntervalSince(selectedDate))
-               }) {
-                RuleMark(x: .value("Date", match.date))
-                    .foregroundStyle(Color.secondary.opacity(0.45))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                PointMark(
-                    x: .value("Date", match.date),
-                    y: .value("Y", match.value)
-                )
-                .symbolSize(72)
-                .foregroundStyle(Color.accentColor)
-            }
+            datedSelectionMarks()
         }
         .chartYScale(domain: yDomain)
         .chartXAxis {
@@ -177,17 +164,34 @@ struct StructuredUIChartDetailView: View {
         .chartScrollPosition(x: $scrollPosition)
         .simultaneousGesture(zoomGesture)
         .onChange(of: selectedDate) { _, newValue in
-            guard let newValue,
-                  let nearest = datedPoints.min(by: {
-                      abs($0.date.timeIntervalSince(newValue)) < abs($1.date.timeIntervalSince(newValue))
-                  })
-            else { return }
+            guard let newValue, let nearest = nearestDatedPoint(to: newValue) else { return }
             if abs(nearest.date.timeIntervalSince(newValue)) > 1 {
                 selectedDate = nearest.date
             }
         }
         .frame(maxWidth: .infinity)
         .frame(height: height)
+    }
+
+    @ChartContentBuilder
+    private func datedSelectionMarks() -> some ChartContent {
+        if let selectedDate, let match = nearestDatedPoint(to: selectedDate) {
+            RuleMark(x: .value("Date", match.date))
+                .foregroundStyle(Color.secondary.opacity(0.45))
+                .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
+            PointMark(
+                x: .value("Date", match.date),
+                y: .value("Y", match.value)
+            )
+            .symbolSize(72)
+            .foregroundStyle(Color.accentColor)
+        }
+    }
+
+    private func nearestDatedPoint(to date: Date) -> StructuredUIDatedChartPoint? {
+        datedPoints.min {
+            abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date))
+        }
     }
 
     private var zoomGesture: some Gesture {

@@ -55,6 +55,7 @@ bundle exec fastlane beta
 - **Soft (CI):** `.swiftlint.yml` — `bundle exec fastlane lint` or `bash scripts/ci/swiftlint.sh`
 - **Strict (inventory only):** `.swiftlint-strict.yml` — see epic `docs/tasks/pending/task-epic-swiftlint-cleanup.md`
 - Agents must run soft lint in addition to tests (`.cursor/rules/swiftlint-ci-parity.mdc`).
+- `swiftlint:disable` comments are forbidden. Thresholds ratchet only by the epic plan.
 
 ## Testing
 

@@ -254,6 +254,57 @@ final class HealthKitService: HealthKitServiceProtocol {
         let dayKey = CalendarDayFormatter.yyyyMMddLocalDay(containing: date, calendar: calendar)
         let syncedAt = CalendarDayFormatter.iso8601UTCSeconds(from: Date())
 
+        let movement = try await dailyMovementTotals(from: dayStart, to: dayEnd)
+
+        let restingHeartRate = try await discreteAverage(
+            .restingHeartRate,
+            unit: HKUnit.count().unitDivided(by: HKUnit.minute()),
+            from: dayStart,
+            to: dayEnd
+        )
+
+        let hrvValues = try await hrvSampleValues(from: dayStart, to: dayEnd)
+        let oxygenSaturationValues = try await oxygenSamplePercents(from: dayStart, to: dayEnd)
+        let heartRateSummary = try await heartRateStatistics(from: dayStart, to: dayEnd)
+
+        let sleep = try await sleepSummary(dayStart: dayStart, dayEnd: dayEnd)
+
+        let activityRings = try await activityRingsSummary(for: dayStart)
+        let weightKg = try await bodyMassKg(from: dayStart, to: dayEnd)
+
+        return DailyAggregationInput(
+            date: dayKey,
+            steps: movement.steps,
+            distanceKm: movement.distanceKm,
+            activeCalories: movement.activeCalories,
+            basalCalories: movement.basalCalories,
+            exerciseMinutes: movement.exerciseMinutes,
+            standHours: movement.standHours,
+            restingHeartRate: restingHeartRate,
+            hrvValues: hrvValues,
+            oxygenSaturationValues: oxygenSaturationValues,
+            heartRateValues: [],
+            heartRateSummary: heartRateSummary,
+            sleep: sleep,
+            activityRings: activityRings,
+            weightKg: weightKg,
+            syncedAt: syncedAt
+        )
+    }
+
+    private struct DailyMovementTotals {
+        let steps: Int
+        let distanceKm: Double
+        let activeCalories: Double
+        let basalCalories: Double
+        let exerciseMinutes: Double
+        let standHours: Double
+    }
+
+    private func dailyMovementTotals(
+        from dayStart: Date,
+        to dayEnd: Date
+    ) async throws -> DailyMovementTotals {
         let steps = Int(
             try await cumulativeSum(.stepCount, unit: HKUnit.count(), from: dayStart, to: dayEnd).rounded()
         )
@@ -263,8 +314,6 @@ final class HealthKitService: HealthKitServiceProtocol {
             from: dayStart,
             to: dayEnd
         )
-        let distanceKm = distanceMeters / 1_000.0
-
         let activeCalories = try await cumulativeSum(
             .activeEnergyBurned,
             unit: HKUnit.kilocalorie(),
@@ -289,63 +338,38 @@ final class HealthKitService: HealthKitServiceProtocol {
             from: dayStart,
             to: dayEnd
         )
-
-        let restingHeartRate = try await discreteAverage(
-            .restingHeartRate,
-            unit: HKUnit.count().unitDivided(by: HKUnit.minute()),
-            from: dayStart,
-            to: dayEnd
-        )
-
-        let hrvValues = try await hrvSampleValues(from: dayStart, to: dayEnd)
-        let oxygenSaturationValues = try await oxygenSamplePercents(from: dayStart, to: dayEnd)
-        let heartRateSummary = try await heartRateStatistics(from: dayStart, to: dayEnd)
-
-        let sleep: SleepSummary?
-        if let sleepType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) {
-            let sleepQueryStart = calendar.date(byAdding: .hour, value: -14, to: dayStart) ?? dayStart
-            let sleepSamples = try await queryStore.categorySamples(
-                for: sleepType,
-                from: sleepQueryStart,
-                to: dayEnd
-            )
-            let summary = DailyMetricsSleepAggregator.buildSummary(
-                categorySamples: sleepSamples,
-                dayStart: dayStart,
-                dayEnd: dayEnd
-            )
-            if var summary, let segments = summary.segments,
-               let window = DailyMetricsSleepAggregator.sleepWindow(from: segments) {
-                summary.heartRate = try await heartRateStatistics(from: window.start, to: window.end)
-                sleep = summary
-            } else {
-                sleep = summary
-            }
-        } else {
-            sleep = nil
-        }
-
-        let activityRings = try await activityRingsSummary(for: dayStart)
-        let weightKg = try await bodyMassKg(from: dayStart, to: dayEnd)
-
-        return DailyAggregationInput(
-            date: dayKey,
+        return DailyMovementTotals(
             steps: steps,
-            distanceKm: distanceKm,
+            distanceKm: distanceMeters / 1_000.0,
             activeCalories: activeCalories,
             basalCalories: basalCalories,
             exerciseMinutes: exerciseMinutes,
-            standHours: standHours,
-            restingHeartRate: restingHeartRate,
-            hrvValues: hrvValues,
-            oxygenSaturationValues: oxygenSaturationValues,
-            heartRateValues: [],
-            heartRateSummary: heartRateSummary,
-            sleep: sleep,
-            activityRings: activityRings,
-            weightKg: weightKg,
-            syncedAt: syncedAt
+            standHours: standHours
         )
+    }
+
+    private func sleepSummary(dayStart: Date, dayEnd: Date) async throws -> SleepSummary? {
+        guard let sleepType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else {
+            return nil
+        }
+        let sleepQueryStart = calendar.date(byAdding: .hour, value: -14, to: dayStart) ?? dayStart
+        let sleepSamples = try await queryStore.categorySamples(
+            for: sleepType,
+            from: sleepQueryStart,
+            to: dayEnd
+        )
+        let summary = DailyMetricsSleepAggregator.buildSummary(
+            categorySamples: sleepSamples,
+            dayStart: dayStart,
+            dayEnd: dayEnd
+        )
+        guard var summary, let segments = summary.segments,
+              let window = DailyMetricsSleepAggregator.sleepWindow(from: segments)
+        else {
+            return summary
+        }
+        summary.heartRate = try await heartRateStatistics(from: window.start, to: window.end)
+        return summary
     }
 
     private func bodyMassKg(from start: Date, to end: Date) async throws -> Double? {

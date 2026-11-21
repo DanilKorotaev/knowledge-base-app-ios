@@ -53,6 +53,31 @@ enum WatchVoiceRelayProcessor {
         )
         let baselineLastMessageId = baselinePage.messages.last?.id
 
+        let finalText = try await finalVoiceText(
+            chatClient: chatClient,
+            sessionID: sessionID,
+            audioURL: audioURL,
+            trimmed: trimmed,
+            baselineLastMessageId: baselineLastMessageId
+        )
+
+        NotificationCenter.default.post(
+            name: .kbSessionThreadDidChange,
+            object: nil,
+            userInfo: [KBNotificationUserInfoKey.sessionId: sessionID]
+        )
+
+        let cleaned = TerminalSanitizer.stripEscapeSequences(finalText)
+        return String(cleaned.prefix(previewLimit))
+    }
+
+    private static func finalVoiceText(
+        chatClient: ChatAPIClientProtocol,
+        sessionID: String,
+        audioURL: URL,
+        trimmed: String,
+        baselineLastMessageId: String?
+    ) async throws -> String {
         let useKB = DefaultVoiceSessionStore.shared.load() != nil
         let stream = try await chatClient.streamVoiceMessage(
             sessionId: sessionID,
@@ -60,7 +85,6 @@ enum WatchVoiceRelayProcessor {
             text: trimmed,
             useKnowledgeBase: useKB
         )
-
         var finalText = trimmed
         do {
             try await AssistantReplyStreamConsumer.consume(stream) { update in
@@ -88,15 +112,7 @@ enum WatchVoiceRelayProcessor {
                 throw error
             }
         }
-
-        NotificationCenter.default.post(
-            name: .kbSessionThreadDidChange,
-            object: nil,
-            userInfo: [KBNotificationUserInfoKey.sessionId: sessionID]
-        )
-
-        let cleaned = TerminalSanitizer.stripEscapeSequences(finalText)
-        return String(cleaned.prefix(previewLimit))
+        return finalText
     }
 
     /// When SSE drops in background, the server may already have persisted the assistant reply.

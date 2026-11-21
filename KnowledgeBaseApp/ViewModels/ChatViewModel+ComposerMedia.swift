@@ -158,62 +158,70 @@ extension ChatViewModel {
                 skippedLimit = true
                 break
             }
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer {
-                if scoped {
-                    url.stopAccessingSecurityScopedResource()
-                }
-            }
-            let dest = FileManager.default.temporaryDirectory
-                .appendingPathComponent("\(UUID().uuidString)-\(url.lastPathComponent)")
-            do {
-                if FileManager.default.fileExists(atPath: dest.path) {
-                    try FileManager.default.removeItem(at: dest)
-                }
-                try FileManager.default.copyItem(at: url, to: dest)
-                let size = (try? FileManager.default.attributesOfItem(atPath: dest.path)[.size] as? NSNumber)?
-                    .int64Value
-                let data = try? Data(contentsOf: dest)
-                // Screenshots / HEIC drops often have fake extensions — normalize via importer.
-                if let data,
-                   let normalized = ClipboardMediaImporter.attachment(
-                       fromImageData: data,
-                       filename: url.lastPathComponent
-                   ) {
-                    try? FileManager.default.removeItem(at: dest)
-                    if !tryAddPendingAttachment(normalized) {
-                        try? FileManager.default.removeItem(at: normalized.localURL)
-                        if remainingComposerAttachmentSlots == 0 {
-                            skippedLimit = true
-                        }
-                    }
-                    continue
-                }
-                let mime = dest.kbPreferredMIMEType
-                let kind = PendingAttachmentKind.infer(
-                    mimeType: mime,
-                    filenameExtension: dest.pathExtension
-                )
-                let attachment = PendingAttachment(
-                    localURL: dest,
-                    kind: kind,
-                    filename: url.lastPathComponent,
-                    mimeType: mime,
-                    fileSize: size
-                )
-                if !tryAddPendingAttachment(attachment) {
-                    try? FileManager.default.removeItem(at: dest)
-                    if remainingComposerAttachmentSlots == 0 {
-                        skippedLimit = true
-                    }
-                }
-            } catch {
-                reportError(error.localizedDescription)
+            if copyComposerFile(from: url) {
+                skippedLimit = true
             }
         }
         if skippedLimit {
             reportAttachmentLimitReached()
         }
+    }
+
+    /// Returns whether this file used up the last attachment slot.
+    private func copyComposerFile(from url: URL) -> Bool {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer {
+            if scoped {
+                url.stopAccessingSecurityScopedResource()
+            }
+        }
+        let dest = FileManager.default.temporaryDirectory
+            .appendingPathComponent("\(UUID().uuidString)-\(url.lastPathComponent)")
+        do {
+            if FileManager.default.fileExists(atPath: dest.path) {
+                try FileManager.default.removeItem(at: dest)
+            }
+            try FileManager.default.copyItem(at: url, to: dest)
+            let size = (try? FileManager.default.attributesOfItem(atPath: dest.path)[.size] as? NSNumber)?
+                .int64Value
+            let data = try? Data(contentsOf: dest)
+            // Screenshots / HEIC drops often have fake extensions — normalize via importer.
+            if let data,
+               let normalized = ClipboardMediaImporter.attachment(
+                   fromImageData: data,
+                   filename: url.lastPathComponent
+               ) {
+                try? FileManager.default.removeItem(at: dest)
+                if !tryAddPendingAttachment(normalized) {
+                    try? FileManager.default.removeItem(at: normalized.localURL)
+                    if remainingComposerAttachmentSlots == 0 {
+                        return true
+                    }
+                }
+                return false
+            }
+            let mime = dest.kbPreferredMIMEType
+            let kind = PendingAttachmentKind.infer(
+                mimeType: mime,
+                filenameExtension: dest.pathExtension
+            )
+            let attachment = PendingAttachment(
+                localURL: dest,
+                kind: kind,
+                filename: url.lastPathComponent,
+                mimeType: mime,
+                fileSize: size
+            )
+            if !tryAddPendingAttachment(attachment) {
+                try? FileManager.default.removeItem(at: dest)
+                if remainingComposerAttachmentSlots == 0 {
+                    return true
+                }
+            }
+        } catch {
+            reportError(error.localizedDescription)
+        }
+        return false
     }
 
     func enqueueVoiceRecording(audioURL: URL) async {

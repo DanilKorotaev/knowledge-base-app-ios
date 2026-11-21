@@ -75,9 +75,9 @@ final class CrashReportingPolicyTests: XCTestCase {
         XCTAssertEqual(ids.last, "s5")
     }
 
-    func testMigrationDisablesDebugConsoleOnce() {
+    func testMigrationDisablesDebugConsoleOnce() throws {
         let name = "kb-logger-migration-\(UUID().uuidString)"
-        let suite = UserDefaults(suiteName: name)!
+        let suite = try XCTUnwrap(UserDefaults(suiteName: name))
         suite.removePersistentDomain(forName: name)
         let service = UserDefaultsService(storage: suite)
         service.set(true, forKey: .loggerDebugConsole)

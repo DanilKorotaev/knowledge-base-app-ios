@@ -35,13 +35,15 @@ disabled_rules:
   - file_header
   - file_name
   - identifier_name
-  - non_optional_string_data_conversion
   - pattern_matching_keywords
   - required_deinit
   - static_over_final_class
   - type_name
 
-# Soft line_length: error 200; warning 160 until remaining ~150 at strict 120 are sliced.
+# Soft thresholds ratchet toward .swiftlint-strict.yml. Never loosen them.
+# Strict targets (2026-11-21): line 80/80, function 70/100, file 500/800, complexity 10/10.
+# Plan: docs/tasks/pending/task-epic-swiftlint-cleanup.md
+# Soft line_length stays warning 160 / error 200 until the line-length phases clear shorter limits.
 line_length:
   warning: 160
   error: 200
@@ -59,20 +61,28 @@ type_body_length:
   error: 1400
 
 function_body_length:
-  warning: 120
-  error: 150
+  warning: 70
+  error: 100
 
 function_parameter_count:
   warning: 7
   error: 8
 
 cyclomatic_complexity:
-  warning: 15
-  error: 20
+  warning: 10
+  error: 10
 
 nesting:
   type_level: 2
   function_level: 3
+
+# Same ban as .swiftlint-strict.yml. Do not add swiftlint:disable comments.
+custom_rules:
+  forbidden_swiftlint_disable:
+    name: "Forbidden SwiftLint disable"
+    regex: "swiftlint:\\s*disable"
+    message: "Inline SwiftLint disables are forbidden. Fix the violation instead of suppressing it."
+    severity: error
 
 # Opt-ins that already pass (re-enabled progressively via epic).
 opt_in_rules:
@@ -94,6 +104,7 @@ opt_in_rules:
   - fatal_error_message
   - first_where
   - flatmap_over_map_reduce
+  - force_unwrapping
   - identical_operands
   - implicit_return
   - joined_default_parameter
@@ -106,6 +117,7 @@ opt_in_rules:
   - multiline_function_chains
   - multiline_literal_brackets
   - nslocalizedstring_key
+  - number_separator
   - object_literal
   - operator_usage_whitespace
   - overridden_super_call

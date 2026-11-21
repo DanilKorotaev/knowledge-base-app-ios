@@ -313,6 +313,13 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         }
 
         let data = try await collectAsyncBytes(bytes)
+        return try await composedJSONStream(data: data, sessionId: sessionId)
+    }
+
+    private func composedJSONStream(
+        data: Data,
+        sessionId: String
+    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
 
@@ -396,41 +403,58 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         AsyncThrowingStream { continuation in
             Task {
                 do {
-                    var pending = Data()
-                    var sawDoneEvent = false
-                    for try await byte in bytes {
-                        if byte == 10, pending.last == 13 {
-                            pending[pending.count - 1] = 10
-                        } else {
-                            pending.append(byte)
-                        }
-                        while let r = pending.range(of: Data([10, 10])) {
-                            let eventBytes = pending[..<r.lowerBound]
-                            pending = Data(pending[r.upperBound...])
-                            guard let block = String(bytes: eventBytes, encoding: .utf8) else { continue }
-                            guard let payload = SSEventParser.dataPayload(fromSingleEventBlock: block) else { continue }
-                            if Self.handleSSEChatPayload(payload, continuation: continuation) {
-                                sawDoneEvent = true
-                                break
-                            }
-                        }
-                        if sawDoneEvent { break }
-                    }
-                    if !sawDoneEvent, !pending.isEmpty {
-                        if let block = String(bytes: pending, encoding: .utf8),
-                           let payload = SSEventParser.dataPayload(fromSingleEventBlock: block),
-                           Self.handleSSEChatPayload(payload, continuation: continuation) {
-                            sawDoneEvent = true
-                        }
-                    }
-                    if !sawDoneEvent {
-                        continuation.finish()
-                    }
+                    try await self.consumeSSE(bytes: bytes, continuation: continuation)
                 } catch {
                     continuation.finish(throwing: error)
                 }
             }
         }
+    }
+
+    private func consumeSSE(
+        bytes: URLSession.AsyncBytes,
+        continuation: AsyncThrowingStream<AssistantStreamEvent, Error>.Continuation
+    ) async throws {
+        var pending = Data()
+        var sawDoneEvent = false
+        for try await byte in bytes {
+            if byte == 10, pending.last == 13 {
+                pending[pending.count - 1] = 10
+            } else {
+                pending.append(byte)
+            }
+            while let range = pending.range(of: Data([10, 10])) {
+                let eventBytes = pending[..<range.lowerBound]
+                pending = Data(pending[range.upperBound...])
+                guard let block = String(bytes: eventBytes, encoding: .utf8) else { continue }
+                guard let payload = SSEventParser.dataPayload(fromSingleEventBlock: block) else {
+                    continue
+                }
+                if Self.handleSSEChatPayload(payload, continuation: continuation) {
+                    sawDoneEvent = true
+                    break
+                }
+            }
+            if sawDoneEvent { break }
+        }
+        if !sawDoneEvent, !pending.isEmpty {
+            sawDoneEvent = Self.finishSSETail(pending, continuation: continuation)
+        }
+        if !sawDoneEvent {
+            continuation.finish()
+        }
+    }
+
+    private static func finishSSETail(
+        _ pending: Data,
+        continuation: AsyncThrowingStream<AssistantStreamEvent, Error>.Continuation
+    ) -> Bool {
+        guard let block = String(bytes: pending, encoding: .utf8),
+              let payload = SSEventParser.dataPayload(fromSingleEventBlock: block)
+        else {
+            return false
+        }
+        return handleSSEChatPayload(payload, continuation: continuation)
     }
 
     /// - Returns: `true` if the stream ended with `done` (continuation already finished).

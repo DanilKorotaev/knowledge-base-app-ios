@@ -52,35 +52,21 @@ struct HealthDataArchiveBuilder {
         var fileCount = 0
         let range = normalizedDayRange(from: dailyFrom, to: dailyTo)
         onProgress?("daily", fileCount)
-        var cursor = range.end
-        while cursor >= range.start {
-            let input = try await healthKit.dailyAggregationInput(for: cursor)
-            let daily = healthKit.makeDailyHealthData(from: input)
-            let data = try encoder.encode(daily)
-            let fileURL = dailyDir.appendingPathComponent("\(input.date).json")
-            try data.write(to: fileURL)
-            fileCount += 1
-            onProgress?("daily", fileCount)
-            guard let previous = calendar.date(byAdding: .day, value: -1, to: cursor) else { break }
-            cursor = previous
-        }
+        fileCount = try await writeDailyFiles(
+            in: dailyDir,
+            from: range,
+            encoder: encoder,
+            fileCount: fileCount,
+            onProgress: onProgress
+        )
 
         if includeWorkouts {
-            onProgress?("workouts", fileCount)
-            var anchor: Data?
-            while true {
-                let (batch, newAnchor) = try await healthKit.fetchWorkoutsIncremental(anchor: anchor, limit: 50)
-                if let newAnchor { anchor = newAnchor }
-                if batch.isEmpty { break }
-                for input in batch {
-                    let workout = healthKit.makeWorkoutData(from: input)
-                    let data = try encoder.encode(workout)
-                    let fileURL = workoutsDir.appendingPathComponent("\(input.date)_\(input.sourceIdentifier).json")
-                    try data.write(to: fileURL)
-                    fileCount += 1
-                    onProgress?("workouts", fileCount)
-                }
-            }
+            fileCount = try await writeWorkoutFiles(
+                in: workoutsDir,
+                encoder: encoder,
+                fileCount: fileCount,
+                onProgress: onProgress
+            )
         }
 
         guard fileCount > 0 else {
@@ -107,6 +93,60 @@ struct HealthDataArchiveBuilder {
         try? FileManager.default.removeItem(at: root)
         onProgress?("done", fileCount)
         return zipURL
+    }
+
+    private func writeDailyFiles(
+        in dailyDir: URL,
+        from range: (start: Date, end: Date),
+        encoder: JSONEncoder,
+        fileCount: Int,
+        onProgress: ((String, Int) -> Void)?
+    ) async throws -> Int {
+        var fileCount = fileCount
+        var cursor = range.end
+        while cursor >= range.start {
+            let input = try await healthKit.dailyAggregationInput(for: cursor)
+            let daily = healthKit.makeDailyHealthData(from: input)
+            let data = try encoder.encode(daily)
+            let fileURL = dailyDir.appendingPathComponent("\(input.date).json")
+            try data.write(to: fileURL)
+            fileCount += 1
+            onProgress?("daily", fileCount)
+            guard let previous = calendar.date(byAdding: .day, value: -1, to: cursor) else {
+                break
+            }
+            cursor = previous
+        }
+        return fileCount
+    }
+
+    private func writeWorkoutFiles(
+        in workoutsDir: URL,
+        encoder: JSONEncoder,
+        fileCount: Int,
+        onProgress: ((String, Int) -> Void)?
+    ) async throws -> Int {
+        var fileCount = fileCount
+        onProgress?("workouts", fileCount)
+        var anchor: Data?
+        while true {
+            let (batch, newAnchor) = try await healthKit.fetchWorkoutsIncremental(
+                anchor: anchor,
+                limit: 50
+            )
+            if let newAnchor { anchor = newAnchor }
+            if batch.isEmpty { break }
+            for input in batch {
+                let workout = healthKit.makeWorkoutData(from: input)
+                let data = try encoder.encode(workout)
+                let name = "\(input.date)_\(input.sourceIdentifier).json"
+                let fileURL = workoutsDir.appendingPathComponent(name)
+                try data.write(to: fileURL)
+                fileCount += 1
+                onProgress?("workouts", fileCount)
+            }
+        }
+        return fileCount
     }
 
     private func normalizedDayRange(from start: Date, to end: Date) -> (start: Date, end: Date) {

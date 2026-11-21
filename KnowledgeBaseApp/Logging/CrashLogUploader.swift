@@ -92,7 +92,7 @@ enum CrashLogUploadOutcome {
 }
 
 enum CrashLogUploader {
-    static let maxBytes = 4 * 1024 * 1024
+    static let maxBytes = 4 * 1_024 * 1_024
 
     static func upload(
         fileURL: URL,

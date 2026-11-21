@@ -23,6 +23,7 @@ Examples:
 
 - CI enforces the **soft** config (`.swiftlint.yml`) via `bundle exec fastlane lint` — **zero** violations.
 - Progressive cleanup uses `.swiftlint-strict.yml` + epic [`docs/tasks/pending/task-epic-swiftlint-cleanup.md`](tasks/pending/task-epic-swiftlint-cleanup.md). Do not weaken soft CI without fixing violations.
+- Inline `swiftlint:disable` comments are forbidden (any form: file, `this`, `next`, `previous`). Both configs error on them. Fix the code.
 - Agents: see `.cursor/rules/swiftlint-ci-parity.mdc`.
 
 ## 3) Definition of done

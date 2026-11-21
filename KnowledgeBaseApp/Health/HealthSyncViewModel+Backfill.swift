@@ -40,17 +40,33 @@ extension HealthSyncViewModel {
     }
 
     func syncStageFooterText(for phase: Phase) -> String? {
-        guard case let .syncing(stage, uploadedCount, totalCount) = phase else { return nil }
+        guard case let .syncing(stage, uploadedCount, totalCount) = phase else {
+            return nil
+        }
+        if let counted = countedSyncStageText(
+            stage,
+            uploadedCount: uploadedCount,
+            totalCount: totalCount
+        ) {
+            return counted
+        }
+        return plainSyncStageText(stage, uploadedCount: uploadedCount)
+    }
+
+    private func countedSyncStageText(
+        _ stage: String,
+        uploadedCount: Int,
+        totalCount: Int?
+    ) -> String? {
         switch stage {
-        case "starting":
-            return L10n.string("health.sync.stage.starting")
         case "workouts":
             if uploadedCount > 0 {
-                return L10n.format("health.sync.stage.workouts_count %lld", Int64(uploadedCount))
+                return L10n.format(
+                    "health.sync.stage.workouts_count %lld",
+                    Int64(uploadedCount)
+                )
             }
             return L10n.string("health.sync.stage.workouts")
-        case "daily":
-            return L10n.string("health.sync.stage.daily")
         case "history":
             if let totalCount, totalCount > 0 {
                 return L10n.format(
@@ -59,12 +75,15 @@ extension HealthSyncViewModel {
                     Int64(totalCount)
                 )
             }
-            return L10n.format("health.sync.stage.history %lld", Int64(uploadedCount))
-        case "archive":
-            return L10n.format("health.sync.stage.archive %lld", Int64(uploadedCount))
+            return L10n.format(
+                "health.sync.stage.history %lld",
+                Int64(uploadedCount)
+            )
         case "uploading":
             if let totalCount, totalCount > 0 {
-                let percent = Int((Double(uploadedCount) / Double(totalCount) * 100).rounded())
+                let percent = Int(
+                    (Double(uploadedCount) / Double(totalCount) * 100).rounded()
+                )
                 return L10n.format(
                     "health.sync.stage.uploading_progress %lld %lld %lld",
                     Int64(uploadedCount),
@@ -72,7 +91,26 @@ extension HealthSyncViewModel {
                     Int64(percent)
                 )
             }
-            return L10n.format("health.sync.stage.uploading %lld", Int64(uploadedCount))
+            return L10n.format(
+                "health.sync.stage.uploading %lld",
+                Int64(uploadedCount)
+            )
+        default:
+            return nil
+        }
+    }
+
+    private func plainSyncStageText(_ stage: String, uploadedCount: Int) -> String {
+        switch stage {
+        case "starting":
+            return L10n.string("health.sync.stage.starting")
+        case "daily":
+            return L10n.string("health.sync.stage.daily")
+        case "archive":
+            return L10n.format(
+                "health.sync.stage.archive %lld",
+                Int64(uploadedCount)
+            )
         case "done":
             return L10n.string("health.sync.stage.finishing")
         default:

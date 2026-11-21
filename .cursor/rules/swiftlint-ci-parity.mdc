@@ -40,7 +40,8 @@ swiftlint lint --config .swiftlint-strict.yml --reporter summary
 
 - Skip lint because “tests passed”
 - Point CI or agents at `.swiftlint-strict.yml` until soft ≈ agreed strict set
-- Lower soft standards by blanketing `disable` comments without an epic note
+- Add `swiftlint:disable`, `swiftlint:disable:this`, `swiftlint:disable:next`, or `swiftlint:disable:previous`. The custom rule `forbidden_swiftlint_disable` fails CI. Fix the code. A rule that cannot be fixed belongs in the yml with a written reason in the epic, never in a source comment.
+- Lower a soft or strict threshold to make a phase pass
 
 ## References
 

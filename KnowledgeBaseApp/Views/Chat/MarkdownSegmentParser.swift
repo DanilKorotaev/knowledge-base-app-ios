@@ -114,12 +114,36 @@ enum MarkdownLineParser {
 
 enum MarkdownSegmentParser {
     static func segments(from text: String) -> [MarkdownSegment] {
-        let lines = normalizedLines(from: text)
+        var builder = Builder(lines: normalizedLines(from: text))
+        return builder.parse()
+    }
+
+    private struct Builder {
+        let lines: [String]
         var result: [MarkdownSegment] = []
         var index = 0
         var paragraphLines: [String] = []
+        var paragraphBuffer: [String] = []
 
-        func flushParagraph() {
+        mutating func parse() -> [MarkdownSegment] {
+            while index < lines.count {
+                let raw = lines[index]
+                if raw.trimmingCharacters(in: .whitespaces).isEmpty {
+                    consumeBlankRun()
+                    continue
+                }
+                if consumeStructuredLine(raw) {
+                    continue
+                }
+                paragraphLines.append(raw)
+                index += 1
+            }
+            flushParagraph()
+            trimEdgeBlanks(&result)
+            return result
+        }
+
+        private mutating func flushParagraph() {
             guard !paragraphLines.isEmpty else { return }
             let pending = paragraphLines
             paragraphLines.removeAll()
@@ -137,9 +161,7 @@ enum MarkdownSegmentParser {
             appendParagraphBuffer()
         }
 
-        var paragraphBuffer: [String] = []
-
-        func appendParagraphBuffer() {
+        private mutating func appendParagraphBuffer() {
             guard !paragraphBuffer.isEmpty else { return }
             let joined = paragraphBuffer.joined(separator: "\n")
             paragraphBuffer.removeAll()
@@ -147,37 +169,12 @@ enum MarkdownSegmentParser {
             result.append(.paragraph(joined))
         }
 
-        func appendBlank() {
+        private mutating func appendBlank() {
             if case .blank = result.last { return }
             result.append(.blank)
         }
 
-        func consumeBlankRun(from startIndex: inout Int) {
-            flushParagraph()
-            var blankRun = 0
-            while startIndex < lines.count,
-                  lines[startIndex].trimmingCharacters(in: .whitespaces).isEmpty {
-                blankRun += 1
-                startIndex += 1
-            }
-            guard blankRun > 0 else { return }
-            let nextLine = startIndex < lines.count ? lines[startIndex] : nil
-            let nextIsBlock = nextLine.map(Self.isBlockStartLine) ?? false
-            // A single blank before a block element is structural only (no extra gap).
-            // Two or more blanks collapse to one visual spacer.
-            if !nextIsBlock || blankRun >= 2 {
-                appendBlank()
-            }
-        }
-
-        while index < lines.count {
-            let raw = lines[index]
-
-            if raw.trimmingCharacters(in: .whitespaces).isEmpty {
-                consumeBlankRun(from: &index)
-                continue
-            }
-
+        private mutating func consumeStructuredLine(_ raw: String) -> Bool {
             if MarkdownLineParser.isCodeFenceOpening(raw) {
                 flushParagraph()
                 let language = MarkdownLineParser.codeFenceLanguage(raw)
@@ -188,10 +185,10 @@ enum MarkdownSegmentParser {
                     index += 1
                 }
                 if index < lines.count { index += 1 }
-                result.append(.codeBlock(language: language, code: codeLines.joined(separator: "\n")))
-                continue
+                let code = codeLines.joined(separator: "\n")
+                result.append(.codeBlock(language: language, code: code))
+                return true
             }
-
             if let first = MarkdownLineParser.parseListItem(raw) {
                 flushParagraph()
                 var items = [first]
@@ -201,9 +198,8 @@ enum MarkdownSegmentParser {
                     index += 1
                 }
                 result.append(.list(items))
-                continue
+                return true
             }
-
             if MarkdownLineParser.isBlockquoteLine(raw) {
                 flushParagraph()
                 var quoteLines: [String] = []
@@ -212,31 +208,41 @@ enum MarkdownSegmentParser {
                     index += 1
                 }
                 result.append(.blockquote(quoteLines))
-                continue
+                return true
             }
-
             if MarkdownLineParser.isThematicBreak(raw) {
                 flushParagraph()
                 result.append(.horizontalRule)
                 index += 1
-                continue
+                return true
             }
-
             let hashCount = raw.prefix { $0 == "#" }.count
             if hashCount > 0, hashCount <= 6, raw.dropFirst(hashCount).first == " " {
                 flushParagraph()
                 result.append(.header(level: hashCount, line: raw))
                 index += 1
-                continue
+                return true
             }
-
-            paragraphLines.append(raw)
-            index += 1
+            return false
         }
 
-        flushParagraph()
-        trimEdgeBlanks(&result)
-        return result
+        private mutating func consumeBlankRun() {
+            flushParagraph()
+            var blankRun = 0
+            while index < lines.count,
+                  lines[index].trimmingCharacters(in: .whitespaces).isEmpty {
+                blankRun += 1
+                index += 1
+            }
+            guard blankRun > 0 else { return }
+            let nextLine = index < lines.count ? lines[index] : nil
+            let nextIsBlock = nextLine.map(MarkdownSegmentParser.isBlockStartLine) ?? false
+            // A single blank before a block element is structural only (no extra gap).
+            // Two or more blanks collapse to one visual spacer.
+            if !nextIsBlock || blankRun >= 2 {
+                appendBlank()
+            }
+        }
     }
 
     private static func normalizedLines(from text: String) -> [String] {

@@ -1,12 +1,65 @@
 # Epic: SwiftLint cleanup + Swift 6 concurrency warnings
 
-**Статус:** 🟡 in progress (soft CI green; strict backlog + compiler Sendable remain)  
+**Статус:** 🟡 in progress (soft CI green; strict thresholds tightened 2026-11-21; refactor phases below)  
 **Категория:** Infra / Code quality  
 **Дата старта:** 2026-10-30
 
 ## Goal
 
-Keep **soft** SwiftLint green in CI (`.swiftlint.yml`), then iteratively re-enable rules from the **strict** baseline (`.swiftlint-strict.yml`) and clear remaining Swift compiler concurrency warnings.
+Keep **soft** SwiftLint green in CI (`.swiftlint.yml`) and ratchet it until CI can run `.swiftlint-strict.yml` with zero violations. Swift 6 Sendable warnings stay in the checklist at the bottom; they are not part of the lint phases.
+
+## План ужесточения (2026-11-21)
+
+Жёсткий конфиг — цель. Мягкий — то, что обязано быть зелёным в CI сегодня. После каждого этапа с правками Swift: `bundle exec fastlane lint`, затем `bundle exec fastlane test`. Оба зелёные — только тогда следующий этап. `fastlane test` здесь и есть проверка, что проект собирается и тесты не падают. Один этап — один заход, без смешивания с несвязанными правками.
+
+Пороги жёсткого конфига с этой даты:
+
+| Правило | warning | error |
+|---|---:|---:|
+| `line_length` | 80 | 80 |
+| `function_body_length` | 70 | 100 |
+| `file_length` | 500 | 800 |
+| `cyclomatic_complexity` | 10 | 10 |
+
+`type_body_length` (250/400) и `function_parameter_count` (5/8) не менялись. Комментарии и URL по-прежнему не считаются в `line_length` (`ignores_comments`, `ignores_urls`).
+
+Замер жёсткого конфига после смены порогов (2026-11-21): **3658** нарушений. Из них строка 80 — **3130** в 310 файлах; методы — **2** длиннее 100 и **9** в диапазоне 70–100; файлы — **4** длиннее 800 и **10** в диапазоне 500–800; сложность — **12** функций (11–14). Остальное — правила вне этих четырёх порогов (`required_deinit`, имена, и т.д.).
+
+### Запрет `swiftlint:disable`
+
+Нельзя глушить правило комментарием: ни `swiftlint:disable`, ни `:this`, ни `:next`, ни `:previous`. Оба конфига содержат custom rule `forbidden_swiftlint_disable` — CI падает. Правило, которое нельзя выполнить из-за ограничения языка, выключается в yml с причиной в этом эпике. Так уже оставлен `static_over_final_class` для моков `URLProtocol`. Точечные исключения в исходниках не добавлять.
+
+Нельзя поднимать порог в мягком или жёстком конфиге, чтобы этап стал зелёным.
+
+### Как закрывать этап
+
+1. Убрать нарушения этого этапа в коде.
+2. Если для этого правила в мягком конфиге порог ещё слабее — опустить мягкий порог до жёсткого (или снять правило с `disabled_rules` / добавить в `opt_in_rules`).
+3. `bundle exec fastlane lint` → 0.
+4. `bundle exec fastlane test` → зелёный, покрытие не ниже `MIN_COVERAGE`.
+5. Отметить этап здесь. Инвентарь обновлять в конце этапа, не после каждого файла.
+
+### Этапы
+
+- [x] **1. Мелкие регрессии** (2026-11-21). `1_024` в `CrashLogUploader`, кэш аватаров без `!`, `XCTUnwrap` для suite, `Data(_:)` вместо `data(using:)`. В мягком конфиге включены `number_separator`, `force_unwrapping`, `non_optional_string_data_conversion`.
+- [x] **2. Сложность ≤ 10** (2026-11-21). 12 функций разрезаны по веткам (switch → словарь MIME, SSE/compose/архив/формы/шаринг). Мягкий `cyclomatic_complexity` → warning 10 / error 10.
+- [x] **3. Длина методов** (2026-11-21). 10 функций длиннее 70 строк разрезаны (строка сессии, markdown-builder, график, демо-доски, черновик, watch relay, история Health, снимок UserDefaults, тест кэша). Мягкий `function_body_length` → warning 70 / error 100.
+- [ ] **4. Файлы длиннее 800**, по одному файлу за заход, lint + test после каждого. Резать по уже существующим швам (extension), не размазывать файл на произвольные куски.
+  - [x] `ChatViewModelTests.swift` (1215): двойники вынесены в `ChatViewModelTestDoubles.swift`, оба файла короче 800.
+  - [x] `MainView.swift` (1029): список сессий вынесен в `MainView+SessionList.swift`, оба файла короче 800.
+  - [ ] `ChatViewModel.swift` (924), `KnowledgeBaseAPIClient+Chat.swift` (825).
+- [ ] **5. Файлы 500–800** (11 штук: `KBMessageTests` 702, `HealthKitService` 631, `ChatViewModel+Send` 613, `KBStructuredUI` 596, `ChatAPIClient` 595, `KnowledgeBaseAPIClient` 580, `MainView` 587, `ChatView` 561, `FileDiffView` 538, `ChatViewModelVoiceRetryTests` 535, `ClipboardMediaImporter` 511). Затем мягкий `file_length` → warning 500 / error 800. Lint + test.
+- [ ] **6. Длина типа** до жёстких 250/400. Крупные тела, которые не закроются этапами 4–5: `MainView` 935, `ChatViewModel` 800, `ChatView` 502, `ChatViewModelTests` 494, `ClipboardMediaImporter` 439. Остальные warning-типы — тем же проходом. Затем мягкий `type_body_length` → 250/400. Lint + test.
+- [ ] **7. Длина строки до 80**, лесенкой, чтобы CI не краснел на всех 3130 сразу. Сейчас мягкий порог warning 160 / error 200.
+  - [ ] 7a. Все строки ≤ 120, мягкий порог warning 100 / error 120. Lint + test.
+  - [ ] 7b. Все строки ≤ 100, мягкий порог warning 80 / error 100. Lint + test.
+  - [ ] 7c. Все строки ≤ 80, мягкий порог warning 80 / error 80. Lint + test.
+- [ ] **8. Имена и структура**, которые всё ещё выключены в мягком конфиге: `type_name` (3), `function_parameter_count` (2), `file_header` (12), `file_name` (34), `attributes` (46), `pattern_matching_keywords` (30), `identifier_name` (102). Группами, после каждой группы lint + test.
+- [ ] **9. `required_deinit`.** Правило требует `deinit` у каждого класса (224 срабатывания). Пустые `deinit` не добавлять и комментариями не глушить. Снять правило с `opt_in_rules` жёсткого конфига и записать здесь причину.
+- [ ] **10. `static_over_final_class`.** Четыре `class func` в моках `URLProtocol`. Если их можно выразить иначе — исправить и включить правило. Если язык требует `class func` — правило остаётся выключенным в yml с этой причиной.
+- [ ] **11. Переключить CI** на `.swiftlint-strict.yml`, когда `swiftlint lint --config .swiftlint-strict.yml --strict` даёт 0. Мягкий и жёсткий конфиги после этого совпадают по порогам и правилам.
+
+Swift 6 Sendable (NSLock, HealthKit, UserDefaults stores, `PendingVoiceRelay`, `AnyShape`) — отдельный хвост ниже, не блокирует этапы линта.
 
 ## Config paths
 
@@ -26,13 +79,7 @@ Keep **soft** SwiftLint green in CI (`.swiftlint.yml`), then iteratively re-enab
 
 ## How to re-enable a rule
 
-1. Pick a subtask below (one rule or a small group).
-2. Fix violations (prefer `swiftlint --fix` when correctable).
-3. Remove the rule from `disabled_rules` in `.swiftlint.yml` (or add to `opt_in_rules` if it was strict-only).
-4. Confirm: `bundle exec fastlane lint` → 0 violations.
-5. Optionally refresh inventory:  
-   `swiftlint lint --config .swiftlint-strict.yml --reporter summary`
-6. Check the subtask off here; move epic to `completed/` when soft ≈ strict for the agreed set.
+Follow **План ужесточения** above. In particular: no `swiftlint:disable` comments, and `bundle exec fastlane test` after `bundle exec fastlane lint` on any Swift change. Check the phase off here; move the epic to `completed/` when CI runs the strict config at zero violations.
 
 ## Subtasks — SwiftLint rule groups
 

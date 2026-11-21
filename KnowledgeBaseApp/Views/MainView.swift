@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct MainView: View {
-    private enum RootTab: Hashable {
+    enum RootTab: Hashable {
         case sessions
         case boards
         case actions
@@ -9,40 +9,40 @@ struct MainView: View {
         case settings
     }
 
-    private let apiClient: KnowledgeBaseAPIClientProtocol
+    let apiClient: KnowledgeBaseAPIClientProtocol
     private let chatClient: ChatAPIClientProtocol
     private let filesClient: FilesAPIClientProtocol
     private let attachmentLoader: KBAttachmentLoaderProtocol?
     @Binding var deepLinkVoiceRecording: Bool
     @Binding var deepLinkSessionId: String?
-    @State private var selectedTab: RootTab = .sessions
-    @State private var sessions: [KBSession] = []
-    @State private var searchResults: [KBSession]?
-    @State private var searchText = ""
-    @State private var isSearching = false
-    @State private var loadError: String?
-    @State private var isLoading = false
-    @State private var sessionsSyncStatus: SyncStatus = .idle
+    @State var selectedTab: RootTab = .sessions
+    @State var sessions: [KBSession] = []
+    @State var searchResults: [KBSession]?
+    @State var searchText = ""
+    @State var isSearching = false
+    @State var loadError: String?
+    @State var isLoading = false
+    @State var sessionsSyncStatus: SyncStatus = .idle
     @State private var didLoadSessionsOnce = false
     @State private var voiceViewModel: VoiceRecordingViewModel
-    @State private var voiceRouting = VoiceRoutingContext()
-    @State private var sessionPendingDelete: KBSession?
-    @State private var sessionPendingRename: KBSession?
-    @State private var renameTitle = ""
-    @State private var showRenameSheet = false
-    @State private var sessionPendingVoiceDefault: KBSession?
-    @State private var selectedVoiceDefaultTTL: DefaultVoiceSessionTTL = .oneHour
-    @State private var sessionActionError: String?
-    @State private var navigationPath = NavigationPath()
+    @State var voiceRouting = VoiceRoutingContext()
+    @State var sessionPendingDelete: KBSession?
+    @State var sessionPendingRename: KBSession?
+    @State var renameTitle = ""
+    @State var showRenameSheet = false
+    @State var sessionPendingVoiceDefault: KBSession?
+    @State var selectedVoiceDefaultTTL: DefaultVoiceSessionTTL = .oneHour
+    @State var sessionActionError: String?
+    @State var navigationPath = NavigationPath()
     @State private var settingsPath = NavigationPath()
-    @State private var pinnedStore = PinnedSessionsStore.shared
+    @State var pinnedStore = PinnedSessionsStore.shared
     @State private var debugQuickActions = DebugQuickActionsController.shared
     @State private var appActions = KBAppActionCenter.shared
     @State private var notificationBadge = NotificationBadgeStore.shared
     @State private var showNotifications = false
     @AppStorage("kb.health.sync_enabled") private var healthSyncEnabled = false
     @AppStorage("kb.boards.enabled") private var boardsOverviewEnabled = true
-    private let sessionCache: SessionCacheStoreProtocol
+    let sessionCache: SessionCacheStoreProtocol
     @Environment(\.scenePhase) private var scenePhase
 
     init(
@@ -476,7 +476,7 @@ struct MainView: View {
         }
     }
 
-    private var isSearchActive: Bool {
+    var isSearchActive: Bool {
         !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
@@ -538,448 +538,6 @@ struct MainView: View {
         }
         .refreshable {
             await loadSessions(showFullScreenLoading: false)
-        }
-    }
-
-    @ViewBuilder
-    private func sessionRow(_ session: KBSession) -> some View {
-        NavigationLink(value: session) {
-            sessionRowLabel(session)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .accessibilityIdentifier("session.row.\(session.id)")
-        .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
-        .swipeActions(edge: .leading, allowsFullSwipe: false) {
-            if !session.isLocalDraft {
-                if voiceRouting.isDefaultVoiceSession(session.id) {
-                    Button {
-                        voiceRouting.clearDefaultVoiceSession()
-                    } label: {
-                        Label("main.clear_default", systemImage: "mic.slash")
-                    }
-                    .tint(.gray)
-                } else {
-                    Button {
-                        beginSetVoiceDefault(session)
-                    } label: {
-                        Label("main.voice_default", systemImage: "mic")
-                    }
-                    .tint(.blue)
-                }
-            }
-        }
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            if !session.isLocalDraft {
-                if pinnedStore.isPinned(session.id) {
-                    Button {
-                        unpinSession(session)
-                    } label: {
-                        Label("common.unpin", systemImage: "pin.slash")
-                    }
-                    .tint(.orange)
-                } else {
-                    Button {
-                        pinSession(session)
-                    } label: {
-                        Label("common.pin", systemImage: "pin")
-                    }
-                    .tint(.indigo)
-                }
-                Button {
-                    Task { await archiveSession(session) }
-                } label: {
-                    Label("sessions.archive.action", systemImage: "archivebox")
-                }
-                .tint(.gray)
-            }
-            Button(role: .destructive) {
-                sessionPendingDelete = session
-            } label: {
-                Label("common.delete", systemImage: "trash")
-            }
-        }
-        .contextMenu {
-            if !session.isLocalDraft {
-                if pinnedStore.isPinned(session.id) {
-                    Button {
-                        unpinSession(session)
-                    } label: {
-                        Label("common.unpin", systemImage: "pin.slash")
-                    }
-                } else {
-                    Button {
-                        pinSession(session)
-                    } label: {
-                        Label("common.pin", systemImage: "pin")
-                    }
-                }
-                if voiceRouting.isDefaultVoiceSession(session.id) {
-                    Button {
-                        voiceRouting.clearDefaultVoiceSession()
-                    } label: {
-                        Label("main.clear_voice_default", systemImage: "mic.slash")
-                    }
-                } else {
-                    Button {
-                        beginSetVoiceDefault(session)
-                    } label: {
-                        Label("main.set_voice_default", systemImage: "mic")
-                    }
-                }
-                Button {
-                    beginRename(session)
-                } label: {
-                    Label("common.rename", systemImage: "pencil")
-                }
-                Button {
-                    Task { await archiveSession(session) }
-                } label: {
-                    Label("sessions.archive.action", systemImage: "archivebox")
-                }
-            }
-            Button(role: .destructive) {
-                sessionPendingDelete = session
-            } label: {
-                Label("common.delete", systemImage: "trash")
-            }
-        }
-    }
-
-    private func sessionRowLabel(_ session: KBSession) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
-                Text(session.title)
-                    .font(.headline)
-                if session.isLocalDraft {
-                    Image(systemName: "pencil.and.outline")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .accessibilityLabel(Text("main.local_draft_fallback_title"))
-                }
-                if pinnedStore.isPinned(session.id) {
-                    Image(systemName: "pin.fill")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .accessibilityLabel(Text("main.pinned_a11y"))
-                }
-                if voiceRouting.isDefaultVoiceSession(session.id) {
-                    Image(systemName: "mic.fill")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .accessibilityLabel(Text("main.default_for_voice_a11y"))
-                }
-            }
-            if session.isLocalDraft {
-                Text(L10n.format("main.local_draft_subtitle", session.kbModeSubtitle()))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            } else {
-                Text(L10n.format("main.messages_count_format", session.messageCount, session.kbModeSubtitle()))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private var displayedSessions: [KBSession] {
-        if isSearchActive {
-            let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-            let localMatches = buildLocalDraftSessions().filter { session in
-                query.isEmpty || session.title.localizedCaseInsensitiveContains(query)
-            }
-            return localMatches + (searchResults ?? [])
-        }
-        return sessions
-    }
-
-    private func buildLocalDraftSessions() -> [KBSession] {
-        ComposerDraftStore.shared.listNonEmptyLocalDrafts().map { summary in
-            let preview = summary.draft.suggestedSessionTitle
-            let title = preview.isEmpty
-                ? L10n.string("main.local_draft_fallback_title")
-                : preview
-            let modeSession = KBSession(
-                id: summary.sessionId,
-                title: title,
-                messageCount: 0,
-                updatedAt: summary.updatedAt,
-                useKnowledgeBase: true
-            )
-            return KBSession(
-                id: summary.sessionId,
-                title: title,
-                messageCount: 0,
-                updatedAt: summary.updatedAt,
-                useKnowledgeBase: SessionKBModeStore.shared.useKnowledgeBase(for: modeSession)
-            )
-        }
-    }
-
-    /// Prepend non-empty local drafts above server sessions (empty + → back stays invisible).
-    @MainActor
-    private func sessionsWithLocalDrafts(_ serverSessions: [KBSession]) -> [KBSession] {
-        let locals = buildLocalDraftSessions()
-        let servers = serverSessions.filter { !$0.isLocalDraft }
-        return locals + applyPinnedOrder(to: servers)
-    }
-
-    @MainActor
-    private func refreshLocalDraftRows() {
-        sessions = sessionsWithLocalDrafts(sessions)
-    }
-
-    @MainActor
-    private func runSearch(query: String) async {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.isEmpty {
-            searchResults = nil
-            isSearching = false
-            return
-        }
-        isSearching = true
-        defer { isSearching = false }
-        do {
-            searchResults = try await apiClient.searchSessions(query: trimmed)
-        } catch {
-            loadError = error.localizedDescription
-        }
-    }
-
-    @MainActor
-    private func handleAuthSessionDidChange() async {
-        navigationPath = NavigationPath()
-        searchText = ""
-        searchResults = nil
-        loadError = nil
-        sessions = []
-        sessionsSyncStatus = .idle
-        await loadSessions(showFullScreenLoading: true)
-    }
-
-    @MainActor
-    private func loadSessions(showFullScreenLoading: Bool) async {
-        if sessions.isEmpty, let cached = sessionCache.loadSessions(), !cached.isEmpty {
-            sessions = sessionsWithLocalDrafts(cached)
-        } else {
-            refreshLocalDraftRows()
-        }
-
-        let hasLocalData = !sessions.isEmpty
-        if hasLocalData {
-            sessionsSyncStatus = .refreshing
-        } else if showFullScreenLoading {
-            isLoading = true
-        }
-
-        loadError = nil
-        let showBlockingLoader = showFullScreenLoading && !hasLocalData
-        defer {
-            if showBlockingLoader {
-                isLoading = false
-            }
-        }
-
-        guard NetworkPathMonitor.shared.isOnline else {
-            refreshLocalDraftRows()
-            if hasLocalData {
-                sessionsSyncStatus = .offline(lastSyncedAt: sessionCache.lastSessionsSyncAt())
-            } else {
-                loadError = L10n.string("network.no_connection")
-                sessionsSyncStatus = .offline(lastSyncedAt: nil)
-            }
-            return
-        }
-
-        do {
-            let fetched = try await apiClient.fetchSessions()
-            let localDraftIds = Set(buildLocalDraftSessions().map(\.id))
-            pinnedStore.prune(validSessionIds: Set(fetched.map(\.id)).union(localDraftIds))
-            SessionKBModeStore.shared.prune(validSessionIds: Set(fetched.map(\.id)).union(localDraftIds))
-            sessions = sessionsWithLocalDrafts(fetched)
-            sessionCache.saveSessions(fetched)
-            voiceRouting.refreshExpiryIfNeeded()
-            sessionsSyncStatus = .upToDate(lastSyncedAt: Date())
-        } catch {
-            refreshLocalDraftRows()
-            let lastSynced = sessionCache.lastSessionsSyncAt()
-            if hasLocalData {
-                sessionsSyncStatus = SyncNetworkError.failureStatus(
-                    error: error,
-                    lastSyncedAt: lastSynced,
-                    isPathOnline: NetworkPathMonitor.shared.isOnline
-                )
-            } else {
-                loadError = error.localizedDescription
-                sessionsSyncStatus = SyncNetworkError.failureStatus(
-                    error: error,
-                    lastSyncedAt: nil,
-                    isPathOnline: NetworkPathMonitor.shared.isOnline
-                )
-            }
-        }
-    }
-
-    @MainActor
-    private func applyPinnedOrder(to fetched: [KBSession]) -> [KBSession] {
-        SessionListSorter.displayOrder(
-            sessions: fetched.filter { !$0.isLocalDraft },
-            pinnedIds: pinnedStore.loadOrderedIds()
-        )
-    }
-
-    @MainActor
-    private func pinSession(_ session: KBSession) {
-        guard !session.isLocalDraft else { return }
-        pinnedStore.pin(sessionId: session.id)
-        sessions = sessionsWithLocalDrafts(sessions)
-    }
-
-    @MainActor
-    private func unpinSession(_ session: KBSession) {
-        guard !session.isLocalDraft else { return }
-        pinnedStore.unpin(sessionId: session.id)
-        sessions = sessionsWithLocalDrafts(sessions)
-    }
-
-    /// Push an empty draft chat; server session is created on first send.
-    private func openLocalDraftChat() {
-        navigationPath.append(KBSession.makeLocalDraft(useKnowledgeBase: true))
-    }
-
-    @MainActor
-    private func openSessionFromDeepLink(sessionId: String) async {
-        selectedTab = .sessions
-        if let existing = sessions.first(where: { $0.id == sessionId }) {
-            navigationPath = NavigationPath()
-            navigationPath.append(existing)
-            return
-        }
-        await loadSessions(showFullScreenLoading: false)
-        if let found = sessions.first(where: { $0.id == sessionId }) {
-            navigationPath = NavigationPath()
-            navigationPath.append(found)
-            return
-        }
-        if let found = searchResults?.first(where: { $0.id == sessionId }) {
-            navigationPath = NavigationPath()
-            navigationPath.append(found)
-        }
-    }
-
-    /// Widget / Watch `knowledgebase://record`: open the voice-default (or newest) chat so recording happens in composer.
-    @MainActor
-    private func openVoiceTargetSessionFromDeepLink() async {
-        selectedTab = .sessions
-        if sessions.isEmpty {
-            await loadSessions(showFullScreenLoading: false)
-        }
-        guard let session = voiceRouting.resolveVoiceTargetSession(in: sessions) ?? sessions.first else {
-            return
-        }
-        navigationPath = NavigationPath()
-        navigationPath.append(session)
-    }
-
-    @MainActor
-    private func beginSetVoiceDefault(_ session: KBSession) {
-        selectedVoiceDefaultTTL = .oneHour
-        sessionPendingVoiceDefault = session
-    }
-
-    @MainActor
-    private func beginRename(_ session: KBSession) {
-        sessionPendingRename = session
-        renameTitle = session.title
-        showRenameSheet = true
-    }
-
-    @MainActor
-    private func saveRenameAndDismiss() async {
-        guard let session = sessionPendingRename else { return }
-        let trimmed = renameTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-
-        showRenameSheet = false
-        sessionPendingRename = nil
-
-        do {
-            _ = try await apiClient.updateSession(id: session.id, title: trimmed)
-            renameTitle = ""
-            if isSearchActive {
-                await runSearch(query: searchText)
-            } else {
-                await loadSessions(showFullScreenLoading: false)
-            }
-        } catch {
-            sessionActionError = error.localizedDescription
-        }
-    }
-
-    @MainActor
-    private func archiveSession(_ session: KBSession) async {
-        voiceRouting.handleDeletedSession(session.id)
-        pinnedStore.remove(sessionId: session.id)
-
-        let previousSessions = sessions
-        let previousSearch = searchResults
-
-        if isSearchActive {
-            searchResults?.removeAll { $0.id == session.id }
-        } else {
-            sessions.removeAll { $0.id == session.id }
-        }
-
-        do {
-            _ = try await apiClient.archiveSession(id: session.id)
-            if isSearchActive {
-                await runSearch(query: searchText)
-            } else {
-                await loadSessions(showFullScreenLoading: false)
-            }
-        } catch {
-            sessions = previousSessions
-            searchResults = previousSearch
-            sessionActionError = error.localizedDescription
-        }
-    }
-
-    @MainActor
-    private func deleteSessionConfirmed(_ session: KBSession) async {
-        sessionPendingDelete = nil
-
-        if session.isLocalDraft {
-            ComposerDraftStore.shared.clear(sessionId: session.id)
-            SessionKBModeStore.shared.remove(sessionId: session.id)
-            sessions.removeAll { $0.id == session.id }
-            return
-        }
-
-        voiceRouting.handleDeletedSession(session.id)
-        pinnedStore.remove(sessionId: session.id)
-        SessionKBModeStore.shared.remove(sessionId: session.id)
-        sessionCache.removeSession(id: session.id)
-
-        let previousSessions = sessions
-        let previousSearch = searchResults
-
-        if isSearchActive {
-            searchResults?.removeAll { $0.id == session.id }
-        } else {
-            sessions.removeAll { $0.id == session.id }
-        }
-
-        do {
-            try await apiClient.deleteSession(id: session.id)
-            if isSearchActive {
-                await runSearch(query: searchText)
-            } else {
-                await loadSessions(showFullScreenLoading: false)
-            }
-        } catch {
-            sessions = previousSessions
-            searchResults = previousSearch
-            sessionActionError = error.localizedDescription
         }
     }
 

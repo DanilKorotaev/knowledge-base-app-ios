@@ -119,11 +119,10 @@ final class KBHealthSyncService {
         let encoder = jsonEncoder()
         let remoteState = try await apiClient.fetchSyncState()
 
-        var pendingBatch: [(Data, String)] = []
-        var mergedOldest = remoteState?.dailyBackfillOldestCompleted
-        var latestDaily = remoteState?.lastDailyExportDate
-        var processedDays = 0
-        var uploadedDailyFiles = 0
+        var progress = DailyHistoryProgress(
+            mergedOldest: remoteState?.dailyBackfillOldestCompleted,
+            latestDaily: remoteState?.lastDailyExportDate
+        )
 
         var cursor = range.end
         if !ignoreBackfillCheckpoint,
@@ -146,62 +145,107 @@ final class KBHealthSyncService {
 
         onProgress?("history", 0, totalDays)
         while cursor >= range.start {
-            let dayKey = CalendarDayFormatter.yyyyMMdd(for: cursor)
-            let input: DailyAggregationInput
-            do {
-                input = try await healthKit.dailyAggregationInput(for: cursor)
-            } catch {
-                HealthSyncLogger.historyFailed("day \(dayKey): \(error.localizedDescription)")
-                throw error
-            }
-            let daily = healthKit.makeDailyHealthData(from: input)
-            pendingBatch.append((try encoder.encode(daily), "daily/\(input.date).json"))
-            mergedOldest = [mergedOldest, input.date].compactMap { $0 }.min()
-            if latestDaily == nil || input.date > (latestDaily ?? "") {
-                latestDaily = input.date
-            }
-            processedDays += 1
-            onProgress?("history", processedDays, totalDays)
-            try await flushDailyBatchIfNeeded(
-                &pendingBatch,
-                uploadedDailyFiles: &uploadedDailyFiles,
-                uploadTotal: uploadTotal,
+            try await appendHistoryDay(
+                cursor: cursor,
                 encoder: encoder,
-                remoteState: remoteState,
-                mergedOldest: mergedOldest,
-                latestDaily: latestDaily
+                progress: &progress,
+                totalDays: totalDays,
+                uploadTotal: uploadTotal,
+                remoteState: remoteState
             )
             guard let previous = calendar.date(byAdding: .day, value: -1, to: cursor) else { break }
             cursor = previous
         }
 
         try await flushDailyBatchIfNeeded(
-            &pendingBatch,
-            uploadedDailyFiles: &uploadedDailyFiles,
+            &progress.pendingBatch,
+            uploadedDailyFiles: &progress.uploadedDailyFiles,
             uploadTotal: uploadTotal,
             encoder: encoder,
             remoteState: remoteState,
-            mergedOldest: mergedOldest,
-            latestDaily: latestDaily,
+            mergedOldest: progress.mergedOldest,
+            latestDaily: progress.latestDaily,
             force: true
         )
 
+        try await uploadHistorySyncState(
+            now: now,
+            encoder: encoder,
+            remoteState: remoteState,
+            progress: progress,
+            uploadTotal: uploadTotal
+        )
+    }
+
+    private func uploadHistorySyncState(
+        now: Date,
+        encoder: JSONEncoder,
+        remoteState: SyncState?,
+        progress: DailyHistoryProgress,
+        uploadTotal: Int
+    ) async throws {
         let state = SyncState(
             lastSyncedAt: CalendarDayFormatter.iso8601UTCSeconds(from: now),
-            lastDailyExportDate: latestDaily,
+            lastDailyExportDate: progress.latestDaily,
             workoutQueryAnchor: remoteState?.workoutQueryAnchor,
-            dailyBackfillOldestCompleted: mergedOldest,
+            dailyBackfillOldestCompleted: progress.mergedOldest,
             notes: remoteState?.notes
         )
         let stateData = try encoder.encode(state)
-        onProgress?("uploading", uploadedDailyFiles + 1, uploadTotal)
+        onProgress?("uploading", progress.uploadedDailyFiles + 1, uploadTotal)
         _ = try await apiClient.uploadSyncFiles([
             HealthSyncFileUpload(path: Self.syncStatePath, data: stateData)
         ])
-
         SyncRunStore.recordSuccess(at: clock())
         onProgress?("done", uploadTotal, uploadTotal)
-        HealthSyncLogger.historyFinished(uploaded: uploadedDailyFiles, total: uploadTotal, oldest: mergedOldest)
+        HealthSyncLogger.historyFinished(
+            uploaded: progress.uploadedDailyFiles,
+            total: uploadTotal,
+            oldest: progress.mergedOldest
+        )
+    }
+
+    private struct DailyHistoryProgress {
+        var pendingBatch: [(Data, String)] = []
+        var mergedOldest: String?
+        var latestDaily: String?
+        var processedDays = 0
+        var uploadedDailyFiles = 0
+    }
+
+    private func appendHistoryDay(
+        cursor: Date,
+        encoder: JSONEncoder,
+        progress: inout DailyHistoryProgress,
+        totalDays: Int,
+        uploadTotal: Int,
+        remoteState: SyncState?
+    ) async throws {
+        let dayKey = CalendarDayFormatter.yyyyMMdd(for: cursor)
+        let input: DailyAggregationInput
+        do {
+            input = try await healthKit.dailyAggregationInput(for: cursor)
+        } catch {
+            HealthSyncLogger.historyFailed("day \(dayKey): \(error.localizedDescription)")
+            throw error
+        }
+        let daily = healthKit.makeDailyHealthData(from: input)
+        progress.pendingBatch.append((try encoder.encode(daily), "daily/\(input.date).json"))
+        progress.mergedOldest = [progress.mergedOldest, input.date].compactMap { $0 }.min()
+        if progress.latestDaily == nil || input.date > (progress.latestDaily ?? "") {
+            progress.latestDaily = input.date
+        }
+        progress.processedDays += 1
+        onProgress?("history", progress.processedDays, totalDays)
+        try await flushDailyBatchIfNeeded(
+            &progress.pendingBatch,
+            uploadedDailyFiles: &progress.uploadedDailyFiles,
+            uploadTotal: uploadTotal,
+            encoder: encoder,
+            remoteState: remoteState,
+            mergedOldest: progress.mergedOldest,
+            latestDaily: progress.latestDaily
+        )
     }
 
     func loadTodayPreview() async throws -> DailyHealthData {

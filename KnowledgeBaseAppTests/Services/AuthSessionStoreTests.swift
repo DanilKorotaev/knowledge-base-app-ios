@@ -197,6 +197,26 @@ final class AuthSessionStoreTests: XCTestCase {
         XCTAssertFalse(UITestRuntime.launchArgument.isEmpty)
     }
 
+    private func authUser(
+        id: Int,
+        login: String,
+        vaultRootRelative: String? = nil,
+        kbFolder: String? = nil
+    ) -> AuthUserDTO {
+        AuthUserDTO(
+            id: id,
+            login: login,
+            email: nil,
+            role: "user",
+            mustChangePassword: false,
+            cursorIsolation: nil,
+            vaultRootRelative: vaultRootRelative,
+            nextcloudUsername: nil,
+            kbFolder: kbFolder,
+            hasNcAppPassword: nil
+        )
+    }
+
     func testSignOutWipesOnlyThatAccountOfflineCache() async {
         let base = URL(string: "https://cache-test.example.com")!
         AppConfiguration.setUserString(base.absoluteString, for: AppConfiguration.Keys.apiBaseURL)
@@ -205,37 +225,15 @@ final class AuthSessionStoreTests: XCTestCase {
         let rootB = OfflineCacheScope.storeRoot(apiBaseURL: base, userId: 22)
         try? FileManager.default.createDirectory(at: rootA, withIntermediateDirectories: true)
         try? FileManager.default.createDirectory(at: rootB, withIntermediateDirectories: true)
-        try? "a".data(using: .utf8)?.write(to: rootA.appendingPathComponent("marker.txt"))
-        try? "b".data(using: .utf8)?.write(to: rootB.appendingPathComponent("marker.txt"))
+        try? Data("a".utf8).write(to: rootA.appendingPathComponent("marker.txt"))
+        try? Data("b".utf8).write(to: rootB.appendingPathComponent("marker.txt"))
         defer {
             try? FileManager.default.removeItem(at: OfflineCacheScope.applicationSupportRoot()
                 .appendingPathComponent(OfflineCacheScope.hostKey(from: base), isDirectory: true))
         }
 
-        let userA = AuthUserDTO(
-            id: 11,
-            login: "alice-cache",
-            email: nil,
-            role: "user",
-            mustChangePassword: false,
-            cursorIsolation: nil,
-            vaultRootRelative: nil,
-            nextcloudUsername: nil,
-            kbFolder: nil,
-            hasNcAppPassword: nil
-        )
-        let userB = AuthUserDTO(
-            id: 22,
-            login: "bob-cache",
-            email: nil,
-            role: "user",
-            mustChangePassword: false,
-            cursorIsolation: nil,
-            vaultRootRelative: nil,
-            nextcloudUsername: nil,
-            kbFolder: nil,
-            hasNcAppPassword: nil
-        )
+        let userA = authUser(id: 11, login: "alice-cache")
+        let userB = authUser(id: 22, login: "bob-cache")
 
         await MainActor.run {
             AuthSessionStore.shared.apply(

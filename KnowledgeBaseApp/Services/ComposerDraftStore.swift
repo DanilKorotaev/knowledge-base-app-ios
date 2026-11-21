@@ -155,39 +155,13 @@ final class ComposerDraftStore: ComposerDraftStoreProtocol, @unchecked Sendable 
         var normalizedPending = pendingVoiceCaptures
 
         do {
-            normalizedDraft.attachments = try draft.attachments.map { attachment in
-                let storedFilename = try adoptFile(
-                    at: attachment.localURL,
-                    into: filesDir,
-                    mimeType: attachment.mimeType
-                )
-                return PendingAttachment(
-                    id: attachment.id,
-                    localURL: filesDir.appendingPathComponent(storedFilename),
-                    kind: attachment.kind,
-                    filename: attachment.filename,
-                    mimeType: attachment.mimeType,
-                    fileSize: attachment.fileSize
-                )
-            }
-
-            normalizedDraft.voiceClips = try draft.voiceClips.map { clip in
-                let storedFilename = try adoptFile(at: clip.audioURL, into: filesDir)
-                return PendingVoiceClip(
-                    id: clip.id,
-                    audioURL: filesDir.appendingPathComponent(storedFilename),
-                    transcriptionSegment: clip.transcriptionSegment
-                )
-            }
-
-            normalizedPending = try pendingVoiceCaptures.map { capture in
-                let storedFilename = try adoptFile(at: capture.audioURL, into: filesDir)
-                return PendingVoiceCapture(
-                    id: capture.id,
-                    audioURL: filesDir.appendingPathComponent(storedFilename),
-                    state: capture.state
-                )
-            }
+            let stored = try adoptStoredFiles(
+                draft: draft,
+                pendingVoiceCaptures: pendingVoiceCaptures,
+                filesDir: filesDir
+            )
+            normalizedDraft = stored.draft
+            normalizedPending = stored.pending
         } catch {
             return nil
         }
@@ -225,6 +199,46 @@ final class ComposerDraftStore: ComposerDraftStoreProtocol, @unchecked Sendable 
         try? data.write(to: sessionDir.appendingPathComponent("manifest.json"), options: .atomic)
 
         return LoadedComposerDraft(draft: normalizedDraft, pendingVoiceCaptures: normalizedPending)
+    }
+
+    private func adoptStoredFiles(
+        draft: ChatComposerDraft,
+        pendingVoiceCaptures: [PendingVoiceCapture],
+        filesDir: URL
+    ) throws -> (draft: ChatComposerDraft, pending: [PendingVoiceCapture]) {
+        var storedDraft = draft
+        storedDraft.attachments = try draft.attachments.map { attachment in
+            let storedFilename = try adoptFile(
+                at: attachment.localURL,
+                into: filesDir,
+                mimeType: attachment.mimeType
+            )
+            return PendingAttachment(
+                id: attachment.id,
+                localURL: filesDir.appendingPathComponent(storedFilename),
+                kind: attachment.kind,
+                filename: attachment.filename,
+                mimeType: attachment.mimeType,
+                fileSize: attachment.fileSize
+            )
+        }
+        storedDraft.voiceClips = try draft.voiceClips.map { clip in
+            let storedFilename = try adoptFile(at: clip.audioURL, into: filesDir)
+            return PendingVoiceClip(
+                id: clip.id,
+                audioURL: filesDir.appendingPathComponent(storedFilename),
+                transcriptionSegment: clip.transcriptionSegment
+            )
+        }
+        let pending = try pendingVoiceCaptures.map { capture in
+            let storedFilename = try adoptFile(at: capture.audioURL, into: filesDir)
+            return PendingVoiceCapture(
+                id: capture.id,
+                audioURL: filesDir.appendingPathComponent(storedFilename),
+                state: capture.state
+            )
+        }
+        return (storedDraft, pending)
     }
 
     @discardableResult
@@ -339,26 +353,34 @@ final class ComposerDraftStore: ComposerDraftStoreProtocol, @unchecked Sendable 
         "pdf", "txt", "md", "json", "log", "bin"
     ]
 
+    private static let extensionForMIME: [String: String] = [
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/gif": "gif",
+        "image/webp": "webp",
+        "image/heic": "heic",
+        "image/heif": "heic",
+        "video/mp4": "mp4",
+        "video/quicktime": "mov",
+        "audio/mp4": "m4a",
+        "audio/m4a": "m4a",
+        "application/pdf": "pdf",
+        "text/plain": "txt"
+    ]
+
     private static func normalizedFileExtension(pathExtension: String, mimeType: String?) -> String {
         let ext = pathExtension.lowercased()
         if knownFileExtensions.contains(ext) {
             return ext == "jpeg" ? "jpg" : ext
         }
-        if let mime = mimeType?.lowercased() {
-            switch mime {
-            case "image/jpeg": return "jpg"
-            case "image/png": return "png"
-            case "image/gif": return "gif"
-            case "image/webp": return "webp"
-            case "image/heic", "image/heif": return "heic"
-            case "video/mp4": return "mp4"
-            case "video/quicktime": return "mov"
-            case "audio/mp4", "audio/m4a": return "m4a"
-            case "application/pdf": return "pdf"
-            case "text/plain": return "txt"
-            default: break
-            }
-            if mime.hasPrefix("image/") { return "jpg" }
+        guard let mime = mimeType?.lowercased() else {
+            return ext.isEmpty ? "bin" : ext
+        }
+        if let mapped = extensionForMIME[mime] {
+            return mapped
+        }
+        if mime.hasPrefix("image/") {
+            return "jpg"
         }
         return ext.isEmpty ? "bin" : ext
     }

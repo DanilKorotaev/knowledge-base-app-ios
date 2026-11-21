@@ -476,21 +476,9 @@ enum StructuredUIFormDraft {
             case "checkbox":
                 values[node.id] = node.value ?? .bool(false)
             case "radio_group", "text_field":
-                if let value = node.value {
-                    values[node.id] = value
-                } else if node.type == "text_field" {
-                    values[node.id] = .string("")
-                } else if let first = node.options?.first {
-                    values[node.id] = .string(first.id)
-                }
+                seedChoiceField(node, into: &values)
             case "select":
-                if let value = node.value {
-                    values[node.id] = value
-                } else if node.multi == true {
-                    values[node.id] = .strings([])
-                } else if let first = node.options?.first {
-                    values[node.id] = .string(first.id)
-                }
+                seedSelectField(node, into: &values)
             case "date", "time":
                 values[node.id] = node.value ?? .string("")
             case "slider":
@@ -507,6 +495,32 @@ enum StructuredUIFormDraft {
 
         walk(document.screen)
         return values
+    }
+
+    private static func seedChoiceField(
+        _ node: KBStructuredUINode,
+        into values: inout [String: StructuredUIFormValue]
+    ) {
+        if let value = node.value {
+            values[node.id] = value
+        } else if node.type == "text_field" {
+            values[node.id] = .string("")
+        } else if let first = node.options?.first {
+            values[node.id] = .string(first.id)
+        }
+    }
+
+    private static func seedSelectField(
+        _ node: KBStructuredUINode,
+        into values: inout [String: StructuredUIFormValue]
+    ) {
+        if let value = node.value {
+            values[node.id] = value
+        } else if node.multi == true {
+            values[node.id] = .strings([])
+        } else if let first = node.options?.first {
+            values[node.id] = .string(first.id)
+        }
     }
 
     /// Bake submitted values into field nodes so history panels show the user's choices.

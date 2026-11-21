@@ -9,81 +9,92 @@ enum DemoBoardsCatalog {
     static let demoFormId = "demo-form"
 
     static func boards() -> [KBBoard] {
-        [
-            KBBoard(
-                id: demoKPIId,
+        [summaryBoard(), navigationBoard(), formBoard(), jobsBoard()]
+    }
+
+    private static func summaryBoard() -> KBBoard {
+        KBBoard(
+            id: demoKPIId,
+            title: "Demo: summary",
+            subtitle: "Sample metrics and table",
+            icon: "chart.bar",
+            kind: "cached_view",
+            sortOrder: 10,
+            enabled: true,
+            listCell: KBBoardListCell(
+                kind: "metrics",
                 title: "Demo: summary",
                 subtitle: "Sample metrics and table",
-                icon: "chart.bar",
-                kind: "cached_view",
-                sortOrder: 10,
-                enabled: true,
-                listCell: KBBoardListCell(
-                    kind: "metrics",
-                    title: "Demo: summary",
-                    subtitle: "Sample metrics and table",
-                    metrics: [
-                        KBBoardListMetric(label: "Total", value: "12 450"),
-                        KBBoardListMetric(label: "Last", value: "1 200")
-                    ]
-                ),
-                renderedAt: "2026-08-27T12:00:00Z",
-                periodUi: "range"
+                metrics: [
+                    KBBoardListMetric(label: "Total", value: "12 450"),
+                    KBBoardListMetric(label: "Last", value: "1 200")
+                ]
             ),
-            KBBoard(
-                id: demoNavId,
+            renderedAt: "2026-08-27T12:00:00Z",
+            periodUi: "range"
+        )
+    }
+
+    private static func navigationBoard() -> KBBoard {
+        KBBoard(
+            id: demoNavId,
+            title: "Demo: navigation",
+            subtitle: "list_row + chevron (open_board)",
+            icon: "list.bullet",
+            kind: "cached_view",
+            sortOrder: 15,
+            enabled: true,
+            listCell: KBBoardListCell(
+                kind: "status",
                 title: "Demo: navigation",
-                subtitle: "list_row + chevron (open_board)",
-                icon: "list.bullet",
-                kind: "cached_view",
-                sortOrder: 15,
-                enabled: true,
-                listCell: KBBoardListCell(
-                    kind: "status",
-                    title: "Demo: navigation",
-                    subtitle: "list_row + chevron",
-                    statusText: "3 rows",
-                    statusTone: "info"
-                ),
-                renderedAt: "2026-08-27T12:00:00Z",
-                periodUi: "none"
+                subtitle: "list_row + chevron",
+                statusText: "3 rows",
+                statusTone: "info"
             ),
-            KBBoard(
-                id: demoFormId,
+            renderedAt: "2026-08-27T12:00:00Z",
+            periodUi: "none"
+        )
+    }
+
+    private static func formBoard() -> KBBoard {
+        KBBoard(
+            id: demoFormId,
+            title: "Demo: form",
+            subtitle: "checkbox / radio / date / submit",
+            icon: "checklist",
+            kind: "cached_view",
+            sortOrder: 16,
+            enabled: true,
+            listCell: KBBoardListCell(
+                kind: "status",
                 title: "Demo: form",
-                subtitle: "checkbox / radio / date / submit",
-                icon: "checklist",
-                kind: "cached_view",
-                sortOrder: 16,
-                enabled: true,
-                listCell: KBBoardListCell(
-                    kind: "status",
-                    title: "Demo: form",
-                    subtitle: "Interactive fields",
-                    statusText: "form",
-                    statusTone: "info"
-                ),
-                renderedAt: "2026-08-27T12:00:00Z",
-                periodUi: "none"
+                subtitle: "Interactive fields",
+                statusText: "form",
+                statusTone: "info"
             ),
-            KBBoard(
-                id: demoJobsId,
+            renderedAt: "2026-08-27T12:00:00Z",
+            periodUi: "none"
+        )
+    }
+
+    private static func jobsBoard() -> KBBoard {
+        KBBoard(
+            id: demoJobsId,
+            title: "Demo: active jobs",
+            subtitle: "System board preview",
+            icon: "bolt.horizontal.circle",
+            kind: "system",
+            sortOrder: 20,
+            enabled: true,
+            listCell: KBBoardListCell(
+                kind: "status",
                 title: "Demo: active jobs",
                 subtitle: "System board preview",
-                icon: "bolt.horizontal.circle",
-                kind: "system",
-                sortOrder: 20,
-                enabled: true,
-                listCell: KBBoardListCell(
-                    kind: "status",
-                    title: "Demo: active jobs",
-                    subtitle: "System board preview",
-                    statusText: "1 running",
-                    statusTone: "info"
-                ),
-                renderedAt: "2026-08-27T12:00:00Z"
-            )
-        ]
+                statusText: "1 running",
+                statusTone: "info"
+            ),
+            renderedAt: "2026-08-27T12:00:00Z"
+        )
     }
 
     static func detail(id: String) -> KBBoardDetail? {

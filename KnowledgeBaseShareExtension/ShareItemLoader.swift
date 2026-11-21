@@ -134,88 +134,110 @@ enum ShareItemLoader {
         into directory: URL,
         preferredKind: PendingAttachmentKind
     ) -> PendingAttachment? {
-        let fileManager = FileManager.default
-
         if let url = item as? URL {
-            let didAccess = url.startAccessingSecurityScopedResource()
-            defer {
-                if didAccess { url.stopAccessingSecurityScopedResource() }
-            }
-            let filename = url.lastPathComponent.isEmpty ? "share.bin" : url.lastPathComponent
-            let dest = directory.appendingPathComponent("\(UUID().uuidString)-\(filename)")
-            do {
-                if fileManager.fileExists(atPath: dest.path) {
-                    try fileManager.removeItem(at: dest)
-                }
-                try fileManager.copyItem(at: url, to: dest)
-            } catch {
-                // Some providers only yield in-memory data; fall back for small payloads.
-                guard let data = try? Data(contentsOf: url) else { return nil }
-                do {
-                    try data.write(to: dest)
-                } catch {
-                    return nil
-                }
-            }
-            let mime = dest.kbPreferredMIMEType
-            let kind = PendingAttachmentKind.infer(mimeType: mime, filenameExtension: dest.pathExtension)
-                .preferring(preferredKind)
-            let size = (try? fileManager.attributesOfItem(atPath: dest.path)[.size] as? NSNumber)?.int64Value
-            return PendingAttachment(
-                localURL: dest,
-                kind: kind,
-                filename: filename,
-                mimeType: mime,
-                fileSize: size
-            )
+            return materializeFileURL(url, into: directory, preferredKind: preferredKind)
         }
-
         if let data = item as? Data {
-            let ext: String
-            switch preferredKind {
-            case .image: ext = "jpg"
-            case .video: ext = "mp4"
-            case .file: ext = "bin"
-            }
-            let filename = "share.\(ext)"
-            let dest = directory.appendingPathComponent("\(UUID().uuidString)-\(filename)")
-            do {
-                try data.write(to: dest)
-            } catch {
-                return nil
-            }
-            let mime = dest.kbPreferredMIMEType
-            let kind = PendingAttachmentKind.infer(mimeType: mime, filenameExtension: dest.pathExtension)
-                .preferring(preferredKind)
-            return PendingAttachment(
-                localURL: dest,
-                kind: kind,
-                filename: filename,
-                mimeType: mime,
-                fileSize: Int64(data.count)
-            )
+            return materializeData(data, into: directory, preferredKind: preferredKind)
         }
-
         if preferredKind == .image,
            let image = item as? UIImage,
            let data = image.jpegData(compressionQuality: 0.9) {
-            let filename = "share.jpg"
-            let dest = directory.appendingPathComponent("\(UUID().uuidString)-\(filename)")
+            return materializeJPEG(data, into: directory)
+        }
+        return nil
+    }
+
+    private static func materializeFileURL(
+        _ url: URL,
+        into directory: URL,
+        preferredKind: PendingAttachmentKind
+    ) -> PendingAttachment? {
+        let fileManager = FileManager.default
+        let didAccess = url.startAccessingSecurityScopedResource()
+        defer {
+            if didAccess { url.stopAccessingSecurityScopedResource() }
+        }
+        let filename = url.lastPathComponent.isEmpty ? "share.bin" : url.lastPathComponent
+        let dest = directory.appendingPathComponent("\(UUID().uuidString)-\(filename)")
+        do {
+            if fileManager.fileExists(atPath: dest.path) {
+                try fileManager.removeItem(at: dest)
+            }
+            try fileManager.copyItem(at: url, to: dest)
+        } catch {
+            // Some providers only yield in-memory data; fall back for small payloads.
+            guard let data = try? Data(contentsOf: url) else { return nil }
             do {
                 try data.write(to: dest)
             } catch {
                 return nil
             }
-            return PendingAttachment(
-                localURL: dest,
-                kind: .image,
-                filename: filename,
-                mimeType: "image/jpeg",
-                fileSize: Int64(data.count)
-            )
         }
+        let mime = dest.kbPreferredMIMEType
+        let inferred = PendingAttachmentKind.infer(
+            mimeType: mime,
+            filenameExtension: dest.pathExtension
+        )
+        let kind = inferred.preferring(preferredKind)
+        let size = (try? fileManager.attributesOfItem(atPath: dest.path)[.size] as? NSNumber)?.int64Value
+        return PendingAttachment(
+            localURL: dest,
+            kind: kind,
+            filename: filename,
+            mimeType: mime,
+            fileSize: size
+        )
+    }
 
-        return nil
+    private static func materializeData(
+        _ data: Data,
+        into directory: URL,
+        preferredKind: PendingAttachmentKind
+    ) -> PendingAttachment? {
+        let ext: String
+        switch preferredKind {
+        case .image: ext = "jpg"
+        case .video: ext = "mp4"
+        case .file: ext = "bin"
+        }
+        let filename = "share.\(ext)"
+        let dest = directory.appendingPathComponent("\(UUID().uuidString)-\(filename)")
+        do {
+            try data.write(to: dest)
+        } catch {
+            return nil
+        }
+        let mime = dest.kbPreferredMIMEType
+        let inferred = PendingAttachmentKind.infer(
+            mimeType: mime,
+            filenameExtension: dest.pathExtension
+        )
+        let kind = inferred.preferring(preferredKind)
+        return PendingAttachment(
+            localURL: dest,
+            kind: kind,
+            filename: filename,
+            mimeType: mime,
+            fileSize: Int64(data.count)
+        )
+    }
+
+    private static func materializeJPEG(_ data: Data, into directory: URL) -> PendingAttachment? {
+        let filename = "share.jpg"
+        let dest = directory.appendingPathComponent("\(UUID().uuidString)-\(filename)")
+        do {
+            try data.write(to: dest)
+        } catch {
+            return nil
+        }
+        return PendingAttachment(
+            localURL: dest,
+            kind: .image,
+            filename: filename,
+            mimeType: "image/jpeg",
+            fileSize: Int64(data.count)
+        )
     }
 }
 
