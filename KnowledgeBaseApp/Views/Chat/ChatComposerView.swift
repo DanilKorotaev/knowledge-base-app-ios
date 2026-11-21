@@ -209,7 +209,9 @@ struct ChatComposerView: View {
             }
         }
     }
+}
 
+extension ChatComposerView {
     private var attachmentMenu: some View {
         Menu {
             Button {

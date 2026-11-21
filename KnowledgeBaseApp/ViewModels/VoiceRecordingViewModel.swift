@@ -219,6 +219,9 @@ final class VoiceRecordingViewModel {
     }
 
     /// Sends edited text; keeps the recording as a voice attachment when the audio file is still available.
+}
+
+extension VoiceRecordingViewModel {
     func confirmPostRecordUpload(sessionId: String?, useKnowledgeBase: Bool) {
         Task {
             let trimmed = transcriptionDraft.trimmingCharacters(in: .whitespacesAndNewlines)

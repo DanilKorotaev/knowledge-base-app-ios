@@ -267,7 +267,9 @@ final class URLSessionKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol, @u
         request.httpMethod = "DELETE"
         _ = try await performData(request)
     }
+}
 
+extension URLSessionKnowledgeBaseAPIClient {
     func fetchArchivedSessions() async throws -> [KBSession] {
         let url = baseURL
             .appendingPathComponent("api")

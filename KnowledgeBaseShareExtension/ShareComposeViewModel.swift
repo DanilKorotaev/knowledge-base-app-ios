@@ -157,7 +157,9 @@ final class ShareComposeViewModel {
         guard let target = remoteResultTargetURL, !target.isEmpty else { return nil }
         return RemoteUIDeepLink.makeURL(targetURL: target, title: remoteResultTitle)
     }
+}
 
+extension ShareComposeViewModel {
     private static func firstURL(in text: String) -> String? {
         guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else {
             return nil

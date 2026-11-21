@@ -195,7 +195,9 @@ final class ChatViewModelTests: XCTestCase {
             XCTFail("Expected text retry for pipeline error")
         }
     }
+}
 
+extension ChatViewModelTests {
     func testApplyExternalAssistantPhase_scrollsToBottomWhenActive() {
         let store = InMemoryKBStore()
         let client = StubChatAPIClient(store: store)

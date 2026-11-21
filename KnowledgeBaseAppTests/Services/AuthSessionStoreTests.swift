@@ -154,7 +154,9 @@ final class AuthSessionStoreTests: XCTestCase {
         }
         await AuthSessionStore.shared.clear(logoutRemote: false)
     }
+}
 
+extension AuthSessionStoreTests {
     func testApplyTokensPersistsKeychainAndUser() async {
         let user = AuthUserDTO(
             id: 9,

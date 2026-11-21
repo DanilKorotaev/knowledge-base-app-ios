@@ -165,7 +165,9 @@ final class MessageContentRendererTests: XCTestCase {
         XCTAssertTrue(MarkdownLineParser.isBlockquoteLine("> quoted"))
         XCTAssertEqual(MarkdownLineParser.blockquoteContent("> hello"), "hello")
     }
+}
 
+extension MessageContentRendererTests {
     func testMarkdownLineParserListItemVariants() {
         XCTAssertEqual(MarkdownLineParser.parseListItem("1. numbered")?.text, "numbered")
         XCTAssertEqual(MarkdownLineParser.parseListItem("+ plus item")?.text, "plus item")

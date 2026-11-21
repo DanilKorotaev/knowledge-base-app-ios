@@ -250,7 +250,9 @@ struct ChatView: View {
             Text(viewModel.errorMessage ?? "")
         }
     }
+}
 
+extension ChatView {
     @ViewBuilder
     private var messagesScrollView: some View {
         ScrollViewReader { proxy in

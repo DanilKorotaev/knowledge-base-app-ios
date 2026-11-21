@@ -232,7 +232,9 @@ final class HealthKitService: HealthKitServiceProtocol {
         )
         return stats?.sumQuantity()?.doubleValue(for: unit) ?? 0
     }
+}
 
+extension HealthKitService {
     private func discreteAverage(
         _ identifier: HKQuantityTypeIdentifier,
         unit: HKUnit,

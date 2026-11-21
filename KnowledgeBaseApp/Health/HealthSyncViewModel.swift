@@ -165,7 +165,9 @@ final class HealthSyncViewModel {
             Self.historySyncTask = nil
         }
     }
+}
 
+extension HealthSyncViewModel {
     func exportArchive() async {
         guard isHealthDataAvailable else {
             presentError(String(localized: "health.error.unavailable"))

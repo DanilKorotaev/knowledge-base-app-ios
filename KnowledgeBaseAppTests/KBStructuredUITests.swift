@@ -192,7 +192,9 @@ final class KBStructuredUITests: XCTestCase {
             "API paths still require the auth path so fetch throws missingLoader without a loader"
         )
     }
+}
 
+extension KBStructuredUITests {
     func testMediaPathCandidatesPreferDownloadURL() {
         let node = KBStructuredUINode(
             type: "file",

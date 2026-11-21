@@ -50,7 +50,7 @@ Keep **soft** SwiftLint green in CI (`.swiftlint.yml`) and ratchet it until CI c
   - [x] `ChatViewModel.swift` (924): загрузка и кэш истории в `ChatViewModel+History.swift`.
   - [x] `KnowledgeBaseAPIClient+Chat.swift` (849): SSE-стримы в `KnowledgeBaseAPIClient+ChatStream.swift`.
 - [x] **5. Файлы 500–800** (2026-11-21). Оставшиеся источники разрезаны по швам (отправка, ответ, хром списка, дифф, буфер, заглушки чата, черновик формы, тесты чата). Мягкий `file_length` → warning 500 / error 800.
-- [ ] **6. Длина типа** до жёстких 250/400. Крупные тела, которые не закроются этапами 4–5: `MainView` 935, `ChatViewModel` 800, `ChatView` 502, `ChatViewModelTests` 494, `ClipboardMediaImporter` 439. Остальные warning-типы — тем же проходом. Затем мягкий `type_body_length` → 250/400. Lint + test.
+- [x] **6. Длина типа** (2026-11-21). 28 тел длиннее 250 разрезаны: хвост типа переехал в `extension` в том же файле, `StructuredUINodeView.body` — в `layoutNode` / `controlNode`. Инициализатор `ChatViewModel` остался в классе. Мягкий `type_body_length` → warning 250 / error 400. Lint + test.
 - [ ] **7. Длина строки до 80**, лесенкой, чтобы CI не краснел на всех 3130 сразу. Сейчас мягкий порог warning 160 / error 200.
   - [ ] 7a. Все строки ≤ 120, мягкий порог warning 100 / error 120. Lint + test.
   - [ ] 7b. Все строки ≤ 100, мягкий порог warning 80 / error 100. Lint + test.

@@ -81,6 +81,63 @@ private struct StructuredUINodeView: View {
             EmptyView()
         } else {
             switch node.type {
+            case "vstack", "hstack", "text", "markdown",
+                 "divider", "button", "list_row", "confirm":
+                layoutNode
+            default:
+                controlNode
+            }
+        }
+    }
+
+    private static func resolveAppAction(
+        _ action: KBAppAction,
+        isSubmit: Bool,
+        draftValues: [String: StructuredUIFormValue]
+    ) -> KBAppAction {
+        guard action.type == "remote_ui", isSubmit else { return action }
+        guard let resolved = RemoteUIURLBuilder.resolveTemplate(action.url, formValues: draftValues) else {
+            return action
+        }
+        return action.withURL(resolved)
+    }
+
+    private func radioSelected(_ groupId: String, _ optionId: String) -> Bool {
+        draftValues[groupId]?.stringValue == optionId
+    }
+
+    private func singleSelectBinding(for node: KBStructuredUINode) -> Binding<String> {
+        Binding(
+            get: {
+                if let current = draftValues[node.id]?.stringValue, !current.isEmpty {
+                    return current
+                }
+                return node.options?.first?.id ?? ""
+            },
+            set: { draftValues[node.id] = .string($0) }
+        )
+    }
+
+    private func textFieldBinding(for node: KBStructuredUINode) -> Binding<String> {
+        Binding(
+            get: { draftValues[node.id]?.stringValue ?? "" },
+            set: { newValue in
+                let limited: String
+                if let maxLength = node.maxLength, maxLength > 0 {
+                    limited = String(newValue.prefix(maxLength))
+                } else {
+                    limited = newValue
+                }
+                draftValues[node.id] = .string(limited)
+            }
+        )
+    }
+}
+
+private extension StructuredUINodeView {
+    @ViewBuilder
+    var layoutNode: some View {
+        switch node.type {
             case "vstack":
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(node.supportedChildren.enumerated()), id: \.offset) { _, child in
@@ -186,6 +243,16 @@ private struct StructuredUINodeView: View {
                     isSending: isSending,
                     onAction: onAction
                 )
+            default:
+                EmptyView()
+            }
+    }
+}
+
+private extension StructuredUINodeView {
+    @ViewBuilder
+    var controlNode: some View {
+        switch node.type {
             case "checkbox":
                 Button {
                     let next = !(draftValues[node.id]?.boolValue ?? false)
@@ -358,49 +425,5 @@ private struct StructuredUINodeView: View {
             default:
                 EmptyView()
             }
-        }
-    }
-
-    private static func resolveAppAction(
-        _ action: KBAppAction,
-        isSubmit: Bool,
-        draftValues: [String: StructuredUIFormValue]
-    ) -> KBAppAction {
-        guard action.type == "remote_ui", isSubmit else { return action }
-        guard let resolved = RemoteUIURLBuilder.resolveTemplate(action.url, formValues: draftValues) else {
-            return action
-        }
-        return action.withURL(resolved)
-    }
-
-    private func radioSelected(_ groupId: String, _ optionId: String) -> Bool {
-        draftValues[groupId]?.stringValue == optionId
-    }
-
-    private func singleSelectBinding(for node: KBStructuredUINode) -> Binding<String> {
-        Binding(
-            get: {
-                if let current = draftValues[node.id]?.stringValue, !current.isEmpty {
-                    return current
-                }
-                return node.options?.first?.id ?? ""
-            },
-            set: { draftValues[node.id] = .string($0) }
-        )
-    }
-
-    private func textFieldBinding(for node: KBStructuredUINode) -> Binding<String> {
-        Binding(
-            get: { draftValues[node.id]?.stringValue ?? "" },
-            set: { newValue in
-                let limited: String
-                if let maxLength = node.maxLength, maxLength > 0 {
-                    limited = String(newValue.prefix(maxLength))
-                } else {
-                    limited = newValue
-                }
-                draftValues[node.id] = .string(limited)
-            }
-        )
     }
 }

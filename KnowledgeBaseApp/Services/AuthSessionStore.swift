@@ -205,7 +205,9 @@ final class AuthSessionStore {
         guard shouldClear else { return }
         await clear(logoutRemote: false)
     }
+}
 
+extension AuthSessionStore {
     private func rebindCaches() {
         let userId = currentUser?.id
         FileOfflineCacheStore.shared.rebindToCurrentUser(userId: userId)

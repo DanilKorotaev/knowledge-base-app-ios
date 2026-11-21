@@ -167,7 +167,9 @@ struct BoardDateRangePickerView: View {
                 .multilineTextAlignment(.center)
         }
     }
+}
 
+extension BoardDateRangePickerView {
     private func dayCell(_ day: Date) -> some View {
         let role = dayRole(day)
         let isToday = calendar.isDate(day, inSameDayAs: today)

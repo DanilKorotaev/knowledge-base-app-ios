@@ -120,7 +120,9 @@ struct StubChatAPIClient: ChatAPIClientProtocol {
         let stubASR = hint.isEmpty ? "Stub Whisper transcription (\(size) bytes)" : nil
         return VoiceRecordingSendResult(messages: list, transcription: stubASR)
     }
+}
 
+extension StubChatAPIClient {
     func streamVoiceMessage(
         sessionId: String,
         audioFileURL: URL,

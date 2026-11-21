@@ -175,7 +175,9 @@ struct BoardDetailView: View {
         }
         .accessibilityLabel(Text(L10n.string("boards.period.menu")))
     }
+}
 
+extension BoardDetailView {
     @ViewBuilder
     private func monthMenuButton(_ option: BoardPeriodSelection) -> some View {
         Button {

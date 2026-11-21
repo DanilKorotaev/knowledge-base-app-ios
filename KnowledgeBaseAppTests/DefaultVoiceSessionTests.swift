@@ -291,7 +291,9 @@ final class VoiceRoutingContextTests: XCTestCase {
         XCTAssertTrue(routing.isDefaultVoiceSession("125"))
         XCTAssertFalse(routing.isDefaultVoiceSession("999"))
     }
+}
 
+extension VoiceRoutingContextTests {
     func testIndicatorLabel_withAndWithoutTTL() {
         let store = InMemoryVoiceDefaultStore()
         let routing = VoiceRoutingContext(store: store)

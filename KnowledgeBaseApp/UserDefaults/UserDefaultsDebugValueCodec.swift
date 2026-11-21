@@ -223,7 +223,9 @@ enum UserDefaultsDebugValueCodec {
         }
         return PrettyJSONResult(pretty: string, archivedValuePaths: archivedValuePaths)
     }
+}
 
+extension UserDefaultsDebugValueCodec {
     private static func normalizedJSONValue(
         from value: Any,
         path: String,

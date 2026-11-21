@@ -204,7 +204,9 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
 
         MockURLProtocol.requestHandler = nil
     }
+}
 
+extension KnowledgeBaseAPIClientTests {
     func testStreamTextMessageParsesSSEDeltaEvents() async throws {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [MockURLProtocol.self]

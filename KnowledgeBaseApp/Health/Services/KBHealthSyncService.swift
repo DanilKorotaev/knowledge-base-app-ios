@@ -176,7 +176,9 @@ final class KBHealthSyncService {
             uploadTotal: uploadTotal
         )
     }
+}
 
+extension KBHealthSyncService {
     private func uploadHistorySyncState(
         now: Date,
         encoder: JSONEncoder,

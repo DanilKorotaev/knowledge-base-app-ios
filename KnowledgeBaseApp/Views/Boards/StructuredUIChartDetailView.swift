@@ -172,7 +172,9 @@ struct StructuredUIChartDetailView: View {
         .frame(maxWidth: .infinity)
         .frame(height: height)
     }
+}
 
+extension StructuredUIChartDetailView {
     @ChartContentBuilder
     private func datedSelectionMarks() -> some ChartContent {
         if let selectedDate, let match = nearestDatedPoint(to: selectedDate) {

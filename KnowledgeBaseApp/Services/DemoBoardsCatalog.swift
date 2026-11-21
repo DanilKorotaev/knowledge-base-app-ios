@@ -112,7 +112,9 @@ enum DemoBoardsCatalog {
             return nil
         }
     }
+}
 
+extension DemoBoardsCatalog {
     private static let kpiDocument = KBStructuredUIDocument(
         schemaVersion: 1,
         screen: KBStructuredUINode(

@@ -200,7 +200,9 @@ final class ComposerDraftStore: ComposerDraftStoreProtocol, @unchecked Sendable 
 
         return LoadedComposerDraft(draft: normalizedDraft, pendingVoiceCaptures: normalizedPending)
     }
+}
 
+extension ComposerDraftStore {
     private func adoptStoredFiles(
         draft: ChatComposerDraft,
         pendingVoiceCaptures: [PendingVoiceCapture],

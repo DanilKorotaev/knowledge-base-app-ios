@@ -239,7 +239,9 @@ struct IngressSettingsView: View {
             .presentationDetents([.medium])
         }
     }
+}
 
+extension IngressSettingsView {
     @MainActor
     private func reload() async {
         isLoading = true

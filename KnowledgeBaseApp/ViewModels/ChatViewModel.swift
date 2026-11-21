@@ -203,15 +203,6 @@ final class ChatViewModel {
             && !hasBlockingPendingVoiceCapture
     }
 
-    private var hasBlockingPendingVoiceCapture: Bool {
-        pendingVoiceCaptures.contains {
-            switch $0.state {
-            case .transcribing, .failed:
-                return true
-            }
-        }
-    }
-
     init(
         session: KBSession,
         client: ChatAPIClientProtocol,
@@ -232,6 +223,17 @@ final class ChatViewModel {
         // UI restore only — never resume network transcription from init (see flag above).
         restoreComposerDraftIfNeeded()
         restoreInFlightReplyUIIfNeeded()
+    }
+}
+
+extension ChatViewModel {
+    private var hasBlockingPendingVoiceCapture: Bool {
+        pendingVoiceCaptures.contains {
+            switch $0.state {
+            case .transcribing, .failed:
+                return true
+            }
+        }
     }
 
     func clearError() {

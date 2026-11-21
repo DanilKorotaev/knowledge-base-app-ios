@@ -187,7 +187,9 @@ final class KBMessageTests: XCTestCase {
         )
         XCTAssertEqual(message.bubbleTextContent, "Подпись к фото.")
     }
+}
 
+extension KBMessageTests {
     func testPlainTextPreservesNewlines() {
         let message = KBMessage(
             id: "plain",
