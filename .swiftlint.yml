@@ -34,7 +34,6 @@ disabled_rules:
   - attributes
   - file_name
   - identifier_name
-  - pattern_matching_keywords
   - required_deinit
   - static_over_final_class
 
@@ -120,6 +119,7 @@ opt_in_rules:
   - operator_usage_whitespace
   - overridden_super_call
   - override_in_extension
+  - pattern_matching_keywords
   - prefer_self_type_over_type_of_self
   - prefer_zero_over_explicit_init
   - private_action

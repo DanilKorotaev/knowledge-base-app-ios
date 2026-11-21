@@ -199,7 +199,7 @@ struct MessageContentView: View {
                     switch block {
                     case .text(let chunk):
                         MarkdownTextBlockView(text: chunk)
-                    case .table(let header, let rows):
+                    case let .table(header, rows):
                         MarkdownTableView(header: header, rows: rows)
                     }
                 }

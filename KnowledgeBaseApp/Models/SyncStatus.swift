@@ -50,7 +50,7 @@ enum SyncStatus: Equatable {
                 )
             }
             return L10n.string("sync.offline")
-        case .failed(let message, let date):
+        case let .failed(message, date):
             let base = message.isEmpty ? L10n
                 .string("sync.failed_default") : message
             guard let date else { return base }

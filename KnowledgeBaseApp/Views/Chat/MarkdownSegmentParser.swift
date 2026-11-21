@@ -24,11 +24,11 @@ enum MarkdownSegment: Equatable, Identifiable {
         switch self {
         case .blank: return "blank"
         case .horizontalRule: return "hr"
-        case .header(let level, let line): return "h\(level)-\(line.hashValue)"
+        case let .header(level, line): return "h\(level)-\(line.hashValue)"
         case .paragraph(let line): return "p-\(line.hashValue)"
         case .list(let items):
             return "list-\(items.count)-\(items.first?.text.hashValue ?? 0)"
-        case .codeBlock(let lang, let code):
+        case let .codeBlock(lang, code):
             return "code-\(lang ?? "")-\(code.hashValue)"
         case .blockquote(let lines): return "bq-\(lines.joined().hashValue)"
         }

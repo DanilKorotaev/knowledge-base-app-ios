@@ -63,7 +63,7 @@ enum NotificationsAPIError: Error, LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .missingBaseURL: return "API base URL is not configured"
-        case .invalidResponse(let code, let message):
+        case let .invalidResponse(code, message):
             return message ?? "HTTP \(code)"
         case .decodingFailed: return "Failed to decode notifications"
         }

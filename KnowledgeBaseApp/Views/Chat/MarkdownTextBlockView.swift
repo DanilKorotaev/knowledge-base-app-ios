@@ -26,7 +26,7 @@ struct MarkdownTextBlockView: View {
             Divider()
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity)
-        case .header(let level, let line):
+        case let .header(level, line):
             Text(MessageContentRenderer.parseMarkdown(line))
                 .font(headerFont(level))
                 .fontWeight(.semibold)
@@ -40,7 +40,7 @@ struct MarkdownTextBlockView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         case .list(let items):
             listView(items)
-        case .codeBlock(let language, let code):
+        case let .codeBlock(language, code):
             MarkdownCodeBlockView(language: language, code: code)
         case .blockquote(let lines):
             blockquoteView(lines)

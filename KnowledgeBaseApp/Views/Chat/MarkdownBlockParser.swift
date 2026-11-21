@@ -8,7 +8,7 @@ enum MarkdownBlock: Equatable, Identifiable {
         switch self {
         case .text(let string):
             return "t-\(string.hashValue)"
-        case .table(let header, let rows):
+        case let .table(header, rows):
             return "tbl-\(header.hashValue)-\(rows.count)"
         }
     }

@@ -22,7 +22,7 @@ enum IngressAPIError: Error, Equatable, LocalizedError {
         switch self {
         case .missingBaseURL:
             return "API base URL is not configured"
-        case .invalidResponse(let statusCode, let apiMessage):
+        case let .invalidResponse(statusCode, apiMessage):
             return apiMessage ?? "HTTP \(statusCode)"
         case .decodingFailed:
             return "Failed to decode ingress response"

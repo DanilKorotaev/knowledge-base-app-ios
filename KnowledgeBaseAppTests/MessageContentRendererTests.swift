@@ -286,7 +286,7 @@ extension MessageContentRendererTests {
             return false
         })
         XCTAssertTrue(segments.contains {
-            if case .codeBlock(let lang, let code) = $0 {
+            if case let .codeBlock(lang, code) = $0 {
                 return lang == "swift" && code.contains("let x")
             }
             return false
@@ -322,7 +322,7 @@ extension MessageContentRendererTests {
         } else {
             XCTFail("expected text block")
         }
-        if case .table(let header, let rows) = blocks[1] {
+        if case let .table(header, rows) = blocks[1] {
             XCTAssertEqual(header, ["A", "B"])
             XCTAssertEqual(rows, [["1", "2"]])
             XCTAssertTrue(blocks[1].id.hasPrefix("tbl-"))

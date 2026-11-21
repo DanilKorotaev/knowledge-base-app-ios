@@ -57,7 +57,7 @@ extension ChatViewModel {
                 attachment,
                 retryDraft: resolvedSnapshot
             )
-        case .singleVoice(let clip, let text):
+        case let .singleVoice(clip, text):
             succeeded = await sendSingleVoice(
                 clip: clip,
                 text: text,
@@ -256,7 +256,7 @@ extension ChatViewModel {
         case .singleAttachment(let attachment):
             succeeded
                 = await sendSingleAttachment(attachment, retryDraft: resolved)
-        case .singleVoice(let clip, let text):
+        case let .singleVoice(clip, text):
             succeeded = await sendSingleVoice(
                 clip: clip,
                 text: text,

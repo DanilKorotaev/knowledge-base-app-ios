@@ -14,7 +14,7 @@ enum ComposerAttachmentLimits {
             switch self {
             case .tooManyFiles(let max):
                 return L10n.format("composer.attachment_limit_files", max)
-            case .fileTooLarge(let filename, let maxBytes):
+            case let .fileTooLarge(filename, maxBytes):
                 let limit = ByteCountFormatter
                     .string(fromByteCount: maxBytes, countStyle: .file)
                 return L10n

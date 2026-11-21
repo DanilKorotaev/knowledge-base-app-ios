@@ -85,7 +85,7 @@ enum AssistantReplyStreamConsumer {
         var chunkIndex = 0
         for try await event in stream {
             switch event {
-            case .userMessageAcked(let messageId, let clientMessageId):
+            case let .userMessageAcked(messageId, clientMessageId):
                 await onUserMessageAcked?(messageId, clientMessageId)
             case .activity(let label):
                 activityLabel = label
