@@ -51,7 +51,8 @@ final class URLSessionHealthAPIClient: HealthAPIClientProtocol, @unchecked Senda
     }
 
     convenience init?() {
-        guard let base = AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
+        guard let base = AppConfiguration
+            .url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
         let token = AppConfiguration.string(for: AppConfiguration.Keys.authToken)
         self.init(baseURL: base, authToken: token)
     }
@@ -113,7 +114,8 @@ final class URLSessionHealthAPIClient: HealthAPIClientProtocol, @unchecked Senda
         request.httpBody = try JSONSerialization.data(withJSONObject: payload)
         let (data, response) = try await transport.data(for: request)
         try Self.validate(response: response, data: data)
-        guard let decoded = try? JSONDecoder().decode(HealthSyncUploadResult.self, from: data) else {
+        guard let decoded = try? JSONDecoder()
+            .decode(HealthSyncUploadResult.self, from: data) else {
             throw HealthAPIError.decodingFailed
         }
         return decoded
@@ -121,8 +123,10 @@ final class URLSessionHealthAPIClient: HealthAPIClientProtocol, @unchecked Senda
 
     private static func validate(response: HTTPURLResponse, data: Data) throws {
         guard (200 ..< 300).contains(response.statusCode) else {
-            let message = (try? JSONDecoder().decode(KBAPIErrorEnvelope.self, from: data))?.error.message
-            throw HealthAPIError.invalidResponse(statusCode: response.statusCode, apiMessage: message)
+            let message = (try? JSONDecoder().decode(KBAPIErrorEnvelope.self, from: data))?.error
+                .message
+            throw HealthAPIError
+                .invalidResponse(statusCode: response.statusCode, apiMessage: message)
         }
     }
 }

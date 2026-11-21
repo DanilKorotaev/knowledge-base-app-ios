@@ -43,11 +43,11 @@ disabled_rules:
 # Soft thresholds ratchet toward .swiftlint-strict.yml. Never loosen them.
 # Strict targets (2026-11-21): line 80/80, function 70/100, file 500/800, complexity 10/10.
 # Plan: docs/tasks/pending/task-epic-swiftlint-cleanup.md
-# Soft line cap is 120 (2026-11-21). --strict treats the warning as the CI gate.
-# 100 and 80 wait until those shorter lines are wrapped.
+# Soft line cap is 100 (2026-11-21). --strict treats the warning as the CI gate.
+# 80 waits until the remaining shorter lines are wrapped.
 line_length:
-  warning: 120
-  error: 120
+  warning: 100
+  error: 100
   ignores_comments: true
   ignores_urls: true
 

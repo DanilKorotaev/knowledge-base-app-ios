@@ -4,7 +4,10 @@ import UIKit
 enum MessageContentRenderer {
     /// Full markdown block (headers, lists, bold, etc.).
     static func attributedText(for message: KBMessage) -> AttributedString {
-        attributedText(from: sanitizedContent(message.content), format: message.resolvedContentFormat)
+        attributedText(
+            from: sanitizedContent(message.content),
+            format: message.resolvedContentFormat
+        )
     }
 
     static func attributedText(from content: String, format: ContentFormat) -> AttributedString {
@@ -35,7 +38,8 @@ enum MessageContentRenderer {
         guard !content.isEmpty else { return AttributedString("") }
         if let parsed = try? AttributedString(
             markdown: content,
-            options: AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+            options: AttributedString
+                .MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
         ) {
             return parsed
         }
@@ -64,7 +68,11 @@ enum MessageContentRenderer {
             .documentType: NSAttributedString.DocumentType.html,
             .characterEncoding: String.Encoding.utf8.rawValue
         ]
-        guard let ns = try? NSAttributedString(data: data, options: options, documentAttributes: nil) else {
+        guard let ns = try? NSAttributedString(
+            data: data,
+            options: options,
+            documentAttributes: nil
+        ) else {
             return nil
         }
         // WebKit HTML import often bakes in black Times text — invisible on dark chat backgrounds
@@ -87,7 +95,10 @@ enum MessageContentRenderer {
 
     /// Markdown mislabeled as HTML (e.g. `<ul>` inside backticks) often renders poorly:
     /// WebKit may eat the tag and leave raw `##` / `**` markers, or collapse to near-empty.
-    static func shouldFallbackHTMLToMarkdown(source: String, htmlRendered: AttributedString) -> Bool {
+    static func shouldFallbackHTMLToMarkdown(
+        source: String,
+        htmlRendered: AttributedString
+    ) -> Bool {
         let cleaned = sanitizedContent(source)
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard cleaned.count > 40 else { return false }
@@ -147,7 +158,8 @@ struct MessageContentView: View {
             return .markdown
         }
         let htmlRendered = MessageContentRenderer.attributedText(from: text, format: .html)
-        if MessageContentRenderer.shouldFallbackHTMLToMarkdown(source: text, htmlRendered: htmlRendered) {
+        if MessageContentRenderer
+            .shouldFallbackHTMLToMarkdown(source: text, htmlRendered: htmlRendered) {
             return .markdown
         }
         return .html

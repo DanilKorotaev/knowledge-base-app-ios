@@ -8,7 +8,8 @@ enum ShareLogPaths {
         ) else {
             return nil
         }
-        let dir = root.appendingPathComponent(AppGroupIdentifiers.shareLogsFolderName, isDirectory: true)
+        let dir = root
+            .appendingPathComponent(AppGroupIdentifiers.shareLogsFolderName, isDirectory: true)
         try? fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }
@@ -33,7 +34,10 @@ enum ShareLogPaths {
             .compactMap { url -> (URL, Date)? in
                 let values = try? url.resourceValues(forKeys: [.contentModificationDateKey])
                 let date = values?.contentModificationDate
-                    ?? (try? fileManager.attributesOfItem(atPath: url.path)[.modificationDate] as? Date)
+                    ?? (
+                        try? fileManager
+                            .attributesOfItem(atPath: url.path)[.modificationDate] as? Date
+                    )
                 guard let date else { return nil }
                 return (url, date)
             }

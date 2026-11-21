@@ -27,7 +27,8 @@ final class ServerURLHistoryStoreTests: XCTestCase {
 
     func testPrefersConfiguredApiBaseURL() {
         ServerURLHistoryStore.remember("https://old.example.com")
-        AppConfiguration.setUserString("https://current.example.com", for: AppConfiguration.Keys.apiBaseURL)
+        AppConfiguration
+            .setUserString("https://current.example.com", for: AppConfiguration.Keys.apiBaseURL)
 
         XCTAssertEqual(ServerURLHistoryStore.preferredPrefill(), "https://current.example.com")
         XCTAssertEqual(ServerURLHistoryStore.suggestions().first, "https://current.example.com")

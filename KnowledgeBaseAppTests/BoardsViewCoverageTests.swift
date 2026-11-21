@@ -24,7 +24,8 @@ enum ViewCoverageHost {
 struct BoardsViewCoverageTests {
     @Test("render boards list cells and detail")
     func renderBoards() async {
-        await ViewCoverageHost.render(BoardsTabView(client: StubBoardsAPIClient()), settleNanoseconds: 120_000_000)
+        await ViewCoverageHost
+            .render(BoardsTabView(client: StubBoardsAPIClient()), settleNanoseconds: 120_000_000)
 
         for board in DemoBoardsCatalog.boards() {
             await ViewCoverageHost.render(BoardListCellView(board: board))
@@ -66,7 +67,10 @@ struct BoardsViewCoverageTests {
         )
         await ViewCoverageHost.render(
             NavigationStack {
-                BoardDetailView(boardId: DemoBoardsCatalog.demoJobsId, client: StubBoardsAPIClient())
+                BoardDetailView(
+                    boardId: DemoBoardsCatalog.demoJobsId,
+                    client: StubBoardsAPIClient()
+                )
             },
             settleNanoseconds: 150_000_000
         )

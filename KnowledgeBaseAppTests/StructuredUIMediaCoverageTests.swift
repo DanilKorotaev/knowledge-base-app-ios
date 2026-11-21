@@ -39,11 +39,13 @@ final class StructuredUIMediaCoverageTests: XCTestCase {
     }
 
     func testResourceFetcherReadsFileURL() async throws {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("sui-fetch-\(UUID().uuidString).txt")
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("sui-fetch-\(UUID().uuidString).txt")
         try Data("hello-sui".utf8).write(to: url)
         defer { try? FileManager.default.removeItem(at: url) }
 
-        let data = try await StructuredUIResourceFetcher.fetchData(from: url.absoluteString, loader: nil)
+        let data = try await StructuredUIResourceFetcher
+            .fetchData(from: url.absoluteString, loader: nil)
         XCTAssertEqual(String(data: data, encoding: .utf8), "hello-sui")
     }
 
@@ -153,7 +155,10 @@ final class StructuredUIMediaCoverageTests: XCTestCase {
         )
         XCTAssertTrue(StructuredUIURLPolicy.isAllowedDownloadPath(node.downloadURL))
         let host = UIHostingController(
-            rootView: StructuredUIFileNodeView(node: node, loader: HostAwareMockLoader(apiHost: "kb.example.com"))
+            rootView: StructuredUIFileNodeView(
+                node: node,
+                loader: HostAwareMockLoader(apiHost: "kb.example.com")
+            )
         )
         host.view.frame = CGRect(x: 0, y: 0, width: 300, height: 80)
         attachToWindow(host)
@@ -170,8 +175,17 @@ final class StructuredUIMediaCoverageTests: XCTestCase {
         RunLoop.main.run(until: Date().addingTimeInterval(0.1))
     }
 
-    private func XCTAssertViewIsHosted(_ view: UIView, file: StaticString = #file, line: UInt = #line) {
-        XCTAssertNotNil(view.window, "Expected hosted view to be in a window", file: file, line: line)
+    private func XCTAssertViewIsHosted(
+        _ view: UIView,
+        file: StaticString = #file,
+        line: UInt = #line
+    ) {
+        XCTAssertNotNil(
+            view.window,
+            "Expected hosted view to be in a window",
+            file: file,
+            line: line
+        )
         XCTAssertFalse(view.isHidden, file: file, line: line)
         XCTAssertGreaterThan(view.bounds.width, 0, file: file, line: line)
     }

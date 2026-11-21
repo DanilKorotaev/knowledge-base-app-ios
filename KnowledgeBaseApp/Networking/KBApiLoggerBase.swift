@@ -24,13 +24,15 @@ class KBApiLoggerBase {
             result.append(url)
         }
         if let httpResponse = response as? HTTPURLResponse {
-            let localised = HTTPURLResponse.localizedString(forStatusCode: httpResponse.statusCode).capitalized
+            let localised = HTTPURLResponse
+                .localizedString(forStatusCode: httpResponse.statusCode).capitalized
             result.append("Status: \(httpResponse.statusCode) - \(localised)")
-            let headerFields = httpResponse.allHeaderFields.reduce(into: [String: String]()) { acc, pair in
-                if let key = pair.key as? String, let value = pair.value as? String {
-                    acc[key] = value
+            let headerFields = httpResponse.allHeaderFields
+                .reduce(into: [String: String]()) { acc, pair in
+                    if let key = pair.key as? String, let value = pair.value as? String {
+                        acc[key] = value
+                    }
                 }
-            }
             result.append(logMessage(from: headerFields))
         }
         if let data {
@@ -43,14 +45,16 @@ class KBApiLoggerBase {
         if settings.truncateLargeHTTPBodies {
             let maxBodyBytes = max(1_024, settings.maxHTTPBodyLogBytes)
             if body.count > maxBodyBytes {
-                return "HTTP Body: [\(body.count) bytes — truncated (limit \(maxBodyBytes)); disable in Debug → Logs → "
+                return "HTTP Body: [\(body.count) "
+                    + "bytes — truncated (limit \(maxBodyBytes)); disable in Debug → Logs → "
                     + "Settings to keep full body]"
             }
         }
         let bodyText: String
         if let object = try? JSONSerialization.jsonObject(with: body, options: .allowFragments),
            JSONSerialization.isValidJSONObject(object),
-           let pretty = try? JSONSerialization.data(withJSONObject: object, options: .prettyPrinted),
+           let pretty = try? JSONSerialization
+               .data(withJSONObject: object, options: .prettyPrinted),
            let prettyString = String(data: pretty, encoding: .utf8) {
             bodyText = prettyString
         } else {
@@ -60,10 +64,12 @@ class KBApiLoggerBase {
     }
 
     func shortUrl(_ url: URL?) -> String {
-        guard let url, let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+        guard let url,
+            let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
             return ""
         }
-        let queryItems = components.queryItems?.map { "\($0.name)=\($0.value ?? "")" }.joined(separator: "&")
+        let queryItems = components
+            .queryItems?.map { "\($0.name)=\($0.value ?? "")" }.joined(separator: "&")
         return [components.path, queryItems].compactMap { $0 }.joined(separator: "?")
     }
 }

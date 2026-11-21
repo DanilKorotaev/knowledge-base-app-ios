@@ -85,20 +85,27 @@ final class KBApiLoggerTests: XCTestCase {
     func testKBApiLoggerSuccessAndErrorResponses() throws {
         let apiLogger = KBApiLogger(logger: capture, settings: settings)
         let url = URL(string: "https://kb.test/x")!
-        let ok = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil))
-        let fail = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: 500, httpVersion: nil, headerFields: nil))
+        let ok = try XCTUnwrap(
+            HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)
+        )
+        let fail = try XCTUnwrap(
+            HTTPURLResponse(url: url, statusCode: 500, httpVersion: nil, headerFields: nil)
+        )
 
         apiLogger.log(response: ok, data: nil, id: "3", startTime: CACurrentMediaTime())
         XCTAssertEqual(capture.entries.last?.level, .info)
 
-        apiLogger.log(response: fail, data: Data("err".utf8), id: "4", startTime: CACurrentMediaTime())
+        apiLogger
+            .log(response: fail, data: Data("err".utf8), id: "4", startTime: CACurrentMediaTime())
         XCTAssertEqual(capture.entries.last?.level, .error)
     }
 
     func testKBApiLoggerNetworkError() throws {
         let apiLogger = KBApiLogger(logger: capture, settings: settings)
         let url = URL(string: "https://kb.test/x")!
-        let response = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: 503, httpVersion: nil, headerFields: nil))
+        let response = try XCTUnwrap(
+            HTTPURLResponse(url: url, statusCode: 503, httpVersion: nil, headerFields: nil)
+        )
         apiLogger.log(error: URLError(.timedOut), id: "5", response: response)
         XCTAssertEqual(capture.entries.last?.level, .error)
         XCTAssertTrue(capture.entries.last?.message.contains("503") == true)

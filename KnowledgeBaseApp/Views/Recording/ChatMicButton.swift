@@ -27,7 +27,10 @@ struct ChatMicButton: View {
     private var accentCircleBody: some View {
         ZStack {
             Circle()
-                .fill(viewModel.phase == .idle ? Color.accentColor.opacity(0.15) : Color.red.opacity(0.2))
+                .fill(
+                    viewModel.phase == .idle ? Color.accentColor
+                        .opacity(0.15) : Color.red.opacity(0.2)
+                )
                 .frame(width: 36, height: 36)
             Image(systemName: "mic.fill")
                 .font(.body)

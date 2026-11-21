@@ -25,7 +25,8 @@ final class CapturingLogger: Logger {
 
     func log(_ message: Any?, level: LogLevel, buildLevel: LogBuildLevel) {
         guard let message else { return }
-        entries.append(CapturedLogEntry(message: "\(message)", level: level, buildLevel: buildLevel))
+        entries
+            .append(CapturedLogEntry(message: "\(message)", level: level, buildLevel: buildLevel))
     }
 
     func tag(_ tag: LoggerTag) -> Logger { self }

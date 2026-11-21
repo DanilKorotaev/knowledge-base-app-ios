@@ -179,7 +179,9 @@ struct ChatView: View {
             guard !viewModel.messages.isEmpty else { return }
             armChatScrollAfterInitialLoad()
         }
-        .onReceive(NotificationCenter.default.publisher(for: .kbSessionThreadDidChange)) { notification in
+        .onReceive(
+            NotificationCenter.default.publisher(for: .kbSessionThreadDidChange)
+        ) { notification in
             guard let sid = notification.userInfo?[KBNotificationUserInfoKey.sessionId] as? String,
                   sid == viewModel.session.id,
                   !viewModel.isSending else { return }
@@ -188,7 +190,9 @@ struct ChatView: View {
                 await viewModel.reloadLatestWindow()
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: AssistantReplyPhaseNotification.name)) { notification in
+        .onReceive(
+            NotificationCenter.default.publisher(for: AssistantReplyPhaseNotification.name)
+        ) { notification in
             guard let parsed = AssistantReplyPhaseNotification.parse(notification),
                   parsed.sessionId == viewModel.session.id else { return }
             viewModel.applyExternalAssistantPhase(parsed.phase, activityLabel: parsed.activityLabel)
@@ -274,7 +278,10 @@ extension ChatView {
                     }
 
                     ForEach(viewModel.messages) { message in
-                        VStack(alignment: message.role == .user ? .trailing : .leading, spacing: 6) {
+                        VStack(
+                            alignment: message.role == .user ? .trailing : .leading,
+                            spacing: 6
+                        ) {
                             RichMessageBubbleView(
                                 message: message,
                                 attachmentLoader: attachmentLoader,

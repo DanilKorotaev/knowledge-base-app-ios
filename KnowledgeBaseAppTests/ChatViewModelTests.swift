@@ -15,7 +15,10 @@ final class ChatViewModelTests: XCTestCase {
 
     func testSend_setsWaitingImmediatelyAfterOptimisticAppend() async throws {
         let (store, sessionId) = emptyStoreWithSession()
-        let client = SlowConnectStreamChatAPIClient(store: store, connectDelayNanoseconds: 500_000_000)
+        let client = SlowConnectStreamChatAPIClient(
+            store: store,
+            connectDelayNanoseconds: 500_000_000
+        )
         let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
         viewModel.draft = "hello"
 
@@ -66,7 +69,10 @@ final class ChatViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.isSendingUIEvent)
         XCTAssertNil(viewModel.errorMessage)
         let welcome = viewModel.messages.last { $0.role == .assistant }
-        XCTAssertEqual(welcome?.structuredUI?.screen.supportedChildren.first { $0.type == "button" }?.label, "Yes")
+        XCTAssertEqual(
+            welcome?.structuredUI?.screen.supportedChildren.first { $0.type == "button" }?.label,
+            "Yes"
+        )
 
         await viewModel.sendStructuredUIEvent(actionId: "confirm_yes", componentId: "btn_yes")
         XCTAssertTrue(viewModel.messages.contains { $0.role == .user && $0.content == "[UI] Yes" })
@@ -131,7 +137,9 @@ final class ChatViewModelTests: XCTestCase {
         XCTAssertNotNil(viewModel.activeStructuredUIMessageId)
 
         await viewModel.dismissStructuredUIFlow()
-        XCTAssertFalse(viewModel.messages.contains { $0.role == .user && $0.content.hasPrefix("[UI]") })
+        XCTAssertFalse(
+            viewModel.messages.contains { $0.role == .user && $0.content.hasPrefix("[UI]") }
+        )
         XCTAssertEqual(viewModel.messages.last?.content, "Interactive UI closed.")
     }
 
@@ -168,7 +176,8 @@ final class ChatViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.pendingSendRetry?.anchorMessageId, viewModel.messages.first?.id)
     }
 
-    func testSend_onError_whenAssistantAlreadyInFeed_clearsComposerAndOffersPipelineRetry() async throws {
+    func testSend_onError_whenAssistantAlreadyInFeed_clearsComposerAndOffersPipelineRetry()
+        async throws {
         let (store, sessionId) = emptyStoreWithSession()
         let user = KBMessage(id: "u1", role: .user, content: "fail", createdAt: Date())
         let assistant = KBMessage(
@@ -226,8 +235,10 @@ extension ChatViewModelTests {
     func testLoad_populatesInitialWindow() async throws {
         let (store, sessionId) = emptyStoreWithSession()
         let client = StubChatAPIClient(store: store)
-        _ = try await client.sendTextMessage(sessionId: sessionId, text: "one", useKnowledgeBase: false)
-        _ = try await client.sendTextMessage(sessionId: sessionId, text: "two", useKnowledgeBase: false)
+        _ = try await client
+            .sendTextMessage(sessionId: sessionId, text: "one", useKnowledgeBase: false)
+        _ = try await client
+            .sendTextMessage(sessionId: sessionId, text: "two", useKnowledgeBase: false)
 
         let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
         await viewModel.load()
@@ -241,7 +252,11 @@ extension ChatViewModelTests {
         let (store, sessionId) = emptyStoreWithSession()
         let client = StubChatAPIClient(store: store)
         for index in 1 ... 7 {
-            _ = try await client.sendTextMessage(sessionId: sessionId, text: "msg \(index)", useKnowledgeBase: false)
+            _ = try await client.sendTextMessage(
+                sessionId: sessionId,
+                text: "msg \(index)",
+                useKnowledgeBase: false
+            )
         }
 
         let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
@@ -364,7 +379,8 @@ extension ChatViewModelTests {
         let (store, sessionId) = emptyStoreWithSession()
         let client = StubChatAPIClient(store: store)
         let viewModel = ChatViewModel(session: makeSession(id: sessionId), client: client)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).txt")
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("\(UUID().uuidString).txt")
         try "hello".write(to: url, atomically: true, encoding: .utf8)
         defer { try? FileManager.default.removeItem(at: url) }
 

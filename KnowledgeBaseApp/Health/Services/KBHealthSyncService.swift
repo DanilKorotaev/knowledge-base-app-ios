@@ -73,7 +73,8 @@ final class KBHealthSyncService {
             for input in batch {
                 let workout = healthKit.makeWorkoutData(from: input)
                 let fileData = try encoder.encode(workout)
-                pendingUploads.append((fileData, "workouts/\(input.date)_\(input.sourceIdentifier).json"))
+                pendingUploads
+                    .append((fileData, "workouts/\(input.date)_\(input.sourceIdentifier).json"))
             }
             onProgress?("workouts", pendingUploads.count, nil)
             anchorData = newAnchorData
@@ -127,7 +128,8 @@ final class KBHealthSyncService {
         var cursor = range.end
         if !ignoreBackfillCheckpoint,
            let oldestKey = remoteState?.dailyBackfillOldestCompleted,
-           let oldestDay = CalendarDayFormatter.startOfDay(fromYyyyMMdd: oldestKey, calendar: calendar),
+           let oldestDay = CalendarDayFormatter
+               .startOfDay(fromYyyyMMdd: oldestKey, calendar: calendar),
            oldestDay >= range.start,
            let resumeCursor = calendar.date(byAdding: .day, value: -1, to: oldestDay) {
             cursor = min(cursor, resumeCursor)
@@ -264,7 +266,8 @@ extension KBHealthSyncService {
         var uploaded = 0
         var index = pendingUploads.startIndex
         while index < pendingUploads.endIndex {
-            let end = pendingUploads.index(index, offsetBy: uploadBatchSize, limitedBy: pendingUploads.endIndex)
+            let end = pendingUploads
+                .index(index, offsetBy: uploadBatchSize, limitedBy: pendingUploads.endIndex)
                 ?? pendingUploads.endIndex
             let batch = Array(pendingUploads[index ..< end])
             let files = batch.map { HealthSyncFileUpload(path: $0.1, data: $0.0) }

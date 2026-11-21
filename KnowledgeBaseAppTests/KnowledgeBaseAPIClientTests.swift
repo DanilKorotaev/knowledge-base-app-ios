@@ -8,14 +8,12 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
         let sessions = try await client.fetchSessions()
         XCTAssertTrue(sessions.isEmpty)
     }
-
     func testStubDefaultStoreIncludesDemoSession() async throws {
         let client = StubKnowledgeBaseAPIClient()
         let sessions = try await client.fetchSessions()
         XCTAssertEqual(sessions.count, 1)
         XCTAssertEqual(sessions.first?.id, "demo-session")
     }
-
     func testStubCreateSessionAppendsToStore() async throws {
         let store = InMemoryKBStore(demoSession: false)
         let client = StubKnowledgeBaseAPIClient(store: store)
@@ -25,7 +23,6 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
         XCTAssertEqual(sessions.count, 1)
         XCTAssertEqual(sessions.first?.title, "Alpha")
     }
-
     func testRemoteClientSuccessDecodesArray() async throws {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [MockURLProtocol.self]
@@ -150,12 +147,14 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
             return (response, payload)
         }
 
-        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("asr-\(UUID().uuidString).m4a")
+        let temp = FileManager.default.temporaryDirectory
+            .appendingPathComponent("asr-\(UUID().uuidString).m4a")
         try Data([0, 1, 2]).write(to: temp)
         defer { try? FileManager.default.removeItem(at: temp) }
 
         let client = makeClient(config: config)
-        let text = try await client.transcribeVoiceRecording(audioFileURL: temp, clientTranscriptionId: nil)
+        let text = try await client
+            .transcribeVoiceRecording(audioFileURL: temp, clientTranscriptionId: nil)
         XCTAssertEqual(text, "Recognized phrase")
 
         MockURLProtocol.requestHandler = nil
@@ -166,7 +165,8 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
         config.protocolClasses = [MockURLProtocol.self]
 
         let payload = Data("""
-        {"messages":[{"id":"m1","role":"user","content":"voice","created_at":"2026-01-01T12:00:00Z"}],
+        {"messages":[{"id":"m1","role":"user","content":"voice",
+        "created_at":"2026-01-01T12:00:00Z"}],
         "transcription":"Hello from Whisper"}
         """.utf8)
 
@@ -182,7 +182,8 @@ final class KnowledgeBaseAPIClientTests: XCTestCase {
             return (response, payload)
         }
 
-        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("voice-\(UUID().uuidString).m4a")
+        let temp = FileManager.default.temporaryDirectory
+            .appendingPathComponent("voice-\(UUID().uuidString).m4a")
         try Data([0, 1, 2]).write(to: temp)
         defer { try? FileManager.default.removeItem(at: temp) }
 
@@ -222,7 +223,9 @@ extension KnowledgeBaseAPIClientTests {
         MockURLProtocol.requestHandler = { request in
             XCTAssertEqual(request.httpMethod, "POST")
             XCTAssertTrue(request.url?.path.hasSuffix("/api/sessions/s1/messages") == true)
-            XCTAssertTrue(request.value(forHTTPHeaderField: "Accept")?.contains("text/event-stream") == true)
+            XCTAssertTrue(
+                request.value(forHTTPHeaderField: "Accept")?.contains("text/event-stream") == true
+            )
             let response = try XCTUnwrap(HTTPURLResponse(
                 url: try XCTUnwrap(request.url),
                 statusCode: 200,
@@ -233,7 +236,8 @@ extension KnowledgeBaseAPIClientTests {
         }
 
         let client = makeClient(config: config)
-        let stream = try await client.streamTextMessage(sessionId: "s1", text: "hello", useKnowledgeBase: true)
+        let stream = try await client
+            .streamTextMessage(sessionId: "s1", text: "hello", useKnowledgeBase: true)
 
         var parts: [String] = []
         for try await event in stream {
@@ -274,7 +278,8 @@ extension KnowledgeBaseAPIClientTests {
         }
 
         let client = makeClient(config: config)
-        let stream = try await client.streamTextMessage(sessionId: "s1", text: "hello", useKnowledgeBase: true)
+        let stream = try await client
+            .streamTextMessage(sessionId: "s1", text: "hello", useKnowledgeBase: true)
 
         var events: [AssistantStreamEvent] = []
         for try await event in stream {
@@ -298,11 +303,15 @@ extension KnowledgeBaseAPIClientTests {
 
     func testChatSSEEventDecodesUserMessageAck() throws {
         let json = Data("""
-        {"user_message_acked":{"message_id":42,"client_message_id":"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"}}
+        {"user_message_acked":{"message_id":42,
+        "client_message_id":"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"}}
         """.utf8)
         let event = try JSONDecoder().decode(ChatSSEEvent.self, from: json)
         XCTAssertEqual(event.userMessageAcked?.messageId, 42)
-        XCTAssertEqual(event.userMessageAcked?.clientMessageId, "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee")
+        XCTAssertEqual(
+            event.userMessageAcked?.clientMessageId,
+            "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+        )
     }
 
     /// Серверы часто разделяют SSE-события `\r\n\r\n`; поиск только `\n\n` в сырых байтах их пропускает.
@@ -328,7 +337,8 @@ extension KnowledgeBaseAPIClientTests {
         }
 
         let client = makeClient(config: config)
-        let stream = try await client.streamTextMessage(sessionId: "s1", text: "hello", useKnowledgeBase: true)
+        let stream = try await client
+            .streamTextMessage(sessionId: "s1", text: "hello", useKnowledgeBase: true)
 
         var parts: [String] = []
         for try await event in stream {
@@ -347,7 +357,8 @@ extension KnowledgeBaseAPIClientTests {
         config.protocolClasses = [MockURLProtocol.self]
 
         let json = Data("""
-        {"messages":[{"id":"a","role":"assistant","content":"One two","created_at":"2026-01-01T00:00:00Z"}]}
+        {"messages":[{"id":"a","role":"assistant","content":"One two",
+        "created_at":"2026-01-01T00:00:00Z"}]}
         """.utf8)
 
         MockURLProtocol.requestHandler = { request in
@@ -362,7 +373,8 @@ extension KnowledgeBaseAPIClientTests {
         }
 
         let client = makeClient(config: config, authToken: nil)
-        let stream = try await client.streamTextMessage(sessionId: "s1", text: "x", useKnowledgeBase: true)
+        let stream = try await client
+            .streamTextMessage(sessionId: "s1", text: "x", useKnowledgeBase: true)
 
         var accumulated = ""
         for try await event in stream {

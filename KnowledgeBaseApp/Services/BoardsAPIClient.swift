@@ -31,11 +31,17 @@ protocol BoardsAPIClientProtocol: Sendable {
 
 extension BoardsAPIClientProtocol {
     func fetchBoard(id: String, period: String? = nil) async throws -> KBBoardDetail {
-        try await fetchBoard(id: id, query: BoardPeriodQuery(period: period, dateFrom: nil, dateTo: nil))
+        try await fetchBoard(
+            id: id,
+            query: BoardPeriodQuery(period: period, dateFrom: nil, dateTo: nil)
+        )
     }
 
     func refreshBoard(id: String, period: String? = nil) async throws -> KBBoardDetail {
-        try await refreshBoard(id: id, query: BoardPeriodQuery(period: period, dateFrom: nil, dateTo: nil))
+        try await refreshBoard(
+            id: id,
+            query: BoardPeriodQuery(period: period, dateFrom: nil, dateTo: nil)
+        )
     }
 
     func cancelQueryJob(id: String) async throws {
@@ -218,7 +224,8 @@ final class URLSessionBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Senda
     }
 
     convenience init?() {
-        guard let base = AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
+        guard let base = AppConfiguration
+            .url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
         let token = AppConfiguration.string(for: AppConfiguration.Keys.authToken)
         self.init(baseURL: base, authToken: token)
     }
@@ -229,7 +236,8 @@ final class URLSessionBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Senda
         request.httpMethod = "GET"
         do {
             let data = try await performData(request)
-            guard let decoded = try? JSONDecoder().decode(KBBoardsListResponse.self, from: data) else {
+            guard let decoded = try? JSONDecoder()
+                .decode(KBBoardsListResponse.self, from: data) else {
                 throw BoardsAPIError.decodingFailed
             }
             return decoded.boards
@@ -331,7 +339,8 @@ final class URLSessionBoardsAPIClient: BoardsAPIClientProtocol, @unchecked Senda
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         let data = try await performData(request)
-        guard let decoded = try? JSONDecoder().decode(KBBoardPresetsListResponse.self, from: data) else {
+        guard let decoded = try? JSONDecoder()
+            .decode(KBBoardPresetsListResponse.self, from: data) else {
             throw BoardsAPIError.decodingFailed
         }
         return decoded.presets

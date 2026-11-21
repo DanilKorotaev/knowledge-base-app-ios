@@ -7,7 +7,9 @@ extension MainView {
                 updateMainScreenDebugGesture(isOnMainList: count == 0)
             }
             .onChange(of: selectedTab) { _, tab in
-                updateMainScreenDebugGesture(isOnMainList: tab == .sessions && navigationPath.isEmpty)
+                updateMainScreenDebugGesture(
+                    isOnMainList: tab == .sessions && navigationPath.isEmpty
+                )
             }
             .onDisappear {
                 // Keep gesture available from Settings; only disable when this whole tab stack is gone.

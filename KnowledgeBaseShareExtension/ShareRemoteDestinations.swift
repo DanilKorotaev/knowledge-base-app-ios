@@ -26,8 +26,12 @@ enum ShareRemoteDestinations {
         if let action = node["action"] as? [String: Any],
            (action["type"] as? String) == "remote_ui",
            (action["share"] as? Bool) == true {
-            let shareURL = (action["share_url"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
-            let primaryURL = (action["url"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let shareURL = (
+                action["share_url"] as? String
+            )?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let primaryURL = (
+                action["url"] as? String
+            )?.trimmingCharacters(in: .whitespacesAndNewlines)
             let url = (shareURL?.isEmpty == false ? shareURL : nil) ?? primaryURL
             if let url, !url.isEmpty {
                 let id = (node["id"] as? String) ?? url
@@ -93,8 +97,11 @@ enum ShareRemoteDestinations {
             parts.append(text)
         }
         if type == "list_row" {
-            let title = (node["label"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let subtitle = (node["text"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let title = (node["label"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+                ?? ""
+            let subtitle = (
+                node["text"] as? String
+            )?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             if !title.isEmpty, !subtitle.isEmpty {
                 parts.append("• \(title) — \(subtitle)")
             } else if !title.isEmpty {

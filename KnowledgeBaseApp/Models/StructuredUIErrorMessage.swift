@@ -4,7 +4,8 @@ import Foundation
 enum StructuredUIErrorMessage {
     static func userFacing(_ error: Error) -> String {
         if let localized = error as? LocalizedError,
-           let description = localized.errorDescription?.trimmingCharacters(in: .whitespacesAndNewlines),
+           let description = localized
+               .errorDescription?.trimmingCharacters(in: .whitespacesAndNewlines),
            !description.isEmpty {
             return sanitize(description)
         }

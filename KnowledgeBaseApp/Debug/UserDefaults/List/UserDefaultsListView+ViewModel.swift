@@ -64,7 +64,9 @@ extension UserDefaultsListView {
         private let service: UserDefaultsInspectorServiceDescription
         private var allItems: [Item] = []
 
-        init(service: UserDefaultsInspectorServiceDescription = UserDefaultsInspectorService.shared) {
+        init(
+            service: UserDefaultsInspectorServiceDescription = UserDefaultsInspectorService.shared
+        ) {
             self.service = service
         }
 
@@ -78,7 +80,8 @@ extension UserDefaultsListView {
                     key: item.key,
                     typeName: item.snapshot.valueType.rawValue,
                     knownKey: item.knownKey,
-                    valuePreview: item.snapshot.valuePreviewText.replacingOccurrences(of: "\n", with: ""),
+                    valuePreview: item.snapshot.valuePreviewText
+                        .replacingOccurrences(of: "\n", with: ""),
                     searchIndex: item.searchableText
                 )
             }

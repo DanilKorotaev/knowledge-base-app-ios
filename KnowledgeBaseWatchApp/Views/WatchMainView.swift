@@ -36,7 +36,9 @@ struct WatchMainView: View {
         .onChange(of: viewModel.voiceContext.relayStatus) { _, _ in
             viewModel.syncRelayStatusMessage()
         }
-        .onReceive(NotificationCenter.default.publisher(for: .watchStartRecordingImmediately)) { _ in
+        .onReceive(
+            NotificationCenter.default.publisher(for: .watchStartRecordingImmediately)
+        ) { _ in
             if viewModel.phase == .idle {
                 viewModel.startRecording()
             } else {
@@ -202,7 +204,8 @@ private struct MeterStrip: View {
 }
 
 extension Notification.Name {
-    static let watchStartRecordingImmediately = Notification.Name("kb.watch.startRecordingImmediately")
+    static let watchStartRecordingImmediately = Notification
+        .Name("kb.watch.startRecordingImmediately")
 }
 
 #Preview {

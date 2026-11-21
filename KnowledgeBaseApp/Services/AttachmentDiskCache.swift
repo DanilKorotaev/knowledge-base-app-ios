@@ -165,7 +165,8 @@ final class FileAttachmentDiskCache: AttachmentDiskCacheProtocol, @unchecked Sen
         lock.lock()
         defer { lock.unlock() }
         saveIndexLocked(IndexFile(entries: []))
-        if let files = try? fileManager.contentsOfDirectory(at: filesDirectoryURL, includingPropertiesForKeys: nil) {
+        if let files = try? fileManager
+            .contentsOfDirectory(at: filesDirectoryURL, includingPropertiesForKeys: nil) {
             for url in files {
                 try? fileManager.removeItem(at: url)
             }

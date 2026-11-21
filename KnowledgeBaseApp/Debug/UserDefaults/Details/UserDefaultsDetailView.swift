@@ -33,12 +33,16 @@ struct UserDefaultsDetailView: View {
         }
         .kbErrorAlert(error: $viewModel.error)
         .kbSuccessAlert(isPresented: $viewModel.success, title: L10n.string("ud.value_updated"))
-        .onReceive(NotificationCenter.default.publisher(for: .userDefaultsInspectorDidChange)) { notification in
-            guard let changedKey = notification.userInfo?[UserDefaultsInspectorNotificationKeys.key] as? String else {
+        .onReceive(
+            NotificationCenter.default.publisher(for: .userDefaultsInspectorDidChange)
+        ) { notification in
+            guard let changedKey = notification
+                .userInfo?[UserDefaultsInspectorNotificationKeys.key] as? String else {
                 return
             }
             if changedKey == viewModel.key {
-                let action = notification.userInfo?[UserDefaultsInspectorNotificationKeys.action] as? String
+                let action = notification
+                    .userInfo?[UserDefaultsInspectorNotificationKeys.action] as? String
                 if action == UserDefaultsInspectorChangeAction.deleted.rawValue {
                     dismiss()
                 } else {
@@ -62,7 +66,10 @@ struct UserDefaultsDetailView: View {
             fieldView(title: L10n.string("ud.field.type"), value: viewModel.typeName)
             if let knownKey = viewModel.knownKey {
                 fieldView(title: L10n.string("ud.field.category"), value: knownKey.category.title)
-                fieldView(title: L10n.string("ud.field.expected_type"), value: knownKey.valueType.rawValue)
+                fieldView(
+                    title: L10n.string("ud.field.expected_type"),
+                    value: knownKey.valueType.rawValue
+                )
                 VStack(alignment: .leading) {
                     Text("ud.field.description")
                         .foregroundColor(Color.secondary)

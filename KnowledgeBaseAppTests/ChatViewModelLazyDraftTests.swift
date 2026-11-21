@@ -110,8 +110,8 @@ final class ChatViewModelLazyDraftTests: XCTestCase {
         viewModel.persistComposerDraftNow()
 
         let remappedURL = try XCTUnwrap(viewModel.composerDraft.voiceClips.first?.audioURL)
-        XCTAssertTrue(remappedURL.path.contains(draftId.addingPercentEncoding(withAllowedCharacters: .alphanumerics)
-            ?? draftId))
+        let encodedId = draftId.addingPercentEncoding(withAllowedCharacters: .alphanumerics)
+        XCTAssertTrue(remappedURL.path.contains(encodedId ?? draftId))
 
         await viewModel.sendComposed()
 
@@ -137,7 +137,11 @@ private final class FileRequiringVoiceChatAPIClient: ChatAPIClientProtocol, @unc
         self.store = store
     }
 
-    func fetchMessagesPage(sessionId: String, limit: Int, beforeMessageId: String?) async throws -> KBMessagesPage {
+    func fetchMessagesPage(
+        sessionId: String,
+        limit: Int,
+        beforeMessageId: String?
+    ) async throws -> KBMessagesPage {
         try await StubChatAPIClient(store: store).fetchMessagesPage(
             sessionId: sessionId,
             limit: limit,
@@ -145,7 +149,11 @@ private final class FileRequiringVoiceChatAPIClient: ChatAPIClientProtocol, @unc
         )
     }
 
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         try await StubChatAPIClient(store: store).sendTextMessage(
             sessionId: sessionId,
             text: text,
@@ -169,7 +177,10 @@ private final class FileRequiringVoiceChatAPIClient: ChatAPIClientProtocol, @unc
         )
     }
 
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String {
         try await StubChatAPIClient(store: store).transcribeVoiceRecording(
             audioFileURL: audioFileURL,
             clientTranscriptionId: clientTranscriptionId

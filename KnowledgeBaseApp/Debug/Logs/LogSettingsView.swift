@@ -102,7 +102,10 @@ struct LogSettingsView: View {
             Toggle("logs.logging_into_file", isOn: $viewModel.isFileLoggerEnabled)
             Toggle("logs.upload_after_crash", isOn: $viewModel.isCrashLogUploadEnabled)
             Section {
-                Toggle("logs.logging_into_crashlytics", isOn: $viewModel.isCrashlyticsLoggingEnabled)
+                Toggle(
+                    "logs.logging_into_crashlytics",
+                    isOn: $viewModel.isCrashlyticsLoggingEnabled
+                )
             } footer: {
                 Text("logs.logging_into_crashlytics_footer")
             }

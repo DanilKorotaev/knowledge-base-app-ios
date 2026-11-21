@@ -4,7 +4,8 @@ import XCTest
 final class CrashReportingPolicyTests: XCTestCase {
     func testReleaseErrorIsMirroredForAnyTag() {
         XCTAssertTrue(
-            CrashBreadcrumbPolicy.shouldMirror(tags: [.userDefaultsService], level: .error, buildLevel: .release)
+            CrashBreadcrumbPolicy
+                .shouldMirror(tags: [.userDefaultsService], level: .error, buildLevel: .release)
         )
     }
 
@@ -27,20 +28,25 @@ final class CrashReportingPolicyTests: XCTestCase {
 
     func testReleaseInfoOnlyForUsefulTags() {
         XCTAssertTrue(
-            CrashBreadcrumbPolicy.shouldMirror(tags: [.network, .http], level: .info, buildLevel: .release)
+            CrashBreadcrumbPolicy
+                .shouldMirror(tags: [.network, .http], level: .info, buildLevel: .release)
         )
         XCTAssertFalse(
             CrashBreadcrumbPolicy.shouldMirror(tags: [.chat], level: .info, buildLevel: .release)
         )
         XCTAssertFalse(
-            CrashBreadcrumbPolicy.shouldMirror(tags: [.userDefaultsService], level: .info, buildLevel: .release)
+            CrashBreadcrumbPolicy
+                .shouldMirror(tags: [.userDefaultsService], level: .info, buildLevel: .release)
         )
     }
 
     func testSanitizerDropsAuthAndTruncates() {
         XCTAssertNil(CrashBreadcrumbPolicy.sanitized("Authorization: Bearer secret"))
         let long = String(repeating: "a", count: 800)
-        XCTAssertEqual(CrashBreadcrumbPolicy.sanitized(long)?.count, CrashBreadcrumbPolicy.maxCharacters)
+        XCTAssertEqual(
+            CrashBreadcrumbPolicy.sanitized(long)?.count,
+            CrashBreadcrumbPolicy.maxCharacters
+        )
     }
 
     func testLogHeaderOmitsSecrets() {
@@ -83,7 +89,8 @@ final class CrashReportingPolicyTests: XCTestCase {
         service.set(true, forKey: .loggerDebugConsole)
         LoggerDefaultsMigration.apply(defaults: service)
         XCTAssertEqual(service.bool(forKey: .loggerDebugConsole), false)
-        let tagKey = UserDefaultsKeyPrefix.loggerTag.appending(LoggerTag.userDefaultsService.rawValue) + ".enabled"
+        let tagKey = UserDefaultsKeyPrefix.loggerTag
+            .appending(LoggerTag.userDefaultsService.rawValue) + ".enabled"
         XCTAssertEqual(service.bool(forKey: tagKey), false)
         service.set(true, forKey: .loggerDebugConsole)
         LoggerDefaultsMigration.apply(defaults: service)

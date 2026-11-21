@@ -143,7 +143,10 @@ final class WatchConnectivityCoordinator: NSObject, WCSessionDelegate {
         }
     }
 
-    nonisolated func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
+    nonisolated func session(
+        _ session: WCSession,
+        didReceiveApplicationContext applicationContext: [String: Any]
+    ) {
         Task { @MainActor in
             applyVoiceContext(WatchVoiceContext(applicationContext: applicationContext))
             let status = voiceContext.relayStatus?.rawValue ?? "nil"
@@ -162,16 +165,23 @@ final class WatchConnectivityCoordinator: NSObject, WCSessionDelegate {
         outgoingTransferURLs.removeAll()
     }
 
-    nonisolated func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
+    nonisolated func session(
+        _ session: WCSession,
+        didFinish fileTransfer: WCSessionFileTransfer,
+        error: Error?
+    ) {
         Task { @MainActor in
             let url = fileTransfer.file.fileURL
-            let recordingID = fileTransfer.file.metadata?[WatchConnectivityKeys.recordingID] as? String ?? "unknown"
+            let recordingID = fileTransfer.file
+                .metadata?[WatchConnectivityKeys.recordingID] as? String ?? "unknown"
             if let error {
                 outgoingTransferURLs.remove(url)
                 try? FileManager.default.removeItem(at: url)
-                WatchRelayLog.error("transferFile failed recordingId=\(recordingID): \(error.localizedDescription)")
+                WatchRelayLog.error("transferFile "
+                    + "failed recordingId=\(recordingID): \(error.localizedDescription)")
             } else {
-                WatchRelayLog.info("transferFile completed recordingId=\(recordingID) — keeping file until relay ack")
+                WatchRelayLog.info("transferFile "
+                    + "completed recordingId=\(recordingID) — keeping file until relay ack")
             }
         }
     }

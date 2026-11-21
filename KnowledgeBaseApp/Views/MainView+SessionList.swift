@@ -150,7 +150,11 @@ extension MainView {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
-                Text(L10n.format("main.messages_count_format", session.messageCount, session.kbModeSubtitle()))
+                Text(
+                    L10n.format(
+                        "main.messages_count_format", session.messageCount, session.kbModeSubtitle()
+                    )
+                )
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -270,7 +274,8 @@ extension MainView {
             let fetched = try await apiClient.fetchSessions()
             let localDraftIds = Set(buildLocalDraftSessions().map(\.id))
             pinnedStore.prune(validSessionIds: Set(fetched.map(\.id)).union(localDraftIds))
-            SessionKBModeStore.shared.prune(validSessionIds: Set(fetched.map(\.id)).union(localDraftIds))
+            SessionKBModeStore.shared
+                .prune(validSessionIds: Set(fetched.map(\.id)).union(localDraftIds))
             sessions = sessionsWithLocalDrafts(fetched)
             sessionCache.saveSessions(fetched)
             voiceRouting.refreshExpiryIfNeeded()
@@ -349,7 +354,8 @@ extension MainView {
         if sessions.isEmpty {
             await loadSessions(showFullScreenLoading: false)
         }
-        guard let session = voiceRouting.resolveVoiceTargetSession(in: sessions) ?? sessions.first else {
+        guard let session = voiceRouting
+            .resolveVoiceTargetSession(in: sessions) ?? sessions.first else {
             return
         }
         navigationPath = NavigationPath()

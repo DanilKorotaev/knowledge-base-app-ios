@@ -113,7 +113,10 @@ struct PlainTextBlockView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
+            ForEach(
+                Array(text.components(separatedBy: "\n").enumerated()),
+                id: \.offset
+            ) { _, line in
                 if line.trimmingCharacters(in: .whitespaces).isEmpty {
                     Color.clear.frame(height: 4)
                 } else if MarkdownLineParser.isThematicBreak(line) {

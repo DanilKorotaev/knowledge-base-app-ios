@@ -3,7 +3,8 @@ import XCTest
 
 final class FileBatchWriterTests: XCTestCase {
     func testWritesAndFlushesOnClose() throws {
-        let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("kb-log-\(UUID().uuidString).log")
+        let url = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("kb-log-\(UUID().uuidString).log")
         defer { try? FileManager.default.removeItem(at: url) }
 
         let writer = FileBatchWriter(url: url, batchCapacity: 2)

@@ -36,7 +36,8 @@ struct StructuredUIChartDetailView: View {
     }
 
     private var fullXDomain: ClosedRange<Date>? {
-        guard let first = datedPoints.first?.date, let last = datedPoints.last?.date else { return nil }
+        guard let first = datedPoints.first?.date,
+            let last = datedPoints.last?.date else { return nil }
         return first <= last ? first...last : last...first
     }
 

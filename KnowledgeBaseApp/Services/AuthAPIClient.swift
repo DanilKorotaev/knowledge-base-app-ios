@@ -14,7 +14,11 @@ protocol AuthAPIClientProtocol: Sendable {
         parent: String,
         select: Bool
     ) async throws -> AuthNcFoldersResponse
-    func changePassword(accessToken: String, currentPassword: String?, newPassword: String) async throws
+    func changePassword(
+        accessToken: String,
+        currentPassword: String?,
+        newPassword: String
+    ) async throws
     func logout(accessToken: String?, refreshToken: String?) async throws
 }
 
@@ -66,7 +70,8 @@ struct URLSessionAuthAPIClient: AuthAPIClientProtocol {
     }
 
     static func makeFromConfiguration() -> URLSessionAuthAPIClient? {
-        guard let base = AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
+        guard let base = AppConfiguration
+            .url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
         return URLSessionAuthAPIClient(baseURL: base)
     }
 
@@ -82,7 +87,11 @@ struct URLSessionAuthAPIClient: AuthAPIClientProtocol {
         )
     }
 
-    func register(login: String, password: String, email: String?) async throws -> AuthTokenResponse {
+    func register(
+        login: String,
+        password: String,
+        email: String?
+    ) async throws -> AuthTokenResponse {
         var body: [String: Any] = ["login": login, "password": password]
         if let email, !email.isEmpty {
             body["email"] = email
@@ -116,7 +125,10 @@ struct URLSessionAuthAPIClient: AuthAPIClientProtocol {
         return envelope.user
     }
 
-    func listNcFolders(accessToken: String, path: String = "/") async throws -> AuthNcFoldersResponse {
+    func listNcFolders(
+        accessToken: String,
+        path: String = "/"
+    ) async throws -> AuthNcFoldersResponse {
         try await get(
             path: "api/auth/nc-folders",
             queryItems: [URLQueryItem(name: "path", value: path)],
@@ -139,7 +151,11 @@ struct URLSessionAuthAPIClient: AuthAPIClientProtocol {
         )
     }
 
-    func changePassword(accessToken: String, currentPassword: String?, newPassword: String) async throws {
+    func changePassword(
+        accessToken: String,
+        currentPassword: String?,
+        newPassword: String
+    ) async throws {
         var body: [String: Any] = ["new_password": newPassword]
         if let currentPassword {
             body["current_password"] = currentPassword
@@ -173,7 +189,10 @@ struct URLSessionAuthAPIClient: AuthAPIClientProtocol {
         authorized: Bool,
         accessToken: String? = nil
     ) async throws -> T {
-        var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)
+        var components = URLComponents(
+            url: baseURL.appendingPathComponent(path),
+            resolvingAgainstBaseURL: false
+        )
         if !queryItems.isEmpty {
             components?.queryItems = queryItems
         }

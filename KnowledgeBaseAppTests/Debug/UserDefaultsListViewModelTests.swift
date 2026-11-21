@@ -68,12 +68,17 @@ final class UserDefaultsListViewModelTests: XCTestCase {
 
         viewModel.didLoadView()
         viewModel.showSystemKeys = false
-        XCTAssertFalse(viewModel.sections.flatMap(\.items).contains { $0.key.hasPrefix("com.apple") })
+        XCTAssertFalse(
+            viewModel.sections.flatMap(\.items).contains { $0.key.hasPrefix("com.apple") }
+        )
 
         viewModel.showSystemKeys = true
-        XCTAssertTrue(viewModel.sections.flatMap(\.items).contains { $0.key.hasPrefix("com.apple") })
+        XCTAssertTrue(
+            viewModel.sections.flatMap(\.items).contains { $0.key.hasPrefix("com.apple") }
+        )
 
-        if let section = viewModel.sections.first(where: { $0.items.contains { $0.key == userKey } }) {
+        if let section = viewModel.sections
+            .first(where: { $0.items.contains { $0.key == userKey } }) {
             let index = try XCTUnwrap(section.items.firstIndex { $0.key == userKey })
             viewModel.deleteItems(in: section, at: IndexSet(integer: index))
         }
@@ -82,6 +87,9 @@ final class UserDefaultsListViewModelTests: XCTestCase {
 
     func testFilterTypeNames() {
         XCTAssertEqual(UserDefaultsListView.FilterType.all.name, L10n.string("ud.filter.all"))
-        XCTAssertEqual(UserDefaultsListView.SortType.category.name, L10n.string("ud.sort.by_category"))
+        XCTAssertEqual(
+            UserDefaultsListView.SortType.category.name,
+            L10n.string("ud.sort.by_category")
+        )
     }
 }

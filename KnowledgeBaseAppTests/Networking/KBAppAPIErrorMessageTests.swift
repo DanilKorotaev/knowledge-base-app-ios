@@ -31,11 +31,13 @@ final class KBAppAPIErrorMessageTests: XCTestCase {
             String(localized: "auth.error_missing_api_url")
         )
         XCTAssertEqual(
-            KnowledgeBaseAPIError.invalidResponse(statusCode: 503, apiMessage: "down").errorDescription,
+            KnowledgeBaseAPIError.invalidResponse(statusCode: 503, apiMessage: "down")
+                .errorDescription,
             "down"
         )
         XCTAssertEqual(
-            KnowledgeBaseAPIError.invalidResponse(statusCode: 500, apiMessage: nil).errorDescription,
+            KnowledgeBaseAPIError.invalidResponse(statusCode: 500, apiMessage: nil)
+                .errorDescription,
             "\(String(localized: "network.request_failed")) (HTTP 500)"
         )
         XCTAssertEqual(
@@ -65,7 +67,8 @@ final class KBAppAPIErrorMessageTests: XCTestCase {
             String(localized: "network.decoding_failed")
         )
         XCTAssertEqual(
-            FilesAPIError.invalidResponse(statusCode: 403, apiMessage: "forbidden").errorDescription,
+            FilesAPIError.invalidResponse(statusCode: 403, apiMessage: "forbidden")
+                .errorDescription,
             String(localized: "auth.session_expired")
         )
     }
@@ -88,7 +91,8 @@ final class KBAppAPIErrorMessageTests: XCTestCase {
             "\(String(localized: "boards.error.generic")) (HTTP 500)"
         )
         XCTAssertEqual(
-            BoardsAPIError.invalidResponse(statusCode: 502, apiMessage: "upstream").errorDescription,
+            BoardsAPIError.invalidResponse(statusCode: 502, apiMessage: "upstream")
+                .errorDescription,
             "upstream"
         )
     }

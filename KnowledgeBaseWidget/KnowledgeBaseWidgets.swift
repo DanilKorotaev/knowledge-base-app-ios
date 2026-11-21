@@ -17,7 +17,10 @@ struct QuickRecordProvider: TimelineProvider {
         completion(QuickRecordEntry(date: Date()))
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<QuickRecordEntry>) -> Void) {
+    func getTimeline(
+        in context: Context,
+        completion: @escaping (Timeline<QuickRecordEntry>) -> Void
+    ) {
         let entry = QuickRecordEntry(date: Date())
         completion(Timeline(entries: [entry], policy: .never))
     }

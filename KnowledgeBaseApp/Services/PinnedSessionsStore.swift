@@ -21,7 +21,8 @@ final class PinnedSessionsStore: PinnedSessionsStoreProtocol {
     ) {
         self.userDefaults = userDefaults
         self.sharedSuite = sharedSuite
-        AppGroupContainer.migrateUserDefaultsValue(forKey: UserDefaultsKey.pinnedSessionIds.rawValue)
+        AppGroupContainer
+            .migrateUserDefaultsValue(forKey: UserDefaultsKey.pinnedSessionIds.rawValue)
     }
 
     func loadOrderedIds() -> [String] {

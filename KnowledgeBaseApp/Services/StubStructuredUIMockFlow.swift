@@ -196,7 +196,8 @@ enum StubStructuredUIMockFlow {
                 id: "root",
                 children: [
                     node(type: "text", id: "title", text: "Interactive UI off"),
-                    node(type: "text", id: "body", text: "Mode turned off. You can continue in the chat.")
+                    node(type: "text", id: "body", text: "Mode "
+                        + "turned off. You can continue in the chat.")
                 ]
             )
         )

@@ -45,7 +45,10 @@ final class SyncStatusTests: XCTestCase {
     }
 
     func testSyncNetworkError_detectsURLOfflineCodes() {
-        let offline = NSError(domain: NSURLErrorDomain, code: URLError.notConnectedToInternet.rawValue)
+        let offline = NSError(
+            domain: NSURLErrorDomain,
+            code: URLError.notConnectedToInternet.rawValue
+        )
         XCTAssertTrue(SyncNetworkError.isOffline(offline))
 
         let other = NSError(domain: NSURLErrorDomain, code: URLError.badServerResponse.rawValue)

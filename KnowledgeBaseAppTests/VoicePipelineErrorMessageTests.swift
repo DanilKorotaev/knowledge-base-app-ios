@@ -10,7 +10,8 @@ final class VoicePipelineErrorMessageTests: XCTestCase {
     func testGatewayUsesHumanTranscriptionTimeoutCopy() {
         AppLanguageStore.shared.setOverride(.english)
         let message = VoicePipelineErrorMessage.forTranscription(
-            KnowledgeBaseAPIError.invalidResponse(statusCode: 504, apiMessage: "VPN check on server…")
+            KnowledgeBaseAPIError
+                .invalidResponse(statusCode: 504, apiMessage: "VPN check on server…")
         )
         XCTAssertEqual(message, L10n.string("error.transcription_timeout"))
         XCTAssertFalse(message.contains("VPN"))
@@ -41,7 +42,9 @@ final class VoicePipelineErrorMessageTests: XCTestCase {
     }
 
     func testTransientDetection() {
-        XCTAssertTrue(VoicePipelineErrorMessage.isTransientTranscriptionFailure(URLError(.timedOut)))
+        XCTAssertTrue(
+            VoicePipelineErrorMessage.isTransientTranscriptionFailure(URLError(.timedOut))
+        )
         XCTAssertTrue(
             VoicePipelineErrorMessage.isTransientTranscriptionFailure(
                 KnowledgeBaseAPIError.invalidResponse(statusCode: 504, apiMessage: nil)

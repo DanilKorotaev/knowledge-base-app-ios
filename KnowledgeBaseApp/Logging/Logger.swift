@@ -125,7 +125,11 @@ private final class LoggerImpl: Logger, @unchecked Sendable {
         return buildMessage(from: "\(message)", level: level, isDebugLogger: isDebugLogger)
     }
 
-    private func buildMessage(from message: CustomStringConvertible, level: LogLevel, isDebugLogger: Bool) -> String {
+    private func buildMessage(
+        from message: CustomStringConvertible,
+        level: LogLevel,
+        isDebugLogger: Bool
+    ) -> String {
         let targetMessage: String
         if isDebugLogger {
             if let string = message as? String {

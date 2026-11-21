@@ -16,7 +16,8 @@ final class LogPreviewViewModelTests: XCTestCase {
 
         2026-05-17 10:00:01 [✅ INFO] [Chat] message line
         """
-        logURL = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("kb-log-\(UUID().uuidString).log")
+        logURL = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("kb-log-\(UUID().uuidString).log")
         try content.write(to: logURL, atomically: true, encoding: .utf8)
     }
 
@@ -61,7 +62,10 @@ final class LogPreviewViewModelTests: XCTestCase {
         let url = URL(fileURLWithPath: NSTemporaryDirectory())
             .appendingPathComponent("kb-long-\(UUID().uuidString).log")
         defer { try? FileManager.default.removeItem(at: url) }
-        try? "2026-05-17 10:00:00 [✅ INFO] [Common] \n\(longLine)".write(to: url, atomically: true, encoding: .utf8)
+        try? (
+            "2026-05-17 10:00:00 "
+                + "[✅ INFO] [Common] \n\(longLine)"
+        ).write(to: url, atomically: true, encoding: .utf8)
 
         let viewModel = LogPreviewViewModel(fileURL: url)
         viewModel.didLoadView()

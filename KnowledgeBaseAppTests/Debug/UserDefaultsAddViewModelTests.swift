@@ -38,7 +38,8 @@ final class UserDefaultsAddViewModelTests: XCTestCase {
 
     func testRegistrySaveSetsValueTypeFromSelection() throws {
         let viewModel = UserDefaultsAddView.ViewModel(service: service)
-        viewModel.selectedRegistryKey = UserDefaultsKeyRegistry.allKeys.first { $0.valueType == .bool }
+        viewModel.selectedRegistryKey = UserDefaultsKeyRegistry
+            .allKeys.first { $0.valueType == .bool }
         XCTAssertEqual(viewModel.valueType, .bool)
         viewModel.boolValue = true
         viewModel.didSaveActionRequested()

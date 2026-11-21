@@ -20,7 +20,8 @@ protocol MessageCacheStoreProtocol: Sendable {
 // MARK: - File-backed implementation
 
 /// Persistent JSON cache for sessions and per-session message windows (offline foundation).
-final class FileOfflineCacheStore: SessionCacheStoreProtocol, MessageCacheStoreProtocol, @unchecked Sendable {
+final class FileOfflineCacheStore: SessionCacheStoreProtocol,
+    MessageCacheStoreProtocol, @unchecked Sendable {
     static let shared = FileOfflineCacheStore()
 
     private struct SessionsCacheFile: Codable {
@@ -87,7 +88,8 @@ final class FileOfflineCacheStore: SessionCacheStoreProtocol, MessageCacheStoreP
 
     private func ensureDirectoriesLocked() {
         try? fileManager.createDirectory(at: baseURL, withIntermediateDirectories: true)
-        try? fileManager.createDirectory(at: messagesDirectoryURL, withIntermediateDirectories: true)
+        try? fileManager
+            .createDirectory(at: messagesDirectoryURL, withIntermediateDirectories: true)
     }
 
     private var sessionsFileURL: URL {
@@ -99,7 +101,8 @@ final class FileOfflineCacheStore: SessionCacheStoreProtocol, MessageCacheStoreP
     }
 
     private func messagesFileURL(sessionId: String) -> URL {
-        let safeName = sessionId.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? sessionId
+        let safeName = sessionId
+            .addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? sessionId
         return messagesDirectoryURL.appendingPathComponent("\(safeName).json")
     }
 

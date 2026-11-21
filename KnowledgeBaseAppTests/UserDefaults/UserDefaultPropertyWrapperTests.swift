@@ -37,7 +37,12 @@ final class UserDefaultPropertyWrapperTests: XCTestCase {
 
     func testInspectorSettingsShouldNotIgnoreOwnKeys() {
         let settings = UserDefaultsInspectorSettings.shared
-        XCTAssertFalse(settings.shouldIgnoreAddOrUpdate(for: UserDefaultsKey.inspectorVerboseLogging.rawValue))
-        XCTAssertFalse(settings.shouldIgnoreAddOrUpdate(for: UserDefaultsKey.inspectorIgnoredUpdateKeys.rawValue))
+        XCTAssertFalse(
+            settings.shouldIgnoreAddOrUpdate(for: UserDefaultsKey.inspectorVerboseLogging.rawValue)
+        )
+        XCTAssertFalse(
+            settings
+                .shouldIgnoreAddOrUpdate(for: UserDefaultsKey.inspectorIgnoredUpdateKeys.rawValue)
+        )
     }
 }

@@ -4,11 +4,14 @@ enum WatchRelayAudioInbox {
     static func copyIncomingAudio(from source: URL, recordingID: String) -> URL? {
         let sourceExists = FileManager.default.fileExists(atPath: source.path)
         let sourceBytes = sourceExists
-            ? (try? FileManager.default.attributesOfItem(atPath: source.path)[.size] as? NSNumber)?.intValue ?? 0
+            ? (
+                try? FileManager.default.attributesOfItem(atPath: source.path)[.size] as? NSNumber
+            )?.intValue ?? 0
             : 0
         guard sourceExists, sourceBytes > 0 else {
             WatchRelayLogger.error(
-                "copyIncomingAudio source missing recordingId=\(recordingID) path=\(source.lastPathComponent) "
+                "copyIncomingAudio "
+                    + "source missing recordingId=\(recordingID) path=\(source.lastPathComponent) "
                     + "exists=\(sourceExists) bytes=\(sourceBytes)"
             )
             return nil
@@ -25,7 +28,8 @@ enum WatchRelayAudioInbox {
             WatchRelayLogger.info("Copied relay audio recordingId=\(recordingID) bytes=\(bytes)")
             return destination
         } catch {
-            WatchRelayLogger.error("copyIncomingAudio failed recordingId=\(recordingID): \(error.localizedDescription)")
+            WatchRelayLogger.error("copyIncomingAudio "
+                + "failed recordingId=\(recordingID): \(error.localizedDescription)")
             return nil
         }
     }

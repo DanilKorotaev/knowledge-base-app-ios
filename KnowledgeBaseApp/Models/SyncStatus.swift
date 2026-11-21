@@ -41,7 +41,10 @@ enum SyncStatus: Equatable {
             return L10n.format("sync.updated_format", SyncStatusFormatting.relativeAge(since: date))
         case .offline(let date):
             if let date {
-                return L10n.format("sync.offline_data_format", SyncStatusFormatting.relativeAge(since: date))
+                return L10n.format(
+                    "sync.offline_data_format",
+                    SyncStatusFormatting.relativeAge(since: date)
+                )
             }
             return L10n.string("sync.offline")
         case .failed(let message, let date):
@@ -57,7 +60,10 @@ enum SyncStatus: Equatable {
 }
 
 enum SyncStatusFormatting {
-    static func relativeAge(since date: Date, locale: Locale = AppLanguageStore.shared.resolvedLocale) -> String {
+    static func relativeAge(
+        since date: Date,
+        locale: Locale = AppLanguageStore.shared.resolvedLocale
+    ) -> String {
         let formatter = RelativeDateTimeFormatter()
         formatter.locale = locale
         formatter.unitsStyle = .short

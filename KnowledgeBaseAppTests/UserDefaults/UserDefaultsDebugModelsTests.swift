@@ -3,7 +3,10 @@ import XCTest
 
 final class UserDefaultsDebugModelsTests: XCTestCase {
     func testArchivedValueStrategyDisplayName() {
-        XCTAssertEqual(UserDefaultsInspectorArchivedValueStrategy.keyedArchive.displayName, "NSKeyedArchiver")
+        XCTAssertEqual(
+            UserDefaultsInspectorArchivedValueStrategy.keyedArchive.displayName,
+            "NSKeyedArchiver"
+        )
         XCTAssertEqual(UserDefaultsInspectorArchivedValueStrategy.plist.displayName, "PropertyList")
     }
 
@@ -64,7 +67,9 @@ final class UserDefaultsDebugModelsTests: XCTestCase {
     }
 
     func testInspectorItemSearchableText() throws {
-        let known = try XCTUnwrap(UserDefaultsKeyRegistry.knownKey(for: UserDefaultsKey.apiBaseURL.rawValue))
+        let known = try XCTUnwrap(
+            UserDefaultsKeyRegistry.knownKey(for: UserDefaultsKey.apiBaseURL.rawValue)
+        )
         let item = UserDefaultsInspectorItem(
             key: UserDefaultsKey.apiBaseURL.rawValue,
             knownKey: known,

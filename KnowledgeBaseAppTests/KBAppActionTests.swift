@@ -42,7 +42,8 @@ final class KBAppActionTests: XCTestCase {
                 #"""
                 {
                   "type": "remote_ui",
-                  "url": "/api/remote-ui/lyrics/v1/ui/from-share?url={{shared_url}}&text={{shared_text}}",
+                  "url":
+                "/api/remote-ui/lyrics/v1/ui/from-share?url={{shared_url}}&text={{shared_text}}",
                   "title": "Текст песни",
                   "share": true,
                   "share_label": "Текст песни"

@@ -41,7 +41,8 @@ enum SavedAccountsStore {
               let list = try? JSONDecoder().decode([SavedAccount].self, from: data) else {
             return []
         }
-        return list.sorted { $0.login.localizedCaseInsensitiveCompare($1.login) == .orderedAscending }
+        return list
+            .sorted { $0.login.localizedCaseInsensitiveCompare($1.login) == .orderedAscending }
     }
 
     static func account(id: String) -> SavedAccount? {

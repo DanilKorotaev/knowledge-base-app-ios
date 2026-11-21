@@ -410,7 +410,9 @@ struct BoardsModelTests {
     @Test("default system image by kind")
     func defaultIcons() {
         #expect(KBBoard(id: "1", title: "A", kind: "system").systemImageName == "gearshape.2")
-        #expect(KBBoard(id: "2", title: "B", kind: "cached_view").systemImageName == "square.grid.2x2")
+        #expect(
+            KBBoard(id: "2", title: "B", kind: "cached_view").systemImageName == "square.grid.2x2"
+        )
     }
 }
 
@@ -441,7 +443,10 @@ struct BoardsViewModelTests {
 
     @Test("detail load and refresh")
     func detail() async {
-        let vm = BoardDetailViewModel(boardId: DemoBoardsCatalog.demoKPIId, client: StubBoardsAPIClient())
+        let vm = BoardDetailViewModel(
+            boardId: DemoBoardsCatalog.demoKPIId,
+            client: StubBoardsAPIClient()
+        )
         await vm.load()
         #expect(vm.detail?.board.id == DemoBoardsCatalog.demoKPIId)
         await vm.refresh()

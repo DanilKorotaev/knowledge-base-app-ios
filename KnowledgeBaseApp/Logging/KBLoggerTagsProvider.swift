@@ -8,7 +8,8 @@ protocol LoggerTagsProviderDescription: AnyObject {
     func isEnabled(tag: LoggerTag) -> Bool
 }
 
-final class KBLoggerTagsProvider: LoggerTagsProviderDescription, ExcludedLoggerTagsProviderDescription {
+final class KBLoggerTagsProvider: LoggerTagsProviderDescription,
+    ExcludedLoggerTagsProviderDescription {
     static let shared = KBLoggerTagsProvider()
 
     let tags: [LoggerTag]

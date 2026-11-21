@@ -32,8 +32,11 @@ struct UserDefaultsAddView: View {
                 dismiss()
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .userDefaultsInspectorDidChange)) { notification in
-            let changedKey = notification.userInfo?[UserDefaultsInspectorNotificationKeys.key] as? String
+        .onReceive(
+            NotificationCenter.default.publisher(for: .userDefaultsInspectorDidChange)
+        ) { notification in
+            let changedKey = notification
+                .userInfo?[UserDefaultsInspectorNotificationKeys.key] as? String
             viewModel.handleExternalChange(changedKey: changedKey)
         }
     }
@@ -60,7 +63,10 @@ struct UserDefaultsAddView: View {
                     HStack {
                         Text("ud.field.key")
                         Spacer()
-                        Text(viewModel.selectedRegistryKey?.key.rawValue ?? L10n.string("ud.select_a_key"))
+                        Text(
+                            viewModel.selectedRegistryKey?.key.rawValue
+                                ?? L10n.string("ud.select_a_key")
+                        )
                             .foregroundColor(
                                 viewModel.selectedRegistryKey == nil
                                 ? Color.secondary

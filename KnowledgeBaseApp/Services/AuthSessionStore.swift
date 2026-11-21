@@ -47,7 +47,8 @@ final class AuthSessionStore {
         }
 
         let access = KeychainTokenStore.token()?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let refresh = KeychainTokenStore.refreshToken()?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let refresh = KeychainTokenStore
+            .refreshToken()?.trimmingCharacters(in: .whitespacesAndNewlines)
         accessToken = access?.nilIfEmpty
         refreshToken = refresh?.nilIfEmpty
         isAuthenticated = accessToken != nil
@@ -85,7 +86,8 @@ final class AuthSessionStore {
 
     @MainActor
     func apply(tokens: AuthTokenResponse) {
-        KeychainTokenStore.setSession(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken)
+        KeychainTokenStore
+            .setSession(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken)
         AppConfiguration.setUserString(tokens.accessToken, for: AppConfiguration.Keys.authToken)
         accessToken = tokens.accessToken
         refreshToken = tokens.refreshToken
@@ -231,7 +233,8 @@ extension AuthSessionStore {
     private func persistCurrentAsSavedAccount() {
         guard let access = accessToken?.nilIfEmpty,
               let user = currentUser,
-              let base = AppConfiguration.string(for: AppConfiguration.Keys.apiBaseURL)?.nilIfEmpty else {
+              let base = AppConfiguration
+                  .string(for: AppConfiguration.Keys.apiBaseURL)?.nilIfEmpty else {
             return
         }
         let account = SavedAccount(
@@ -250,7 +253,8 @@ extension AuthSessionStore {
 
     private func applySavedAccount(_ account: SavedAccount, notify: Bool) {
         if let url = URL(string: account.apiBaseURL) {
-            AppConfiguration.setUserString(url.absoluteString, for: AppConfiguration.Keys.apiBaseURL)
+            AppConfiguration
+                .setUserString(url.absoluteString, for: AppConfiguration.Keys.apiBaseURL)
         }
         KeychainTokenStore.setToken(account.accessToken)
         KeychainTokenStore.setRefreshToken(account.refreshToken?.nilIfEmpty)
@@ -303,7 +307,8 @@ extension AuthSessionStore {
 
     @MainActor
     func refreshProfile() async {
-        guard let access = accessToken, let client = URLSessionAuthAPIClient.makeFromConfiguration() else { return }
+        guard let access = accessToken, let client = URLSessionAuthAPIClient
+            .makeFromConfiguration() else { return }
         do {
             let user = try await client.me(accessToken: access)
             currentUser = user
@@ -330,10 +335,12 @@ extension AuthSessionStore {
                 _ = try await refreshAccessToken()
             } catch {
                 if AuthAPIError.isDefinitiveAuthFailure(error) {
-                    await invalidateLocalSession(reason: "proactive refresh failed: \(error.localizedDescription)")
+                    await invalidateLocalSession(reason: "proactive "
+                        + "refresh failed: \(error.localizedDescription)")
                 } else {
                     makeLogger(tags: [.network]).releaseInfo(
-                        "Proactive refresh deferred (keeping session): \(error.localizedDescription)"
+                        "Proactive "
+                            + "refresh deferred (keeping session): \(error.localizedDescription)"
                     )
                 }
             }
@@ -345,7 +352,8 @@ extension AuthSessionStore {
         } catch {
             // Transient network / 5xx must not log the user out on every cold start.
             if AuthAPIError.isDefinitiveAuthFailure(error) {
-                await invalidateLocalSession(reason: "proactive refresh failed: \(error.localizedDescription)")
+                await invalidateLocalSession(reason: "proactive "
+                    + "refresh failed: \(error.localizedDescription)")
             } else {
                 makeLogger(tags: [.network]).releaseInfo(
                     "Proactive refresh deferred (keeping session): \(error.localizedDescription)"

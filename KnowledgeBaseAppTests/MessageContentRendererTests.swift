@@ -25,7 +25,8 @@ final class MessageContentRendererTests: XCTestCase {
         let content = "### Блоки\n\n**жирный**"
         let attr = MessageContentRenderer.parseMarkdown(content)
         let plain = String(attr.characters)
-        XCTAssertFalse(plain.contains("###"), "Header markers should be parsed, not shown literally")
+        XCTAssertFalse(plain.contains("###"), "Header "
+            + "markers should be parsed, not shown literally")
         XCTAssertTrue(plain.contains("Блоки"))
         XCTAssertTrue(plain.contains("жирный"))
     }
@@ -38,7 +39,8 @@ final class MessageContentRendererTests: XCTestCase {
         """
         let htmlRendered = MessageContentRenderer.attributedText(from: markdown, format: .html)
         XCTAssertTrue(
-            MessageContentRenderer.shouldFallbackHTMLToMarkdown(source: markdown, htmlRendered: htmlRendered)
+            MessageContentRenderer
+                .shouldFallbackHTMLToMarkdown(source: markdown, htmlRendered: htmlRendered)
         )
         XCTAssertTrue(MessageContentRenderer.looksLikeMarkdown(markdown))
     }
@@ -74,12 +76,19 @@ final class MessageContentRendererTests: XCTestCase {
 
     func testMarkdownSegmentParserThematicBreak() {
         let segments = MarkdownSegmentParser.segments(from: "Before\n\n---\n\nAfter")
-        XCTAssertTrue(segments.contains { if case .horizontalRule = $0 { return true }; return false })
-        XCTAssertFalse(segments.contains { if case .paragraph(let text) = $0 { return text == "---" }; return false })
+        XCTAssertTrue(
+            segments.contains { if case .horizontalRule = $0 { return true }; return false }
+        )
+        XCTAssertFalse(segments.contains { segment in
+            if case .paragraph(let text) = segment { return text == "---" }
+            return false
+        })
 
         let unicodeDash = "Before\n\n−−−\n\nAfter"
         let unicodeSegments = MarkdownSegmentParser.segments(from: unicodeDash)
-        XCTAssertTrue(unicodeSegments.contains { if case .horizontalRule = $0 { return true }; return false })
+        XCTAssertTrue(
+            unicodeSegments.contains { if case .horizontalRule = $0 { return true }; return false }
+        )
     }
 
     func testMarkdownSegmentParserThematicBreakInsideParagraphBuffer() {
@@ -140,7 +149,8 @@ final class MessageContentRendererTests: XCTestCase {
                 segments.contains { if case .blank = $0 { return true }; return false },
                 "unexpected blank before block for: \(md.prefix(40))"
             )
-            XCTAssertTrue(segments.contains(where: matchesBlock), "expected block segment for: \(md.prefix(40))")
+            XCTAssertTrue(segments.contains(where: matchesBlock), "expected "
+                + "block segment for: \(md.prefix(40))")
         }
     }
 

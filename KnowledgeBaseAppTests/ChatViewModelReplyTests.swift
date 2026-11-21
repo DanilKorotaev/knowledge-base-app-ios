@@ -172,7 +172,8 @@ extension ChatViewModelTests {
         XCTAssertEqual(viewModel.messages.filter { $0.role == .user }.count, 2)
     }
 
-    func testResumeAwaitingReply_clearsStreamingPlaceholderWhenAssistantAlreadyInFeed() async throws {
+    func testResumeAwaitingReply_clearsStreamingPlaceholderWhenAssistantAlreadyInFeed()
+        async throws {
         let (store, sessionId) = emptyStoreWithSession()
         let user = KBMessage(id: "user-1", role: .user, content: "hi", createdAt: Date())
         let assistant = KBMessage(

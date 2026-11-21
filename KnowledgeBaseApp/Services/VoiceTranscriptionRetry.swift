@@ -21,7 +21,8 @@ enum VoiceTranscriptionRetry {
                 throw CancellationError()
             } catch {
                 lastError = error
-                guard attempt < maxAttempts, VoicePipelineErrorMessage.isTransientTranscriptionFailure(error) else {
+                guard attempt < maxAttempts, VoicePipelineErrorMessage
+                    .isTransientTranscriptionFailure(error) else {
                     throw error
                 }
                 let delayNs = UInt64(300_000_000 * attempt)

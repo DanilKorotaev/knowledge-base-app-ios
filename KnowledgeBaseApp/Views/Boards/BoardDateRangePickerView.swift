@@ -297,7 +297,8 @@ extension BoardDateRangePickerView {
 
     private func daysInMonth(_ visibleMonth: Date) -> [Date?] {
         guard let monthInterval = calendar.dateInterval(of: .month, for: visibleMonth),
-              let firstWeekday = calendar.dateComponents([.weekday], from: monthInterval.start).weekday
+              let firstWeekday = calendar
+                  .dateComponents([.weekday], from: monthInterval.start).weekday
         else {
             return []
         }

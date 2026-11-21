@@ -30,9 +30,11 @@ extension HealthSyncViewModel {
     var estimatedHistoricalDaysRemaining: Int? {
         guard !isHistoricalBackfillComplete,
               let oldest = remoteSyncState?.dailyBackfillOldestCompleted,
-              let oldestDay = CalendarDayFormatter.startOfDay(fromYyyyMMdd: oldest, calendar: .current),
+              let oldestDay = CalendarDayFormatter
+                  .startOfDay(fromYyyyMMdd: oldest, calendar: .current),
               let targetKey = backfillTargetDayKey,
-              let targetDay = CalendarDayFormatter.startOfDay(fromYyyyMMdd: targetKey, calendar: .current) else {
+              let targetDay = CalendarDayFormatter
+                  .startOfDay(fromYyyyMMdd: targetKey, calendar: .current) else {
             return nil
         }
         let days = Calendar.current.dateComponents([.day], from: targetDay, to: oldestDay).day ?? 0

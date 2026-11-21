@@ -48,7 +48,8 @@ final class BoardsViewModel {
 
         do {
             // Jobs live on the Actions tab — keep Overview for vault/KPI boards only.
-            boards = try await client.fetchBoards().filter { !ActionsBoardIDs.isHiddenFromOverview($0.id) }
+            boards = try await client.fetchBoards()
+                .filter { !ActionsBoardIDs.isHiddenFromOverview($0.id) }
         } catch {
             if boards.isEmpty {
                 loadError = error.localizedDescription
@@ -152,12 +153,19 @@ enum BoardPeriodSelection: Equatable, Hashable {
         )
     }
 
-    static func currentMonth(from date: Date = Date(), calendar: Calendar = .current) -> BoardPeriodSelection {
+    static func currentMonth(
+        from date: Date = Date(),
+        calendar: Calendar = .current
+    ) -> BoardPeriodSelection {
         let comps = calendar.dateComponents([.year, .month], from: date)
         return .month(year: comps.year ?? 2_026, month: comps.month ?? 1)
     }
 
-    static func normalizeRange(from: Date, to: Date, calendar: Calendar = .current) -> BoardPeriodSelection {
+    static func normalizeRange(
+        from: Date,
+        to: Date,
+        calendar: Calendar = .current
+    ) -> BoardPeriodSelection {
         let start = calendar.startOfDay(for: min(from, to))
         let end = calendar.startOfDay(for: max(from, to))
         return .range(from: start, to: end)
@@ -194,7 +202,8 @@ enum BoardPeriodSelection: Equatable, Hashable {
     func shifting(byMonths delta: Int, calendar: Calendar = .current) -> BoardPeriodSelection {
         switch self {
         case .all, .range:
-            return Self.currentMonth(calendar: calendar).shifting(byMonths: delta, calendar: calendar)
+            return Self.currentMonth(calendar: calendar)
+                .shifting(byMonths: delta, calendar: calendar)
         case let .month(year, month):
             var comps = DateComponents()
             comps.year = year

@@ -46,7 +46,11 @@ final class VoiceRoutingContext {
         return sessions.first { $0.id == id }
     }
 
-    func setDefaultVoiceSession(_ session: KBSession, ttl: DefaultVoiceSessionTTL, now: Date = Date()) {
+    func setDefaultVoiceSession(
+        _ session: KBSession,
+        ttl: DefaultVoiceSessionTTL,
+        now: Date = Date()
+    ) {
         let current = validDefaultPreference
         var previousId: String?
         var previousTitle: String?

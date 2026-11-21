@@ -45,7 +45,10 @@ final class KBStructuredUITests: XCTestCase {
 
         let message = try JSONDecoder().decode(KBMessage.self, from: json)
         XCTAssertEqual(message.structuredUI?.screen.type, "vstack")
-        XCTAssertEqual(message.structuredUI?.screen.supportedChildren.first?.actionId, "confirm_yes")
+        XCTAssertEqual(
+            message.structuredUI?.screen.supportedChildren.first?.actionId,
+            "confirm_yes"
+        )
     }
 
     func testUnsupportedSchemaVersionFlag() throws {
@@ -67,7 +70,10 @@ final class KBStructuredUITests: XCTestCase {
         let result = StubStructuredUIMockFlow.apply(actionId: "start", componentId: "bootstrap")
         XCTAssertNil(result.userContent)
         XCTAssertEqual(result.screen.screen.type, "vstack")
-        XCTAssertEqual(result.screen.screen.supportedChildren.filter { $0.type == "button" }.count, 3)
+        XCTAssertEqual(
+            result.screen.screen.supportedChildren.filter { $0.type == "button" }.count,
+            3
+        )
     }
 
     func testFormSubmitSendsValuesSummary() {
@@ -82,7 +88,8 @@ final class KBStructuredUITests: XCTestCase {
             componentId: "btn_submit",
             values: values
         )
-        XCTAssertEqual(result.userContent, "[UI] note=hi; notify=true; theme=dark; topics=[ios,bot]")
+        XCTAssertEqual(result.userContent, "[UI] "
+            + "note=hi; notify=true; theme=dark; topics=[ios,bot]")
         XCTAssertEqual(
             result.screen.screen.supportedChildren.first { $0.type == "text" }?.text,
             "Submitted"
@@ -145,7 +152,10 @@ final class KBStructuredUITests: XCTestCase {
         XCTAssertEqual(types, ["text", "divider", "image", "image", "link", "file"])
         XCTAssertEqual(document.screen.supportedChildren[2].url, "https://example.com/a.png")
         XCTAssertEqual(document.screen.supportedChildren[2].alt, "Sample")
-        XCTAssertEqual(document.screen.supportedChildren[3].downloadURL, "/api/attachments/1/download")
+        XCTAssertEqual(
+            document.screen.supportedChildren[3].downloadURL,
+            "/api/attachments/1/download"
+        )
         XCTAssertEqual(document.screen.supportedChildren[4].label, "Docs")
         XCTAssertEqual(document.screen.supportedChildren[5].fileName, "notes.pdf")
         XCTAssertEqual(document.screen.supportedChildren[5].fileSize, 2_048)
@@ -240,7 +250,8 @@ extension KBStructuredUITests {
                 "spacing": 8,
                 "children": [
                   {"type": "button", "id": "no", "label": "No", "action_id": "decline"},
-                  {"type": "button", "id": "yes", "label": "Yes", "action_id": "accept", "submit": true}
+                  {"type": "button", "id": "yes", "label": "Yes", "action_id": "accept",
+                  "submit": true}
                 ]
               }
             ]
@@ -250,7 +261,10 @@ extension KBStructuredUITests {
 
         let document = try JSONDecoder().decode(KBStructuredUIDocument.self, from: json)
         let types = document.screen.supportedChildren.map(\.type)
-        XCTAssertEqual(types, ["callout", "spacer", "progress", "progress", "date", "time", "hstack"])
+        XCTAssertEqual(
+            types,
+            ["callout", "spacer", "progress", "progress", "date", "time", "hstack"]
+        )
         XCTAssertEqual(document.screen.supportedChildren[0].variant, "warning")
         XCTAssertEqual(document.screen.supportedChildren[2].current, 2)
         XCTAssertEqual(document.screen.supportedChildren[2].total, 5)
@@ -269,16 +283,21 @@ extension KBStructuredUITests {
             "id": "root",
             "children": [
               {"type": "markdown", "id": "md", "text": "**Done**\\n- one\\n- two"},
-              {"type": "slider", "id": "volume", "label": "Volume", "min": 0, "max": 10, "value": 5},
+              {"type": "slider", "id": "volume", "label": "Volume", "min": 0,
+              "max": 10, "value": 5},
               {"type": "stepper", "id": "qty", "label": "Qty", "min": 1, "max": 5, "value": 2},
-              {"type": "confirm", "id": "del", "label": "Delete", "action_id": "delete", "text": "Cannot undo."}
+              {"type": "confirm", "id": "del", "label": "Delete", "action_id": "delete",
+              "text": "Cannot undo."}
             ]
           }
         }
         """.utf8)
 
         let document = try JSONDecoder().decode(KBStructuredUIDocument.self, from: json)
-        XCTAssertEqual(document.screen.supportedChildren.map(\.type), ["markdown", "slider", "stepper", "confirm"])
+        XCTAssertEqual(
+            document.screen.supportedChildren.map(\.type),
+            ["markdown", "slider", "stepper", "confirm"]
+        )
         XCTAssertEqual(document.screen.supportedChildren[1].minimum, 0)
         XCTAssertEqual(document.screen.supportedChildren[1].maximum, 10)
         XCTAssertEqual(document.screen.supportedChildren[1].value, StructuredUIFormValue.number(5))

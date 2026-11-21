@@ -144,7 +144,8 @@ enum ChatComposerSendPlanner {
         }
 
         if voiceCount == 1 && attachmentCount == 0 {
-            let text = draft.trimmedText.isEmpty ? draft.voiceClips[0].transcriptionSegment : draft.trimmedText
+            let text = draft.trimmedText.isEmpty ? draft.voiceClips[0]
+                .transcriptionSegment : draft.trimmedText
             guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 return .unsupported(L10n.string("composer.voice_transcription_failed"))
             }

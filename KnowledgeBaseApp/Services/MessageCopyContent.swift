@@ -6,7 +6,8 @@ enum MessageCopyContent {
     static func text(for message: KBMessage) -> String? {
         if message.role == .external {
             var parts: [String] = [message.externalSummary]
-            if let detail = message.external?.detail?.trimmingCharacters(in: .whitespacesAndNewlines),
+            if let detail = message
+                .external?.detail?.trimmingCharacters(in: .whitespacesAndNewlines),
                !detail.isEmpty {
                 parts.append(detail)
             }

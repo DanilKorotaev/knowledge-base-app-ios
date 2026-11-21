@@ -103,7 +103,9 @@ final class ClipboardMediaImporterTests: XCTestCase {
     }
 
     func testAttachmentFromEmptyData_returnsNil() {
-        XCTAssertNil(ClipboardMediaImporter.attachment(fromImageData: Data(), filename: "empty.png"))
+        XCTAssertNil(
+            ClipboardMediaImporter.attachment(fromImageData: Data(), filename: "empty.png")
+        )
     }
 
     func testAttachmentFromNonImageData_returnsNil() {

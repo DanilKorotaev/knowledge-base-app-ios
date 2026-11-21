@@ -56,7 +56,8 @@ struct StructuredUIMetricNodeView: View {
                     Text(StructuredUIMetricDisplay.value(from: node))
                         .font(
                             node.systemImage == nil
-                                ? (compact ? Font.title3 : Font.title2).weight(.semibold).monospacedDigit()
+                                ? (compact ? Font.title3 : Font.title2)
+                                    .weight(.semibold).monospacedDigit()
                                 : (compact ? Font.subheadline : Font.body).weight(.semibold)
                         )
                         .foregroundStyle(isTappable ? Color.accentColor : Color.primary)
@@ -305,7 +306,10 @@ struct StructuredUITimerNodeView: View {
             if let start = StructuredUITimerDisplay.startDate(from: node) {
                 TimelineView(.periodic(from: start, by: 1)) { context in
                     Text(StructuredUITimerDisplay.elapsedText(since: start, now: context.date))
-                        .font((compact ? Font.title3 : Font.title2).weight(.semibold).monospacedDigit())
+                        .font(
+                            (compact ? Font.title3 : Font.title2)
+                                .weight(.semibold).monospacedDigit()
+                        )
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }

@@ -120,7 +120,9 @@ final class PushNotificationColdLaunchTests: XCTestCase {
         let service = PushNotificationService.shared
         _ = service.consumePendingSessionId()
 
-        service.bootstrapFromLaunch(remoteNotification: ["type": "chat_reply_ready", "message_id": "1"])
+        service.bootstrapFromLaunch(
+            remoteNotification: ["type": "chat_reply_ready", "message_id": "1"]
+        )
 
         XCTAssertNil(service.consumePendingSessionId())
     }

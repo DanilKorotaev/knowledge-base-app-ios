@@ -125,7 +125,8 @@ extension DemoBoardsCatalog {
                 KBStructuredUINode(
                     type: "callout",
                     id: "hint",
-                    text: "This screen is driven by JSON from the server. The app does not hardcode your knowledge "
+                    text: "This screen is driven "
+                        + "by JSON from the server. The app does not hardcode your knowledge "
                         + "base structure.",
                     variant: "info"
                 ),
@@ -231,7 +232,8 @@ extension DemoBoardsCatalog {
                 KBStructuredUINode(
                     type: "callout",
                     id: "hint",
-                    text: "list_row with action open_board — chevron means navigation, not a form event.",
+                    text: "list_row "
+                        + "with action open_board — chevron means navigation, not a form event.",
                     variant: "info"
                 ),
                 KBStructuredUINode(

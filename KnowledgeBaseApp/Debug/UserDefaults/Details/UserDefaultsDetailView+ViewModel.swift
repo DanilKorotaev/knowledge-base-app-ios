@@ -27,7 +27,10 @@ extension UserDefaultsDetailView {
         private(set) var decodedDataAsJSON: Bool = false
         private var archivedValuePaths: [String: UserDefaultsInspectorArchivedValueStrategy] = [:]
 
-        init(key: String, service: UserDefaultsInspectorServiceDescription = UserDefaultsInspectorService.shared) {
+        init(
+            key: String,
+            service: UserDefaultsInspectorServiceDescription = UserDefaultsInspectorService.shared
+        ) {
             self.key = key
             self.service = service
             self.valueType = .unknown

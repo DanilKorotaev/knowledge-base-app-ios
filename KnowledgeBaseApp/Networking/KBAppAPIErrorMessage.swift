@@ -13,8 +13,10 @@ enum KBAppAPIErrorMessage {
             let error: Err?
         }
 
-        if let envelope = try? JSONDecoder().decode(Envelope.self, from: data), let e = envelope.error {
-            let parts = [e.message, e.detail, e.code].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+        if let envelope = try? JSONDecoder()
+            .decode(Envelope.self, from: data), let e = envelope.error {
+            let parts = [e.message, e.detail, e.code]
+                .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .filter { !$0.isEmpty }
             if let first = parts.first {
                 return first

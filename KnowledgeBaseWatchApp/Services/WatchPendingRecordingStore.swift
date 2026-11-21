@@ -50,7 +50,12 @@ final class WatchPendingRecordingStore {
         try FileManager.default.copyItem(at: sourceURL, to: dest)
 
         var items = loadAll()
-        let entry = WatchPendingRecording(id: id, fileName: fileName, createdAt: Date(), sessionID: sessionID)
+        let entry = WatchPendingRecording(
+            id: id,
+            fileName: fileName,
+            createdAt: Date(),
+            sessionID: sessionID
+        )
         items.append(entry)
         try persist(items)
         return entry

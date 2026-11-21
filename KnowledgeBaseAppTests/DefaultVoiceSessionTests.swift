@@ -108,8 +108,13 @@ final class DefaultVoiceSessionPreferenceTests: XCTestCase {
             start.addingTimeInterval(7_200).timeIntervalSince1970
         )
         XCTAssertNil(DefaultVoiceSessionTTL.indefinite.expirationDate(from: start))
-        XCTAssertNotNil(DefaultVoiceSessionTTL.endOfDay.expirationDate(from: start, calendar: calendar))
-        XCTAssertEqual(DefaultVoiceSessionTTL.thirtyMinutes.label, L10n.string("voice.ttl.thirty_minutes"))
+        XCTAssertNotNil(
+            DefaultVoiceSessionTTL.endOfDay.expirationDate(from: start, calendar: calendar)
+        )
+        XCTAssertEqual(
+            DefaultVoiceSessionTTL.thirtyMinutes.label,
+            L10n.string("voice.ttl.thirty_minutes")
+        )
         XCTAssertEqual(DefaultVoiceSessionTTL.twoHours.label, L10n.string("voice.ttl.two_hours"))
     }
 

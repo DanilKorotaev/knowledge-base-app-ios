@@ -8,7 +8,11 @@ protocol ChatAPIClientProtocol: Sendable {
         beforeMessageId: String?
     ) async throws -> KBMessagesPage
     /// Returns the full thread after appending user + assistant messages (stub) or server response (HTTP).
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage]
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage]
     /// Photo or file attachment; real API will run Whisper / file pipeline.
     func sendAttachment(
         sessionId: String,
@@ -20,7 +24,10 @@ protocol ChatAPIClientProtocol: Sendable {
 
     /// Whisper only — `POST /api/query/voice/transcribe` (no session / no assistant reply).
     /// Pass a stable `clientTranscriptionId` so server retries can reuse / coalesce Whisper.
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String
 
     /// Voice note: multipart to `POST /api/query/voice` (KB App API); optional `transcription` from Whisper.
     func sendVoiceRecording(

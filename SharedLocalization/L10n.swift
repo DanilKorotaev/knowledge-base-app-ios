@@ -7,7 +7,11 @@ public enum L10n {
         bundle: Bundle = .main
     ) -> String {
         let resolved = locale ?? AppLanguageStore.shared.resolvedLocale
-        let resource = LocalizedStringResource(key, locale: resolved, bundle: .atURL(bundle.bundleURL))
+        let resource = LocalizedStringResource(
+            key,
+            locale: resolved,
+            bundle: .atURL(bundle.bundleURL)
+        )
         return String(localized: resource)
     }
 

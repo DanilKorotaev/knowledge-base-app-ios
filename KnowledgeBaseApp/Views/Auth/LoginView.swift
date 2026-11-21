@@ -186,7 +186,9 @@ struct LoginView: View {
                         Spacer()
 
                         if !password.isEmpty {
-                            Button(didCopyPassword ? "auth.password_copied" : "auth.copy_password") {
+                            Button(
+                                didCopyPassword ? "auth.password_copied" : "auth.copy_password"
+                            ) {
                                 copyPassword()
                             }
                             .accessibilityIdentifier("auth.copy_password")
@@ -267,7 +269,9 @@ extension LoginView {
                     .foregroundStyle(.secondary)
             }
             .buttonStyle(.borderless)
-            .accessibilityLabel(Text(isPasswordVisible ? "auth.hide_password" : "auth.show_password"))
+            .accessibilityLabel(
+                Text(isPasswordVisible ? "auth.hide_password" : "auth.show_password")
+            )
             .accessibilityIdentifier("auth.toggle_password_visibility")
         }
     }
@@ -289,7 +293,8 @@ extension LoginView {
         defer { isBusy = false }
         do {
             let result = try await ServerProbe.probe(baseURL: base)
-            AppConfiguration.setUserString(base.absoluteString, for: AppConfiguration.Keys.apiBaseURL)
+            AppConfiguration
+                .setUserString(base.absoluteString, for: AppConfiguration.Keys.apiBaseURL)
             ServerURLHistoryStore.remember(url: base)
             refreshRecentURLs()
             confirmedBaseURL = base
@@ -351,7 +356,8 @@ extension LoginView {
     private func dismissKeyboard() {
         focusedField = nil
         #if canImport(UIKit)
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        UIApplication.shared
+            .sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         #endif
     }
 

@@ -7,7 +7,8 @@ struct SearchTextFieldConfigurator: UIViewRepresentable {
     func updateUIView(_ uiView: UIView, context: Context) {
         DispatchQueue.main.async {
             guard let viewController = uiView.nearestViewController(),
-                  let searchTextField = viewController.navigationItem.searchController?.searchBar.searchTextField
+                  let searchTextField = viewController.navigationItem
+                      .searchController?.searchBar.searchTextField
             else { return }
 
             searchTextField.autocorrectionType = .no

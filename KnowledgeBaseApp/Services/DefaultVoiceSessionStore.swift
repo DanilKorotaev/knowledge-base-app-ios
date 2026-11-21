@@ -16,7 +16,8 @@ final class DefaultVoiceSessionStore: DefaultVoiceSessionStoreProtocol {
     }
 
     func load() -> DefaultVoiceSessionPreference? {
-        guard let data = userDefaults.object(forKey: .defaultVoiceSession) as? Data else { return nil }
+        guard let data = userDefaults
+            .object(forKey: .defaultVoiceSession) as? Data else { return nil }
         return try? JSONDecoder().decode(DefaultVoiceSessionPreference.self, from: data)
     }
 

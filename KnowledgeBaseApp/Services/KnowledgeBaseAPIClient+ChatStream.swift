@@ -33,7 +33,8 @@ extension URLSessionKnowledgeBaseAPIClient {
             let use_knowledge_base: Bool
         }
 
-        request.httpBody = try JSONEncoder().encode(Body(content: trimmed, use_knowledge_base: useKnowledgeBase))
+        request.httpBody = try JSONEncoder()
+            .encode(Body(content: trimmed, use_knowledge_base: useKnowledgeBase))
         Self.applySSETimeout(to: &request)
 
         let (bytes, http) = try await transport.bytes(for: request)
@@ -94,7 +95,8 @@ extension URLSessionKnowledgeBaseAPIClient {
         request.httpMethod = "POST"
 
         let boundary = "Boundary-\(UUID().uuidString)"
-        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.setValue("multipart/form-data; "
+            + "boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         request.setValue("text/event-stream, application/json;q=0.9", forHTTPHeaderField: "Accept")
 
         let fileData = try Data(contentsOf: audioFileURL)
@@ -163,7 +165,8 @@ extension URLSessionKnowledgeBaseAPIClient {
         request.httpMethod = "POST"
 
         let boundary = "Boundary-\(UUID().uuidString)"
-        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.setValue("multipart/form-data; "
+            + "boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         request.setValue("text/event-stream, application/json;q=0.9", forHTTPHeaderField: "Accept")
 
         request.httpBody = try Self.multipartComposeBody(
@@ -258,7 +261,8 @@ extension URLSessionKnowledgeBaseAPIClient {
         return data
     }
 
-    private func streamAssistantByWord(_ full: String) -> AsyncThrowingStream<AssistantStreamEvent, Error> {
+    private func streamAssistantByWord(_ full: String)
+        -> AsyncThrowingStream<AssistantStreamEvent, Error> {
         let parts = full.components(separatedBy: " ")
         return AsyncThrowingStream { continuation in
             Task {
@@ -344,7 +348,9 @@ extension URLSessionKnowledgeBaseAPIClient {
         if let jsonData = trimmed.data(using: .utf8),
            let evt = try? JSONDecoder().decode(ChatSSEEvent.self, from: jsonData) {
             if let err = evt.error, !err.isEmpty {
-                continuation.finish(throwing: KnowledgeBaseAPIError.invalidResponse(statusCode: -1, apiMessage: err))
+                continuation.finish(
+                    throwing: KnowledgeBaseAPIError.invalidResponse(statusCode: -1, apiMessage: err)
+                )
                 return true
             }
             if let ack = evt.userMessageAcked {

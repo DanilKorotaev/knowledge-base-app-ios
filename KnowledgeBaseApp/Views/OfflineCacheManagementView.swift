@@ -22,7 +22,10 @@ struct OfflineCacheManagementView: View {
         List {
             Section {
                 LabeledContent("offline.attachments_cached", value: "\(entries.count)")
-                LabeledContent("offline.total_size", value: CacheByteFormatting.string(for: totalBytes))
+                LabeledContent(
+                    "offline.total_size",
+                    value: CacheByteFormatting.string(for: totalBytes)
+                )
             }
 
             Section("offline.cached_files") {
@@ -154,9 +157,14 @@ struct OfflineCacheManagementView: View {
                 Spacer(minLength: 0)
 
                 if isSelecting {
-                    Image(systemName: selectedKeys.contains(entry.cacheKey) ? "checkmark.circle.fill" : "circle")
+                    Image(
+                        systemName: selectedKeys.contains(entry.cacheKey)
+                            ? "checkmark.circle.fill" : "circle"
+                    )
                         .font(.title3)
-                        .foregroundStyle(selectedKeys.contains(entry.cacheKey) ? Color.accentColor : .secondary)
+                        .foregroundStyle(
+                            selectedKeys.contains(entry.cacheKey) ? Color.accentColor : .secondary
+                        )
                 } else {
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.semibold))

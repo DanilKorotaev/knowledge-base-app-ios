@@ -178,7 +178,9 @@ struct StructuredUIDateNodeView: View {
                 return Date()
             },
             set: { newDate in
-                draftValues[node.id] = .string(StructuredUIDateTimeFormat.date.string(from: newDate))
+                draftValues[node.id] = .string(
+                    StructuredUIDateTimeFormat.date.string(from: newDate)
+                )
             }
         )
     }
@@ -229,7 +231,9 @@ struct StructuredUITimeNodeView: View {
                 return Date()
             },
             set: { newDate in
-                draftValues[node.id] = .string(StructuredUIDateTimeFormat.time.string(from: newDate))
+                draftValues[node.id] = .string(
+                    StructuredUIDateTimeFormat.time.string(from: newDate)
+                )
             }
         )
     }

@@ -3,7 +3,9 @@ import Foundation
 /// App Group container helpers shared by the main app and extensions.
 enum AppGroupContainer {
     static var containerURL: URL? {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: AppGroupIdentifiers.applicationGroup)
+        FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: AppGroupIdentifiers.applicationGroup
+        )
     }
 
     static var sharedDefaults: UserDefaults? {
@@ -13,14 +15,17 @@ enum AppGroupContainer {
     /// Directory for composer drafts visible to the Share Extension and main app.
     static func composerDraftsDirectory(fileManager: FileManager = .default) -> URL {
         if let root = containerURL {
-            let drafts = root.appendingPathComponent(AppGroupIdentifiers.composerDraftsFolderName, isDirectory: true)
+            let drafts = root.appendingPathComponent(
+                AppGroupIdentifiers.composerDraftsFolderName,
+                isDirectory: true
+            )
             try? fileManager.createDirectory(at: drafts, withIntermediateDirectories: true)
             migrateLegacyComposerDraftsIfNeeded(to: drafts, fileManager: fileManager)
             return drafts
         }
 
-        let fallback = (fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? fileManager.temporaryDirectory)
+        let supportURLs = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)
+        let fallback = (supportURLs.first ?? fileManager.temporaryDirectory)
             .appendingPathComponent(AppGroupIdentifiers.composerDraftsFolderName, isDirectory: true)
         try? fileManager.createDirectory(at: fallback, withIntermediateDirectories: true)
         return fallback
@@ -32,7 +37,8 @@ enum AppGroupContainer {
         fileManager: FileManager = .default,
         legacyRoot: URL? = nil
     ) {
-        let marker = destination.appendingPathComponent(".migrated-from-app-support", isDirectory: false)
+        let marker = destination
+            .appendingPathComponent(".migrated-from-app-support", isDirectory: false)
         guard !fileManager.fileExists(atPath: marker.path) else { return }
 
         let resolvedLegacy = legacyRoot
@@ -41,7 +47,8 @@ enum AppGroupContainer {
         defer {
             try? Data().write(to: marker, options: .atomic)
         }
-        guard let resolvedLegacy, fileManager.fileExists(atPath: resolvedLegacy.path) else { return }
+        guard let resolvedLegacy, fileManager
+            .fileExists(atPath: resolvedLegacy.path) else { return }
 
         let legacyItems = (try? fileManager.contentsOfDirectory(
             at: resolvedLegacy,

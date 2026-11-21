@@ -55,7 +55,9 @@ final class CachedAttachmentKindTests: XCTestCase {
             lastAccessAt: Date(),
             createdAt: Date()
         )
-        let jpegHeader = Data([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01])
+        let jpegHeader = Data(
+            [0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01]
+        )
         XCTAssertEqual(CachedAttachmentKind.from(entry: entry, dataHint: jpegHeader), .image)
     }
 
@@ -84,7 +86,10 @@ final class CachedAttachmentKindTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: preview) }
 
         // UTType prefers "jpeg" for image/jpeg; either is fine for Quick Look.
-        XCTAssertTrue(["jpg", "jpeg"].contains(preview.pathExtension.lowercased()), preview.pathExtension)
+        XCTAssertTrue(
+            ["jpg", "jpeg"].contains(preview.pathExtension.lowercased()),
+            preview.pathExtension
+        )
         XCTAssertTrue(preview.lastPathComponent.hasPrefix("kb-cache-"))
         XCTAssertTrue(preview.lastPathComponent.contains("attachment."))
         XCTAssertFalse(preview.lastPathComponent.contains("YXBp"))

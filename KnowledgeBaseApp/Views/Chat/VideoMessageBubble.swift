@@ -33,7 +33,9 @@ struct VideoMessageBubble: View {
                         .font(.subheadline.weight(.medium))
                         .lineLimit(1)
                     if let size = attachment.fileSize {
-                        Text(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))
+                        Text(
+                            ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+                        )
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

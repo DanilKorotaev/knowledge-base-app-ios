@@ -31,10 +31,14 @@ struct UserDefaultsListView: View {
         .onAppear {
             viewModel.didLoadView()
         }
-        .onReceive(NotificationCenter.default.publisher(for: .userDefaultsInspectorDidChange)) { _ in
+        .onReceive(
+            NotificationCenter.default.publisher(for: .userDefaultsInspectorDidChange)
+        ) { _ in
             viewModel.reload()
         }
-        .onReceive(NotificationCenter.default.publisher(for: .userDefaultsServiceDidHandleOperation)) { notification in
+        .onReceive(
+            NotificationCenter.default.publisher(for: .userDefaultsServiceDidHandleOperation)
+        ) { notification in
             guard
                 let event = notification.userInfo?["event"] as? UserDefaultsServiceEvent,
                 event.isWrite

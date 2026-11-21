@@ -72,30 +72,41 @@ struct StubKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol {
     func updateSession(id: String, title: String) async throws -> KBSession {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            throw KnowledgeBaseAPIError.invalidResponse(statusCode: 400, apiMessage: "Title cannot be empty")
+            throw KnowledgeBaseAPIError
+                .invalidResponse(statusCode: 400, apiMessage: "Title cannot be empty")
         }
         store.updateSessionTitle(id: id, title: trimmed)
         guard let session = store.sessionsSnapshot().first(where: { $0.id == id }) else {
-            throw KnowledgeBaseAPIError.invalidResponse(statusCode: 404, apiMessage: "Session not found")
+            throw KnowledgeBaseAPIError
+                .invalidResponse(statusCode: 404, apiMessage: "Session not found")
         }
         return session
     }
 
-    func createSessionShare(sessionId: String, ttlDays: Int? = nil) async throws -> SessionShareLink {
+    func createSessionShare(
+        sessionId: String,
+        ttlDays: Int? = nil
+    ) async throws -> SessionShareLink {
         _ = ttlDays
         guard store.sessionsSnapshot().contains(where: { $0.id == sessionId }) else {
-            throw KnowledgeBaseAPIError.invalidResponse(statusCode: 404, apiMessage: "Session not found")
+            throw KnowledgeBaseAPIError
+                .invalidResponse(statusCode: 404, apiMessage: "Session not found")
         }
         let token = UUID().uuidString.replacingOccurrences(of: "-", with: "")
         guard let url = URL(string: "https://example.invalid/share/\(token)") else {
             throw KnowledgeBaseAPIError.decodingFailed
         }
-        return SessionShareLink(shareURL: url, apiURL: nil, expiresAt: Date().addingTimeInterval(30 * 24 * 3_600))
+        return SessionShareLink(
+            shareURL: url,
+            apiURL: nil,
+            expiresAt: Date().addingTimeInterval(30 * 24 * 3_600)
+        )
     }
 
     func revokeSessionShare(sessionId: String) async throws {
         guard store.sessionsSnapshot().contains(where: { $0.id == sessionId }) else {
-            throw KnowledgeBaseAPIError.invalidResponse(statusCode: 404, apiMessage: "Session not found")
+            throw KnowledgeBaseAPIError
+                .invalidResponse(statusCode: 404, apiMessage: "Session not found")
         }
     }
 
@@ -131,7 +142,8 @@ final class URLSessionKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol, @u
     }
 
     convenience init?() {
-        guard let base = AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
+        guard let base = AppConfiguration
+            .url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
         let token = AppConfiguration.string(for: AppConfiguration.Keys.authToken)
         self.init(baseURL: base, authToken: token)
     }
@@ -184,7 +196,8 @@ final class URLSessionKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol, @u
         let total: Int?
     }
 
-    private func fetchSessionsPage(page: Int, perPage: Int) async throws -> (sessions: [KBSession], total: Int) {
+    private func fetchSessionsPage(page: Int, perPage: Int) async throws
+        -> (sessions: [KBSession], total: Int) {
         guard var components = URLComponents(
             url: baseURL.appendingPathComponent("api/sessions"),
             resolvingAgainstBaseURL: false
@@ -238,7 +251,8 @@ final class URLSessionKnowledgeBaseAPIClient: KnowledgeBaseAPIClientProtocol, @u
         }
 
         let encoder = JSONEncoder()
-        request.httpBody = try encoder.encode(Body(title: title, useKnowledgeBase: useKnowledgeBase))
+        request.httpBody = try encoder
+            .encode(Body(title: title, useKnowledgeBase: useKnowledgeBase))
 
         let data = try await performData(request)
 
@@ -364,7 +378,10 @@ extension URLSessionKnowledgeBaseAPIClient {
         throw KnowledgeBaseAPIError.decodingFailed
     }
 
-    func createSessionShare(sessionId: String, ttlDays: Int? = nil) async throws -> SessionShareLink {
+    func createSessionShare(
+        sessionId: String,
+        ttlDays: Int? = nil
+    ) async throws -> SessionShareLink {
         let url = baseURL
             .appendingPathComponent("api")
             .appendingPathComponent("sessions")

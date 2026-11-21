@@ -33,7 +33,12 @@ struct MarkdownTableGrid: View {
     }
 
     @ViewBuilder
-    private func rowView(cells: [String], bold: Bool, fill: Color, drawBottomBorder: Bool) -> some View {
+    private func rowView(
+        cells: [String],
+        bold: Bool,
+        fill: Color,
+        drawBottomBorder: Bool
+    ) -> some View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(0 ..< columnCount, id: \.self) { col in
                 if col > 0 {

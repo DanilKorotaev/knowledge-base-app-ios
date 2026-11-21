@@ -157,7 +157,9 @@ struct MainView: View {
         }
         .environment(voiceViewModel)
         .onAppear {
-            updateMainScreenDebugGesture(isOnMainList: selectedTab == .sessions && navigationPath.isEmpty)
+            updateMainScreenDebugGesture(
+                isOnMainList: selectedTab == .sessions && navigationPath.isEmpty
+            )
         }
         .onChange(of: appActions.pendingTab) { _, tab in
             guard let tab else { return }

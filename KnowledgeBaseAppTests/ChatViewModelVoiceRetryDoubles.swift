@@ -9,11 +9,19 @@ final class SuccessTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked Se
         self.store = store
     }
 
-    func fetchMessagesPage(sessionId: String, limit: Int, beforeMessageId: String?) async throws -> KBMessagesPage {
+    func fetchMessagesPage(
+        sessionId: String,
+        limit: Int,
+        beforeMessageId: String?
+    ) async throws -> KBMessagesPage {
         KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
     }
 
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         []
     }
 
@@ -27,7 +35,10 @@ final class SuccessTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked Se
         []
     }
 
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String {
         "Транскрипция после handoff"
     }
 
@@ -54,7 +65,11 @@ final class SuccessTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked Se
         text: String,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: text, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: text,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 
     func streamComposedMessage(
@@ -62,7 +77,11 @@ final class SuccessTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked Se
         draft: ChatComposerDraft,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: draft.trimmedText, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: draft.trimmedText,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 }
 
@@ -75,11 +94,19 @@ final class FailingTranscribeThenSuccessChatAPIClient: ChatAPIClientProtocol, @u
         self.store = store
     }
 
-    func fetchMessagesPage(sessionId: String, limit: Int, beforeMessageId: String?) async throws -> KBMessagesPage {
+    func fetchMessagesPage(
+        sessionId: String,
+        limit: Int,
+        beforeMessageId: String?
+    ) async throws -> KBMessagesPage {
         KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
     }
 
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         []
     }
 
@@ -93,7 +120,10 @@ final class FailingTranscribeThenSuccessChatAPIClient: ChatAPIClientProtocol, @u
         []
     }
 
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String {
         attempts += 1
         if attempts == 1 {
             // Non-transient: auto-retry must not swallow this before the manual Retry UI.
@@ -125,7 +155,11 @@ final class FailingTranscribeThenSuccessChatAPIClient: ChatAPIClientProtocol, @u
         text: String,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: text, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: text,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 
     func streamComposedMessage(
@@ -133,7 +167,11 @@ final class FailingTranscribeThenSuccessChatAPIClient: ChatAPIClientProtocol, @u
         draft: ChatComposerDraft,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: draft.trimmedText, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: draft.trimmedText,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 }
 
@@ -146,11 +184,19 @@ final class CountingTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked S
         self.store = store
     }
 
-    func fetchMessagesPage(sessionId: String, limit: Int, beforeMessageId: String?) async throws -> KBMessagesPage {
+    func fetchMessagesPage(
+        sessionId: String,
+        limit: Int,
+        beforeMessageId: String?
+    ) async throws -> KBMessagesPage {
         KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
     }
 
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         []
     }
 
@@ -164,7 +210,10 @@ final class CountingTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked S
         []
     }
 
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String {
         transcribeCallCount += 1
         return "Возобновлённая транскрипция"
     }
@@ -192,7 +241,11 @@ final class CountingTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked S
         text: String,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: text, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: text,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 
     func streamComposedMessage(
@@ -200,7 +253,11 @@ final class CountingTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked S
         draft: ChatComposerDraft,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: draft.trimmedText, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: draft.trimmedText,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 }
 
@@ -215,11 +272,19 @@ final class SlowCountingTranscribeChatAPIClient: ChatAPIClientProtocol, @uncheck
         self.delayNanoseconds = delayNanoseconds
     }
 
-    func fetchMessagesPage(sessionId: String, limit: Int, beforeMessageId: String?) async throws -> KBMessagesPage {
+    func fetchMessagesPage(
+        sessionId: String,
+        limit: Int,
+        beforeMessageId: String?
+    ) async throws -> KBMessagesPage {
         KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
     }
 
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         []
     }
 
@@ -233,7 +298,10 @@ final class SlowCountingTranscribeChatAPIClient: ChatAPIClientProtocol, @uncheck
         []
     }
 
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String {
         transcribeCallCount += 1
         try await Task.sleep(nanoseconds: delayNanoseconds)
         return "Single-flight transcription"
@@ -262,7 +330,11 @@ final class SlowCountingTranscribeChatAPIClient: ChatAPIClientProtocol, @uncheck
         text: String,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: text, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: text,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 
     func streamComposedMessage(
@@ -270,141 +342,10 @@ final class SlowCountingTranscribeChatAPIClient: ChatAPIClientProtocol, @uncheck
         draft: ChatComposerDraft,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: draft.trimmedText, useKnowledgeBase: useKnowledgeBase)
-    }
-}
-
-@MainActor
-final class AlwaysFailingTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
-    let store: InMemoryKBStore
-
-    init(store: InMemoryKBStore) {
-        self.store = store
-    }
-
-    func fetchMessagesPage(sessionId: String, limit: Int, beforeMessageId: String?) async throws -> KBMessagesPage {
-        KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
-    }
-
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
-        []
-    }
-
-    func sendAttachment(
-        sessionId: String,
-        fileURL: URL,
-        filename: String,
-        mimeType: String,
-        useKnowledgeBase: Bool
-    ) async throws -> [KBMessage] {
-        []
-    }
-
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
-        throw URLError(.notConnectedToInternet)
-    }
-
-    func sendVoiceRecording(
-        sessionId: String,
-        audioFileURL: URL,
-        transcriptionHint: String,
-        useKnowledgeBase: Bool
-    ) async throws -> VoiceRecordingSendResult {
-        VoiceRecordingSendResult(messages: [], transcription: transcriptionHint)
-    }
-
-    func streamTextMessage(
-        sessionId: String,
-        text: String,
-        useKnowledgeBase: Bool
-    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        AsyncThrowingStream { $0.finish() }
-    }
-
-    func streamVoiceMessage(
-        sessionId: String,
-        audioFileURL: URL,
-        text: String,
-        useKnowledgeBase: Bool
-    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: text, useKnowledgeBase: useKnowledgeBase)
-    }
-
-    func streamComposedMessage(
-        sessionId: String,
-        draft: ChatComposerDraft,
-        useKnowledgeBase: Bool
-    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: draft.trimmedText, useKnowledgeBase: useKnowledgeBase)
-    }
-}
-
-@MainActor
-final class TransientThenSuccessTranscribeChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
-    let store: InMemoryKBStore
-    private(set) var attempts = 0
-
-    init(store: InMemoryKBStore) {
-        self.store = store
-    }
-
-    func fetchMessagesPage(sessionId: String, limit: Int, beforeMessageId: String?) async throws -> KBMessagesPage {
-        KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
-    }
-
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
-        []
-    }
-
-    func sendAttachment(
-        sessionId: String,
-        fileURL: URL,
-        filename: String,
-        mimeType: String,
-        useKnowledgeBase: Bool
-    ) async throws -> [KBMessage] {
-        []
-    }
-
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
-        attempts += 1
-        if attempts == 1 {
-            throw URLError(.timedOut)
-        }
-        return "Авто-ретрай ок"
-    }
-
-    func sendVoiceRecording(
-        sessionId: String,
-        audioFileURL: URL,
-        transcriptionHint: String,
-        useKnowledgeBase: Bool
-    ) async throws -> VoiceRecordingSendResult {
-        VoiceRecordingSendResult(messages: [], transcription: transcriptionHint)
-    }
-
-    func streamTextMessage(
-        sessionId: String,
-        text: String,
-        useKnowledgeBase: Bool
-    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        AsyncThrowingStream { $0.finish() }
-    }
-
-    func streamVoiceMessage(
-        sessionId: String,
-        audioFileURL: URL,
-        text: String,
-        useKnowledgeBase: Bool
-    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: text, useKnowledgeBase: useKnowledgeBase)
-    }
-
-    func streamComposedMessage(
-        sessionId: String,
-        draft: ChatComposerDraft,
-        useKnowledgeBase: Bool
-    ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: draft.trimmedText, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: draft.trimmedText,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 }

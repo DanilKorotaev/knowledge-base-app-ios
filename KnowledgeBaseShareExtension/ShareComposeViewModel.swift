@@ -70,7 +70,8 @@ final class ShareComposeViewModel {
         }()
         async let destinationsTask: [ShareRemoteDestination] = {
             guard let apiClient else { return [] }
-            guard let data = try? await apiClient.fetchBoardDetailJSON(boardId: "actions-presets") else {
+            guard let data = try? await apiClient
+                .fetchBoardDetailJSON(boardId: "actions-presets") else {
                 return []
             }
             return ShareRemoteDestinations.extract(fromBoardDetailJSON: data)
@@ -90,7 +91,8 @@ final class ShareComposeViewModel {
            sessions.contains(where: { $0.id == intentSessionId }) {
             selectedSessionId = intentSessionId
             refreshExistingDraftSummary(for: intentSessionId)
-            ShareFileLogger.info("bootstrap preselected from INSendMessageIntent id=\(intentSessionId)")
+            ShareFileLogger
+                .info("bootstrap preselected from INSendMessageIntent id=\(intentSessionId)")
         }
 
         ShareFileLogger.info(
@@ -117,7 +119,8 @@ final class ShareComposeViewModel {
         selectedSessionId = session.id
         refreshExistingDraftSummary(for: session.id)
         ShareFileLogger.info(
-            "selectSession id=\(session.id) existingDraftAttachments=\(existingDraftAttachmentCount)"
+            "selectSession "
+                + "id=\(session.id) existingDraftAttachments=\(existingDraftAttachmentCount)"
         )
     }
 
@@ -161,7 +164,9 @@ final class ShareComposeViewModel {
 
 extension ShareComposeViewModel {
     private static func firstURL(in text: String) -> String? {
-        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else {
+        guard let detector = try? NSDataDetector(
+            types: NSTextCheckingResult.CheckingType.link.rawValue
+        ) else {
             return nil
         }
         let range = NSRange(text.startIndex..<text.endIndex, in: text)
@@ -204,7 +209,8 @@ extension ShareComposeViewModel {
         guard let sessionId = selectedSessionId else { return false }
         phase = .working
         ShareFileLogger.info(
-            "addToDraft session=\(sessionId) textLen=\(composerText.count) attachments=\(attachments.count)"
+            "addToDraft session=\(sessionId) "
+                + "textLen=\(composerText.count) attachments=\(attachments.count)"
         )
         let result = draftStore.merge(
             sessionId: sessionId,

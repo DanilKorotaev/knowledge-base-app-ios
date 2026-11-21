@@ -14,12 +14,14 @@ enum AppConfiguration {
 
     static func string(for key: String) -> String? {
         let name = environmentPrefix + key
-        let value = ProcessInfo.processInfo.environment[name]?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let value = ProcessInfo.processInfo
+            .environment[name]?.trimmingCharacters(in: .whitespacesAndNewlines)
         if let value, !value.isEmpty {
             return value
         }
         if key == Keys.authToken {
-            return KeychainTokenStore.token()?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+            return KeychainTokenStore
+                .token()?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
         }
         return userDefaultsString(for: key)
     }
@@ -40,10 +42,12 @@ enum AppConfiguration {
             let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines)
             if let trimmed, !trimmed.isEmpty {
                 UserDefaultsService.shared.set(trimmed, forKey: .apiBaseURL)
-                AppGroupContainer.sharedDefaults?.set(trimmed, forKey: UserDefaultsKey.apiBaseURL.rawValue)
+                AppGroupContainer
+                    .sharedDefaults?.set(trimmed, forKey: UserDefaultsKey.apiBaseURL.rawValue)
             } else {
                 UserDefaultsService.shared.removeObject(forKey: .apiBaseURL)
-                AppGroupContainer.sharedDefaults?.removeObject(forKey: UserDefaultsKey.apiBaseURL.rawValue)
+                AppGroupContainer
+                    .sharedDefaults?.removeObject(forKey: UserDefaultsKey.apiBaseURL.rawValue)
             }
             return
         }

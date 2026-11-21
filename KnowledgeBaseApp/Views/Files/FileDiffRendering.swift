@@ -79,7 +79,9 @@ struct UnifiedFileDiffView: View {
                         HStack(spacing: 8) {
                             Image(systemName: "ellipsis")
                                 .font(.caption)
-                            Text(L10n.format("diff.show_more_unchanged_format", context.hiddenCount))
+                            Text(
+                                L10n.format("diff.show_more_unchanged_format", context.hiddenCount)
+                            )
                                 .font(.caption)
                             Spacer()
                         }
@@ -236,7 +238,10 @@ private struct UnifiedDiffLine: Identifiable {
         text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
     }
 
-    private static func diffOperations(before: [String], after: [String]) -> [UnifiedDiffOperation] {
+    private static func diffOperations(
+        before: [String],
+        after: [String]
+    ) -> [UnifiedDiffOperation] {
         let n = before.count
         let m = after.count
         var lcs = Array(repeating: Array(repeating: 0, count: m + 1), count: n + 1)
@@ -297,7 +302,10 @@ private enum UnifiedDiffRow: Identifiable {
         }
     }
 
-    static func build(lines: [UnifiedDiffLine], expandedContextGroupIDs: Set<String>) -> [UnifiedDiffRow] {
+    static func build(
+        lines: [UnifiedDiffLine],
+        expandedContextGroupIDs: Set<String>
+    ) -> [UnifiedDiffRow] {
         let threshold = 9
         let visibleContextEdge = 3
         var rows: [UnifiedDiffRow] = []

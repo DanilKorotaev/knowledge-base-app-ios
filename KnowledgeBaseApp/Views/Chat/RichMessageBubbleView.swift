@@ -114,7 +114,8 @@ struct RichMessageBubbleView: View {
             if let text = message.bubbleTextContent {
                 MessageContentView(message: message, contentOverride: text)
             }
-            if message.role == .assistant, showsStructuredUI, let structuredUI = message.structuredUI {
+            if message.role == .assistant, showsStructuredUI,
+                let structuredUI = message.structuredUI {
                 StructuredUIPanelView(
                     document: structuredUI,
                     isSending: isStructuredUISending,

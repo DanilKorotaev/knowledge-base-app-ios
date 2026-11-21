@@ -5,7 +5,8 @@ enum PushPayloadFormatter {
     static func json(_ userInfo: [AnyHashable: Any]) -> String {
         let normalized = normalizeDictionary(userInfo)
         guard JSONSerialization.isValidJSONObject(normalized),
-              let data = try? JSONSerialization.data(withJSONObject: normalized, options: [.sortedKeys]),
+              let data = try? JSONSerialization
+                  .data(withJSONObject: normalized, options: [.sortedKeys]),
               let text = String(data: data, encoding: .utf8) else {
             return String(describing: normalized)
         }

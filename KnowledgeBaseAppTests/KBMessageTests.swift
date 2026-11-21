@@ -73,7 +73,10 @@ final class KBMessageTests: XCTestCase {
 
         XCTAssertEqual(message.contentFormat, .markdown)
         XCTAssertEqual(message.attachments?.count, 1)
-        XCTAssertEqual(message.attachments?.first?.downloadURL, "/api/sessions/1/attachments/7/file")
+        XCTAssertEqual(
+            message.attachments?.first?.downloadURL,
+            "/api/sessions/1/attachments/7/file"
+        )
         XCTAssertEqual(message.effectiveTranscription, "Hello")
     }
 
@@ -295,13 +298,16 @@ extension KBMessageTests {
             content: "❌ Произошла ошибка. Попробуйте позже или обратитесь к администратору.",
             createdAt: nil
         )
-        let ok = KBMessage(id: "ok", role: .assistant, content: "Готово, всё записано.", createdAt: nil)
+        let recorded = "Готово, "
+            + "всё записано."
+        let ok = KBMessage(id: "ok", role: .assistant, content: recorded, createdAt: nil)
         let user = KBMessage(id: "u", role: .user, content: "❌ Произошла ошибка", createdAt: nil)
 
         XCTAssertTrue(error.isPipelineErrorMessage)
         XCTAssertFalse(ok.isPipelineErrorMessage)
         XCTAssertFalse(user.isPipelineErrorMessage)
-        XCTAssertTrue(PipelineErrorMessageClassifier.isPipelineErrorMessage("An error occurred. Try again later."))
+        XCTAssertTrue(PipelineErrorMessageClassifier.isPipelineErrorMessage("An "
+            + "error occurred. Try again later."))
     }
 
     func testMessageCopyContent_usesFullMarkdownSource() {

@@ -37,7 +37,10 @@ struct MicRecordControl: View {
     private var lockedPanel: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
-                Image(systemName: viewModel.isLockedRecordingPaused ? "pause.circle.fill" : "lock.fill")
+                Image(
+                    systemName: viewModel.isLockedRecordingPaused
+                        ? "pause.circle.fill" : "lock.fill"
+                )
                     .foregroundStyle(.secondary)
                 Text(
                     viewModel.isLockedRecordingPaused

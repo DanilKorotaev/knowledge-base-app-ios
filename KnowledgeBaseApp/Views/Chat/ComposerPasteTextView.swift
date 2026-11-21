@@ -87,7 +87,8 @@ struct ComposerPasteTextView: UIViewRepresentable {
         return label
     }
 
-    final class Coordinator: NSObject, UITextViewDelegate, UITextDropDelegate, UIDropInteractionDelegate {
+    final class Coordinator: NSObject, UITextViewDelegate,
+        UITextDropDelegate, UIDropInteractionDelegate {
         var parent: ComposerPasteTextView
         weak var placeholderLabel: UILabel?
 
@@ -119,7 +120,10 @@ struct ComposerPasteTextView: UIViewRepresentable {
 
         // MARK: UIDropInteractionDelegate — works while UITextView is first responder
 
-        func dropInteraction(_ interaction: UIDropInteraction, canHandle session: UIDropSession) -> Bool {
+        func dropInteraction(
+            _ interaction: UIDropInteraction,
+            canHandle session: UIDropSession
+        ) -> Bool {
             PasteAwareTextView.sessionHasImportableImage(session)
         }
 
@@ -251,14 +255,16 @@ enum ComposerPasteLogger {
 
     static func loadStarted(maxCount: Int, hasImages: Bool, providerCount: Int, types: String) {
         logger.debugInfo(
-            "[composer-paste] load start max=\(maxCount) hasImages=\(hasImages) providers=\(providerCount) "
+            "[composer-paste] "
+                + "load start max=\(maxCount) hasImages=\(hasImages) providers=\(providerCount) "
                 + "types=\(types)"
         )
     }
 
     static func loadFinished(count: Int, attempt: Int, usedFallbackImage: Bool, source: String) {
         logger.debugInfo(
-            "[composer-paste] load done count=\(count) attempt=\(attempt) fallbackImage=\(usedFallbackImage) "
+            "[composer-paste] "
+                + "load done count=\(count) attempt=\(attempt) fallbackImage=\(usedFallbackImage) "
                 + "source=\(source)"
         )
     }
@@ -268,7 +274,8 @@ enum ComposerPasteLogger {
     }
 
     static func dropPerformed(itemCount: Int, focused: Bool) {
-        logger.debugInfo("[composer-paste] drop performed items=\(itemCount) textFocused=\(focused)")
+        logger
+            .debugInfo("[composer-paste] drop performed items=\(itemCount) textFocused=\(focused)")
     }
 
     static func dropIgnoredDuplicate(source: String) {

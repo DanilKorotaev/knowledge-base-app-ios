@@ -52,7 +52,9 @@ struct BoardsTabView: View {
                 .task {
                     await viewModel.loadIfNeeded()
                 }
-                .onReceive(NotificationCenter.default.publisher(for: .kbAuthSessionDidChange)) { _ in
+                .onReceive(
+                    NotificationCenter.default.publisher(for: .kbAuthSessionDidChange)
+                ) { _ in
                     path = NavigationPath()
                     showArchive = false
                     Task { await viewModel.reloadForAccountSwitch() }

@@ -17,7 +17,8 @@ final class HealthKitService: HealthKitServiceProtocol {
         calendar: Calendar = .current
     ) {
         self.healthStore = healthStore
-        self.queryStore = queryStore ?? (healthStore as? DailyHealthKitDataProviding) ?? HealthStoreAdapter.shared
+        self.queryStore = queryStore ?? (healthStore as? DailyHealthKitDataProviding)
+            ?? HealthStoreAdapter.shared
         self.workoutAnchorStore = workoutAnchorStore
             ?? (healthStore as? WorkoutAnchoredQueryProviding)
             ?? HealthStoreAdapter.shared
@@ -63,7 +64,8 @@ final class HealthKitService: HealthKitServiceProtocol {
     func needsReadAuthorization() async -> Bool {
         guard isHealthDataAvailable else { return false }
         do {
-            let status = try await healthStore.readAuthorizationRequestStatus(read: requiredReadTypes)
+            let status = try await healthStore
+                .readAuthorizationRequestStatus(read: requiredReadTypes)
             return status == .shouldRequest
         } catch {
             return true
@@ -136,7 +138,8 @@ final class HealthKitService: HealthKitServiceProtocol {
         to dayEnd: Date
     ) async throws -> DailyMovementTotals {
         let steps = Int(
-            try await cumulativeSum(.stepCount, unit: HKUnit.count(), from: dayStart, to: dayEnd).rounded()
+            try await cumulativeSum(.stepCount, unit: HKUnit.count(), from: dayStart, to: dayEnd)
+                .rounded()
         )
         let distanceMeters = try await cumulativeSum(
             .distanceWalkingRunning,
@@ -211,7 +214,8 @@ final class HealthKitService: HealthKitServiceProtocol {
     }
 
     private func activityRingsSummary(for dayStart: Date) async throws -> ActivityRingsSummary? {
-        guard let summary = try await queryStore.activitySummary(for: dayStart, calendar: calendar) else {
+        guard let summary = try await queryStore
+            .activitySummary(for: dayStart, calendar: calendar) else {
             return nil
         }
         return ActivityRingsSummaryParser.parse(summary)
@@ -254,14 +258,16 @@ extension HealthKitService {
     }
 
     private func hrvSampleValues(from start: Date, to end: Date) async throws -> [Double] {
-        guard let type = HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN) else { return [] }
+        guard let type = HKQuantityType
+            .quantityType(forIdentifier: .heartRateVariabilitySDNN) else { return [] }
         let ms = HKUnit.secondUnit(with: .milli)
         let samples = try await queryStore.quantitySamples(for: type, from: start, to: end)
         return samples.map { $0.quantity.doubleValue(for: ms) }
     }
 
     private func oxygenSamplePercents(from start: Date, to end: Date) async throws -> [Double] {
-        guard let type = HKQuantityType.quantityType(forIdentifier: .oxygenSaturation) else { return [] }
+        guard let type = HKQuantityType
+            .quantityType(forIdentifier: .oxygenSaturation) else { return [] }
         let percent = HKUnit.percent()
         let samples = try await queryStore.quantitySamples(for: type, from: start, to: end)
         return samples.map { Self.spo2FractionToPercent($0.quantity.doubleValue(for: percent)) }
@@ -274,7 +280,10 @@ extension HealthKitService {
         return value
     }
 
-    private func heartRateStatistics(from start: Date, to end: Date) async throws -> HeartRateStats? {
+    private func heartRateStatistics(
+        from start: Date,
+        to end: Date
+    ) async throws -> HeartRateStats? {
         guard let type = HKQuantityType.quantityType(forIdentifier: .heartRate) else { return nil }
         let bpm = HKUnit.count().unitDivided(by: HKUnit.minute())
         let stats = try await queryStore.statistics(
@@ -342,7 +351,8 @@ extension HealthKitService {
             hkAnchor = nil
         }
         let batchLimit = max(1, limit)
-        let (workouts, newAnchor) = try await workoutAnchorStore.fetchWorkouts(anchor: hkAnchor, limit: batchLimit)
+        let (workouts, newAnchor) = try await workoutAnchorStore
+            .fetchWorkouts(anchor: hkAnchor, limit: batchLimit)
         var inputs: [WorkoutAggregationInput] = []
         inputs.reserveCapacity(workouts.count)
         for workout in workouts {
@@ -353,7 +363,8 @@ extension HealthKitService {
     }
 
     func makeWorkoutData(from input: WorkoutAggregationInput) -> WorkoutData {
-        let averageHeartRate = input.heartRateSamples.isEmpty ? nil : input.heartRateSamples.map(\.bpm).average
+        let averageHeartRate = input.heartRateSamples.isEmpty
+            ? nil : input.heartRateSamples.map(\.bpm).average
         let maxHeartRate = input.heartRateSamples.map(\.bpm).max()
         let maxHRForZones = HeartRateZoneCalculator.estimatedMaxHeartRate(
             dateOfBirth: routeProvider.dateOfBirth(),
@@ -362,7 +373,8 @@ extension HealthKitService {
         let zoneSamples = input.heartRateSamples.map {
             HeartRateZoneCalculator.TimedSample(bpm: $0.bpm, durationMinutes: $0.durationMinutes)
         }
-        let zones = HeartRateZoneCalculator.summarize(samples: zoneSamples, maxHeartRateBpm: maxHRForZones)
+        let zones = HeartRateZoneCalculator
+            .summarize(samples: zoneSamples, maxHeartRateBpm: maxHRForZones)
         let timeline = input.heartRateSamples.map {
             HeartRateSamplePoint(
                 timestamp: CalendarDayFormatter.iso8601UTCSeconds(from: $0.timestamp),
@@ -392,9 +404,11 @@ extension HealthKitService {
         )
     }
 
-    private func workoutAggregationInput(from workout: HKWorkout) async throws -> WorkoutAggregationInput {
+    private func workoutAggregationInput(from workout: HKWorkout) async throws
+        -> WorkoutAggregationInput {
         let syncedAt = CalendarDayFormatter.iso8601UTCSeconds(from: Date())
-        let dayKey = CalendarDayFormatter.yyyyMMddLocalDay(containing: workout.startDate, calendar: calendar)
+        let dayKey = CalendarDayFormatter
+            .yyyyMMddLocalDay(containing: workout.startDate, calendar: calendar)
         let heartRateSamples = try await heartRateSamplesDuringWorkout(workout)
         let distanceKm = workout.totalDistance.map { $0.doubleValue(for: HKUnit.meter()) / 1_000.0 }
         let activeCalories: Double? = {
@@ -469,21 +483,5 @@ private extension Array where Element == Double {
     var average: Double {
         guard !isEmpty else { return 0 }
         return reduce(0, +) / Double(count)
-    }
-}
-
-private enum ActivityRingsSummaryParser {
-    static func parse(_ summary: HKActivitySummary) -> ActivityRingsSummary {
-        let kcal = HKUnit.kilocalorie()
-        let minutes = HKUnit.minute()
-        let standCount = HKUnit.count()
-        return ActivityRingsSummary(
-            activeCalories: summary.activeEnergyBurned.doubleValue(for: kcal),
-            activeCaloriesGoal: summary.activeEnergyBurnedGoal.doubleValue(for: kcal),
-            exerciseMinutes: summary.appleExerciseTime.doubleValue(for: minutes),
-            exerciseMinutesGoal: summary.appleExerciseTimeGoal.doubleValue(for: minutes),
-            standHours: summary.appleStandHours.doubleValue(for: standCount),
-            standHoursGoal: summary.appleStandHoursGoal.doubleValue(for: standCount)
-        )
     }
 }

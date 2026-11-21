@@ -23,7 +23,8 @@ enum GalleryMediaImporter {
 
     private static func isVideo(_ item: PhotosPickerItem) -> Bool {
         item.supportedContentTypes.contains { type in
-            type.conforms(to: .audiovisualContent) || type.conforms(to: .movie) || type.conforms(to: .video)
+            type.conforms(to: .audiovisualContent) || type
+                .conforms(to: .movie) || type.conforms(to: .video)
         }
     }
 
@@ -51,7 +52,8 @@ enum GalleryMediaImporter {
         }
         let filename = suggestedFilename(
             for: item,
-            fallbackExtension: transferred.url.pathExtension.isEmpty ? "mp4" : transferred.url.pathExtension
+            fallbackExtension: transferred.url.pathExtension
+                .isEmpty ? "mp4" : transferred.url.pathExtension
         )
         let dest = FileManager.default.temporaryDirectory
             .appendingPathComponent("\(UUID().uuidString)-\(filename)")
@@ -60,7 +62,9 @@ enum GalleryMediaImporter {
         }
         try FileManager.default.copyItem(at: transferred.url, to: dest)
         try? FileManager.default.removeItem(at: transferred.url)
-        let size = (try? FileManager.default.attributesOfItem(atPath: dest.path)[.size] as? NSNumber)?.int64Value
+        let size = (
+            try? FileManager.default.attributesOfItem(atPath: dest.path)[.size] as? NSNumber
+        )?.int64Value
         let mime = dest.kbPreferredMIMEType
         return ImportedMedia(
             localURL: dest,
@@ -71,8 +75,12 @@ enum GalleryMediaImporter {
         )
     }
 
-    private static func suggestedFilename(for item: PhotosPickerItem, fallbackExtension: String) -> String {
-        if let name = item.itemIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
+    private static func suggestedFilename(
+        for item: PhotosPickerItem,
+        fallbackExtension: String
+    ) -> String {
+        if let name = item.itemIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !name.isEmpty {
             return name
         }
         return "gallery.\(fallbackExtension)"

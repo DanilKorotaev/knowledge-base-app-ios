@@ -103,12 +103,17 @@ enum AssistantReplyStreamConsumer {
                     totalChars: accumulated.count
                 )
                 await onUpdate(
-                    AssistantReplyStreamUpdate(phase: .streaming(text: accumulated), activityLabel: activityLabel)
+                    AssistantReplyStreamUpdate(
+                        phase: .streaming(text: accumulated),
+                        activityLabel: activityLabel
+                    )
                 )
             }
         }
         ChatPaginationLogger.streamingFinished(chunks: chunkIndex, totalChars: accumulated.count)
-        await onUpdate(AssistantReplyStreamUpdate(phase: .finalizing(text: accumulated), activityLabel: nil))
+        await onUpdate(
+            AssistantReplyStreamUpdate(phase: .finalizing(text: accumulated), activityLabel: nil)
+        )
     }
 }
 
@@ -140,14 +145,22 @@ enum AssistantReplyPhaseNotification {
     }
 
     static func parse(_ notification: Notification) -> AssistantReplyPhasePayload? {
-        guard let sessionId = notification.userInfo?[KBNotificationUserInfoKey.sessionId] as? String,
-              let kind = notification.userInfo?[KBNotificationUserInfoKey.assistantReplyPhaseKind] as? String,
+        guard let sessionId = notification
+            .userInfo?[KBNotificationUserInfoKey.sessionId] as? String,
+              let kind = notification
+                  .userInfo?[KBNotificationUserInfoKey.assistantReplyPhaseKind] as? String,
               let phase = AssistantReplyPhase(
                   notificationKind: kind,
-                  text: notification.userInfo?[KBNotificationUserInfoKey.assistantReplyPhaseText] as? String
+                  text: notification
+                      .userInfo?[KBNotificationUserInfoKey.assistantReplyPhaseText] as? String
               )
         else { return nil }
-        let activityLabel = notification.userInfo?[KBNotificationUserInfoKey.assistantReplyActivityLabel] as? String
-        return AssistantReplyPhasePayload(sessionId: sessionId, phase: phase, activityLabel: activityLabel)
+        let activityLabel = notification
+            .userInfo?[KBNotificationUserInfoKey.assistantReplyActivityLabel] as? String
+        return AssistantReplyPhasePayload(
+            sessionId: sessionId,
+            phase: phase,
+            activityLabel: activityLabel
+        )
     }
 }

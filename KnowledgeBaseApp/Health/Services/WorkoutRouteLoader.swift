@@ -3,7 +3,10 @@ import Foundation
 import HealthKit
 
 enum WorkoutRouteLoader {
-    static func loadRoute(for workout: HKWorkout, store: HKHealthStore) async throws -> WorkoutRouteExport? {
+    static func loadRoute(
+        for workout: HKWorkout,
+        store: HKHealthStore
+    ) async throws -> WorkoutRouteExport? {
         let routeType = HKSeriesType.workoutRoute()
         let predicate = HKQuery.predicateForObjects(from: workout)
         let routes: [HKWorkoutRoute] = try await withCheckedThrowingContinuation { continuation in
@@ -25,7 +28,7 @@ enum WorkoutRouteLoader {
         guard let route = routes.first else { return nil }
 
         var points: [RoutePoint] = []
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+        let _: Void = try await withCheckedThrowingContinuation { continuation in
             let query = HKWorkoutRouteQuery(route: route) { _, locations, done, error in
                 if let error {
                     continuation.resume(throwing: error)
@@ -37,7 +40,8 @@ enum WorkoutRouteLoader {
                             RoutePoint(
                                 lat: location.coordinate.latitude,
                                 lon: location.coordinate.longitude,
-                                timestamp: CalendarDayFormatter.iso8601UTCSeconds(from: location.timestamp),
+                                timestamp: CalendarDayFormatter
+                                    .iso8601UTCSeconds(from: location.timestamp),
                                 altitudeM: location.altitude
                             )
                         )

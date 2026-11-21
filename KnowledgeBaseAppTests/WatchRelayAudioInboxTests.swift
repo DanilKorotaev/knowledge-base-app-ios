@@ -10,7 +10,9 @@ final class WatchRelayAudioInboxTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: source) }
 
         let recordingID = UUID().uuidString
-        let copied = try XCTUnwrap(WatchRelayAudioInbox.copyIncomingAudio(from: source, recordingID: recordingID))
+        let copied = try XCTUnwrap(
+            WatchRelayAudioInbox.copyIncomingAudio(from: source, recordingID: recordingID)
+        )
         defer { try? FileManager.default.removeItem(at: copied) }
 
         XCTAssertEqual(copied.lastPathComponent, "\(recordingID).m4a")
@@ -38,7 +40,9 @@ final class WatchRelayAudioInboxTests: XCTestCase {
         try payload.write(to: source)
         defer { try? FileManager.default.removeItem(at: source) }
 
-        let copied = try XCTUnwrap(WatchRelayAudioInbox.copyIncomingAudio(from: source, recordingID: recordingID))
+        let copied = try XCTUnwrap(
+            WatchRelayAudioInbox.copyIncomingAudio(from: source, recordingID: recordingID)
+        )
         defer { try? FileManager.default.removeItem(at: copied) }
 
         XCTAssertEqual(try Data(contentsOf: copied), payload)

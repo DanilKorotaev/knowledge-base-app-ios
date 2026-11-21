@@ -32,7 +32,11 @@ final class AssistantReplyPhaseTests: XCTestCase {
             if !phase.displayText.isEmpty {
                 userInfo[KBNotificationUserInfoKey.assistantReplyPhaseText] = phase.displayText
             }
-            let notification = Notification(name: AssistantReplyPhaseNotification.name, object: nil, userInfo: userInfo)
+            let notification = Notification(
+                name: AssistantReplyPhaseNotification.name,
+                object: nil,
+                userInfo: userInfo
+            )
             let parsed = AssistantReplyPhaseNotification.parse(notification)
             XCTAssertEqual(parsed?.sessionId, "s1")
             XCTAssertEqual(parsed?.phase, phase)

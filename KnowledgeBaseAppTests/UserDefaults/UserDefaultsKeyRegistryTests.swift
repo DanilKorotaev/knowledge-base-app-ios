@@ -14,7 +14,9 @@ final class UserDefaultsKeyRegistryTests: XCTestCase {
         let known = UserDefaultsKeyRegistry.knownKey(for: dynamicKey)
         XCTAssertEqual(known?.category, .loggerTags)
         XCTAssertEqual(known?.valueType, .bool)
-        XCTAssertTrue(known?.description.contains("tag") == true || known?.description.isEmpty == false)
+        XCTAssertTrue(
+            known?.description.contains("tag") == true || known?.description.isEmpty == false
+        )
     }
 
     func testUnknownKeyReturnsNil() {

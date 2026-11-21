@@ -46,7 +46,8 @@ struct WatchVoiceContext: Equatable, Sendable {
             expiresAt = nil
         }
 
-        if let rawPreview = applicationContext[WatchConnectivityKeys.lastResponsePreview] as? String {
+        let previewKey = WatchConnectivityKeys.lastResponsePreview
+        if let rawPreview = applicationContext[previewKey] as? String {
             let cleaned = TerminalSanitizer.stripEscapeSequences(rawPreview)
             lastResponsePreview = cleaned.isEmpty ? nil : cleaned
         } else {

@@ -136,7 +136,8 @@ struct ChatComposerView: View {
             .onChange(of: appActions.pendingComposeCamera, initial: true) { _, request in
                 guard let request else { return }
                 if let message = request.message, !message.isEmpty {
-                    if viewModel.composerDraft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    if viewModel.composerDraft.text
+                        .trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         viewModel.composerDraft.text = message
                     }
                 }
@@ -256,7 +257,9 @@ extension ChatComposerView {
                 .frame(width: 32, height: 32)
                 .background(
                     Circle()
-                        .fill(viewModel.canSendComposer ? Color.white : Color.secondary.opacity(0.25))
+                        .fill(
+                            viewModel.canSendComposer ? Color.white : Color.secondary.opacity(0.25)
+                        )
                 )
         }
         .disabled(!viewModel.canSendComposer || isBusy)
@@ -293,7 +296,8 @@ extension ChatComposerView {
             viewModel.reportAttachmentLimitReached()
             return false
         }
-        let attachments = await ClipboardMediaImporter.loadAttachmentsFromPasteboard(maxCount: slots)
+        let attachments = await ClipboardMediaImporter
+            .loadAttachmentsFromPasteboard(maxCount: slots)
         guard !attachments.isEmpty else { return false }
         addImportedAttachments(attachments)
         return true
@@ -307,7 +311,8 @@ extension ChatComposerView {
             return
         }
         let startingCount = await MainActor.run { viewModel.composerDraft.attachments.count }
-        let imported = ClipboardMediaImporter.attachments(fromImages: images, maxCount: initialSlots)
+        let imported = ClipboardMediaImporter
+            .attachments(fromImages: images, maxCount: initialSlots)
         await finishDropImport(imported, startingCount: startingCount, requestedCount: images.count)
     }
 
@@ -327,12 +332,17 @@ extension ChatComposerView {
         )
         // Fresh screenshots often remain on the pasteboard even when the drop provider fails.
         if imported.isEmpty {
-            imported = await ClipboardMediaImporter.loadAttachmentsFromPasteboard(maxCount: initialSlots)
+            imported = await ClipboardMediaImporter
+                .loadAttachmentsFromPasteboard(maxCount: initialSlots)
             if !imported.isEmpty {
                 ComposerPasteLogger.dropLoadFinished(count: imported.count, attempt: 2)
             }
         }
-        await finishDropImport(imported, startingCount: startingCount, requestedCount: providers.count)
+        await finishDropImport(
+            imported,
+            startingCount: startingCount,
+            requestedCount: providers.count
+        )
     }
 
     private func finishDropImport(

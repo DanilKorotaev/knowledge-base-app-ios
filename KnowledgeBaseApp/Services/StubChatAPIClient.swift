@@ -21,10 +21,18 @@ struct StubChatAPIClient: ChatAPIClientProtocol {
         }
         let slice = Array(all.suffix(limit))
         let hasMore = all.count > slice.count
-        return KBMessagesPage(messages: slice, total: store.messages(for: sessionId).count, hasMoreOlder: hasMore)
+        return KBMessagesPage(
+            messages: slice,
+            total: store.messages(for: sessionId).count,
+            hasMoreOlder: hasMore
+        )
     }
 
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             return store.messages(for: sessionId)
@@ -59,7 +67,9 @@ struct StubChatAPIClient: ChatAPIClientProtocol {
         mimeType: String,
         useKnowledgeBase: Bool
     ) async throws -> [KBMessage] {
-        let size = (try? FileManager.default.attributesOfItem(atPath: fileURL.path)[.size] as? NSNumber)?.int64Value
+        let size = (
+            try? FileManager.default.attributesOfItem(atPath: fileURL.path)[.size] as? NSNumber
+        )?.int64Value
             ?? 0
         var list = store.messages(for: sessionId)
         let user = KBMessage(
@@ -74,7 +84,8 @@ struct StubChatAPIClient: ChatAPIClientProtocol {
         let assistant = KBMessage(
             id: UUID().uuidString,
             role: .assistant,
-            content: "Stub attachment (\(kb)): would upload \(filename) (\(mimeType)) to KB App API.",
+            content: "Stub "
+                + "attachment (\(kb)): would upload \(filename) (\(mimeType)) to KB App API.",
             createdAt: Date()
         )
         list.append(assistant)
@@ -82,7 +93,10 @@ struct StubChatAPIClient: ChatAPIClientProtocol {
         return list
     }
 
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String {
         _ = clientTranscriptionId
         let attributes = try? FileManager.default.attributesOfItem(atPath: audioFileURL.path)
         let size = (attributes?[.size] as? NSNumber)?.int64Value ?? 0
@@ -137,7 +151,9 @@ extension StubChatAPIClient {
             return AsyncThrowingStream { $0.finish() }
         }
 
-        let size = (try? FileManager.default.attributesOfItem(atPath: audioFileURL.path)[.size] as? NSNumber)?.intValue
+        let size = (
+            try? FileManager.default.attributesOfItem(atPath: audioFileURL.path)[.size] as? NSNumber
+        )?.intValue
             ?? 0
         var list = store.messages(for: sessionId)
         let voiceAtt = KBAttachment(
@@ -241,7 +257,11 @@ extension StubChatAPIClient {
         let summary = draft.trimmedText.isEmpty
             ? "Compose: \(draft.attachments.count) files, \(draft.voiceClips.count) voice"
             : draft.trimmedText
-        return try await streamTextMessage(sessionId: sessionId, text: summary, useKnowledgeBase: useKnowledgeBase)
+        return try await streamTextMessage(
+            sessionId: sessionId,
+            text: summary,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 
     func sendUIEvent(

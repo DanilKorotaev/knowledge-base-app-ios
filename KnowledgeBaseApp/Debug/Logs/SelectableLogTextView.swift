@@ -82,7 +82,8 @@ struct SelectableLogTextView: UIViewRepresentable {
         var searchRange = NSRange(location: 0, length: source.length)
         var result: [NSRange] = []
         while true {
-            let foundRange = source.range(of: query, options: [.caseInsensitive], range: searchRange)
+            let foundRange = source
+                .range(of: query, options: [.caseInsensitive], range: searchRange)
             if foundRange.location == NSNotFound { break }
             result.append(foundRange)
             let nextLocation = foundRange.location + foundRange.length

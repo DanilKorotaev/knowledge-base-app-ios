@@ -21,7 +21,10 @@ enum KeychainTokenStore {
         if let shared = readSecret(account: accessAccount, useAccessGroup: true) {
             return shared
         }
-        guard let legacy = readSecret(account: legacyAccessAccount, useAccessGroup: false) else { return nil }
+        guard let legacy = readSecret(
+            account: legacyAccessAccount,
+            useAccessGroup: false
+        ) else { return nil }
         // Promote legacy (app-only) item into the shared access group.
         setToken(legacy)
         return legacy
@@ -88,7 +91,8 @@ enum KeychainTokenStore {
         }
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
-        guard status == errSecSuccess, let data = item as? Data, let string = String(data: data, encoding: .utf8) else {
+        guard status == errSecSuccess, let data = item as? Data,
+            let string = String(data: data, encoding: .utf8) else {
             return nil
         }
         return string

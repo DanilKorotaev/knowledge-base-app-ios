@@ -32,7 +32,8 @@ extension UserDefaultsInspectorSettingsView {
         }
 
         init(
-            settings: UserDefaultsInspectorSettingsDescription = UserDefaultsInspectorSettings.shared,
+            settings: UserDefaultsInspectorSettingsDescription = UserDefaultsInspectorSettings
+                .shared,
             tagsProvider: LoggerTagsProviderDescription = KBLoggerTagsProvider.shared
         ) {
             self.settings = settings

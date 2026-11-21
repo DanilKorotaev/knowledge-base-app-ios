@@ -5,7 +5,8 @@ enum HealthSyncLogger {
 
     static func historyStarted(from: String, to: String, resumeFrom: String?, totalDays: Int) {
         logger.releaseInfo(
-            "[health-sync] history START from=\(from) to=\(to) resume=\(resumeFrom ?? "nil") days=\(totalDays)"
+            "[health-sync] history "
+                + "START from=\(from) to=\(to) resume=\(resumeFrom ?? "nil") days=\(totalDays)"
         )
     }
 
@@ -13,7 +14,8 @@ enum HealthSyncLogger {
         // Avoid flooding release logs on multi-year backfills (every 50 days or last batch).
         guard uploaded == total || uploaded.isMultiple(of: 50) || days >= 50 else { return }
         logger.releaseInfo(
-            "[health-sync] batch uploaded=\(uploaded)/\(total) batchDays=\(days) oldest=\(oldest ?? "nil")"
+            "[health-sync] "
+                + "batch uploaded=\(uploaded)/\(total) batchDays=\(days) oldest=\(oldest ?? "nil")"
         )
     }
 

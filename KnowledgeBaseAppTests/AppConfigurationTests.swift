@@ -31,7 +31,10 @@ final class AppConfigurationTests: XCTestCase {
         AppConfiguration.setUserString(staging, for: AppConfiguration.Keys.apiBaseURL)
 
         XCTAssertEqual(AppConfiguration.string(for: AppConfiguration.Keys.apiBaseURL), staging)
-        XCTAssertEqual(AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL)?.absoluteString, staging)
+        XCTAssertEqual(
+            AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL)?.absoluteString,
+            staging
+        )
     }
 
     func testAuthToken_readsKeychainOnly() {

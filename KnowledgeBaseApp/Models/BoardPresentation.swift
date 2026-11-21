@@ -86,7 +86,10 @@ enum StructuredUITableDisplay {
         return columnCount > autoScrollColumnThreshold
     }
 
-    private static func shouldFormatAsDate(_ raw: String, column: KBStructuredUITableColumn?) -> Bool {
+    private static func shouldFormatAsDate(
+        _ raw: String,
+        column: KBStructuredUITableColumn?
+    ) -> Bool {
         if column?.id == "date" { return true }
         return isoDayRegex.firstMatch(in: raw, range: NSRange(raw.startIndex..., in: raw)) != nil
             && raw.count == 10

@@ -32,13 +32,17 @@ final class ComposerDraftStoreTests: XCTestCase {
             )
         ]
 
-        let saved = try XCTUnwrap(store.save(sessionId: sessionId, draft: draft, pendingVoiceCaptures: pending))
+        let saved = try XCTUnwrap(
+            store.save(sessionId: sessionId, draft: draft, pendingVoiceCaptures: pending)
+        )
         let loaded = try XCTUnwrap(store.load(sessionId: sessionId))
 
         XCTAssertEqual(loaded.draft.text, saved.draft.text)
         XCTAssertEqual(loaded.draft.voiceClips.count, 1)
         XCTAssertEqual(loaded.pendingVoiceCaptures.count, 1)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: loaded.draft.voiceClips[0].audioURL.path))
+        XCTAssertTrue(
+            FileManager.default.fileExists(atPath: loaded.draft.voiceClips[0].audioURL.path)
+        )
     }
 
     func testClearRemovesStoredDraft() throws {
@@ -168,7 +172,8 @@ final class ComposerDraftMergerTests: XCTestCase {
     func testMergerAppendsTextAndAttachmentsWithoutTouchingDisk() throws {
         var existing = ChatComposerDraft()
         existing.text = "Old"
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("merge-\(UUID().uuidString).jpg")
+        let file = FileManager.default.temporaryDirectory
+            .appendingPathComponent("merge-\(UUID().uuidString).jpg")
         try Data("x".utf8).write(to: file)
         defer { try? FileManager.default.removeItem(at: file) }
 
@@ -217,8 +222,14 @@ final class AppGroupComposerDraftMigrationTests: XCTestCase {
             fileManager: fm,
             legacyRoot: legacy
         )
-        XCTAssertTrue(fm.fileExists(atPath: destination.appendingPathComponent("session1/manifest.json").path))
-        XCTAssertTrue(fm.fileExists(atPath: destination.appendingPathComponent(".migrated-from-app-support").path))
+        XCTAssertTrue(
+            fm.fileExists(atPath: destination.appendingPathComponent("session1/manifest.json").path)
+        )
+        XCTAssertTrue(
+            fm.fileExists(
+                atPath: destination.appendingPathComponent(".migrated-from-app-support").path
+            )
+        )
 
         try fm.removeItem(at: destination.appendingPathComponent("session1"))
         AppGroupContainer.migrateLegacyComposerDraftsIfNeeded(
@@ -244,7 +255,11 @@ final class ChatViewModelComposerDraftTests: XCTestCase {
         _ = draftStore.save(sessionId: session.id, draft: draft, pendingVoiceCaptures: [])
 
         let client = InMemoryChatAPIClient(store: InMemoryKBStore(demoSession: false))
-        let viewModel = ChatViewModel(session: session, client: client, composerDraftStore: draftStore)
+        let viewModel = ChatViewModel(
+            session: session,
+            client: client,
+            composerDraftStore: draftStore
+        )
 
         XCTAssertEqual(viewModel.composerDraft.text, "Несохранённое сообщение")
     }
@@ -258,7 +273,11 @@ final class ChatViewModelComposerDraftTests: XCTestCase {
         let kbStore = InMemoryKBStore(demoSession: false)
         let session = KBSession(id: "send-session", title: "Chat", messageCount: 0, updatedAt: nil)
         let client = InMemoryChatAPIClient(store: kbStore)
-        let viewModel = ChatViewModel(session: session, client: client, composerDraftStore: draftStore)
+        let viewModel = ChatViewModel(
+            session: session,
+            client: client,
+            composerDraftStore: draftStore
+        )
         viewModel.composerDraft.text = "Отправим и очистим"
         viewModel.persistComposerDraftNow()
 
@@ -270,7 +289,10 @@ final class ChatViewModelComposerDraftTests: XCTestCase {
 
     func testClearsComposerImmediatelyWhileReplyStreams() async throws {
         let storeRoot = FileManager.default.temporaryDirectory
-            .appendingPathComponent("composer-draft-inflight-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent(
+                "composer-draft-inflight-\(UUID().uuidString)",
+                isDirectory: true
+            )
         let draftStore = ComposerDraftStore(baseURL: storeRoot)
         defer { try? FileManager.default.removeItem(at: storeRoot) }
 
@@ -278,9 +300,18 @@ final class ChatViewModelComposerDraftTests: XCTestCase {
         try Data("audio".utf8).write(to: audio)
 
         let kbStore = InMemoryKBStore(demoSession: false)
-        let session = KBSession(id: "inflight-session", title: "Chat", messageCount: 0, updatedAt: nil)
+        let session = KBSession(
+            id: "inflight-session",
+            title: "Chat",
+            messageCount: 0,
+            updatedAt: nil
+        )
         let client = SlowStreamChatAPIClient(store: kbStore, delayNanoseconds: 500_000_000)
-        let viewModel = ChatViewModel(session: session, client: client, composerDraftStore: draftStore)
+        let viewModel = ChatViewModel(
+            session: session,
+            client: client,
+            composerDraftStore: draftStore
+        )
         viewModel.composerDraft.voiceClips = [
             PendingVoiceClip(audioURL: audio, transcriptionSegment: "Проверка черновика")
         ]
@@ -311,7 +342,11 @@ final class ChatViewModelComposerDraftTests: XCTestCase {
         let kbStore = InMemoryKBStore(demoSession: false)
         let session = KBSession(id: "fail-session", title: "Chat", messageCount: 0, updatedAt: nil)
         let client = FailingStreamChatAPIClient(store: kbStore)
-        let viewModel = ChatViewModel(session: session, client: client, composerDraftStore: draftStore)
+        let viewModel = ChatViewModel(
+            session: session,
+            client: client,
+            composerDraftStore: draftStore
+        )
         viewModel.composerDraft.voiceClips = [
             PendingVoiceClip(audioURL: audio, transcriptionSegment: "retry me")
         ]
@@ -322,7 +357,9 @@ final class ChatViewModelComposerDraftTests: XCTestCase {
 
         let loaded = try XCTUnwrap(draftStore.load(sessionId: session.id))
         XCTAssertEqual(loaded.draft.voiceClips.count, 1)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: loaded.draft.voiceClips[0].audioURL.path))
+        XCTAssertTrue(
+            FileManager.default.fileExists(atPath: loaded.draft.voiceClips[0].audioURL.path)
+        )
         XCTAssertTrue(viewModel.composerDraft.trimmedText.isEmpty)
         XCTAssertTrue(viewModel.composerDraft.voiceClips.isEmpty)
         XCTAssertNotNil(viewModel.pendingSendRetry)

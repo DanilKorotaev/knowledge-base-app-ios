@@ -24,7 +24,10 @@ struct MessageDocumentAttachmentsView: View {
                             .truncationMode(.middle)
                         Spacer(minLength: 0)
                         if let size = attachment.fileSize {
-                            Text(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))
+                            Text(
+                                ByteCountFormatter
+                                    .string(fromByteCount: Int64(size), countStyle: .file)
+                            )
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
@@ -107,8 +110,10 @@ enum AttachmentPreviewURLResolver {
         }
 
         if downloadPath.hasPrefix("http://") || downloadPath.hasPrefix("https://"),
-           !StructuredUIResourceFetcher.shouldUseAuthenticatedLoader(for: downloadPath, loader: loader) {
-            let data = try await StructuredUIResourceFetcher.fetchData(from: downloadPath, loader: loader)
+           !StructuredUIResourceFetcher
+               .shouldUseAuthenticatedLoader(for: downloadPath, loader: loader) {
+            let data = try await StructuredUIResourceFetcher
+                .fetchData(from: downloadPath, loader: loader)
             let filename = attachment.fileName ?? "attachment"
             let dest = FileManager.default.temporaryDirectory
                 .appendingPathComponent("\(UUID().uuidString)-\(filename)")

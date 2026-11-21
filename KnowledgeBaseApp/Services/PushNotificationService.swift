@@ -118,7 +118,8 @@ final class PushNotificationService: NSObject, UNUserNotificationCenterDelegate 
     func handleLaunchFromRemoteNotification(_ userInfo: [AnyHashable: Any]) {
         guard let sessionId = Self.sessionId(from: userInfo) else {
             logger.debugInfo(
-                "[push] cold launch notification without session_id payload=\(PushPayloadFormatter.json(userInfo))"
+                "[push] cold launch notification "
+                    + "without session_id payload=\(PushPayloadFormatter.json(userInfo))"
             )
             return
         }
@@ -157,10 +158,12 @@ final class PushNotificationService: NSObject, UNUserNotificationCenterDelegate 
                 return nil
             }
             guard !identifiers.isEmpty else { return }
-            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: identifiers)
+            UNUserNotificationCenter.current()
+                .removeDeliveredNotifications(withIdentifiers: identifiers)
             Task { @MainActor in
                 self.logger.debugInfo(
-                    "[push] cleared \(identifiers.count) delivered notification(s) for session=\(trimmed)"
+                    "[push] cleared "
+                        + "\(identifiers.count) delivered notification(s) for session=\(trimmed)"
                 )
             }
         }

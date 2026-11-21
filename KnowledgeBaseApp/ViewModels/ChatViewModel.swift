@@ -245,7 +245,11 @@ extension ChatViewModel {
     }
 
     func dismissStructuredUIFlow() async {
-        await sendStructuredUIEvent(actionId: "dismiss", componentId: "toolbar_dismiss", values: nil)
+        await sendStructuredUIEvent(
+            actionId: "dismiss",
+            componentId: "toolbar_dismiss",
+            values: nil
+        )
     }
 
     func sendStructuredUIEvent(

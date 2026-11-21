@@ -18,10 +18,14 @@ final class HealthDataArchiveBuilderTests: XCTestCase {
     }
 
     func testFutureRangeThrowsEmptyArchive() async {
-        let builder = HealthDataArchiveBuilder(healthKit: ArchiveHealthKitMock(), calendar: Self.utc)
+        let builder = HealthDataArchiveBuilder(
+            healthKit: ArchiveHealthKitMock(),
+            calendar: Self.utc
+        )
         let future = Self.day(2_099, 1, 1)
         do {
-            _ = try await builder.buildArchive(dailyFrom: future, dailyTo: future, includeWorkouts: false)
+            _ = try await builder
+                .buildArchive(dailyFrom: future, dailyTo: future, includeWorkouts: false)
             XCTFail("expected emptyArchive")
         } catch HealthDataArchiveBuilderError.emptyArchive {
         } catch {
@@ -34,7 +38,8 @@ final class HealthDataArchiveBuilderTests: XCTestCase {
         health.workoutBatches = [(workouts: [Self.sampleWorkout], newAnchor: Data("anchor".utf8))]
         let builder = HealthDataArchiveBuilder(healthKit: health, calendar: Self.utc)
         let day = Self.day(2_026, 3, 1)
-        let zipURL = try await builder.buildArchive(dailyFrom: day, dailyTo: day, includeWorkouts: true)
+        let zipURL = try await builder
+            .buildArchive(dailyFrom: day, dailyTo: day, includeWorkouts: true)
         defer { try? FileManager.default.removeItem(at: zipURL) }
         XCTAssertTrue(FileManager.default.fileExists(atPath: zipURL.path))
         let size = try FileManager.default.attributesOfItem(atPath: zipURL.path)[.size] as? NSNumber

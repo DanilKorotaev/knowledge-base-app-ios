@@ -11,7 +11,8 @@ enum PushNotificationLogger {
         presentation: String
     ) {
         logger.debugInfo(
-            "[push] foreground received focused=\(focusedSessionId ?? "nil") presentation=\(presentation) "
+            "[push] foreground "
+                + "received focused=\(focusedSessionId ?? "nil") presentation=\(presentation) "
                 + "payload=\(PushPayloadFormatter.json(userInfo))"
         )
     }
@@ -24,7 +25,8 @@ enum PushNotificationLogger {
 
     static func openedFromColdLaunch(userInfo: [AnyHashable: Any], sessionId: String) {
         logger.debugInfo(
-            "[push] cold launch from notification sessionId=\(sessionId) payload=\(PushPayloadFormatter.json(userInfo))"
+            "[push] cold launch from notification "
+                + "sessionId=\(sessionId) payload=\(PushPayloadFormatter.json(userInfo))"
         )
     }
 
@@ -45,6 +47,7 @@ enum PushNotificationLogger {
     }
 
     static func consumedPendingSession(sessionId: String) {
-        logger.debugInfo("[push] consumed pending sessionId=\(sessionId) source=cold_start_delegate")
+        logger
+            .debugInfo("[push] consumed pending sessionId=\(sessionId) source=cold_start_delegate")
     }
 }

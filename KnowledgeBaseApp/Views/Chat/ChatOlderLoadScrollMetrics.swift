@@ -46,7 +46,10 @@ enum ChatOlderLoadScrollMetrics {
         contentHeight: CGFloat,
         containerHeight: CGFloat
     ) -> Bool {
-        let maxOffset = maxScrollOffset(contentHeight: contentHeight, containerHeight: containerHeight)
+        let maxOffset = maxScrollOffset(
+            contentHeight: contentHeight,
+            containerHeight: containerHeight
+        )
         guard maxOffset > oldestEdgeThreshold else { return false }
         return contentOffsetY <= contentInsetTop + oldestEdgeThreshold
     }
@@ -70,7 +73,10 @@ enum ChatOlderLoadScrollMetrics {
         contentHeight: CGFloat,
         containerHeight: CGFloat
     ) -> String {
-        let maxOffset = maxScrollOffset(contentHeight: contentHeight, containerHeight: containerHeight)
+        let maxOffset = maxScrollOffset(
+            contentHeight: contentHeight,
+            containerHeight: containerHeight
+        )
         let near = isNearOldestLoadedEdge(
             contentOffsetY: contentOffsetY,
             contentInsetTop: contentInsetTop,
@@ -78,7 +84,8 @@ enum ChatOlderLoadScrollMetrics {
             containerHeight: containerHeight
         )
         return String(
-            format: "offsetY=%.1f insetTop=%.1f contentH=%.1f containerH=%.1f maxOffset=%.1f near=%@",
+            format: "offsetY=%.1f "
+                + "insetTop=%.1f contentH=%.1f containerH=%.1f maxOffset=%.1f near=%@",
             contentOffsetY,
             contentInsetTop,
             contentHeight,

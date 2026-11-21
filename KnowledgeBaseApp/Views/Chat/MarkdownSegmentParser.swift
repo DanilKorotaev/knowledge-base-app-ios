@@ -44,7 +44,8 @@ enum MarkdownLineParser {
             .trimmingCharacters(in: .whitespaces)
             .replacingOccurrences(of: " ", with: "")
         guard compact.count >= 3 else { return false }
-        guard let marker = compact.first, thematicBreakCharacters.contains(marker) else { return false }
+        guard let marker = compact.first, thematicBreakCharacters
+            .contains(marker) else { return false }
         return compact.allSatisfy { $0 == marker }
     }
 
@@ -193,7 +194,8 @@ enum MarkdownSegmentParser {
                 flushParagraph()
                 var items = [first]
                 index += 1
-                while index < lines.count, let next = MarkdownLineParser.parseListItem(lines[index]) {
+                while index < lines.count, let next = MarkdownLineParser
+                    .parseListItem(lines[index]) {
                     items.append(next)
                     index += 1
                 }

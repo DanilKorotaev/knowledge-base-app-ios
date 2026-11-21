@@ -135,7 +135,10 @@ struct KnowledgeBaseFolderSettingsView: View {
                         Button("common.create") {
                             Task { await createFolder() }
                         }
-                        .disabled(newFolderName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSaving)
+                        .disabled(
+                            newFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
+                                .isEmpty || isSaving
+                        )
                     }
                 }
             }

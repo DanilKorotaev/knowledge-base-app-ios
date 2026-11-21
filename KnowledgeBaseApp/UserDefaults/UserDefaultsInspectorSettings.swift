@@ -1,6 +1,7 @@
 import Foundation
 
-protocol UserDefaultsInspectorSettingsDescription: AnyObject, UserDefaultsServiceSettingsDescription {
+protocol UserDefaultsInspectorSettingsDescription: AnyObject,
+    UserDefaultsServiceSettingsDescription {
     var isVerboseLoggingEnabled: Bool { get set }
     var ignoredAddOrUpdateKeys: [String] { get set }
 }

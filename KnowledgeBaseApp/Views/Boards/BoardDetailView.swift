@@ -63,7 +63,11 @@ struct BoardDetailView: View {
                             onAppAction: handleAppAction
                         )
                         if let renderedAt = detail.renderedAt ?? detail.board.renderedAt {
-                            Text(L10n.format("boards.rendered_at_format", formatRenderedAt(renderedAt)))
+                            Text(
+                                L10n.format(
+                                    "boards.rendered_at_format", formatRenderedAt(renderedAt)
+                                )
+                            )
                                 .font(.caption2)
                                 .foregroundStyle(.tertiary)
                         }

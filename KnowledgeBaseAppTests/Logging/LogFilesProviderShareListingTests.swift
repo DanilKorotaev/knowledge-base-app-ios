@@ -16,7 +16,7 @@ final class LogFilesProviderShareListingTests: XCTestCase {
         ) { [shareLog] }
         let shareEntries = provider.allLogFileEntries.filter { $0.source == .shareExtension }
         XCTAssertEqual(shareEntries.map(\.url.lastPathComponent), ["share-extension.log"])
-        XCTAssertTrue(provider.allLogFileEntries.contains { $0.source == .mainApp } || provider.logFileUrls.isEmpty
-            || true)
+        let hasMainAppLog = provider.allLogFileEntries.contains { $0.source == .mainApp }
+        XCTAssertTrue(hasMainAppLog || provider.logFileUrls.isEmpty || true)
     }
 }

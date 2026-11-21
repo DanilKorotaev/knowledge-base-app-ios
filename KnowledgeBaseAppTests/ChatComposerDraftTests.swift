@@ -82,7 +82,10 @@ final class ChatComposerDraftTests: XCTestCase {
     func testSendPlanner_singleVoiceUsesDraftText() {
         var draft = ChatComposerDraft()
         draft.voiceClips = [
-            PendingVoiceClip(audioURL: URL(fileURLWithPath: "/tmp/v.m4a"), transcriptionSegment: "voice text")
+            PendingVoiceClip(
+                audioURL: URL(fileURLWithPath: "/tmp/v.m4a"),
+                transcriptionSegment: "voice text"
+            )
         ]
         draft.text = "Edited caption"
         if case .singleVoice(_, let text) = ChatComposerSendPlanner.route(for: draft) {
@@ -120,7 +123,10 @@ final class ChatComposerDraftTests: XCTestCase {
     func testSendPlanner_unsupportedEmptyVoiceTranscription() {
         var draft = ChatComposerDraft()
         draft.voiceClips = [
-            PendingVoiceClip(audioURL: URL(fileURLWithPath: "/tmp/v.m4a"), transcriptionSegment: "   ")
+            PendingVoiceClip(
+                audioURL: URL(fileURLWithPath: "/tmp/v.m4a"),
+                transcriptionSegment: "   "
+            )
         ]
         if case .unsupported = ChatComposerSendPlanner.route(for: draft) {
             XCTAssertTrue(true)
@@ -148,7 +154,10 @@ final class ChatComposerDraftTests: XCTestCase {
             )
         ]
         draft.voiceClips = [
-            PendingVoiceClip(audioURL: URL(fileURLWithPath: "/tmp/v.m4a"), transcriptionSegment: "voice")
+            PendingVoiceClip(
+                audioURL: URL(fileURLWithPath: "/tmp/v.m4a"),
+                transcriptionSegment: "voice"
+            )
         ]
 
         draft.clear()

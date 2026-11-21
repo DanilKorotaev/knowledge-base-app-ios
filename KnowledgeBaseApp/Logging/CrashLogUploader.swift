@@ -107,7 +107,8 @@ enum CrashLogUploader {
         var request = URLRequest(url: baseURL.appendingPathComponent("api/crash-logs"))
         request.httpMethod = "POST"
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.setValue("multipart/form-data; "
+            + "boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         request.httpBody = multipart(
             boundary: boundary,
             logSession: logSession,
@@ -145,7 +146,8 @@ enum CrashLogUploader {
         field("app_version", version)
         field("app_build", build)
         data.append(Data("--\(boundary)\(crlf)".utf8))
-        data.append(Data("Content-Disposition: form-data; name=\"file\"; filename=\"\(logSession).log\"\(crlf)".utf8))
+        data.append(Data(("Content-Disposition: "
+            + "form-data; name=\"file\"; filename=\"\(logSession).log\"\(crlf)").utf8))
         data.append(Data("Content-Type: text/plain\(crlf)\(crlf)".utf8))
         data.append(fileData)
         data.append(Data("\(crlf)--\(boundary)--\(crlf)".utf8))

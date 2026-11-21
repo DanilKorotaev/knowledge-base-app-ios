@@ -96,7 +96,8 @@ private struct StructuredUINodeView: View {
         draftValues: [String: StructuredUIFormValue]
     ) -> KBAppAction {
         guard action.type == "remote_ui", isSubmit else { return action }
-        guard let resolved = RemoteUIURLBuilder.resolveTemplate(action.url, formValues: draftValues) else {
+        guard let resolved = RemoteUIURLBuilder
+            .resolveTemplate(action.url, formValues: draftValues) else {
             return action
         }
         return action.withURL(resolved)
@@ -262,7 +263,8 @@ private extension StructuredUINodeView {
                         Image(systemName: (draftValues[node.id]?.boolValue
                             ?? false) ? "checkmark.square.fill" : "square")
                             .foregroundStyle(
-                                (draftValues[node.id]?.boolValue ?? false) ? Color.accentColor : Color.secondary
+                                (draftValues[node.id]?.boolValue ?? false)
+                                    ? Color.accentColor : Color.secondary
                             )
                         Text(node.label ?? node.id)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -283,7 +285,9 @@ private extension StructuredUINodeView {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(node.label ?? node.id)
-                .accessibilityAddTraits((draftValues[node.id]?.boolValue ?? false) ? .isSelected : [])
+                .accessibilityAddTraits(
+                    (draftValues[node.id]?.boolValue ?? false) ? .isSelected : []
+                )
             case "radio_group":
                 VStack(alignment: .leading, spacing: 6) {
                     if let label = node.label, !label.isEmpty {
@@ -300,11 +304,17 @@ private extension StructuredUINodeView {
                                     .foregroundStyle(selected ? Color.accentColor : Color.secondary)
                                 Text(option.label)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .foregroundStyle(selected && !isInteractive ? Color.accentColor : Color.primary)
+                                    .foregroundStyle(
+                                        selected && !isInteractive ? Color
+                                            .accentColor : Color.primary
+                                    )
                             }
                             .padding(.vertical, 4)
                             .padding(.horizontal, 6)
-                            .background(selected && !isInteractive ? Color.accentColor.opacity(0.12) : Color.clear)
+                            .background(
+                                selected && !isInteractive ? Color
+                                    .accentColor.opacity(0.12) : Color.clear
+                            )
                             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                         }
                         .buttonStyle(.plain)
@@ -320,7 +330,8 @@ private extension StructuredUINodeView {
                     }
                     if node.multi == true {
                         ForEach(node.options ?? [], id: \.id) { option in
-                            let selected = draftValues[node.id]?.stringListValue.contains(option.id) ?? false
+                            let selected = draftValues[node.id]?.stringListValue
+                                .contains(option.id) ?? false
                             Button {
                                 let isOn = !selected
                                 var list = draftValues[node.id]?.stringListValue ?? []
@@ -333,14 +344,22 @@ private extension StructuredUINodeView {
                             } label: {
                                 HStack(spacing: 10) {
                                     Image(systemName: selected ? "checkmark.square.fill" : "square")
-                                        .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+                                        .foregroundStyle(
+                                            selected ? Color.accentColor : Color.secondary
+                                        )
                                     Text(option.label)
                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                        .foregroundStyle(selected && !isInteractive ? Color.accentColor : Color.primary)
+                                        .foregroundStyle(
+                                            selected && !isInteractive ? Color
+                                                .accentColor : Color.primary
+                                        )
                                 }
                                 .padding(.vertical, 4)
                                 .padding(.horizontal, 6)
-                                .background(selected && !isInteractive ? Color.accentColor.opacity(0.12) : Color.clear)
+                                .background(
+                                    selected && !isInteractive ? Color
+                                        .accentColor.opacity(0.12) : Color.clear
+                                )
                                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                             }
                             .buttonStyle(.plain)
@@ -408,13 +427,29 @@ private extension StructuredUINodeView {
             case "progress":
                 StructuredUIProgressNodeView(node: node)
             case "date":
-                StructuredUIDateNodeView(node: node, draftValues: $draftValues, isInteractive: isInteractive)
+                StructuredUIDateNodeView(
+                    node: node,
+                    draftValues: $draftValues,
+                    isInteractive: isInteractive
+                )
             case "time":
-                StructuredUITimeNodeView(node: node, draftValues: $draftValues, isInteractive: isInteractive)
+                StructuredUITimeNodeView(
+                    node: node,
+                    draftValues: $draftValues,
+                    isInteractive: isInteractive
+                )
             case "slider":
-                StructuredUISliderNodeView(node: node, draftValues: $draftValues, isInteractive: isInteractive)
+                StructuredUISliderNodeView(
+                    node: node,
+                    draftValues: $draftValues,
+                    isInteractive: isInteractive
+                )
             case "stepper":
-                StructuredUIStepperNodeView(node: node, draftValues: $draftValues, isInteractive: isInteractive)
+                StructuredUIStepperNodeView(
+                    node: node,
+                    draftValues: $draftValues,
+                    isInteractive: isInteractive
+                )
             case "metric":
                 StructuredUIMetricNodeView(node: node, onAppAction: onAppAction)
             case "table":

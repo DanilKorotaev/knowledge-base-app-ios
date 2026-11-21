@@ -232,7 +232,8 @@ final class URLSessionIngressAPIClient: IngressAPIClientProtocol, @unchecked Sen
     }
 
     convenience init?() {
-        guard let base = AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
+        guard let base = AppConfiguration
+            .url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
         let token = AppConfiguration.string(for: AppConfiguration.Keys.authToken)
         self.init(baseURL: base, authToken: token)
     }
@@ -261,7 +262,10 @@ final class URLSessionIngressAPIClient: IngressAPIClientProtocol, @unchecked Sen
             var binding_key: String
             var session_id: Int
         }
-        _ = try await put("api/me/ingress/bindings", body: Body(binding_key: key, session_id: sessionId))
+        _ = try await put(
+            "api/me/ingress/bindings",
+            body: Body(binding_key: key, session_id: sessionId)
+        )
     }
 
     func fetchRules() async throws -> [IngressRule] {
@@ -346,8 +350,10 @@ final class URLSessionIngressAPIClient: IngressAPIClientProtocol, @unchecked Sen
 
     private static func validate(response: HTTPURLResponse, data: Data) throws {
         guard (200 ..< 300).contains(response.statusCode) else {
-            let message = (try? JSONDecoder().decode(KBAPIErrorEnvelope.self, from: data))?.error.message
-            throw IngressAPIError.invalidResponse(statusCode: response.statusCode, apiMessage: message)
+            let message = (try? JSONDecoder().decode(KBAPIErrorEnvelope.self, from: data))?.error
+                .message
+            throw IngressAPIError
+                .invalidResponse(statusCode: response.statusCode, apiMessage: message)
         }
     }
 }

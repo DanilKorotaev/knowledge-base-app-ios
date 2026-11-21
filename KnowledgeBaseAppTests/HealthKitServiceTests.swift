@@ -214,5 +214,8 @@ private final class HealthStoreMock: HealthStoreProtocol, DailyHealthKitDataProv
         to end: Date
     ) async throws -> [HKCategorySample] { [] }
 
-    func activitySummary(for dayStart: Date, calendar: Calendar) async throws -> HKActivitySummary? { nil }
+    func activitySummary(
+        for dayStart: Date,
+        calendar: Calendar
+    ) async throws -> HKActivitySummary? { nil }
 }

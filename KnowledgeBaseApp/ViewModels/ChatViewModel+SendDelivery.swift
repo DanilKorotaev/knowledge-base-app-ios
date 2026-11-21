@@ -83,7 +83,11 @@ extension ChatViewModel {
     }
 
     @discardableResult
-    func sendSingleVoice(clip: PendingVoiceClip, text: String, retryDraft: ChatComposerDraft) async -> Bool {
+    func sendSingleVoice(
+        clip: PendingVoiceClip,
+        text: String,
+        retryDraft: ChatComposerDraft
+    ) async -> Bool {
         beginSendAttempt()
         let optimisticUser = KBMessage(
             id: "kb-optimistic-\(UUID().uuidString)",
@@ -137,7 +141,8 @@ extension ChatViewModel {
             }
         }
 
-        for attachment in draft.attachments where attachment.localURL.startAccessingSecurityScopedResource() {
+        for attachment in draft.attachments where attachment
+            .localURL.startAccessingSecurityScopedResource() {
             scopedURLs.append(attachment.localURL)
         }
 

@@ -51,7 +51,9 @@ final class ThreeFingerSwipeDownInstaller {
             guard !didFire else { return }
             let translation = gesture.translation(in: gesture.view)
             let velocity = gesture.velocity(in: gesture.view)
-            if translation.y > 90, abs(translation.x) < abs(translation.y) * 0.85, velocity.y > 250 {
+            if translation.y > 90,
+               abs(translation.x) < abs(translation.y) * 0.85,
+               velocity.y > 250 {
                 didFire = true
                 onSwipeDown?()
             }

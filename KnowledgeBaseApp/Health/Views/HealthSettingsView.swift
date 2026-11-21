@@ -31,7 +31,10 @@ struct HealthSettingsView: View {
 
             Section {
                 LabeledContent("health.settings.availability") {
-                    Text(viewModel.isHealthDataAvailable ? "health.settings.available" : "health.settings.unavailable")
+                    Text(
+                        viewModel.isHealthDataAvailable ? "health.settings.available"
+                            : "health.settings.unavailable"
+                    )
                 }
                 Button("health.request_access") {
                     Task { await viewModel.requestAuthorization() }

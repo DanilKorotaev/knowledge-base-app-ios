@@ -64,7 +64,8 @@ extension ChatViewModel {
     /// Snapshot current streaming text before the process may be suspended.
     func persistInFlightReplySnapshot() {
         guard assistantReplyPhase.showsPlaceholder || looksAwaitingAssistantReply else { return }
-        let partial = assistantReplyPhase.displayText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let partial = assistantReplyPhase.displayText
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         inFlightReplyStore.save(
             InFlightReplyState(
                 sessionId: session.id,
@@ -84,7 +85,8 @@ extension ChatViewModel {
             clearInFlightReply()
             return
         }
-        if let partial = state.partialText?.trimmingCharacters(in: .whitespacesAndNewlines), !partial.isEmpty {
+        if let partial = state.partialText?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !partial.isEmpty {
             assistantReplyPhase = .streaming(text: partial)
         } else {
             assistantReplyPhase = .waiting
@@ -131,12 +133,15 @@ extension ChatViewModel {
                 clearInFlightReply()
                 assistantReplyPhase = .idle
                 cursorActivityLabel = nil
-            } else if inFlightReplyStore.load(sessionId: session.id) != nil, looksAwaitingAssistantReply {
+            } else if inFlightReplyStore.load(sessionId: session.id) != nil,
+                looksAwaitingAssistantReply {
                 restoreInFlightReplyUIIfNeeded()
             } else {
                 assistantReplyPhase = .idle
             }
-            syncStatus = .upToDate(lastSyncedAt: messageCache.lastSyncedAt(sessionId: session.id) ?? Date())
+            syncStatus = .upToDate(
+                lastSyncedAt: messageCache.lastSyncedAt(sessionId: session.id) ?? Date()
+            )
         } catch {
             if messages.isEmpty {
                 errorMessage = error.localizedDescription
@@ -187,7 +192,8 @@ extension ChatViewModel {
 
     /// Share Send may not write an in-flight marker; still poll briefly for a fresh last user message.
     private var isRecentAwaitingUserMessage: Bool {
-        guard let last = messages.last, last.role == .user, let createdAt = last.createdAt else { return false }
+        guard let last = messages.last, last.role == .user,
+            let createdAt = last.createdAt else { return false }
         return Date().timeIntervalSince(createdAt) <= Self.orphanAwaitingGraceInterval
     }
 

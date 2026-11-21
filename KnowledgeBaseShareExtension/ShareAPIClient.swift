@@ -55,7 +55,8 @@ final class ShareAPIClient: @unchecked Sendable {
             let title: String
             let use_knowledge_base: Bool
         }
-        request.httpBody = try JSONEncoder().encode(Body(title: title, use_knowledge_base: useKnowledgeBase))
+        request.httpBody = try JSONEncoder()
+            .encode(Body(title: title, use_knowledge_base: useKnowledgeBase))
 
         let data = try await perform(request)
         let decoder = JSONDecoder()
@@ -119,11 +120,16 @@ final class ShareAPIClient: @unchecked Sendable {
 
     /// Uploads compose payload and returns as soon as the server accepts the request (SSE headers).
     /// Does **not** wait for the assistant reply stream — disconnect is intentional; API keeps processing.
-    func sendComposed(sessionId: String, draft: ChatComposerDraft, useKnowledgeBase: Bool) async throws {
+    func sendComposed(
+        sessionId: String,
+        draft: ChatComposerDraft,
+        useKnowledgeBase: Bool
+    ) async throws {
         guard draft.canSend else { return }
 
         ShareFileLogger.info(
-            "sendComposed session=\(sessionId) textLen=\(draft.text.count) attachments=\(draft.attachments.count) "
+            "sendComposed session=\(sessionId) "
+                + "textLen=\(draft.text.count) attachments=\(draft.attachments.count) "
                 + "useKB=\(useKnowledgeBase)"
         )
 
@@ -140,7 +146,8 @@ final class ShareAPIClient: @unchecked Sendable {
         applyAuth(to: &request)
 
         let boundary = "Boundary-\(UUID().uuidString)"
-        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.setValue("multipart/form-data; "
+            + "boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         // Prefer SSE so the server returns headers after persisting uploads and keeps work after disconnect.
         request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         request.httpBody = try multipartComposeBody(
@@ -159,13 +166,15 @@ final class ShareAPIClient: @unchecked Sendable {
             throw ShareAPIError.invalidResponse(statusCode: http.statusCode)
         }
 
-        ShareFileLogger.info("sendComposed accepted status=\(http.statusCode) — cancelling SSE body wait")
+        ShareFileLogger
+            .info("sendComposed accepted status=\(http.statusCode) — cancelling SSE body wait")
         bytes.task.cancel()
     }
 
     // MARK: - Private
 
-    private func fetchSessionsPage(page: Int, perPage: Int) async throws -> (sessions: [KBSession], total: Int) {
+    private func fetchSessionsPage(page: Int, perPage: Int) async throws
+        -> (sessions: [KBSession], total: Int) {
         guard var components = URLComponents(
             url: baseURL.appendingPathComponent("api/sessions"),
             resolvingAgainstBaseURL: false
@@ -239,7 +248,8 @@ final class ShareAPIClient: @unchecked Sendable {
             let fileData = try Data(contentsOf: attachment.localURL)
             data.append(Data("--\(boundary)\(crlf)".utf8))
             data.append(
-                Data("Content-Disposition: form-data; name=\"files\"; filename=\"\(attachment.filename)\"\(crlf)".utf8)
+                Data(("Content-Disposition: "
+                    + "form-data; name=\"files\"; filename=\"\(attachment.filename)\"\(crlf)").utf8)
             )
             data.append(Data("Content-Type: \(attachment.mimeType)\(crlf)\(crlf)".utf8))
             data.append(fileData)

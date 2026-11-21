@@ -39,7 +39,8 @@ extension HealthStoreAdapter: DailyHealthKitDataProviding {
         options: HKStatisticsOptions
     ) async throws -> HKStatistics? {
         try await withCheckedThrowingContinuation { continuation in
-            let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
+            let predicate = HKQuery
+                .predicateForSamples(withStart: start, end: end, options: .strictStartDate)
             let query = HKStatisticsQuery(
                 quantityType: quantityType,
                 quantitySamplePredicate: predicate,
@@ -65,7 +66,8 @@ extension HealthStoreAdapter: DailyHealthKitDataProviding {
         to end: Date
     ) async throws -> [HKQuantitySample] {
         try await withCheckedThrowingContinuation { continuation in
-            let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
+            let predicate = HKQuery
+                .predicateForSamples(withStart: start, end: end, options: .strictStartDate)
             let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
             let query = HKSampleQuery(
                 sampleType: quantityType,
@@ -115,7 +117,10 @@ extension HealthStoreAdapter: DailyHealthKitDataProviding {
         }
     }
 
-    func activitySummary(for dayStart: Date, calendar: Calendar) async throws -> HKActivitySummary? {
+    func activitySummary(
+        for dayStart: Date,
+        calendar: Calendar
+    ) async throws -> HKActivitySummary? {
         try await withCheckedThrowingContinuation { continuation in
             var components = calendar.dateComponents([.year, .month, .day], from: dayStart)
             components.calendar = calendar

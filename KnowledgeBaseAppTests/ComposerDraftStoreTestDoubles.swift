@@ -9,11 +9,19 @@ final class FailingStreamChatAPIClient: ChatAPIClientProtocol, @unchecked Sendab
         self.store = store
     }
 
-    func fetchMessagesPage(sessionId: String, limit: Int, beforeMessageId: String?) async throws -> KBMessagesPage {
+    func fetchMessagesPage(
+        sessionId: String,
+        limit: Int,
+        beforeMessageId: String?
+    ) async throws -> KBMessagesPage {
         KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
     }
 
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         []
     }
 
@@ -27,7 +35,10 @@ final class FailingStreamChatAPIClient: ChatAPIClientProtocol, @unchecked Sendab
         []
     }
 
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String {
         "ok"
     }
 
@@ -56,7 +67,11 @@ final class FailingStreamChatAPIClient: ChatAPIClientProtocol, @unchecked Sendab
         text: String,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: text, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: text,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 
     func streamComposedMessage(
@@ -64,7 +79,11 @@ final class FailingStreamChatAPIClient: ChatAPIClientProtocol, @unchecked Sendab
         draft: ChatComposerDraft,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: draft.trimmedText, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: draft.trimmedText,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 }
 
@@ -78,11 +97,19 @@ final class SlowStreamChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable 
         self.delayNanoseconds = delayNanoseconds
     }
 
-    func fetchMessagesPage(sessionId: String, limit: Int, beforeMessageId: String?) async throws -> KBMessagesPage {
+    func fetchMessagesPage(
+        sessionId: String,
+        limit: Int,
+        beforeMessageId: String?
+    ) async throws -> KBMessagesPage {
         KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
     }
 
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         []
     }
 
@@ -96,7 +123,10 @@ final class SlowStreamChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable 
         []
     }
 
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String {
         "ok"
     }
 
@@ -128,7 +158,11 @@ final class SlowStreamChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable 
         text: String,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: text, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: text,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 
     func streamComposedMessage(
@@ -136,7 +170,11 @@ final class SlowStreamChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable 
         draft: ChatComposerDraft,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: draft.trimmedText, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: draft.trimmedText,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 }
 
@@ -148,11 +186,19 @@ final class InMemoryChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
         self.store = store
     }
 
-    func fetchMessagesPage(sessionId: String, limit: Int, beforeMessageId: String?) async throws -> KBMessagesPage {
+    func fetchMessagesPage(
+        sessionId: String,
+        limit: Int,
+        beforeMessageId: String?
+    ) async throws -> KBMessagesPage {
         KBMessagesPage(messages: store.messages(for: sessionId), total: 0, hasMoreOlder: false)
     }
 
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         []
     }
 
@@ -166,7 +212,10 @@ final class InMemoryChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
         []
     }
 
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String {
         "ok"
     }
 
@@ -193,7 +242,11 @@ final class InMemoryChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
         text: String,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: text, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: text,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 
     func streamComposedMessage(
@@ -201,6 +254,10 @@ final class InMemoryChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
         draft: ChatComposerDraft,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: draft.trimmedText, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: draft.trimmedText,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 }

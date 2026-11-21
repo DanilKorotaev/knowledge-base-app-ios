@@ -14,7 +14,8 @@ enum HeartRateZoneCalculator {
         guard let dateOfBirth else {
             return Double(220 - fallbackAge)
         }
-        let years = Calendar.current.dateComponents([.year], from: dateOfBirth, to: referenceDate).year ?? fallbackAge
+        let years = Calendar.current
+            .dateComponents([.year], from: dateOfBirth, to: referenceDate).year ?? fallbackAge
         let age = max(10, min(years, 100))
         return Double(220 - age)
     }

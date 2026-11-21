@@ -57,7 +57,8 @@ enum ShareItemLoader {
             provider.loadItem(forTypeIdentifier: type, options: nil) { item, _ in
                 if let string = item as? String {
                     continuation.resume(returning: string)
-                } else if let data = item as? Data, let string = String(data: data, encoding: .utf8) {
+                } else if let data = item as? Data,
+                    let string = String(data: data, encoding: .utf8) {
                     continuation.resume(returning: string)
                 } else {
                     continuation.resume(returning: nil)
@@ -143,7 +144,11 @@ enum ShareItemLoader {
     ) async -> PendingAttachment? {
         await withCheckedContinuation { continuation in
             provider.loadItem(forTypeIdentifier: typeIdentifier, options: nil) { item, _ in
-                let result = materializeAttachment(item: item, into: directory, preferredKind: preferredKind)
+                let result = materializeAttachment(
+                    item: item,
+                    into: directory,
+                    preferredKind: preferredKind
+                )
                 continuation.resume(returning: result)
             }
         }
@@ -200,7 +205,9 @@ enum ShareItemLoader {
             filenameExtension: dest.pathExtension
         )
         let kind = inferred.preferring(preferredKind)
-        let size = (try? fileManager.attributesOfItem(atPath: dest.path)[.size] as? NSNumber)?.int64Value
+        let size = (
+            try? fileManager.attributesOfItem(atPath: dest.path)[.size] as? NSNumber
+        )?.int64Value
         return PendingAttachment(
             localURL: dest,
             kind: kind,

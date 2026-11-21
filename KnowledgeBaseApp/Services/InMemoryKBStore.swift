@@ -10,7 +10,12 @@ final class InMemoryKBStore: @unchecked Sendable {
     init(demoSession: Bool = true) {
         if demoSession {
             _sessions = [
-                KBSession(id: "demo-session", title: "Demo session", messageCount: 0, updatedAt: Date())
+                KBSession(
+                    id: "demo-session",
+                    title: "Demo session",
+                    messageCount: 0,
+                    updatedAt: Date()
+                )
             ]
             _messages = ["demo-session": Self.richDemoMessages()]
         } else {
@@ -159,14 +164,16 @@ final class InMemoryKBStore: @unchecked Sendable {
             KBMessage(
                 id: "demo-md",
                 role: .assistant,
-                content: "**Summary**\n\n- First point\n- Second point\n\nSee `docs/plan.md` for details.",
+                content: "**Summary**\n\n- "
+                    + "First point\n- Second point\n\nSee `docs/plan.md` for details.",
                 createdAt: Date().addingTimeInterval(-120),
                 contentFormat: .markdown
             ),
             KBMessage(
                 id: "demo-html",
                 role: .assistant,
-                content: "<b>HTML reply</b> with <i>emphasis</i> and a <a href=\"https://example.com\">link</a>.",
+                content: "<b>HTML reply</b> "
+                    + "with <i>emphasis</i> and a <a href=\"https://example.com\">link</a>.",
                 createdAt: Date(),
                 contentFormat: .html
             )

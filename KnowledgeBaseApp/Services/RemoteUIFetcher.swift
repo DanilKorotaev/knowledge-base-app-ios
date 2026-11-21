@@ -16,7 +16,8 @@ struct RemoteUIFetcher: Sendable {
     var urlSession: URLSession = .shared
 
     func fetchDocument(from urlString: String) async throws -> KBStructuredUIDocument {
-        guard let target = RemoteUIURLBuilder.absoluteURL(from: urlString, apiBaseURL: apiBaseURL) else {
+        guard let target = RemoteUIURLBuilder
+            .absoluteURL(from: urlString, apiBaseURL: apiBaseURL) else {
             throw RemoteUIFetcherError.invalidURL
         }
         let requestURL = try proxyURLIfNeeded(for: target)

@@ -103,14 +103,17 @@ extension ChatViewModel {
     }
 
     /// Prefer media paths already copied into the current session's draft store.
-    private func remappedComposerDraftForCurrentSession(_ snapshot: ChatComposerDraft) -> ChatComposerDraft {
+    private func remappedComposerDraftForCurrentSession(_ snapshot: ChatComposerDraft)
+        -> ChatComposerDraft {
         guard let stored = composerDraftStore.load(sessionId: session.id)?.draft else {
             return snapshot
         }
         var result = snapshot
         let voiceById = Dictionary(uniqueKeysWithValues: stored.voiceClips.map { ($0.id, $0) })
         result.voiceClips = snapshot.voiceClips.map { voiceById[$0.id] ?? $0 }
-        let attachmentById = Dictionary(uniqueKeysWithValues: stored.attachments.map { ($0.id, $0) })
+        let attachmentById = Dictionary(
+            uniqueKeysWithValues: stored.attachments.map { ($0.id, $0) }
+        )
         result.attachments = snapshot.attachments.map { attachmentById[$0.id] ?? $0 }
         return result
     }
@@ -188,7 +191,8 @@ extension ChatViewModel {
         if userMessageAckedForCurrentSend { return true }
         let baseline = preSendLastMessageId
         return messages.contains { message in
-            guard message.role == .user, !message.id.hasPrefix("kb-optimistic-") else { return false }
+            guard message.role == .user, !message.id
+                .hasPrefix("kb-optimistic-") else { return false }
             guard let baseline else { return true }
             if let messageId = Int(message.id), let baselineId = Int(baseline) {
                 return messageId > baselineId

@@ -64,7 +64,8 @@ final class WatchVoiceSessionContextSync: NSObject, WCSessionDelegate {
 
     func session(_ session: WCSession, didReceive file: WCSessionFile) {
         let metadata = file.metadata ?? [:]
-        WatchRelayLogger.info("Received voice file from Watch metadata=\(String(describing: metadata)) "
+        WatchRelayLogger
+            .info("Received voice file from Watch metadata=\(String(describing: metadata)) "
             + "path=\(file.fileURL.lastPathComponent)")
 
         let type = metadata[WatchConnectivityKeys.messageType] as? String
@@ -112,20 +113,27 @@ final class WatchVoiceSessionContextSync: NSObject, WCSessionDelegate {
         let type = message[WatchConnectivityKeys.messageType] as? String
         guard type == WatchConnectivityKeys.voiceQueryWake else { return }
         let recordingID = message[WatchConnectivityKeys.recordingID] as? String ?? "unknown"
-        WatchRelayLogger.info("Wake message from Watch recordingId=\(recordingID) — awaiting transferFile")
+        WatchRelayLogger
+            .info("Wake message from Watch recordingId=\(recordingID) — awaiting transferFile")
     }
 
-    func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
+    func session(
+        _ session: WCSession,
+        didFinish fileTransfer: WCSessionFileTransfer,
+        error: Error?
+    ) {
         if let error {
             WatchRelayLogger.error("Outgoing file transfer failed: \(error.localizedDescription)")
             Task {
-                await relayCoordinator.publishStatus(.error, preview: nil, error: error.localizedDescription)
+                await relayCoordinator
+                    .publishStatus(.error, preview: nil, error: error.localizedDescription)
             }
         }
     }
 
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
-        guard userInfo[WatchConnectivityKeys.messageType] as? String == WatchConnectivityKeys.watchLog else { return }
+        guard userInfo[WatchConnectivityKeys.messageType] as? String == WatchConnectivityKeys
+            .watchLog else { return }
         let line = userInfo[WatchConnectivityKeys.logLine] as? String ?? userInfo.description
         WatchRelayLogger.ingestWatchLine(line)
     }

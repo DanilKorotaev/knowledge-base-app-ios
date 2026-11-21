@@ -28,7 +28,8 @@ struct KBStructuredUIDocument: Codable, Equatable, Sendable {
 
     private static func nodeHasInteractiveControls(_ node: KBStructuredUINode) -> Bool {
         switch node.type {
-        case "button", "list_row", "checkbox", "radio_group", "select", "text_field", "date", "time", "slider",
+        case "button", "list_row", "checkbox", "radio_group",
+            "select", "text_field", "date", "time", "slider",
             "stepper", "confirm":
             return true
         default:
@@ -310,12 +311,14 @@ struct KBStructuredUINode: Codable, Equatable, Sendable {
         scrollHorizontal = try container.decodeIfPresent(Bool.self, forKey: .scrollHorizontal)
         series = try container.decodeIfPresent([KBStructuredUISeriesPoint].self, forKey: .series)
         systemImage = try container.decodeIfPresent(String.self, forKey: .systemImage)
-        swipeActions = try container.decodeIfPresent([KBStructuredUISwipeAction].self, forKey: .swipeActions)
+        swipeActions = try container
+            .decodeIfPresent([KBStructuredUISwipeAction].self, forKey: .swipeActions)
 
         if type == "progress", let fraction = try? container.decode(Double.self, forKey: .value) {
             value = nil
             progressFraction = fraction
-        } else if let formValue = try? container.decode(StructuredUIFormValue.self, forKey: .value) {
+        } else if let formValue = try? container
+            .decode(StructuredUIFormValue.self, forKey: .value) {
             value = formValue
             progressFraction = nil
         } else {
@@ -367,7 +370,8 @@ struct KBStructuredUINode: Codable, Equatable, Sendable {
 
     var isSupported: Bool {
         switch type {
-        case "vstack", "hstack", "text", "button", "list_row", "checkbox", "radio_group", "select", "text_field",
+        case "vstack", "hstack", "text", "button", "list_row",
+            "checkbox", "radio_group", "select", "text_field",
              "image", "link", "file", "divider", "callout", "spacer", "progress", "date", "time",
              "slider", "stepper", "confirm", "markdown", "metric", "table", "chart", "timer":
             return true

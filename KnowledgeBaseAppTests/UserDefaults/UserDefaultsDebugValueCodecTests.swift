@@ -59,7 +59,9 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
             decodedDataAsJSON: false,
             archivedValuePaths: [:]
         )
-        XCTAssertThrowsError(try UserDefaultsDebugValueCodec.makeStoredValue(for: update)) { error in
+        XCTAssertThrowsError(
+            try UserDefaultsDebugValueCodec.makeStoredValue(for: update)
+        ) { error in
             guard case UserDefaultsInspectorServiceError.invalidNumber = error else {
                 return XCTFail("Expected invalidNumber, got \(error)")
             }
@@ -134,7 +136,10 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
             decodedDataAsJSON: false,
             archivedValuePaths: [:]
         )
-        XCTAssertEqual(try UserDefaultsDebugValueCodec.makeStoredValue(for: dateUpdate) as? Date, date)
+        XCTAssertEqual(
+            try UserDefaultsDebugValueCodec.makeStoredValue(for: dateUpdate) as? Date,
+            date
+        )
 
         let doubleUpdate = UserDefaultsInspectorUpdate(
             valueType: .double,
@@ -144,7 +149,10 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
             decodedDataAsJSON: false,
             archivedValuePaths: [:]
         )
-        XCTAssertEqual(try UserDefaultsDebugValueCodec.makeStoredValue(for: doubleUpdate) as? Double, 3.5)
+        XCTAssertEqual(
+            try UserDefaultsDebugValueCodec.makeStoredValue(for: doubleUpdate) as? Double,
+            3.5
+        )
     }
 
     func testMakeStoredValueDataRequiresDecodedJSON() {
@@ -156,7 +164,9 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
             decodedDataAsJSON: false,
             archivedValuePaths: [:]
         )
-        XCTAssertThrowsError(try UserDefaultsDebugValueCodec.makeStoredValue(for: update)) { error in
+        XCTAssertThrowsError(
+            try UserDefaultsDebugValueCodec.makeStoredValue(for: update)
+        ) { error in
             guard case UserDefaultsInspectorServiceError.dataNotEditable = error else {
                 XCTFail("expected dataNotEditable")
                 return
@@ -173,7 +183,9 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
             decodedDataAsJSON: false,
             archivedValuePaths: [:]
         )
-        XCTAssertThrowsError(try UserDefaultsDebugValueCodec.makeStoredValue(for: update)) { error in
+        XCTAssertThrowsError(
+            try UserDefaultsDebugValueCodec.makeStoredValue(for: update)
+        ) { error in
             guard case UserDefaultsInspectorServiceError.invalidJSON = error else {
                 return XCTFail("expected invalidJSON, got \(error)")
             }
@@ -226,7 +238,10 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
             decodedDataAsJSON: false,
             archivedValuePaths: [:]
         )
-        XCTAssertEqual(try UserDefaultsDebugValueCodec.makeStoredValue(for: stringUpdate) as? String, "note")
+        XCTAssertEqual(
+            try UserDefaultsDebugValueCodec.makeStoredValue(for: stringUpdate) as? String,
+            "note"
+        )
 
         let unknown = UserDefaultsInspectorUpdate(
             valueType: .unknown,
@@ -236,6 +251,9 @@ final class UserDefaultsDebugValueCodecTests: XCTestCase {
             decodedDataAsJSON: false,
             archivedValuePaths: [:]
         )
-        XCTAssertEqual(try UserDefaultsDebugValueCodec.makeStoredValue(for: unknown) as? String, "raw")
+        XCTAssertEqual(
+            try UserDefaultsDebugValueCodec.makeStoredValue(for: unknown) as? String,
+            "raw"
+        )
     }
 }

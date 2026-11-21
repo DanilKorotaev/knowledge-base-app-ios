@@ -119,7 +119,8 @@ final class ChatViewModelInFlightResumeTests: XCTestCase {
         let session = store.createSession(title: "Chat")
         let inFlight = MemoryInFlightStore()
         inFlight.save(
-            InFlightReplyState(sessionId: session.id, startedAt: Date(), partialText: "cached chunk")
+            InFlightReplyState(sessionId: session.id, startedAt: Date(), partialText: "cached "
+                + "chunk")
         )
 
         let client = StubChatAPIClient(store: store)
@@ -135,19 +136,28 @@ final class ChatViewModelInFlightResumeTests: XCTestCase {
 }
 
 @MainActor
-private final class DropAfterPartialStreamChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
+private final class DropAfterPartialStreamChatAPIClient: ChatAPIClientProtocol,
+    @unchecked Sendable {
     let store: InMemoryKBStore
 
     init(store: InMemoryKBStore) {
         self.store = store
     }
 
-    func fetchMessagesPage(sessionId: String, limit: Int, beforeMessageId: String?) async throws -> KBMessagesPage {
+    func fetchMessagesPage(
+        sessionId: String,
+        limit: Int,
+        beforeMessageId: String?
+    ) async throws -> KBMessagesPage {
         let messages = store.messages(for: sessionId)
         return KBMessagesPage(messages: messages, total: messages.count, hasMoreOlder: false)
     }
 
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         store.messages(for: sessionId)
     }
 
@@ -159,7 +169,10 @@ private final class DropAfterPartialStreamChatAPIClient: ChatAPIClientProtocol, 
         useKnowledgeBase: Bool
     ) async throws -> [KBMessage] { [] }
 
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String { "" }
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String { "" }
 
     func sendVoiceRecording(
         sessionId: String,
@@ -187,7 +200,11 @@ private final class DropAfterPartialStreamChatAPIClient: ChatAPIClientProtocol, 
         text: String,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: text, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: text,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 
     func streamComposedMessage(
@@ -195,6 +212,10 @@ private final class DropAfterPartialStreamChatAPIClient: ChatAPIClientProtocol, 
         draft: ChatComposerDraft,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: draft.trimmedText, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: draft.trimmedText,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 }

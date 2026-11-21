@@ -89,7 +89,10 @@ struct SettingsView: View {
                     if let voiceDefaultExpiry {
                         LabeledContent("settings.voice_expires", value: voiceDefaultExpiry)
                     } else {
-                        LabeledContent("settings.voice_expires", value: L10n.string("settings.voice_no_limit"))
+                        LabeledContent(
+                            "settings.voice_expires",
+                            value: L10n.string("settings.voice_no_limit")
+                        )
                     }
                     Button("settings.clear_voice_default", role: .destructive) {
                         DefaultVoiceSessionStore.shared.clear()

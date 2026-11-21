@@ -11,14 +11,16 @@ final class StreamTextRevealEngineTests: XCTestCase {
 
     func testPrefersWordBoundary() {
         let target = "Hello world"
-        let end = StreamTextRevealEngine.nextRevealEndIndex(in: target, revealedCount: 0, maxStep: 10)
+        let end = StreamTextRevealEngine
+            .nextRevealEndIndex(in: target, revealedCount: 0, maxStep: 10)
         XCTAssertEqual(end, 6)
         XCTAssertEqual(String(target.prefix(end)), "Hello ")
     }
 
     func testStopsAtNewline() {
         let target = "Alpha\nBeta"
-        let end = StreamTextRevealEngine.nextRevealEndIndex(in: target, revealedCount: 0, maxStep: 20)
+        let end = StreamTextRevealEngine
+            .nextRevealEndIndex(in: target, revealedCount: 0, maxStep: 20)
         XCTAssertEqual(String(target.prefix(end)), "Alpha\n")
     }
 
@@ -27,7 +29,8 @@ final class StreamTextRevealEngineTests: XCTestCase {
         var revealed = 0
         var steps: [String] = []
         while revealed < target.count {
-            let next = StreamTextRevealEngine.nextRevealEndIndex(in: target, revealedCount: revealed)
+            let next = StreamTextRevealEngine
+                .nextRevealEndIndex(in: target, revealedCount: revealed)
             XCTAssertGreaterThan(next, revealed)
             revealed = next
             steps.append(String(target.prefix(revealed)))

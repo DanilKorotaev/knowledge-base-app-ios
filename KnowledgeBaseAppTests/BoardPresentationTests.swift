@@ -71,7 +71,8 @@ struct BoardPresentationTests {
             ) == "x"
         )
         #expect(
-            StructuredUIMetricDisplay.value(from: KBStructuredUINode(type: "metric", id: "m")) == "—"
+            StructuredUIMetricDisplay
+                .value(from: KBStructuredUINode(type: "metric", id: "m")) == "—"
         )
         #expect(
             StructuredUIMetricDisplay.accessibilityLabel(
@@ -101,10 +102,19 @@ struct BoardPresentationTests {
             .contains("2026")
         )
         #expect(StructuredUITableDisplay.columnCount(columns: [], rows: []) == 0)
-        #expect(StructuredUITableDisplay.allowsHorizontalScroll(scrollHorizontal: nil, columnCount: 4))
-        #expect(!StructuredUITableDisplay.allowsHorizontalScroll(scrollHorizontal: nil, columnCount: 3))
-        #expect(!StructuredUITableDisplay.allowsHorizontalScroll(scrollHorizontal: false, columnCount: 10))
-        #expect(StructuredUITableDisplay.allowsHorizontalScroll(scrollHorizontal: true, columnCount: 1))
+        #expect(
+            StructuredUITableDisplay.allowsHorizontalScroll(scrollHorizontal: nil, columnCount: 4)
+        )
+        #expect(
+            !StructuredUITableDisplay.allowsHorizontalScroll(scrollHorizontal: nil, columnCount: 3)
+        )
+        #expect(
+            !StructuredUITableDisplay
+                .allowsHorizontalScroll(scrollHorizontal: false, columnCount: 10)
+        )
+        #expect(
+            StructuredUITableDisplay.allowsHorizontalScroll(scrollHorizontal: true, columnCount: 1)
+        )
     }
 
     @Test("demo catalog details cover both boards")
@@ -179,11 +189,17 @@ struct BoardsViewModelErrorTests {
 
     @Test("refresh error keeps existing detail")
     func refreshKeepsDetail() async {
-        let vm = BoardDetailViewModel(boardId: DemoBoardsCatalog.demoKPIId, client: StubBoardsAPIClient())
+        let vm = BoardDetailViewModel(
+            boardId: DemoBoardsCatalog.demoKPIId,
+            client: StubBoardsAPIClient()
+        )
         await vm.load()
         #expect(vm.detail != nil)
 
-        let failing = BoardDetailViewModel(boardId: DemoBoardsCatalog.demoKPIId, client: FailingBoardsClient())
+        let failing = BoardDetailViewModel(
+            boardId: DemoBoardsCatalog.demoKPIId,
+            client: FailingBoardsClient()
+        )
         failing.detail = vm.detail
         await failing.refresh()
         #expect(failing.detail != nil)

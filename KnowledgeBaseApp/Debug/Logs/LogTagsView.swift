@@ -28,7 +28,11 @@ final class LogTagsViewModel: ObservableObject {
     init(tagsProvider: LoggerTagsProviderDescription) {
         self.tagsProvider = tagsProvider
         let tagItems = tagsProvider.tags.map {
-            LoggerTagViewItem(tag: $0, title: $0.rawValue, isEnabled: tagsProvider.isEnabled(tag: $0))
+            LoggerTagViewItem(
+                tag: $0,
+                title: $0.rawValue,
+                isEnabled: tagsProvider.isEnabled(tag: $0)
+            )
         }
         tags = tagItems
         allItem = LoggerTagViewItem(
@@ -95,7 +99,10 @@ struct LogTagsView: View {
                 set: { viewModel.set(enabled: $0, for: item) }
             ))
         }
-        .searchable(text: $viewModel.searchText, placement: .navigationBarDrawer(displayMode: .always))
+        .searchable(
+            text: $viewModel.searchText,
+            placement: .navigationBarDrawer(displayMode: .always)
+        )
         .navigationTitle("logs.tags")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

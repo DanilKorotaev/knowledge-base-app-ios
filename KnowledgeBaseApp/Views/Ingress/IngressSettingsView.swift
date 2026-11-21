@@ -79,7 +79,9 @@ struct IngressSettingsView: View {
                         if !token.isRevoked {
                             HStack {
                                 Button("ingress.settings.copy_path") {
-                                    copyToPasteboard(token.ingressPath ?? "/api/ingress/\(token.maskedPrefix)")
+                                    copyToPasteboard(
+                                        token.ingressPath ?? "/api/ingress/\(token.maskedPrefix)"
+                                    )
                                 }
                                 .buttonStyle(.bordered)
                                 Button("ingress.settings.revoke", role: .destructive) {
@@ -146,10 +148,13 @@ struct IngressSettingsView: View {
                 }
                 Button("ingress.settings.add_alerts_binding") {
                     editingBindingKey = "alerts"
-                    bindingSessionDraft = bindings.first { $0.bindingKey == "alerts" }.map { String($0.sessionId) }
+                    bindingSessionDraft = bindings
+                        .first { $0.bindingKey == "alerts" }.map { String($0.sessionId) }
                         ?? ""
                     if !bindings.contains(where: { $0.bindingKey == "alerts" }) {
-                        bindings.append(IngressBinding(bindingKey: "alerts", sessionId: 0, updatedAt: nil))
+                        bindings.append(
+                            IngressBinding(bindingKey: "alerts", sessionId: 0, updatedAt: nil)
+                        )
                     }
                 }
             } header: {
@@ -182,7 +187,10 @@ struct IngressSettingsView: View {
 
             Section {
                 ForEach(adapters) { adapter in
-                    LabeledContent(adapter.label.isEmpty ? adapter.key : adapter.label, value: adapter.key)
+                    LabeledContent(
+                        adapter.label.isEmpty ? adapter.key : adapter.label,
+                        value: adapter.key
+                    )
                 }
                 if adapters.isEmpty {
                     Text("ingress.settings.adapters_empty")
@@ -233,7 +241,9 @@ struct IngressSettingsView: View {
                         Button("common.create") {
                             Task { await createToken() }
                         }
-                        .disabled(newTokenLabel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(
+                            newTokenLabel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        )
                     }
                 }
             }
@@ -284,7 +294,8 @@ extension IngressSettingsView {
                     agentPromptProfile: "untrusted_ingress"
                 )
             )
-            createdURL = created.ingressUrl ?? created.ingressUrlPath ?? created.token.map { "/api/ingress/\($0)" }
+            createdURL = created.ingressUrl ?? created.ingressUrlPath
+                ?? created.token.map { "/api/ingress/\($0)" }
             showCreateToken = false
             newTokenLabel = ""
             await reload()
@@ -308,7 +319,9 @@ extension IngressSettingsView {
 
     @MainActor
     private func saveBinding(_ key: String) async {
-        guard let sessionId = Int(bindingSessionDraft.trimmingCharacters(in: .whitespacesAndNewlines)),
+        guard let sessionId = Int(
+            bindingSessionDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        ),
             sessionId > 0 else {
             errorText = String(localized: "ingress.settings.invalid_session_id")
             return

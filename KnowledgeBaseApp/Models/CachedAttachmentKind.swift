@@ -45,7 +45,8 @@ enum CachedAttachmentKind: Equatable {
         }
         // MP4 / M4A / MOV (ftyp)
         if bytes[4] == 0x66, bytes[5] == 0x74, bytes[6] == 0x79, bytes[7] == 0x70 {
-            let brand = String(data: data.subdata(in: 8..<min(12, data.count)), encoding: .ascii) ?? ""
+            let brand = String(data: data.subdata(in: 8..<min(12, data.count)), encoding: .ascii)
+                ?? ""
             if brand.hasPrefix("M4A") || brand.hasPrefix("mp4a") {
                 return .audio
             }
@@ -93,8 +94,12 @@ enum CachedAttachmentPreviewURL {
         return dest
     }
 
-    static func displayFileName(for entry: CachedAttachmentEntry, kind: CachedAttachmentKind) -> String {
-        if let name = entry.fileName?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
+    static func displayFileName(
+        for entry: CachedAttachmentEntry,
+        kind: CachedAttachmentKind
+    ) -> String {
+        if let name = entry.fileName?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !name.isEmpty {
             if (name as NSString).pathExtension.isEmpty {
                 return "\(name).\(kind.preferredFilenameExtension)"
             }
@@ -108,8 +113,12 @@ enum CachedAttachmentPreviewURL {
         return "\(shortKey).\(kind.preferredFilenameExtension)"
     }
 
-    static func displayTitle(for entry: CachedAttachmentEntry, kind: CachedAttachmentKind) -> String {
-        if let name = entry.fileName?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
+    static func displayTitle(
+        for entry: CachedAttachmentEntry,
+        kind: CachedAttachmentKind
+    ) -> String {
+        if let name = entry.fileName?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !name.isEmpty {
             return name
         }
         return displayFileName(for: entry, kind: kind)

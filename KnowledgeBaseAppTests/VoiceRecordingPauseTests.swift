@@ -4,9 +4,15 @@ import XCTest
 
 final class VoiceRecordingSessionLogicTests: XCTestCase {
     func testAutoPauseOnlyWhenLockedAndRecording() {
-        XCTAssertTrue(VoiceRecordingSessionLogic.shouldAutoPauseOnBackground(isLocked: true, isPaused: false))
-        XCTAssertFalse(VoiceRecordingSessionLogic.shouldAutoPauseOnBackground(isLocked: true, isPaused: true))
-        XCTAssertFalse(VoiceRecordingSessionLogic.shouldAutoPauseOnBackground(isLocked: false, isPaused: false))
+        XCTAssertTrue(
+            VoiceRecordingSessionLogic.shouldAutoPauseOnBackground(isLocked: true, isPaused: false)
+        )
+        XCTAssertFalse(
+            VoiceRecordingSessionLogic.shouldAutoPauseOnBackground(isLocked: true, isPaused: true)
+        )
+        XCTAssertFalse(
+            VoiceRecordingSessionLogic.shouldAutoPauseOnBackground(isLocked: false, isPaused: false)
+        )
     }
 
     func testManualPauseAndResumeGates() {

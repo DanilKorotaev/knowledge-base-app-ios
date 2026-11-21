@@ -118,11 +118,12 @@ final class ComposerDraftStore: ComposerDraftStoreProtocol, @unchecked Sendable 
             )
         }
 
-        let pendingVoiceCaptures = manifest.pendingVoiceCaptures.compactMap { stored -> PendingVoiceCapture? in
-            let url = filesDir.appendingPathComponent(stored.storedFilename)
-            guard fileManager.fileExists(atPath: url.path) else { return nil }
-            return PendingVoiceCapture(id: stored.id, audioURL: url, state: stored.state)
-        }
+        let pendingVoiceCaptures = manifest.pendingVoiceCaptures
+            .compactMap { stored -> PendingVoiceCapture? in
+                let url = filesDir.appendingPathComponent(stored.storedFilename)
+                guard fileManager.fileExists(atPath: url.path) else { return nil }
+                return PendingVoiceCapture(id: stored.id, audioURL: url, state: stored.state)
+            }
 
         let loaded = LoadedComposerDraft(draft: draft, pendingVoiceCaptures: pendingVoiceCaptures)
         if isEffectivelyEmpty(loaded) {
@@ -141,7 +142,10 @@ final class ComposerDraftStore: ComposerDraftStoreProtocol, @unchecked Sendable 
         lock.lock()
         defer { lock.unlock() }
 
-        let candidate = LoadedComposerDraft(draft: draft, pendingVoiceCaptures: pendingVoiceCaptures)
+        let candidate = LoadedComposerDraft(
+            draft: draft,
+            pendingVoiceCaptures: pendingVoiceCaptures
+        )
         if isEffectivelyEmpty(candidate) {
             removeSessionDirectory(sessionId: sessionId)
             return nil
@@ -283,7 +287,8 @@ extension ComposerDraftStore {
 
         var summaries: [LocalComposerDraftSummary] = []
         for entry in entries {
-            let values = try? entry.resourceValues(forKeys: [.isDirectoryKey, .contentModificationDateKey])
+            let values = try? entry
+                .resourceValues(forKeys: [.isDirectoryKey, .contentModificationDateKey])
             guard values?.isDirectory == true else { continue }
 
             let folderName = entry.lastPathComponent
@@ -291,7 +296,8 @@ extension ComposerDraftStore {
             guard sessionId.hasPrefix(KBSession.localDraftIDPrefix) else { continue }
 
             // NSRecursiveLock — safe to call load() while already holding the lock.
-            guard let loaded = load(sessionId: sessionId), !isEffectivelyEmpty(loaded) else { continue }
+            guard let loaded = load(sessionId: sessionId),
+                !isEffectivelyEmpty(loaded) else { continue }
 
             let updatedAt = values?.contentModificationDate ?? Date()
             summaries.append(
@@ -316,7 +322,8 @@ extension ComposerDraftStore {
     }
 
     private func sessionDirectoryURL(sessionId: String) -> URL {
-        let safeName = sessionId.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? sessionId
+        let safeName = sessionId
+            .addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? sessionId
         return baseURL.appendingPathComponent(safeName, isDirectory: true)
     }
 
@@ -329,7 +336,11 @@ extension ComposerDraftStore {
         try? fileManager.removeItem(at: dir)
     }
 
-    private func adoptFile(at sourceURL: URL, into filesDirectory: URL, mimeType: String? = nil) throws -> String {
+    private func adoptFile(
+        at sourceURL: URL,
+        into filesDirectory: URL,
+        mimeType: String? = nil
+    ) throws -> String {
         let filesRoot = filesDirectory.path
         if sourceURL.path.hasPrefix(filesRoot) {
             return sourceURL.lastPathComponent
@@ -370,7 +381,10 @@ extension ComposerDraftStore {
         "text/plain": "txt"
     ]
 
-    private static func normalizedFileExtension(pathExtension: String, mimeType: String?) -> String {
+    private static func normalizedFileExtension(
+        pathExtension: String,
+        mimeType: String?
+    ) -> String {
         let ext = pathExtension.lowercased()
         if knownFileExtensions.contains(ext) {
             return ext == "jpeg" ? "jpg" : ext

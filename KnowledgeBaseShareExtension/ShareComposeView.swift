@@ -39,8 +39,14 @@ struct ShareComposeView: View {
             .sheet(isPresented: $viewModel.showCreateSession) {
                 NavigationStack {
                     Form {
-                        TextField(L10n.string("session.title_field"), text: $viewModel.newSessionTitle)
-                        Toggle(L10n.string("session.use_kb"), isOn: $viewModel.newSessionUseKnowledgeBase)
+                        TextField(
+                            L10n.string("session.title_field"),
+                            text: $viewModel.newSessionTitle
+                        )
+                        Toggle(
+                            L10n.string("session.use_kb"),
+                            isOn: $viewModel.newSessionUseKnowledgeBase
+                        )
                     }
                     .navigationTitle(L10n.string("session.new_title"))
                     .navigationBarTitleDisplayMode(.inline)
@@ -54,7 +60,10 @@ struct ShareComposeView: View {
                             Button(L10n.string("common.create")) {
                                 Task { await viewModel.createSession() }
                             }
-                            .disabled(viewModel.newSessionTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            .disabled(
+                                viewModel.newSessionTitle
+                                    .trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                            )
                         }
                     }
                 }
@@ -65,7 +74,11 @@ struct ShareComposeView: View {
     private var content: some View {
         List {
             Section {
-                TextField(L10n.string("share.composer_placeholder"), text: $viewModel.composerText, axis: .vertical)
+                TextField(
+                    L10n.string("share.composer_placeholder"),
+                    text: $viewModel.composerText,
+                    axis: .vertical
+                )
                     .lineLimit(3 ... 8)
 
                 if !viewModel.attachments.isEmpty {

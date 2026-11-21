@@ -50,7 +50,9 @@ final class StubFilesAPIClient: FilesAPIClientProtocol, @unchecked Sendable {
 
     func createOpenLink(fileId: String) async throws -> KBFileOpenLink {
         guard let web = URL(string: "https://nextcloud.example.com/f/\(fileId)"),
-              let deep = URL(string: "nextcloud://open-file?user=demo&link=https://nextcloud.example.com&path=KnowledgeBase/notes/meeting.md")
+              let deep = URL(
+                  string: "nextcloud://open-file?user=demo&link=https://nextcloud.example.com&path=KnowledgeBase/notes/meeting.md"
+              )
         else {
             throw FilesAPIError.decodingFailed
         }

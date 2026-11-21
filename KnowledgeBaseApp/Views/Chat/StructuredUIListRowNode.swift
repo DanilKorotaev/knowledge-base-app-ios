@@ -65,7 +65,8 @@ struct StructuredUIListRowNodeView: View {
                     } label: {
                         Label(
                             item.label,
-                            systemImage: item.systemImage ?? (item.role == "destructive" ? "trash" : "ellipsis")
+                            systemImage: item.systemImage
+                                ?? (item.role == "destructive" ? "trash" : "ellipsis")
                         )
                     }
                 }
@@ -77,7 +78,8 @@ struct StructuredUIListRowNodeView: View {
                     } label: {
                         Label(
                             item.label,
-                            systemImage: item.systemImage ?? (item.role == "destructive" ? "trash" : "ellipsis")
+                            systemImage: item.systemImage
+                                ?? (item.role == "destructive" ? "trash" : "ellipsis")
                         )
                     }
                 }

@@ -132,7 +132,10 @@ enum ClipboardMediaImporter {
             return attachment(fromImageData: data, filename: filename)
         }
         if let image = await loadUIImage(from: provider) {
-            return attachment(fromImage: image, preferredFilename: suggestedFilename(for: provider, data: nil))
+            return attachment(
+                fromImage: image,
+                preferredFilename: suggestedFilename(for: provider, data: nil)
+            )
         }
         if let url = await loadFileURL(from: provider) {
             return attachment(fromImageFileURL: url)
@@ -188,7 +191,10 @@ enum ClipboardMediaImporter {
             )
         }
         if let image = await loadUIImage(from: provider, timeout: 2.0) {
-            return attachment(fromImage: image, preferredFilename: suggestedFilename(for: provider, data: nil))
+            return attachment(
+                fromImage: image,
+                preferredFilename: suggestedFilename(for: provider, data: nil)
+            )
         }
         if let data = await loadImageData(from: provider, timeout: 2.0) {
             let filename = suggestedFilename(for: provider, data: data)

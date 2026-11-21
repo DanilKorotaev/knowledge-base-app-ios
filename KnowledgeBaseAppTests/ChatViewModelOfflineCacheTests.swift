@@ -180,11 +180,19 @@ final class ChatViewModelOfflineCacheTests: XCTestCase {
 }
 
 private final class OfflineThrowingChatAPIClient: ChatAPIClientProtocol, @unchecked Sendable {
-    func fetchMessagesPage(sessionId: String, limit: Int, beforeMessageId: String?) async throws -> KBMessagesPage {
+    func fetchMessagesPage(
+        sessionId: String,
+        limit: Int,
+        beforeMessageId: String?
+    ) async throws -> KBMessagesPage {
         throw URLError(.notConnectedToInternet)
     }
 
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] { [] }
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] { [] }
     func sendAttachment(
         sessionId: String,
         fileURL: URL,
@@ -192,7 +200,10 @@ private final class OfflineThrowingChatAPIClient: ChatAPIClientProtocol, @unchec
         mimeType: String,
         useKnowledgeBase: Bool
     ) async throws -> [KBMessage] { [] }
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String { "" }
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String { "" }
     func sendVoiceRecording(
         sessionId: String,
         audioFileURL: URL,
@@ -232,12 +243,20 @@ private final class DelayedFetchChatAPIClient: ChatAPIClientProtocol, @unchecked
         self.delayNanoseconds = delayNanoseconds
     }
 
-    func fetchMessagesPage(sessionId: String, limit: Int, beforeMessageId: String?) async throws -> KBMessagesPage {
+    func fetchMessagesPage(
+        sessionId: String,
+        limit: Int,
+        beforeMessageId: String?
+    ) async throws -> KBMessagesPage {
         try await Task.sleep(nanoseconds: delayNanoseconds)
         return KBMessagesPage(messages: [], total: 0, hasMoreOlder: false)
     }
 
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] { [] }
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] { [] }
     func sendAttachment(
         sessionId: String,
         fileURL: URL,
@@ -245,7 +264,10 @@ private final class DelayedFetchChatAPIClient: ChatAPIClientProtocol, @unchecked
         mimeType: String,
         useKnowledgeBase: Bool
     ) async throws -> [KBMessage] { [] }
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String { "" }
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String { "" }
     func sendVoiceRecording(
         sessionId: String,
         audioFileURL: URL,

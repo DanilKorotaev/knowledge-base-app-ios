@@ -65,7 +65,9 @@ extension ChatViewModel {
     private func refreshFromNetwork(hadLocalData: Bool, kind: String) async {
         guard NetworkPathMonitor.shared.isOnline else {
             if hadLocalData {
-                syncStatus = .offline(lastSyncedAt: messageCache.lastSyncedAt(sessionId: session.id))
+                syncStatus = .offline(
+                    lastSyncedAt: messageCache.lastSyncedAt(sessionId: session.id)
+                )
                 ChatPaginationLogger.loadSkippedOffline(kind)
             } else {
                 errorMessage = L10n.string("network.no_connection")
@@ -87,7 +89,9 @@ extension ChatViewModel {
                 requestedLimit: limit,
                 kind: kind == "initial" ? "initial" : "reloadLatest"
             )
-            syncStatus = .upToDate(lastSyncedAt: messageCache.lastSyncedAt(sessionId: session.id) ?? Date())
+            syncStatus = .upToDate(
+                lastSyncedAt: messageCache.lastSyncedAt(sessionId: session.id) ?? Date()
+            )
         } catch {
             let lastSynced = messageCache.lastSyncedAt(sessionId: session.id)
             if hadLocalData {
@@ -131,11 +135,13 @@ extension ChatViewModel {
 
     func loadOlder() async {
         if !hasMoreOlder {
-            ChatPaginationLogger.requestBlocked("hasMoreOlder=false", context: "viewModel.loadOlder")
+            ChatPaginationLogger
+                .requestBlocked("hasMoreOlder=false", context: "viewModel.loadOlder")
             return
         }
         if isLoadingOlder {
-            ChatPaginationLogger.requestBlocked("isLoadingOlder=true", context: "viewModel.loadOlder")
+            ChatPaginationLogger
+                .requestBlocked("isLoadingOlder=true", context: "viewModel.loadOlder")
             return
         }
         if isLoading {
@@ -143,7 +149,8 @@ extension ChatViewModel {
             return
         }
         guard let anchorId = messages.first?.id else {
-            ChatPaginationLogger.requestBlocked("messages.first=nil", context: "viewModel.loadOlder")
+            ChatPaginationLogger
+                .requestBlocked("messages.first=nil", context: "viewModel.loadOlder")
             return
         }
         guard NetworkPathMonitor.shared.isOnline else {
@@ -164,7 +171,8 @@ extension ChatViewModel {
             )
             guard !page.messages.isEmpty else {
                 hasMoreOlder = false
-                ChatPaginationLogger.requestBlocked("empty page from API", context: "viewModel.loadOlder")
+                ChatPaginationLogger
+                    .requestBlocked("empty page from API", context: "viewModel.loadOlder")
                 return
             }
             let older = clamp(page.messages, to: Self.pageSize)
@@ -182,7 +190,9 @@ extension ChatViewModel {
             )
         } catch {
             if SyncNetworkError.isOffline(error) || !NetworkPathMonitor.shared.isOnline {
-                syncStatus = .offline(lastSyncedAt: messageCache.lastSyncedAt(sessionId: session.id))
+                syncStatus = .offline(
+                    lastSyncedAt: messageCache.lastSyncedAt(sessionId: session.id)
+                )
                 ChatPaginationLogger.loadSkippedOffline("older")
             } else {
                 errorMessage = error.localizedDescription
@@ -261,7 +271,10 @@ extension ChatViewModel {
     }
 
     /// Drop optimistic only when the server page contains *this* send's user turn — not any historical user.
-    private func serverAcknowledgesOptimistic(_ optimistic: KBMessage, in fetched: [KBMessage]) -> Bool {
+    private func serverAcknowledgesOptimistic(
+        _ optimistic: KBMessage,
+        in fetched: [KBMessage]
+    ) -> Bool {
         if let clientId = optimistic.clientMessageId,
            fetched.contains(where: { $0.role == .user && $0.clientMessageId == clientId }) {
             return true

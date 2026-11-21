@@ -30,13 +30,25 @@ final class SessionKBModeStoreTests: XCTestCase {
     }
 
     func testUseKnowledgeBasePrefersStoredValue() {
-        let session = KBSession(id: "1", title: "Chat", messageCount: 0, updatedAt: nil, useKnowledgeBase: true)
+        let session = KBSession(
+            id: "1",
+            title: "Chat",
+            messageCount: 0,
+            updatedAt: nil,
+            useKnowledgeBase: true
+        )
         store.save(sessionId: "1", useKnowledgeBase: false)
         XCTAssertFalse(store.useKnowledgeBase(for: session))
     }
 
     func testUseKnowledgeBaseFallsBackToSessionField() {
-        let session = KBSession(id: "2", title: "Chat", messageCount: 0, updatedAt: nil, useKnowledgeBase: false)
+        let session = KBSession(
+            id: "2",
+            title: "Chat",
+            messageCount: 0,
+            updatedAt: nil,
+            useKnowledgeBase: false
+        )
         XCTAssertFalse(store.useKnowledgeBase(for: session))
     }
 
@@ -54,7 +66,13 @@ final class ChatViewModelSessionKBModeTests: XCTestCase {
     func testUsesPersistedSessionKBMode() {
         let store = SessionKBModeStore(sharedSuite: nil)
         store.save(sessionId: "s1", useKnowledgeBase: false)
-        let session = KBSession(id: "s1", title: "Chat", messageCount: 0, updatedAt: nil, useKnowledgeBase: true)
+        let session = KBSession(
+            id: "s1",
+            title: "Chat",
+            messageCount: 0,
+            updatedAt: nil,
+            useKnowledgeBase: true
+        )
         let viewModel = ChatViewModel(
             session: session,
             client: StubChatAPIClient(store: InMemoryKBStore(demoSession: false)),

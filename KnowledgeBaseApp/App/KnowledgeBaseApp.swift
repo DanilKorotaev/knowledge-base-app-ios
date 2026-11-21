@@ -10,7 +10,8 @@ struct KnowledgeBaseApp: App {
     @Bindable private var authSession = AuthSessionStore.shared
 
     init() {
-        UserDefaultsService.shared = UserDefaultsService(settings: UserDefaultsInspectorSettings.shared)
+        UserDefaultsService
+            .shared = UserDefaultsService(settings: UserDefaultsInspectorSettings.shared)
         LoggerDefaultsMigration.apply()
         UserDefaultsInspectorLogger.shared.start()
         _ = LogFilesProvider.shared

@@ -43,7 +43,11 @@ final class ActivityStreamChatAPIClient: ChatAPIClientProtocol {
         await deltaGate.release()
     }
 
-    func fetchMessagesPage(sessionId: String, limit: Int, beforeMessageId: String?) async throws -> KBMessagesPage {
+    func fetchMessagesPage(
+        sessionId: String,
+        limit: Int,
+        beforeMessageId: String?
+    ) async throws -> KBMessagesPage {
         try await StubChatAPIClient(store: store).fetchMessagesPage(
             sessionId: sessionId,
             limit: limit,
@@ -51,7 +55,11 @@ final class ActivityStreamChatAPIClient: ChatAPIClientProtocol {
         )
     }
 
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         try await StubChatAPIClient(store: store).sendTextMessage(
             sessionId: sessionId,
             text: text,
@@ -75,7 +83,10 @@ final class ActivityStreamChatAPIClient: ChatAPIClientProtocol {
         )
     }
 
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String {
         try await StubChatAPIClient(store: store).transcribeVoiceRecording(
             audioFileURL: audioFileURL,
             clientTranscriptionId: clientTranscriptionId
@@ -123,7 +134,11 @@ final class ActivityStreamChatAPIClient: ChatAPIClientProtocol {
         text: String,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: text, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: text,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 
     func streamComposedMessage(
@@ -131,7 +146,11 @@ final class ActivityStreamChatAPIClient: ChatAPIClientProtocol {
         draft: ChatComposerDraft,
         useKnowledgeBase: Bool
     ) async throws -> AsyncThrowingStream<AssistantStreamEvent, Error> {
-        try await streamTextMessage(sessionId: sessionId, text: draft.trimmedText, useKnowledgeBase: useKnowledgeBase)
+        try await streamTextMessage(
+            sessionId: sessionId,
+            text: draft.trimmedText,
+            useKnowledgeBase: useKnowledgeBase
+        )
     }
 }
 
@@ -177,7 +196,11 @@ final class DelayedAssistantReplyChatAPIClient: ChatAPIClientProtocol, @unchecke
         )
     }
 
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         try await StubChatAPIClient(store: store).sendTextMessage(
             sessionId: sessionId,
             text: text,
@@ -201,7 +224,10 @@ final class DelayedAssistantReplyChatAPIClient: ChatAPIClientProtocol, @unchecke
         )
     }
 
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String {
         try await StubChatAPIClient(store: store).transcribeVoiceRecording(
             audioFileURL: audioFileURL,
             clientTranscriptionId: clientTranscriptionId

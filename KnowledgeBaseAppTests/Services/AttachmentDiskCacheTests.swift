@@ -41,7 +41,12 @@ final class AttachmentDiskCacheTests: XCTestCase {
         cache.store(
             data: Data([1, 2, 3]),
             key: key,
-            metadata: CachedAttachmentMetadata(fileName: nil, mimeType: nil, sessionId: nil, messageId: nil)
+            metadata: CachedAttachmentMetadata(
+                fileName: nil,
+                mimeType: nil,
+                sessionId: nil,
+                messageId: nil
+            )
         )
         cache.remove(key: key)
         XCTAssertNil(cache.data(forKey: key))
@@ -49,9 +54,24 @@ final class AttachmentDiskCacheTests: XCTestCase {
     }
 
     func testLRUEvictsOldestWhenOverLimit() throws {
-        let metaA = CachedAttachmentMetadata(fileName: "a", mimeType: nil, sessionId: nil, messageId: nil)
-        let metaB = CachedAttachmentMetadata(fileName: "b", mimeType: nil, sessionId: nil, messageId: nil)
-        let metaC = CachedAttachmentMetadata(fileName: "c", mimeType: nil, sessionId: nil, messageId: nil)
+        let metaA = CachedAttachmentMetadata(
+            fileName: "a",
+            mimeType: nil,
+            sessionId: nil,
+            messageId: nil
+        )
+        let metaB = CachedAttachmentMetadata(
+            fileName: "b",
+            mimeType: nil,
+            sessionId: nil,
+            messageId: nil
+        )
+        let metaC = CachedAttachmentMetadata(
+            fileName: "c",
+            mimeType: nil,
+            sessionId: nil,
+            messageId: nil
+        )
         cache.store(data: Data(repeating: 1, count: 80), key: "a", metadata: metaA)
         Thread.sleep(forTimeInterval: 0.01)
         cache.store(data: Data(repeating: 2, count: 80), key: "b", metadata: metaB)

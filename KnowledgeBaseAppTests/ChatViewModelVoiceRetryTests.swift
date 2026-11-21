@@ -40,10 +40,13 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
         } else {
             XCTFail("Expected failed pending capture")
         }
-        XCTAssertTrue(FileManager.default.fileExists(atPath: viewModel.pendingVoiceCaptures[0].audioURL.path))
+        XCTAssertTrue(
+            FileManager.default.fileExists(atPath: viewModel.pendingVoiceCaptures[0].audioURL.path)
+        )
         XCTAssertTrue(viewModel.composerDraft.voiceClips.isEmpty)
 
-        await viewModel.retryPendingVoiceCaptureTranscription(id: viewModel.pendingVoiceCaptures[0].id)
+        await viewModel
+            .retryPendingVoiceCaptureTranscription(id: viewModel.pendingVoiceCaptures[0].id)
 
         XCTAssertTrue(viewModel.pendingVoiceCaptures.isEmpty)
         XCTAssertEqual(viewModel.composerDraft.voiceClips.count, 1)
@@ -53,7 +56,12 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
     func testTransientTimeoutAutoRetriesWithoutManualRetry() async throws {
         let store = InMemoryKBStore(demoSession: false)
         _ = store.createSession(title: "Chat")
-        let session = KBSession(id: "voice-auto-retry-1", title: "Chat", messageCount: 0, updatedAt: nil)
+        let session = KBSession(
+            id: "voice-auto-retry-1",
+            title: "Chat",
+            messageCount: 0,
+            updatedAt: nil
+        )
 
         let source = FileManager.default.temporaryDirectory
             .appendingPathComponent("voice-auto-retry-\(UUID().uuidString).m4a")
@@ -76,7 +84,12 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
 
     func testEnqueueVoiceRecordingAcceptsAlreadyPersistedURL() async throws {
         let store = InMemoryKBStore(demoSession: false)
-        let session = KBSession(id: "voice-handoff-1", title: "Chat", messageCount: 0, updatedAt: nil)
+        let session = KBSession(
+            id: "voice-handoff-1",
+            title: "Chat",
+            messageCount: 0,
+            updatedAt: nil
+        )
 
         let source = FileManager.default.temporaryDirectory
             .appendingPathComponent("voice-handoff-\(UUID().uuidString).m4a")
@@ -101,7 +114,12 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
 
     func testDiscardPendingVoiceCaptureDeletesStoredAudio() async throws {
         let store = InMemoryKBStore(demoSession: false)
-        let session = KBSession(id: "voice-discard-1", title: "Chat", messageCount: 0, updatedAt: nil)
+        let session = KBSession(
+            id: "voice-discard-1",
+            title: "Chat",
+            messageCount: 0,
+            updatedAt: nil
+        )
 
         let source = FileManager.default.temporaryDirectory
             .appendingPathComponent("voice-discard-\(UUID().uuidString).m4a")
@@ -127,7 +145,12 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
     /// Regression: SwiftUI re-creates throwaway ChatViewModels; init must not start transcription.
     func testInitDoesNotResumeInterruptedTranscription() async throws {
         let store = InMemoryKBStore(demoSession: false)
-        let session = KBSession(id: "voice-resume-init-1", title: "Chat", messageCount: 0, updatedAt: nil)
+        let session = KBSession(
+            id: "voice-resume-init-1",
+            title: "Chat",
+            messageCount: 0,
+            updatedAt: nil
+        )
 
         let source = FileManager.default.temporaryDirectory
             .appendingPathComponent("voice-resume-init-\(UUID().uuidString).m4a")
@@ -155,7 +178,12 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
 
     func testLoadResumesInterruptedTranscriptionOnceAcrossRepeatedLoads() async throws {
         let store = InMemoryKBStore(demoSession: false)
-        let session = KBSession(id: "voice-resume-load-1", title: "Chat", messageCount: 0, updatedAt: nil)
+        let session = KBSession(
+            id: "voice-resume-load-1",
+            title: "Chat",
+            messageCount: 0,
+            updatedAt: nil
+        )
 
         let source = FileManager.default.temporaryDirectory
             .appendingPathComponent("voice-resume-load-\(UUID().uuidString).m4a")
@@ -180,7 +208,8 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
         await viewModel.load()
         await viewModel.load()
         // Resume spawns a Task; wait until transcription finishes.
-        for _ in 0..<40 where client.transcribeCallCount == 0 || !viewModel.pendingVoiceCaptures.isEmpty {
+        for _ in 0..<40 where client.transcribeCallCount == 0
+            || !viewModel.pendingVoiceCaptures.isEmpty {
             try await Task.sleep(for: .milliseconds(25))
         }
 
@@ -191,7 +220,12 @@ final class ChatViewModelVoiceRetryTests: XCTestCase {
 
     func testTranscribePendingVoiceCaptureIsSingleFlight() async throws {
         let store = InMemoryKBStore(demoSession: false)
-        let session = KBSession(id: "voice-single-flight-1", title: "Chat", messageCount: 0, updatedAt: nil)
+        let session = KBSession(
+            id: "voice-single-flight-1",
+            title: "Chat",
+            messageCount: 0,
+            updatedAt: nil
+        )
 
         let source = FileManager.default.temporaryDirectory
             .appendingPathComponent("voice-single-flight-\(UUID().uuidString).m4a")

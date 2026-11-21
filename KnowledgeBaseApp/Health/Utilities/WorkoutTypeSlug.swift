@@ -65,7 +65,8 @@ enum WorkoutTypeSlug {
         HKWorkoutActivityType.crossCountrySkiing.rawValue: "cross_country_skiing",
         HKWorkoutActivityType.downhillSkiing.rawValue: "downhill_skiing",
         HKWorkoutActivityType.flexibility.rawValue: "flexibility",
-        HKWorkoutActivityType.highIntensityIntervalTraining.rawValue: "high_intensity_interval_training",
+        HKWorkoutActivityType.highIntensityIntervalTraining
+            .rawValue: "high_intensity_interval_training",
         HKWorkoutActivityType.jumpRope.rawValue: "jump_rope",
         HKWorkoutActivityType.kickboxing.rawValue: "kickboxing",
         HKWorkoutActivityType.pilates.rawValue: "pilates",
@@ -84,7 +85,8 @@ enum WorkoutTypeSlug {
         HKWorkoutActivityType.swimBikeRun.rawValue: "swim_bike_run",
         HKWorkoutActivityType.transition.rawValue: "transition",
         HKWorkoutActivityType.underwaterDiving.rawValue: "underwater_diving",
-        HKWorkoutActivityType.mixedMetabolicCardioTraining.rawValue: "mixed_metabolic_cardio_training",
+        HKWorkoutActivityType.mixedMetabolicCardioTraining
+            .rawValue: "mixed_metabolic_cardio_training",
         HKWorkoutActivityType.cardioDance.rawValue: "cardio_dance",
         HKWorkoutActivityType.socialDance.rawValue: "social_dance",
         HKWorkoutActivityType.other.rawValue: "other"

@@ -33,7 +33,8 @@ enum ChatPaginationLogger {
 
     static func oldestMessageAppeared(messageId: String, firstMessageId: String?) {
         logger.debugInfo(
-            "[pagination] oldest bubble onAppear id=\(messageId) firstLoaded=\(firstMessageId ?? "nil") "
+            "[pagination] "
+                + "oldest bubble onAppear id=\(messageId) firstLoaded=\(firstMessageId ?? "nil") "
                 + "matchesFirst=\(messageId == firstMessageId)"
         )
     }
@@ -51,7 +52,8 @@ enum ChatPaginationLogger {
     }
 
     static func requestStarted(source: String, anchorId: String?) {
-        logger.debugInfo("[pagination] load older START source=\(source) before=\(anchorId ?? "nil")")
+        logger
+            .debugInfo("[pagination] load older START source=\(source) before=\(anchorId ?? "nil")")
     }
 
     static func initialLoadStarted(sessionId: String) {

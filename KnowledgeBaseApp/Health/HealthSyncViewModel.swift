@@ -223,7 +223,10 @@ extension HealthSyncViewModel {
         }
     }
 
-    private func runSync(operationKind: ActiveOperation, _ operation: () async throws -> Void) async {
+    private func runSync(
+        operationKind: ActiveOperation,
+        _ operation: () async throws -> Void
+    ) async {
         guard isHealthDataAvailable else {
             presentError(String(localized: "health.error.unavailable"))
             return
@@ -261,7 +264,10 @@ extension HealthSyncViewModel {
                 title: String(localized: "health.alert.success_title"),
                 message: Self.successMessage(for: operationKind)
             )
-            Self.scheduleCompletionNotification(success: true, message: Self.successMessage(for: operationKind))
+            Self.scheduleCompletionNotification(
+                success: true,
+                message: Self.successMessage(for: operationKind)
+            )
         } catch is CancellationError {
             HealthSyncLogger.historyCancelled()
             presentError(String(localized: "health.sync.cancelled"))

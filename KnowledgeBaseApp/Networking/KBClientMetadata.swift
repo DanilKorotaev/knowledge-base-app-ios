@@ -73,7 +73,10 @@ struct KBClientMetadata: Equatable, Sendable {
         if !localeIdentifier.isEmpty {
             request.setValue(localeIdentifier, forHTTPHeaderField: Self.localeHeader)
         }
-        request.setValue(StructuredUIPreference.headerValue, forHTTPHeaderField: Self.structuredUIHeader)
+        request.setValue(
+            StructuredUIPreference.headerValue,
+            forHTTPHeaderField: Self.structuredUIHeader
+        )
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
     }
 }

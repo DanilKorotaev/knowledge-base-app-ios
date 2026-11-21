@@ -29,7 +29,10 @@ struct LogPreviewView: View {
         }
         .onAppear { viewModel.didLoadView() }
         .background(SearchTextFieldConfigurator())
-        .searchable(text: $viewModel.searchText, placement: .navigationBarDrawer(displayMode: .automatic))
+        .searchable(
+            text: $viewModel.searchText,
+            placement: .navigationBarDrawer(displayMode: .automatic)
+        )
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         .navigationTitle("logs.title")

@@ -179,11 +179,22 @@ private final class RelayWatchChatAPIClient: ChatAPIClientProtocol {
         self.polledAssistantReply = polledAssistantReply
     }
 
-    func fetchMessagesPage(sessionId: String, limit: Int, beforeMessageId: String?) async throws -> KBMessagesPage {
+    func fetchMessagesPage(
+        sessionId: String,
+        limit: Int,
+        beforeMessageId: String?
+    ) async throws -> KBMessagesPage {
         fetchCount += 1
         if fetchCount == 1 {
             return KBMessagesPage(
-                messages: [KBMessage(id: "802", role: .assistant, content: "Previous reply", createdAt: nil)],
+                messages: [
+                    KBMessage(
+                        id: "802",
+                        role: .assistant,
+                        content: "Previous reply",
+                        createdAt: nil
+                    )
+                ],
                 total: 1,
                 hasMoreOlder: false
             )
@@ -192,7 +203,12 @@ private final class RelayWatchChatAPIClient: ChatAPIClientProtocol {
             return KBMessagesPage(
                 messages: [
                     KBMessage(id: "803", role: .user, content: transcription, createdAt: nil),
-                    KBMessage(id: "804", role: .assistant, content: polledAssistantReply, createdAt: nil)
+                    KBMessage(
+                        id: "804",
+                        role: .assistant,
+                        content: polledAssistantReply,
+                        createdAt: nil
+                    )
                 ],
                 total: 2,
                 hasMoreOlder: false
@@ -201,7 +217,11 @@ private final class RelayWatchChatAPIClient: ChatAPIClientProtocol {
         return KBMessagesPage(messages: [], total: 0, hasMoreOlder: false)
     }
 
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] { [] }
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] { [] }
 
     func sendAttachment(
         sessionId: String,
@@ -211,7 +231,10 @@ private final class RelayWatchChatAPIClient: ChatAPIClientProtocol {
         useKnowledgeBase: Bool
     ) async throws -> [KBMessage] { [] }
 
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String {
         transcription
     }
 

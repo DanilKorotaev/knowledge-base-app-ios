@@ -13,7 +13,10 @@ protocol UserDefaultsInspectorServiceDescription {
 
     func items() -> [UserDefaultsInspectorItem]
     func item(for key: String) -> UserDefaultsInspectorItem?
-    func save(update: UserDefaultsInspectorUpdate, for key: String) throws -> UserDefaultsInspectorItem
+    func save(
+        update: UserDefaultsInspectorUpdate,
+        for key: String
+    ) throws -> UserDefaultsInspectorItem
     func delete(key: String)
     func reset()
     func isSystemKey(_ key: String) -> Bool
@@ -72,7 +75,10 @@ final class UserDefaultsInspectorService: UserDefaultsInspectorServiceDescriptio
         makeItem(key: key, rawValue: userDefaultsService.object(forKey: key))
     }
 
-    func save(update: UserDefaultsInspectorUpdate, for key: String) throws -> UserDefaultsInspectorItem {
+    func save(
+        update: UserDefaultsInspectorUpdate,
+        for key: String
+    ) throws -> UserDefaultsInspectorItem {
         let existingValue = userDefaultsService.object(forKey: key)
         let action: UserDefaultsInspectorChangeAction = existingValue == nil ? .added : .updated
         let storedValue = try UserDefaultsDebugValueCodec.makeStoredValue(for: update)

@@ -81,7 +81,10 @@ struct StructuredUIStepperNodeView: View {
                     .foregroundStyle(.primary)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
-                    .background(isInteractive ? Color.secondary.opacity(0.14) : Color.accentColor.opacity(0.18))
+                    .background(
+                        isInteractive ? Color.secondary.opacity(0.14)
+                            : Color.accentColor.opacity(0.18)
+                    )
                     .clipShape(Capsule())
                     .accessibilityLabel(L10n.string("structured_ui.stepper_value_a11y"))
             }

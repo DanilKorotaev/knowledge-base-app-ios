@@ -48,11 +48,13 @@ final class LogFilesProvider {
     /// Main-app session logs only (Documents). Used by shake-to-send / retention.
     var logFileUrls: [URL] {
         guard let directory = documentsDirectory(with: directoryName),
-              let files = try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+              let files = try? fileManager
+                  .contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
         else { return [] }
 
         return files.compactMap { url -> (URL, Date)? in
-            guard let date = try? fileManager.attributesOfItem(atPath: url.path)[.creationDate] as? Date else {
+            guard let date = try? fileManager
+                .attributesOfItem(atPath: url.path)[.creationDate] as? Date else {
                 return nil
             }
             return (url, date)
@@ -92,7 +94,8 @@ final class LogFilesProvider {
     }
 
     private func documentsDirectory(with name: String) -> URL? {
-        guard var documents = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first else {
+        guard var documents = fileManager
+            .urls(for: .documentDirectory, in: .userDomainMask).first else {
             return nil
         }
         if let bundle = Bundle.main.bundleIdentifier {

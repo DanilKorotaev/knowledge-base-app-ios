@@ -78,7 +78,8 @@ final class URLSessionNotificationsAPIClient: NotificationsAPIClientProtocol, @u
     }
 
     convenience init?() {
-        guard let base = AppConfiguration.url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
+        guard let base = AppConfiguration
+            .url(for: AppConfiguration.Keys.apiBaseURL) else { return nil }
         let token = AppConfiguration.string(for: AppConfiguration.Keys.authToken)
         self.init(baseURL: base, authToken: token)
     }
@@ -94,7 +95,8 @@ final class URLSessionNotificationsAPIClient: NotificationsAPIClientProtocol, @u
         request.httpMethod = "GET"
         let (data, response) = try await transport.data(for: request)
         try Self.validate(response: response, data: data)
-        guard let decoded = try? JSONDecoder().decode(NotificationsListResponse.self, from: data) else {
+        guard let decoded = try? JSONDecoder()
+            .decode(NotificationsListResponse.self, from: data) else {
             throw NotificationsAPIError.decodingFailed
         }
         return decoded
@@ -133,7 +135,8 @@ final class URLSessionNotificationsAPIClient: NotificationsAPIClientProtocol, @u
 
     private static func validate(response: HTTPURLResponse, data: Data) throws {
         guard (200 ..< 300).contains(response.statusCode) else {
-            let message = (try? JSONDecoder().decode(KBAPIErrorEnvelope.self, from: data))?.error.message
+            let message = (try? JSONDecoder().decode(KBAPIErrorEnvelope.self, from: data))?.error
+                .message
             throw NotificationsAPIError.invalidResponse(
                 statusCode: response.statusCode,
                 apiMessage: message

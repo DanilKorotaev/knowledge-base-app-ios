@@ -46,7 +46,8 @@ struct HealthDataArchiveBuilder {
 
         try FileManager.default.createDirectory(at: dailyDir, withIntermediateDirectories: true)
         if includeWorkouts {
-            try FileManager.default.createDirectory(at: workoutsDir, withIntermediateDirectories: true)
+            try FileManager.default
+                .createDirectory(at: workoutsDir, withIntermediateDirectories: true)
         }
 
         var fileCount = 0
@@ -81,7 +82,8 @@ struct HealthDataArchiveBuilder {
             "includes_workouts": includeWorkouts,
             "file_count": fileCount
         ]
-        let manifestData = try JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys])
+        let manifestData = try JSONSerialization
+            .data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys])
         try manifestData.write(to: healthRoot.appendingPathComponent("export_manifest.json"))
 
         let zipURL = FileManager.default.temporaryDirectory

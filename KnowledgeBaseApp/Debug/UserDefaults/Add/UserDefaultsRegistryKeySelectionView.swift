@@ -15,7 +15,9 @@ struct UserDefaultsRegistryKeySelectionView: View {
 
     @State private var searchText = ""
 
-    private var filteredGroups: [(category: UserDefaultsKeyCategory, keys: [KnownUserDefaultsKey])] {
+    private var filteredGroups: [(
+        category: UserDefaultsKeyCategory, keys: [KnownUserDefaultsKey]
+    )] {
         guard searchText.isEmpty == false else {
             return groupedKeys
         }

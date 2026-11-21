@@ -20,7 +20,8 @@ struct UserDefaultsServiceEvent {
 }
 
 extension Notification.Name {
-    static let userDefaultsServiceDidHandleOperation = Notification.Name("kb.userDefaultsService.didHandleOperation")
+    static let userDefaultsServiceDidHandleOperation = Notification
+        .Name("kb.userDefaultsService.didHandleOperation")
 }
 
 protocol UserDefaultsServiceDescription: AnyObject {
@@ -118,7 +119,12 @@ final class UserDefaultsService: UserDefaultsServiceDescription {
 
     func dictionaryRepresentation() -> [String: Any] {
         let value = storage.dictionaryRepresentation()
-        postEvent(operation: .dictionaryRepresentation, key: nil, value: "count=\(value.count)", isWrite: false)
+        postEvent(
+            operation: .dictionaryRepresentation,
+            key: nil,
+            value: "count=\(value.count)",
+            isWrite: false
+        )
         return value
     }
 

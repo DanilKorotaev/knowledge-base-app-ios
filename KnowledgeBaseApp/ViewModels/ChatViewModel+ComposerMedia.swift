@@ -107,7 +107,9 @@ extension ChatViewModel {
                 to: dest,
                 maxBytes: ComposerAttachmentLimits.maxBytesPerAttachment
             )
-            let size = (try? FileManager.default.attributesOfItem(atPath: dest.path)[.size] as? NSNumber)?
+            let size = (
+                try? FileManager.default.attributesOfItem(atPath: dest.path)[.size] as? NSNumber
+            )?
                 .int64Value
             let attachment = PendingAttachment(
                 localURL: dest,
@@ -124,7 +126,11 @@ extension ChatViewModel {
     }
 
     /// Keeps the end of oversized debug logs so they still fit the composer limit.
-    private static func copyLogFileTruncatingIfNeeded(from source: URL, to dest: URL, maxBytes: Int64) throws {
+    private static func copyLogFileTruncatingIfNeeded(
+        from source: URL,
+        to dest: URL,
+        maxBytes: Int64
+    ) throws {
         let attrs = try FileManager.default.attributesOfItem(atPath: source.path)
         let size = (attrs[.size] as? NSNumber)?.int64Value ?? 0
         if size <= maxBytes {
@@ -182,7 +188,9 @@ extension ChatViewModel {
                 try FileManager.default.removeItem(at: dest)
             }
             try FileManager.default.copyItem(at: url, to: dest)
-            let size = (try? FileManager.default.attributesOfItem(atPath: dest.path)[.size] as? NSNumber)?
+            let size = (
+                try? FileManager.default.attributesOfItem(atPath: dest.path)[.size] as? NSNumber
+            )?
                 .int64Value
             let data = try? Data(contentsOf: dest)
             // Screenshots / HEIC drops often have fake extensions — normalize via importer.
@@ -274,7 +282,8 @@ extension ChatViewModel {
             return
         } catch {
             guard pendingVoiceCaptures.contains(where: { $0.id == id }) else { return }
-            guard let failedIndex = pendingVoiceCaptures.firstIndex(where: { $0.id == id }) else { return }
+            guard let failedIndex = pendingVoiceCaptures
+                .firstIndex(where: { $0.id == id }) else { return }
             pendingVoiceCaptures[failedIndex].state = .failed(
                 message: VoicePipelineErrorMessage.forTranscription(error)
             )

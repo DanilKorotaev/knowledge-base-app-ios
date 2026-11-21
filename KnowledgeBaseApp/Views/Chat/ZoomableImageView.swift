@@ -61,7 +61,10 @@ struct ZoomableImageView: UIViewRepresentable {
         private let image: UIImage
         var onZoomScaleChange: ((_ current: CGFloat, _ minimum: CGFloat) -> Void)?
 
-        init(image: UIImage, onZoomScaleChange: ((_ current: CGFloat, _ minimum: CGFloat) -> Void)?) {
+        init(
+            image: UIImage,
+            onZoomScaleChange: ((_ current: CGFloat, _ minimum: CGFloat) -> Void)?
+        ) {
             self.image = image
             self.onZoomScaleChange = onZoomScaleChange
         }
@@ -82,7 +85,11 @@ struct ZoomableImageView: UIViewRepresentable {
                 return
             }
             let point = recognizer.location(in: imageView)
-            let zoomRect = zoomRect(for: scrollView, scale: min(scrollView.maximumZoomScale, 2.5), center: point)
+            let zoomRect = zoomRect(
+                for: scrollView,
+                scale: min(scrollView.maximumZoomScale, 2.5),
+                center: point
+            )
             scrollView.zoom(to: zoomRect, animated: true)
         }
 
@@ -97,7 +104,8 @@ struct ZoomableImageView: UIViewRepresentable {
         private func fitImage(in scrollView: UIScrollView) {
             guard let imageView else { return }
             let bounds = scrollView.bounds
-            guard bounds.width > 0, bounds.height > 0, image.size.width > 0, image.size.height > 0 else { return }
+            guard bounds.width > 0, bounds.height > 0, image.size
+                .width > 0, image.size.height > 0 else { return }
             let widthScale = bounds.width / image.size.width
             let heightScale = bounds.height / image.size.height
             let scale = min(widthScale, heightScale)
@@ -124,7 +132,11 @@ struct ZoomableImageView: UIViewRepresentable {
             )
         }
 
-        private func zoomRect(for scrollView: UIScrollView, scale: CGFloat, center: CGPoint) -> CGRect {
+        private func zoomRect(
+            for scrollView: UIScrollView,
+            scale: CGFloat,
+            center: CGPoint
+        ) -> CGRect {
             let size = CGSize(
                 width: scrollView.bounds.width / scale,
                 height: scrollView.bounds.height / scale

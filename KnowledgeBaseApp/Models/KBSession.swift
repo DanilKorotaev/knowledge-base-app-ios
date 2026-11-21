@@ -58,6 +58,7 @@ struct KBSession: Identifiable, Codable, Equatable, Hashable, Sendable {
         title = try container.decode(String.self, forKey: .title)
         messageCount = try container.decode(Int.self, forKey: .messageCount)
         updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt)
-        useKnowledgeBase = try container.decodeIfPresent(Bool.self, forKey: .useKnowledgeBase) ?? true
+        useKnowledgeBase = try container
+            .decodeIfPresent(Bool.self, forKey: .useKnowledgeBase) ?? true
     }
 }

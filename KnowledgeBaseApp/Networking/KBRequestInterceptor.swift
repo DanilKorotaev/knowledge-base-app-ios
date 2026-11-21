@@ -53,10 +53,12 @@ final class KBRequestInterceptor: RequestInterceptor, @unchecked Sendable {
     }
 
     private func resolvedBearer() -> String? {
-        if let forced = forceAuthToken?.trimmingCharacters(in: .whitespacesAndNewlines), !forced.isEmpty {
+        if let forced = forceAuthToken?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !forced.isEmpty {
             return forced
         }
-        if let live = KeychainTokenStore.token()?.trimmingCharacters(in: .whitespacesAndNewlines), !live.isEmpty {
+        if let live = KeychainTokenStore
+            .token()?.trimmingCharacters(in: .whitespacesAndNewlines), !live.isEmpty {
             return live
         }
         if let authToken, !authToken.isEmpty {

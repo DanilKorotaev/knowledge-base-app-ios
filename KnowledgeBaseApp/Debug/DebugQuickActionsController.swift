@@ -95,7 +95,11 @@ final class DebugQuickActionsController {
         statusMessage = nil
     }
 
-    private static func copyLogFileTruncatingIfNeeded(from source: URL, to dest: URL, maxBytes: Int64) throws {
+    private static func copyLogFileTruncatingIfNeeded(
+        from source: URL,
+        to dest: URL,
+        maxBytes: Int64
+    ) throws {
         let attrs = try FileManager.default.attributesOfItem(atPath: source.path)
         let size = (attrs[.size] as? NSNumber)?.int64Value ?? 0
         if size <= maxBytes {

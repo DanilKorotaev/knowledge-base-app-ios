@@ -20,7 +20,9 @@ final class LoggerTests: XCTestCase {
         logger.debugInfo("hello")
         logger.warning("careful")
         logger.releaseInfo("ship")
-        logger.releaseError(NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "boom"]))
+        logger.releaseError(
+            NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "boom"])
+        )
     }
 
     func testExcludedTagSuppressesDebugLogs() {

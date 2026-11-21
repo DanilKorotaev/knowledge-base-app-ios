@@ -71,7 +71,8 @@ struct StructuredUIImageNodeView: View {
             }
             guard StructuredUIURLPolicy.isAllowedDownloadPath(candidate) else { continue }
             do {
-                let data = try await StructuredUIResourceFetcher.fetchData(from: candidate, loader: loader)
+                let data = try await StructuredUIResourceFetcher
+                    .fetchData(from: candidate, loader: loader)
                 if let ui = UIImage(data: data) {
                     image = ui
                     return
@@ -153,7 +154,9 @@ struct StructuredUIFileNodeView: View {
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                     if let size = node.fileSize {
-                        Text(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))
+                        Text(
+                            ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file)
+                        )
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }

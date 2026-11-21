@@ -9,7 +9,8 @@ enum ServerURLHistoryStore {
         var ordered: [String] = []
         var seen = Set<String>()
         func append(_ raw: String?) {
-            guard let normalized = normalize(raw), seen.insert(normalized.lowercased()).inserted else { return }
+            guard let normalized = normalize(raw), seen
+                .insert(normalized.lowercased()).inserted else { return }
             ordered.append(normalized)
         }
         append(AppConfiguration.string(for: AppConfiguration.Keys.apiBaseURL))
@@ -37,18 +38,21 @@ enum ServerURLHistoryStore {
         }
         UserDefaultsService.shared.set(list, forKey: .serverURLHistory)
         // Keep App Group in sync for extensions that may show the same host later.
-        AppGroupContainer.sharedDefaults?.set(list, forKey: UserDefaultsKey.serverURLHistory.rawValue)
+        AppGroupContainer
+            .sharedDefaults?.set(list, forKey: UserDefaultsKey.serverURLHistory.rawValue)
     }
 
     static func clear() {
         UserDefaultsService.shared.removeObject(forKey: .serverURLHistory)
-        AppGroupContainer.sharedDefaults?.removeObject(forKey: UserDefaultsKey.serverURLHistory.rawValue)
+        AppGroupContainer
+            .sharedDefaults?.removeObject(forKey: UserDefaultsKey.serverURLHistory.rawValue)
     }
 
     // MARK: - Internals
 
     private static func loadRaw() -> [String] {
-        AppGroupContainer.migrateUserDefaultsValue(forKey: UserDefaultsKey.serverURLHistory.rawValue)
+        AppGroupContainer
+            .migrateUserDefaultsValue(forKey: UserDefaultsKey.serverURLHistory.rawValue)
         let historyKey = UserDefaultsKey.serverURLHistory.rawValue
         if let shared = AppGroupContainer.sharedDefaults?.stringArray(forKey: historyKey),
            !shared.isEmpty {

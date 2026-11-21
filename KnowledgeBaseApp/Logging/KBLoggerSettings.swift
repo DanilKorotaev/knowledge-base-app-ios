@@ -26,7 +26,10 @@ final class KBLoggerSettings: LoggerSettingsProviderDescription {
     @UserDefault(key: .loggerTruncateHTTPBodies, defaultValue: true)
     var truncateLargeHTTPBodies: Bool
 
-    @UserDefault(key: .loggerMaxHTTPBodyBytes, defaultValue: KBLoggerSettings.defaultMaxHTTPBodyLogBytes)
+    @UserDefault(
+        key: .loggerMaxHTTPBodyBytes,
+        defaultValue: KBLoggerSettings.defaultMaxHTTPBodyLogBytes
+    )
     var maxHTTPBodyLogBytes: Int
 
     private init() {}

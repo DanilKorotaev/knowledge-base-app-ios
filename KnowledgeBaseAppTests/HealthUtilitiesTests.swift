@@ -8,7 +8,10 @@ struct HealthUtilitiesTests {
     @Test("WorkoutTypeSlug maps common HealthKit activity types")
     func workoutTypeSlugMapsKnownActivities() {
         #expect(WorkoutTypeSlug.snakeCase(.walking) == "walking")
-        #expect(WorkoutTypeSlug.snakeCase(.traditionalStrengthTraining) == "traditional_strength_training")
+        #expect(
+            WorkoutTypeSlug
+                .snakeCase(.traditionalStrengthTraining) == "traditional_strength_training"
+        )
         #expect(WorkoutTypeSlug.snakeCase(.running) == "running")
         #expect(WorkoutTypeSlug.displayName(for: .walking) == "Walking")
     }
@@ -25,8 +28,13 @@ struct HealthUtilitiesTests {
     func calendarDayFormatterStartOfDay() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone.gmt
-        let date = try #require(CalendarDayFormatter.startOfDay(fromYyyyMMdd: "2026-03-01", calendar: calendar))
-        #expect(CalendarDayFormatter.yyyyMMddLocalDay(containing: date, calendar: calendar) == "2026-03-01")
+        let date = try #require(
+            CalendarDayFormatter.startOfDay(fromYyyyMMdd: "2026-03-01", calendar: calendar)
+        )
+        #expect(
+            CalendarDayFormatter
+                .yyyyMMddLocalDay(containing: date, calendar: calendar) == "2026-03-01"
+        )
     }
 
     @Test("SyncState round-trips JSON keys")
@@ -46,7 +54,10 @@ struct HealthUtilitiesTests {
     @Test("HealthBackgroundTaskIdentifier lists permitted IDs")
     func backgroundTaskIdentifiers() {
         #expect(HealthBackgroundTaskIdentifier.permitted.count == 2)
-        #expect(HealthBackgroundTaskIdentifier.permitted.contains(HealthBackgroundTaskIdentifier.refresh))
+        #expect(
+            HealthBackgroundTaskIdentifier.permitted
+                .contains(HealthBackgroundTaskIdentifier.refresh)
+        )
     }
 
     @Test("SyncRunStore records last success")
@@ -168,5 +179,8 @@ private final class HealthStoreMock: HealthStoreProtocol, DailyHealthKitDataProv
         to end: Date
     ) async throws -> [HKCategorySample] { [] }
 
-    func activitySummary(for dayStart: Date, calendar: Calendar) async throws -> HKActivitySummary? { nil }
+    func activitySummary(
+        for dayStart: Date,
+        calendar: Calendar
+    ) async throws -> HKActivitySummary? { nil }
 }

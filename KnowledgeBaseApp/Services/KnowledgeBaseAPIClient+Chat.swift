@@ -68,7 +68,6 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         }
         throw KnowledgeBaseAPIError.decodingFailed
     }
-
     private func clampMessagesPage(_ page: KBMessagesPage, limit: Int) -> KBMessagesPage {
         guard page.messages.count > limit else { return page }
         let window = Array(page.messages.suffix(limit))
@@ -78,7 +77,6 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
             hasMoreOlder: true
         )
     }
-
     func messagesFromPostResponse(data: Data, sessionId: String) async throws -> [KBMessage] {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
@@ -91,10 +89,14 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         if let list = try? decoder.decode([KBMessage].self, from: data) {
             return list
         }
-        return try await fetchMessagesPage(sessionId: sessionId, limit: 100, beforeMessageId: nil).messages
+        return try await fetchMessagesPage(sessionId: sessionId, limit: 100, beforeMessageId: nil)
+            .messages
     }
-
-    func sendTextMessage(sessionId: String, text: String, useKnowledgeBase: Bool) async throws -> [KBMessage] {
+    func sendTextMessage(
+        sessionId: String,
+        text: String,
+        useKnowledgeBase: Bool
+    ) async throws -> [KBMessage] {
         let url = baseURL
             .appendingPathComponent("api")
             .appendingPathComponent("sessions")
@@ -110,7 +112,8 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         }
 
         let encoder = JSONEncoder()
-        request.httpBody = try encoder.encode(Body(content: text, use_knowledge_base: useKnowledgeBase))
+        request.httpBody = try encoder
+            .encode(Body(content: text, use_knowledge_base: useKnowledgeBase))
 
         let data = try await performData(request)
 
@@ -129,7 +132,6 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         }
         return try await messagesFromPostResponse(data: data, sessionId: sessionId)
     }
-
     func sendAttachment(
         sessionId: String,
         fileURL: URL,
@@ -146,7 +148,8 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         request.httpMethod = "POST"
 
         let boundary = "Boundary-\(UUID().uuidString)"
-        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.setValue("multipart/form-data; "
+            + "boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
 
         let fileData = try Data(contentsOf: fileURL)
         request.httpBody = Self.multipartAttachmentBody(
@@ -174,8 +177,10 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         }
         return try await messagesFromPostResponse(data: data, sessionId: sessionId)
     }
-
-    func transcribeVoiceRecording(audioFileURL: URL, clientTranscriptionId: String?) async throws -> String {
+    func transcribeVoiceRecording(
+        audioFileURL: URL,
+        clientTranscriptionId: String?
+    ) async throws -> String {
         let url = baseURL
             .appendingPathComponent("api")
             .appendingPathComponent("query")
@@ -185,7 +190,8 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         request.httpMethod = "POST"
 
         let boundary = "Boundary-\(UUID().uuidString)"
-        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.setValue("multipart/form-data; "
+            + "boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
 
         let fileData = try Data(contentsOf: audioFileURL)
         let filename = audioFileURL.lastPathComponent
@@ -213,7 +219,6 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
             apiMessage: "Empty transcription in response"
         )
     }
-
     func sendVoiceRecording(
         sessionId: String,
         audioFileURL: URL,
@@ -228,7 +233,8 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         request.httpMethod = "POST"
 
         let boundary = "Boundary-\(UUID().uuidString)"
-        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.setValue("multipart/form-data; "
+            + "boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
 
         let fileData = try Data(contentsOf: audioFileURL)
         let filename = audioFileURL.lastPathComponent
@@ -246,7 +252,10 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         return try await decodeVoiceRecordingResponse(data: data, sessionId: sessionId)
     }
 
-    private func decodeVoiceRecordingResponse(data: Data, sessionId: String) async throws -> VoiceRecordingSendResult {
+    private func decodeVoiceRecordingResponse(
+        data: Data,
+        sessionId: String
+    ) async throws -> VoiceRecordingSendResult {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
 
@@ -281,12 +290,14 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         data.append(Data("\(content)\(crlf)".utf8))
 
         data.append(Data("--\(boundary)\(crlf)".utf8))
-        data.append(Data("Content-Disposition: form-data; name=\"use_knowledge_base\"\(crlf)\(crlf)".utf8))
+        data.append(Data(("Content-Disposition: "
+            + "form-data; name=\"use_knowledge_base\"\(crlf)\(crlf)").utf8))
         data.append(Data("\(useKnowledgeBase)\(crlf)".utf8))
 
         data.append(Data("--\(boundary)\(crlf)".utf8))
         data.append(
-            Data("Content-Disposition: form-data; name=\"audio\"; filename=\"\(filename)\"\(crlf)".utf8)
+            Data(("Content-Disposition: "
+                + "form-data; name=\"audio\"; filename=\"\(filename)\"\(crlf)").utf8)
         )
         data.append(Data("Content-Type: \(mime)\(crlf)\(crlf)".utf8))
         data.append(fileData)
@@ -307,13 +318,15 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
 
         if let clientTranscriptionId, !clientTranscriptionId.isEmpty {
             data.append(Data("--\(boundary)\(crlf)".utf8))
-            data.append(Data("Content-Disposition: form-data; name=\"client_transcription_id\"\(crlf)\(crlf)".utf8))
+            data.append(Data(("Content-Disposition: "
+                + "form-data; name=\"client_transcription_id\"\(crlf)\(crlf)").utf8))
             data.append(Data("\(clientTranscriptionId)\(crlf)".utf8))
         }
 
         data.append(Data("--\(boundary)\(crlf)".utf8))
         data.append(
-            Data("Content-Disposition: form-data; name=\"audio\"; filename=\"\(filename)\"\(crlf)".utf8)
+            Data(("Content-Disposition: "
+                + "form-data; name=\"audio\"; filename=\"\(filename)\"\(crlf)").utf8)
         )
         data.append(Data("Content-Type: \(mime)\(crlf)\(crlf)".utf8))
         data.append(fileData)
@@ -339,16 +352,19 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         data.append(Data("\(sessionId)\(crlf)".utf8))
 
         data.append(Data("--\(boundary)\(crlf)".utf8))
-        data.append(Data("Content-Disposition: form-data; name=\"use_knowledge_base\"\(crlf)\(crlf)".utf8))
+        data.append(Data(("Content-Disposition: "
+            + "form-data; name=\"use_knowledge_base\"\(crlf)\(crlf)").utf8))
         data.append(Data("\(useKnowledgeBase)\(crlf)".utf8))
 
         data.append(Data("--\(boundary)\(crlf)".utf8))
-        data.append(Data("Content-Disposition: form-data; name=\"transcription_hint\"\(crlf)\(crlf)".utf8))
+        data.append(Data(("Content-Disposition: "
+            + "form-data; name=\"transcription_hint\"\(crlf)\(crlf)").utf8))
         data.append(Data("\(transcriptionHint)\(crlf)".utf8))
 
         data.append(Data("--\(boundary)\(crlf)".utf8))
         data.append(
-            Data("Content-Disposition: form-data; name=\"audio\"; filename=\"\(filename)\"\(crlf)".utf8)
+            Data(("Content-Disposition: "
+                + "form-data; name=\"audio\"; filename=\"\(filename)\"\(crlf)").utf8)
         )
         data.append(Data("Content-Type: \(mime)\(crlf)\(crlf)".utf8))
         data.append(fileData)
@@ -367,11 +383,13 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
         var data = Data()
         let crlf = "\r\n"
         data.append(Data("--\(boundary)\(crlf)".utf8))
-        data.append(Data("Content-Disposition: form-data; name=\"use_knowledge_base\"\(crlf)\(crlf)".utf8))
+        data.append(Data(("Content-Disposition: "
+            + "form-data; name=\"use_knowledge_base\"\(crlf)\(crlf)").utf8))
         data.append(Data("\(useKnowledgeBase)\(crlf)".utf8))
         data.append(Data("--\(boundary)\(crlf)".utf8))
         data.append(
-            Data("Content-Disposition: form-data; name=\"file\"; filename=\"\(filename)\"\(crlf)".utf8)
+            Data(("Content-Disposition: "
+                + "form-data; name=\"file\"; filename=\"\(filename)\"\(crlf)").utf8)
         )
         data.append(Data("Content-Type: \(mimeType)\(crlf)\(crlf)".utf8))
         data.append(fileData)
@@ -413,7 +431,8 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
             let fileData = try Data(contentsOf: attachment.localURL)
             data.append(Data("--\(boundary)\(crlf)".utf8))
             data.append(
-                Data("Content-Disposition: form-data; name=\"files\"; filename=\"\(attachment.filename)\"\(crlf)".utf8)
+                Data(("Content-Disposition: "
+                    + "form-data; name=\"files\"; filename=\"\(attachment.filename)\"\(crlf)").utf8)
             )
             data.append(Data("Content-Type: \(attachment.mimeType)\(crlf)\(crlf)".utf8))
             data.append(fileData)
@@ -425,7 +444,8 @@ extension URLSessionKnowledgeBaseAPIClient: ChatAPIClientProtocol {
             let filename = clip.audioURL.lastPathComponent
             data.append(Data("--\(boundary)\(crlf)".utf8))
             data.append(
-                Data("Content-Disposition: form-data; name=\"audio\"; filename=\"\(filename)\"\(crlf)".utf8)
+                Data(("Content-Disposition: "
+                    + "form-data; name=\"audio\"; filename=\"\(filename)\"\(crlf)").utf8)
             )
             data.append(Data("Content-Type: audio/mp4\(crlf)\(crlf)".utf8))
             data.append(fileData)

@@ -43,7 +43,8 @@ private final class FormKeyboardDismissInstallerView: UIView, UIGestureRecognize
     }
 
     private func detach() {
-        if let attachedScroll, let recognizers = attachedScroll.gestureRecognizers, recognizers.contains(tap) {
+        if let attachedScroll, let recognizers = attachedScroll
+            .gestureRecognizers, recognizers.contains(tap) {
             attachedScroll.removeGestureRecognizer(tap)
         }
         attachedScroll = nil

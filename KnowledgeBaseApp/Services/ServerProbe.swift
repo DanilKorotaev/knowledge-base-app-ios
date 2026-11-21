@@ -60,7 +60,8 @@ enum ServerProbe {
         request.timeoutInterval = 12
         do {
             let (data, response) = try await session.data(for: request)
-            guard let http = response as? HTTPURLResponse, (200 ..< 300).contains(http.statusCode) else {
+            guard let http = response as? HTTPURLResponse,
+                (200 ..< 300).contains(http.statusCode) else {
                 throw ServerProbeError.missingHealth
             }
             // Prefer JSON health shape when present; accept any 2xx.

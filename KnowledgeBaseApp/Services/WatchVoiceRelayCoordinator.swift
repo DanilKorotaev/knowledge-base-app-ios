@@ -61,7 +61,8 @@ actor WatchVoiceRelayCoordinator {
         let recordingID = relay.recordingID
         let localAudioURL = relay.localAudioURL
         WatchRelayLogger.info(
-            "Processing relay recordingId=\(recordingID) hintedSession=\(relay.hintedSessionID ?? "nil") "
+            "Processing relay "
+                + "recordingId=\(recordingID) hintedSession=\(relay.hintedSessionID ?? "nil") "
                 + "path=\(localAudioURL.lastPathComponent)"
         )
 
@@ -99,15 +100,18 @@ actor WatchVoiceRelayCoordinator {
             ) {
                 try await client.fetchSessions()
             }
-            WatchRelayLogger.info("Relay success recordingId=\(recordingID) previewChars=\(preview.count)")
+            WatchRelayLogger
+                .info("Relay success recordingId=\(recordingID) previewChars=\(preview.count)")
             publishStatus(.success, preview: preview, error: nil)
         } catch {
-            WatchRelayLogger.error("Relay failed recordingId=\(recordingID): \(error.localizedDescription)")
+            WatchRelayLogger
+                .error("Relay failed recordingId=\(recordingID): \(error.localizedDescription)")
             publishStatus(.error, preview: nil, error: error.localizedDescription)
         }
     }
 
-    private static func baseContext(from preference: DefaultVoiceSessionPreference?) -> [String: Any] {
+    private static func baseContext(from preference: DefaultVoiceSessionPreference?)
+        -> [String: Any] {
         var context: [String: Any] = [:]
         if let preference, preference.isValid() {
             context[WatchConnectivityKeys.defaultSessionID] = preference.sessionId
@@ -122,7 +126,10 @@ actor WatchVoiceRelayCoordinator {
         return context
     }
 
-    private static func mergeRelayFields(into context: inout [String: Any], from existing: [String: Any]) {
+    private static func mergeRelayFields(
+        into context: inout [String: Any],
+        from existing: [String: Any]
+    ) {
         if let preview = existing[WatchConnectivityKeys.lastResponsePreview] {
             context[WatchConnectivityKeys.lastResponsePreview] = preview
         }

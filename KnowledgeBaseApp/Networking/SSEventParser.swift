@@ -17,7 +17,8 @@ enum SSEventParser {
         private var buffer: String = ""
 
         mutating func append(_ chunk: String) -> [String] {
-            let piece = chunk.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+            let piece = chunk.replacingOccurrences(of: "\r\n", with: "\n")
+                .replacingOccurrences(of: "\r", with: "\n")
             buffer += piece
             var payloads: [String] = []
             while true {

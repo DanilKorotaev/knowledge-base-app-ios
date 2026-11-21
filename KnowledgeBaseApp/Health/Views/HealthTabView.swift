@@ -84,7 +84,10 @@ struct HealthTabView: View {
     private var workoutsStatusSection: some View {
         Section {
             LabeledContent("health.workouts.status") {
-                Text(viewModel.workoutsAreOnServer ? "health.workouts.status.synced" : "health.workouts.status.pending")
+                Text(
+                    viewModel.workoutsAreOnServer ? "health.workouts.status.synced"
+                        : "health.workouts.status.pending"
+                )
             }
             if let lastSyncedAt = viewModel.lastSyncedAt, viewModel.workoutsAreOnServer {
                 LabeledContent("health.workouts.last_sync") {
@@ -118,7 +121,11 @@ struct HealthTabView: View {
                 }
                 if !viewModel.isHistoricalBackfillComplete,
                    let remaining = viewModel.estimatedHistoricalDaysRemaining {
-                    LabeledContent("health.sync.history_remaining", value: remaining, format: .number)
+                    LabeledContent(
+                        "health.sync.history_remaining",
+                        value: remaining,
+                        format: .number
+                    )
                 }
             } else {
                 Text("health.sync.no_state")

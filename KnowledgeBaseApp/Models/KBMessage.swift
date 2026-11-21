@@ -112,7 +112,8 @@ struct KBMessage: Identifiable, Codable, Equatable, Sendable {
 
     /// Title shown for external bubbles / session previews.
     var externalSummary: String {
-        if let summary = external?.summary?.trimmingCharacters(in: .whitespacesAndNewlines), !summary.isEmpty {
+        if let summary = external?.summary?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !summary.isEmpty {
             return summary
         }
         return content.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -229,7 +230,8 @@ struct KBMessage: Identifiable, Codable, Equatable, Sendable {
     /// True when `content` is empty, a voice marker, or duplicates the voice transcription (stored in DB as message text).
     /// Kept for tests; prefer `isVoiceOnly` in UI.
     var contentDuplicatesVoiceTranscription: Bool {
-        guard !voiceAttachments.isEmpty, let transcription = effectiveTranscription else { return false }
+        guard !voiceAttachments.isEmpty,
+            let transcription = effectiveTranscription else { return false }
         let contentNorm = content.trimmingCharacters(in: .whitespacesAndNewlines)
         let trNorm = transcription.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !contentNorm.isEmpty, !trNorm.isEmpty else { return false }

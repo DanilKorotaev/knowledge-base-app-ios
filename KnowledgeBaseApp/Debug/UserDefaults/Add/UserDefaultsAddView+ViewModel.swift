@@ -55,7 +55,9 @@ extension UserDefaultsAddView {
             !effectiveKey.isEmpty
         }
 
-        init(service: UserDefaultsInspectorServiceDescription = UserDefaultsInspectorService.shared) {
+        init(
+            service: UserDefaultsInspectorServiceDescription = UserDefaultsInspectorService.shared
+        ) {
             self.service = service
 
             let grouped = Dictionary(grouping: UserDefaultsKeyRegistry.allKeys, by: \.category)

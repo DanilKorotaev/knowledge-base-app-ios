@@ -13,7 +13,9 @@ protocol LogPreviewDetailsViewDelegate: AnyObject {
 final class LogPreviewViewModel: ObservableObject, LogPreviewDetailsViewDelegate {
     private let fileURL: URL
     private var logs: [LogPreviewItem] = []
-    private let filterRegex: NSRegularExpression? = try? NSRegularExpression(pattern: "\\[[^]]+\\] ")
+    private let filterRegex: NSRegularExpression? = try? NSRegularExpression(
+        pattern: "\\[[^]]+\\] "
+    )
     private var cancellables: Set<AnyCancellable> = []
 
     private(set) var filters: [LogPreviewFilterItem] = []
@@ -53,14 +55,20 @@ final class LogPreviewViewModel: ObservableObject, LogPreviewDetailsViewDelegate
             let tempURL = URL(fileURLWithPath: NSTemporaryDirectory())
                 .appendingPathComponent("\(sharedFileName).\(fileURL.pathExtension)")
             do {
-                try items.map(\.message).joined(separator: "\n").write(to: tempURL, atomically: true, encoding: .utf8)
+                try items
+                    .map(\.message)
+                    .joined(separator: "\n")
+                    .write(to: tempURL, atomically: true, encoding: .utf8)
             } catch {
                 return
             }
             activityItems = [tempURL]
         }
 
-        let activityController = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+        let activityController = UIActivityViewController(
+            activityItems: activityItems,
+            applicationActivities: nil
+        )
         topViewController.present(activityController, animated: true)
     }
 
@@ -91,13 +99,15 @@ final class LogPreviewViewModel: ObservableObject, LogPreviewDetailsViewDelegate
     }
 
     private func curlMessage(in text: String) -> String? {
-        guard let curlIndex = text.range(of: "curl", options: .caseInsensitive)?.lowerBound else { return nil }
+        guard let curlIndex = text
+            .range(of: "curl", options: .caseInsensitive)?.lowerBound else { return nil }
         return String(text[curlIndex...])
     }
 
     private func httpBody(in text: String) -> String? {
         let marker = "HTTP Body: ["
-        guard let markerRange = text.range(of: marker, options: .caseInsensitive) else { return nil }
+        guard let markerRange = text
+            .range(of: marker, options: .caseInsensitive) else { return nil }
         let bodyStart = markerRange.upperBound
         let tail = text[bodyStart...]
         guard let bodyEnd = tail.range(of: "\n]")?.lowerBound else { return nil }
@@ -109,7 +119,9 @@ final class LogPreviewViewModel: ObservableObject, LogPreviewDetailsViewDelegate
         let search = searchText.lowercased()
         let selectedFilterValues = selectedFilters.map(\.value)
         items = logs.filter { log in
-            (selectedFilterValues.isEmpty || selectedFilterValues.contains { log.message.contains($0) })
+            let matchesFilter = selectedFilterValues.isEmpty
+                || selectedFilterValues.contains { log.message.contains($0) }
+            return matchesFilter
                 && (search.isEmpty || log.message.lowercased().contains(search))
         }
     }
@@ -124,7 +136,10 @@ final class LogPreviewViewModel: ObservableObject, LogPreviewDetailsViewDelegate
         for line in logLines {
             filterRegex?.matches(in: line).forEach { tags.append($0) }
             if !currentLog.isEmpty,
-               line.range(of: #"\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}:\d{2}"#, options: .regularExpression) != nil {
+               line.range(
+                   of: #"\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}:\d{2}"#,
+                   options: .regularExpression
+               ) != nil {
                 rawLogs.append(currentLog.joined(separator: "\n"))
                 currentLog.removeAll()
             }
