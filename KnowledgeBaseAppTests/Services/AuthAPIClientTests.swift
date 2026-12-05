@@ -1,3 +1,4 @@
+import AuthenticationServices
 @testable import KnowledgeBaseApp
 import XCTest
 
@@ -133,6 +134,61 @@ final class AuthAPIClientTests: XCTestCase {
         let decoded = try JSONDecoder()
             .decode(AuthSignupStatus.self, from: json)
         XCTAssertTrue(decoded.openSignup)
+        XCTAssertFalse(decoded.telegramAppLogin)
+
+        let enabled = Data(
+            #"{"open_signup":false,"telegram_app_login":true}"#.utf8
+        )
+        let withTelegram = try JSONDecoder()
+            .decode(AuthSignupStatus.self, from: enabled)
+        XCTAssertFalse(withTelegram.openSignup)
+        XCTAssertTrue(withTelegram.telegramAppLogin)
+    }
+
+    func testTelegramCallbackParsing() throws {
+        let scheme = "knowledgebase"
+        let handoff = try XCTUnwrap(
+            URL(string: "knowledgebase://telegram-auth?handoff=one.time.token")
+        )
+        XCTAssertEqual(
+            TelegramAppLogin.interpret(
+                callback: handoff,
+                error: nil,
+                scheme: scheme
+            ),
+            .handoff("one.time.token")
+        )
+        let denied = try XCTUnwrap(
+            URL(string: "knowledgebase://telegram-auth?error=denied")
+        )
+        XCTAssertEqual(
+            TelegramAppLogin.interpret(
+                callback: denied,
+                error: nil,
+                scheme: scheme
+            ),
+            .message(TelegramAppLogin.message(for: "denied"))
+        )
+        let foreign = try XCTUnwrap(
+            URL(string: "https://evil.example/steal?handoff=x")
+        )
+        XCTAssertEqual(
+            TelegramAppLogin.interpret(
+                callback: foreign,
+                error: nil,
+                scheme: scheme
+            ),
+            .message(TelegramAppLogin.message(for: nil))
+        )
+        let cancelled = ASWebAuthenticationSessionError(.canceledLogin)
+        XCTAssertEqual(
+            TelegramAppLogin.interpret(
+                callback: nil,
+                error: cancelled,
+                scheme: scheme
+            ),
+            .cancelled
+        )
     }
 
     func testKeychainSessionRoundTrip() {

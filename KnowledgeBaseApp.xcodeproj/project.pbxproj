@@ -387,6 +387,7 @@
 		D8B8F0EFDC15106CB8CF2349 /* URLSessionKnowledgeBaseAPIClient+Compose.swift in Sources */ = {isa = PBXBuildFile; fileRef = 350014913F006F038E55D733 /* URLSessionKnowledgeBaseAPIClient+Compose.swift */; };
 		D93D82B0B30C075543D39D50 /* ShareAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 993516AA881F79E88B999693 /* ShareAPIClient.swift */; };
 		D9828C4D1F4A21B72E548538 /* ServerProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41D33F29FEE2570494F256FD /* ServerProbe.swift */; };
+		7C4E9A21B6D04F18A0E35C77 /* TelegramAppLogin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D5F0B32C7E15A29B1F46D88 /* TelegramAppLogin.swift */; };
 		DA9DAF0DF6FF9DF23CD0F785 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 5530CA85EFB82842E33B912A /* LaunchScreen.storyboard */; };
 		DAE12125B4D6419CCADD1A16 /* BoardsViewCoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B191D31EC4F622A668DFB580 /* BoardsViewCoverageTests.swift */; };
 		DAE2CF498D9C963ABA5983F5 /* KnowledgeBaseAPIClientTests+Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = D989F8FCC108AA58B5E71E90 /* KnowledgeBaseAPIClientTests+Support.swift */; };
@@ -651,6 +652,7 @@
 		4064DF759EC916D71F2859E1 /* ShakeDetectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShakeDetectorView.swift; sourceTree = "<group>"; };
 		4070EE65405BCAB9FEF22F6C /* AuthSessionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSessionStoreTests.swift; sourceTree = "<group>"; };
 		41D33F29FEE2570494F256FD /* ServerProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerProbe.swift; sourceTree = "<group>"; };
+		8D5F0B32C7E15A29B1F46D88 /* TelegramAppLogin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelegramAppLogin.swift; sourceTree = "<group>"; };
 		43820A96762184D03C9FFD9B /* CrashReporting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrashReporting.swift; sourceTree = "<group>"; };
 		43A76B8A20C44A7BB80F7509 /* VoiceMessageBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceMessageBubble.swift; sourceTree = "<group>"; };
 		43FF62394678D3FD8E287CE3 /* KBAppAPIErrorMessageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KBAppAPIErrorMessageTests.swift; sourceTree = "<group>"; };
@@ -1717,6 +1719,7 @@
 				F69C0CDD62F8F425A3DFBEB5 /* ServerURLHistoryStore.swift */,
 				BCDBA7B4361311C858F26C8C /* SessionKBModeStore.swift */,
 				48E5E3295CD00874C8FDE24A /* SessionListSorter.swift */,
+				8D5F0B32C7E15A29B1F46D88 /* TelegramAppLogin.swift */,
 				F859BAEA105A079F911B7200 /* StubChatAPIClient.swift */,
 				009D65467EF9A8D1B87C8561 /* StubStructuredUIMockFlow.swift */,
 				80352DD62CB87B0CE21A3999 /* URLSessionKnowledgeBaseAPIClient+Chat.swift */,
@@ -2328,6 +2331,7 @@
 				366AB847DA19D3225603589C /* SearchTextFieldConfigurator.swift in Sources */,
 				64D1BF1197D36C4B58B3F4FA /* SelectableLogTextView.swift in Sources */,
 				D9828C4D1F4A21B72E548538 /* ServerProbe.swift in Sources */,
+				7C4E9A21B6D04F18A0E35C77 /* TelegramAppLogin.swift in Sources */,
 				946F57C08A6D5FA7D6980F22 /* ServerURLHistoryStore.swift in Sources */,
 				54B4AE59DDC6EF7A11434048 /* SessionKBModeStore.swift in Sources */,
 				14E4AB259ADD394DD6728F3B /* SessionListSorter.swift in Sources */,

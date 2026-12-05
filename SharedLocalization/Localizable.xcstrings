@@ -8028,6 +8028,86 @@
         }
       }
     },
+    "auth.telegram_denied": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telegram sign-in was cancelled."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход через Telegram отменён."
+          }
+        }
+      }
+    },
+    "auth.telegram_failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not sign in with Telegram."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось войти через Telegram."
+          }
+        }
+      }
+    },
+    "auth.telegram_link_required": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Telegram account is not linked. Sign in with your login and password."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот Telegram не привязан к аккаунту. Войдите логином и паролем."
+          }
+        }
+      }
+    },
+    "auth.telegram_sign_in": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with Telegram"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войти через Telegram"
+          }
+        }
+      }
+    },
+    "auth.telegram_unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telegram sign-in is not set up on this server."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход через Telegram пока не настроен."
+          }
+        }
+      }
+    },
     "auth.register": {
       "localizations": {
         "en": {

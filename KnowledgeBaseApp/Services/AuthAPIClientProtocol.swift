@@ -2,6 +2,8 @@ import Foundation
 
 protocol AuthAPIClientProtocol: Sendable {
     func signupStatus() async throws -> AuthSignupStatus
+    func exchangeTelegramHandoff(_ handoff: String) async throws
+        -> AuthTokenResponse
     func login(login: String, password: String) async throws
         -> AuthTokenResponse
     func register(login: String, password: String, email: String?) async throws
@@ -81,6 +83,15 @@ struct URLSessionAuthAPIClient: AuthAPIClientProtocol {
 
     func signupStatus() async throws -> AuthSignupStatus {
         try await get(path: "api/auth/signup-status", authorized: false)
+    }
+
+    func exchangeTelegramHandoff(_ handoff: String) async throws
+        -> AuthTokenResponse {
+        try await post(
+            path: "api/auth/telegram/oidc/exchange",
+            body: ["handoff": handoff],
+            authorized: false
+        )
     }
 
     func login(login: String, password: String) async throws

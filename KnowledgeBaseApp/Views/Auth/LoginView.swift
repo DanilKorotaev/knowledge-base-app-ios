@@ -26,6 +26,8 @@ struct LoginView: View {
     @State private var email = ""
     @State private var mode: Mode = .signIn
     @State private var openSignup = false
+    @State private var telegramAppLogin = false
+    @State private var telegramSession = TelegramLoginSession()
     @State private var isBusy = false
     @State private var errorMessage: String?
     @State private var showChangePassword = false
@@ -254,6 +256,20 @@ struct LoginView: View {
                 .disabled(isBusy || !canSubmitCredentials)
                 .accessibilityIdentifier("auth.submit")
             }
+
+            if telegramAppLogin && mode == .signIn {
+                Section {
+                    Button {
+                        dismissKeyboard()
+                        Task { await signInWithTelegram() }
+                    } label: {
+                        Text("auth.telegram_sign_in")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .disabled(isBusy)
+                    .accessibilityIdentifier("auth.telegram")
+                }
+            }
         }
     }
 }
@@ -325,6 +341,7 @@ extension LoginView {
             refreshRecentURLs()
             confirmedBaseURL = base
             openSignup = result.openSignup
+            telegramAppLogin = result.telegramAppLogin
             if !result.openSignup {
                 mode = .signIn
             }
@@ -334,6 +351,51 @@ extension LoginView {
             errorMessage = error.localizedDescription
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+
+    @MainActor
+    private func signInWithTelegram() async {
+        errorMessage = nil
+        guard
+            let base = confirmedBaseURL,
+            let url = TelegramAppLogin.startURL(apiBase: base)
+        else {
+            errorMessage = String(localized: "auth.error_bad_url")
+            return
+        }
+        isBusy = true
+        defer { isBusy = false }
+        let outcome = await telegramSession.start(
+            url: url,
+            scheme: TelegramAppLogin.callbackScheme
+        )
+        switch outcome {
+        case .cancelled:
+            return
+        case let .message(text):
+            errorMessage = text
+        case let .handoff(token):
+            let client = URLSessionAuthAPIClient(baseURL: base)
+            do {
+                let tokens = try await client.exchangeTelegramHandoff(token)
+                ServerURLHistoryStore.remember(url: base)
+                session.apply(tokens: tokens)
+                if tokens.user.mustChangePassword {
+                    showChangePassword = true
+                }
+            } catch let error as AuthAPIError {
+                if case let .invalidResponse(statusCode, _) = error,
+                   statusCode == 403 {
+                    errorMessage = String(
+                        localized: "auth.telegram_link_required"
+                    )
+                } else {
+                    errorMessage = String(localized: "auth.telegram_failed")
+                }
+            } catch {
+                errorMessage = error.localizedDescription
+            }
         }
     }
 

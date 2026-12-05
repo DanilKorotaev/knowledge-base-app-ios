@@ -3,6 +3,7 @@ import Foundation
 /// Lightweight reachability check for a KB App API base URL (Nextcloud-style “enter server first”).
 struct ServerProbeResult: Equatable, Sendable {
     var openSignup: Bool
+    var telegramAppLogin: Bool
 }
 
 enum ServerProbeError: LocalizedError, Equatable {
@@ -52,7 +53,10 @@ enum ServerProbe {
             = URLSessionAuthAPIClient(baseURL: baseURL, urlSession: urlSession)
         do {
             let status = try await authClient.signupStatus()
-            return ServerProbeResult(openSignup: status.openSignup)
+            return ServerProbeResult(
+                openSignup: status.openSignup,
+                telegramAppLogin: status.telegramAppLogin
+            )
         } catch {
             throw ServerProbeError.missingAuthEndpoints
         }

@@ -94,9 +94,33 @@ struct AuthTokenResponse: Codable, Equatable, Sendable {
 
 struct AuthSignupStatus: Codable, Equatable, Sendable {
     let openSignup: Bool
+    /// True when this server can return the app from Telegram login.
+    /// Missing on older servers, which means the button stays hidden.
+    let telegramAppLogin: Bool
 
     enum CodingKeys: String, CodingKey {
         case openSignup = "open_signup"
+        case telegramAppLogin = "telegram_app_login"
+    }
+
+    init(openSignup: Bool, telegramAppLogin: Bool = false) {
+        self.openSignup = openSignup
+        self.telegramAppLogin = telegramAppLogin
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        openSignup = try container.decode(Bool.self, forKey: .openSignup)
+        telegramAppLogin = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .telegramAppLogin
+        ) ?? false
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(openSignup, forKey: .openSignup)
+        try container.encode(telegramAppLogin, forKey: .telegramAppLogin)
     }
 }
 
