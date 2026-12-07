@@ -55,6 +55,15 @@ extension ChatView {
         VStack(spacing: 0) {
             if viewModel.syncStatus.showsBanner {
                 SyncStatusBannerView(status: viewModel.syncStatus)
+                    .padding(.horizontal, 16)
+                    .padding(
+                        .top,
+                        viewModel.syncStatus.isProminent ? 12 : 8
+                    )
+                    .padding(
+                        .bottom,
+                        viewModel.syncStatus.isProminent ? 8 : 4
+                    )
             }
 
             ZStack {

@@ -64,14 +64,20 @@ enum SyncStatus: Equatable {
 }
 
 enum SyncStatusFormatting {
+    /// Figma quiet line / notice subtitle: “2 min ago”, not “in 0 sec.”.
     static func relativeAge(
         since date: Date,
+        now: Date = Date(),
         locale: Locale = AppLanguageStore.shared.resolvedLocale
     ) -> String {
+        let elapsed = now.timeIntervalSince(date)
+        if elapsed >= -2, elapsed < 45 {
+            return L10n.string("sync.just_now")
+        }
         let formatter = RelativeDateTimeFormatter()
         formatter.locale = locale
-        formatter.unitsStyle = .short
-        return formatter.localizedString(for: date, relativeTo: Date())
+        formatter.unitsStyle = .abbreviated
+        return formatter.localizedString(for: date, relativeTo: now)
     }
 }
 

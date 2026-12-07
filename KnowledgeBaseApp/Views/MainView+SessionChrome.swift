@@ -322,7 +322,12 @@ extension MainView {
             if sessionsSyncStatus.showsBanner {
                 SyncStatusBannerView(status: sessionsSyncStatus)
                     .listRowInsets(
-                        EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0)
+                        EdgeInsets(
+                            top: sessionsSyncStatus.isProminent ? 8 : 4,
+                            leading: 0,
+                            bottom: sessionsSyncStatus.isProminent ? 4 : 8,
+                            trailing: 0
+                        )
                     )
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
@@ -341,8 +346,11 @@ extension MainView {
                 .listRowBackground(Color.clear)
             }
 
-            ForEach(displayedSessions) { session in
-                sessionRow(session)
+            Section {
+                ForEach(displayedSessions) { session in
+                    sessionRow(session)
+                        .listRowBackground(Palette.Background.surface.color)
+                }
             }
         }
         .listStyle(.insetGrouped)

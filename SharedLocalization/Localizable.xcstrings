@@ -961,6 +961,22 @@
         }
       }
     },
+    "sync.just_now": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "just now"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "только что"
+          }
+        }
+      }
+    },
     "sync.updating": {
       "localizations": {
         "en": {

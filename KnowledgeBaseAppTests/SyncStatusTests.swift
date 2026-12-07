@@ -85,4 +85,30 @@ final class SyncStatusTests: XCTestCase {
         let text = SyncStatusFormatting.relativeAge(since: Date())
         XCTAssertFalse(text.isEmpty)
     }
+
+    func testRelativeAge_justNowForVeryRecent() {
+        AppLanguageStore.shared.setOverride(.english)
+        let now = Date()
+        XCTAssertEqual(
+            SyncStatusFormatting.relativeAge(
+                since: now.addingTimeInterval(-3),
+                now: now
+            ),
+            "just now"
+        )
+        AppLanguageStore.shared.setOverride(.russian)
+        XCTAssertEqual(
+            SyncStatusFormatting.relativeAge(
+                since: now.addingTimeInterval(-3),
+                now: now
+            ),
+            "только что"
+        )
+    }
+
+    func testDisplayText_upToDateUsesJustNow() {
+        AppLanguageStore.shared.setOverride(.english)
+        let text = SyncStatus.upToDate(lastSyncedAt: Date()).displayText
+        XCTAssertEqual(text, "Updated just now")
+    }
 }

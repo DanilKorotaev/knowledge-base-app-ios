@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// Compact sync status for the sessions list (Figma Chats notices).
+/// Compact sync status for the sessions list and chat (Figma Chats / Chat notices).
 struct SyncStatusBannerView: View {
     let status: SyncStatus
+
+    private let cardRadius: CGFloat = 16
 
     var body: some View {
         Group {
@@ -18,11 +20,10 @@ struct SyncStatusBannerView: View {
 
     private var quietLine: some View {
         Text(status.displayText)
-            .font(.caption)
+            .font(.footnote)
             .foregroundStyle(Palette.Text.secondary.color)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 4)
+            .padding(.vertical, 2)
     }
 
     private var noticeCard: some View {
@@ -32,32 +33,32 @@ struct SyncStatusBannerView: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
         .background(Palette.Background.surface.color)
         .clipShape(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
         )
-        .padding(.horizontal, 16)
     }
 
     @ViewBuilder private var leadingGlyph: some View {
         switch status {
         case .refreshing:
             ProgressView()
+                .progressViewStyle(.circular)
                 .controlSize(.regular)
                 .tint(Palette.Text.primary.color)
-                .frame(width: 26, height: 26)
+                .frame(width: 24, height: 24)
         case .offline:
             Image(systemName: "wifi.slash")
                 .font(.body)
-                .foregroundStyle(Palette.Icon.primary.color)
-                .frame(width: 26, height: 26)
+                .foregroundStyle(Palette.Text.secondary.color)
+                .frame(width: 24, height: 24)
         case .failed:
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.body)
                 .foregroundStyle(Palette.UI.warning.color)
-                .frame(width: 26, height: 26)
+                .frame(width: 24, height: 24)
         default:
             EmptyView()
         }
@@ -65,6 +66,11 @@ struct SyncStatusBannerView: View {
 
     @ViewBuilder private var texts: some View {
         switch status {
+        case .refreshing:
+            Text("sync.updating")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Palette.Text.primary.color)
+                .lineLimit(1)
         case let .offline(date):
             VStack(alignment: .leading, spacing: 2) {
                 Text("sync.offline")
