@@ -37,8 +37,8 @@ Working file: [KB App](https://www.figma.com/design/yTzrP1UKQYqKddokP1oC7n) (Sta
 | Page | Contents |
 |------|----------|
 | Tokens | Color / spacing / radius + scenario inventory |
-| iOS | Simulator reference PNGs (Light + Dark) — temporary; replace with components later |
-| Platforms | Android / Web / Mobile web placeholders |
+| iOS | Redesign frames. Dark: `Screen / …` (left of x=9000). Light twins: `Light / …`. Top-of-page pictures and frames at x≥10000 are not the spec |
+| Platforms | Android, mobile web, and desktop, in the same row order as iOS |
 
 ### Scenario inventory (must be covered)
 
