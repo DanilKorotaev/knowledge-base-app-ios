@@ -6,6 +6,7 @@ Rows are written by `scripts/ci/prepare_release.py` during Deploy TestFlight and
 
 | Version | Build (CI) | Git tag | Date | Notes |
 |---------|------------|---------|------|-------|
+| 2.0.25 | 309 | `ios/v2.0.25` | 2026-12-07 | Sync polish, live waveform, composer-locked voice |
 | 2.0.24 | 307 | `ios/v2.0.24` | 2026-12-07 | Cover sync status banners for coverage gate |
 | 2.0.23 | 299 | `ios/v2.0.23` | 2026-12-07 | Clear SwiftLint gate for redesign follow-ups |
 | 2.0.22 | 293 | `ios/v2.0.22` | 2026-12-07 | Spell out the redesign tasks, starting with the palette |
