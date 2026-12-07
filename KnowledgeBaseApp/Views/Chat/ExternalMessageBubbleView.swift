@@ -1,6 +1,7 @@
 import SwiftUI
+import UIKit
 
-/// Collapsed-by-default bubble for ingress / automation participants.
+/// Ingress / automation card (`Screen / Chat — Ingress …`).
 struct ExternalMessageBubbleView: View {
     let message: KBMessage
     @State private var isExpanded = false
@@ -26,6 +27,10 @@ struct ExternalMessageBubbleView: View {
         message.external?.links ?? []
     }
 
+    private var hasDetails: Bool {
+        detail != nil || !links.isEmpty
+    }
+
     private var avatarURL: URL? {
         guard let raw = message.external?.participant?.avatarURL?
             .trimmingCharacters(in: .whitespacesAndNewlines),
@@ -47,22 +52,33 @@ struct ExternalMessageBubbleView: View {
 
     private var eventTimeText: String? {
         guard let createdAt = message.createdAt else { return nil }
-        return createdAt.formatted(date: .abbreviated, time: .shortened)
+        return MessageTimestampFormatting.label(for: createdAt)
+    }
+
+    private var initials: String {
+        let parts = participantLabel
+            .split(whereSeparator: \.isWhitespace)
+            .prefix(2)
+        let chars = parts.compactMap(\.first)
+        if !chars.isEmpty {
+            return String(chars).uppercased()
+        }
+        return String(participantLabel.prefix(2)).uppercased()
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: 12) {
             avatar
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(participantLabel)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .font(.caption)
+                        .foregroundStyle(Palette.Text.secondary.color)
                     Spacer(minLength: 0)
                     if let eventTimeText {
                         Text(eventTimeText)
                             .font(.caption2)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(Palette.Text.hint.color)
                             .accessibilityIdentifier(
                                 "chat.message.external.time.\(message.id)"
                             )
@@ -70,23 +86,29 @@ struct ExternalMessageBubbleView: View {
                 }
                 Text(summary)
                     .font(.body.weight(.medium))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Palette.Text.primary.color)
                     .fixedSize(horizontal: false, vertical: true)
 
-                if detail != nil || !links.isEmpty {
+                if hasDetails {
                     Button {
                         withAnimation(.easeInOut(duration: 0.2)) {
                             isExpanded.toggle()
                         }
                     } label: {
-                        Label(
-                            isExpanded
-                                ? L10n.string("chat.external_hide_details")
-                                : L10n.string("chat.external_show_details"),
-                            systemImage: isExpanded
-                                ? "chevron.up" : "chevron.down"
-                        )
-                        .font(.caption)
+                        HStack(spacing: 4) {
+                            Image(
+                                systemName: isExpanded
+                                    ? "chevron.up" : "chevron.down"
+                            )
+                            .font(.caption.weight(.semibold))
+                            Text(
+                                isExpanded
+                                    ? "chat.external_hide_details"
+                                    : "chat.external_show_details"
+                            )
+                            .font(.caption.weight(.semibold))
+                        }
+                        .foregroundStyle(Palette.Text.link.color)
                     }
                     .buttonStyle(.plain)
                 }
@@ -94,14 +116,15 @@ struct ExternalMessageBubbleView: View {
                 if isExpanded {
                     if let detail {
                         Text(detail)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .font(.subheadline)
+                            .foregroundStyle(Palette.Text.secondary.color)
                             .textSelection(.enabled)
                     }
                     ForEach(links) { link in
                         if let url = URL(string: link.url) {
                             Link(link.title ?? link.url, destination: url)
-                                .font(.footnote)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Palette.Text.link.color)
                         }
                     }
                 }
@@ -109,7 +132,7 @@ struct ExternalMessageBubbleView: View {
             Spacer(minLength: 0)
         }
         .padding(12)
-        .background(Color(.secondarySystemGroupedBackground))
+        .background(Palette.Background.surface.color)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("chat.message.external.\(message.id)")
@@ -119,12 +142,19 @@ struct ExternalMessageBubbleView: View {
         Group {
             if let avatarURL {
                 CachedRemoteImage(url: avatarURL)
+            } else if message.external?.participant?.label != nil {
+                Text(initials)
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Palette.Text.contrast.color)
+                    .frame(width: 32, height: 32)
+                    .background(Palette.UI.accent.color)
+                    .clipShape(Circle())
             } else {
                 Image(systemName: "antenna.radiowaves.left.and.right")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.Text.secondary.color)
                     .frame(width: 32, height: 32)
-                    .background(Color(.tertiarySystemFill))
+                    .background(Palette.Background.elevated.color)
                     .clipShape(Circle())
             }
         }

@@ -20,7 +20,7 @@ struct StructuredUIPanelView: View {
                     systemImage: "exclamationmark.triangle"
                 )
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.Text.secondary.color)
             } else {
                 StructuredUINodeView(
                     node: document.screen,
@@ -36,10 +36,7 @@ struct StructuredUIPanelView: View {
                 .allowsHitTesting(isInteractive && !isSending)
             }
         }
-        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.secondary.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("structured_ui.panel_a11y"))
         .accessibilityAddTraits(isSending ? .updatesFrequently : [])

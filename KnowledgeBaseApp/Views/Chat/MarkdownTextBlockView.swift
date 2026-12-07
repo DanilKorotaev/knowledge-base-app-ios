@@ -23,7 +23,9 @@ struct MarkdownTextBlockView: View {
         case .blank:
             Color.clear.frame(height: 6)
         case .horizontalRule:
-            Divider()
+            Rectangle()
+                .fill(Palette.UI.divider.color)
+                .frame(height: 1)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity)
         case let .header(level, line):
@@ -54,7 +56,7 @@ struct MarkdownTextBlockView: View {
                 HStack(alignment: .top, spacing: 8) {
                     Text(listMarkerLabel(item.marker))
                         .font(.body)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.Text.secondary.color)
                         .frame(width: 22, alignment: .trailing)
                     Text(MessageContentRenderer.inlineAttributedText(item.text))
                         .font(.body)
@@ -69,25 +71,24 @@ struct MarkdownTextBlockView: View {
     @ViewBuilder
     private func blockquoteView(_ lines: [String]) -> some View {
         HStack(alignment: .top, spacing: 0) {
-            RoundedRectangle(cornerRadius: 2, style: .continuous)
-                .fill(Color.accentColor.opacity(0.55))
+            Rectangle()
+                .fill(Palette.UI.accent.color)
                 .frame(width: 3)
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                     Text(MessageContentRenderer.inlineAttributedText(line))
                         .font(.body)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.Text.secondary.color)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .padding(.leading, 10)
-            .padding(.vertical, 4)
+            .padding(.vertical, 10)
         }
-        .padding(.vertical, 2)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.primary.opacity(0.05))
-        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(Palette.Background.surface.color)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private func listMarkerLabel(_ marker: MarkdownListMarker) -> String {

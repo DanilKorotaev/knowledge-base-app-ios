@@ -9,13 +9,13 @@ struct MarkdownCodeBlockView: View {
             if let language, !language.isEmpty {
                 Text(language)
                     .font(.caption2.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.Text.secondary.color)
                     .textCase(.lowercase)
             }
             ScrollView(.horizontal, showsIndicators: true) {
                 Text(code)
                     .font(.system(.footnote, design: .monospaced))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Palette.Text.primary.color)
                     .textSelection(.enabled)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -24,7 +24,7 @@ struct MarkdownCodeBlockView: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemFill))
+        .background(Palette.Background.elevated.color)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }

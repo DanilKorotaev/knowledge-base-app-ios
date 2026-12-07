@@ -14,9 +14,11 @@ struct MarkdownTableGrid: View {
     private var cellPaddingH: CGFloat { compactPadding ? 8 : 10 }
     private var cellPaddingV: CGFloat { compactPadding ? 4 : 8 }
 
-    private var borderColor: Color { Color.primary.opacity(0.14) }
-    private var headerFill: Color { Color(.secondarySystemFill) }
-    private var zebraFill: Color { Color.primary.opacity(0.035) }
+    private var borderColor: Color { Palette.UI.divider.color }
+    private var headerFill: Color { Palette.Background.elevated.color }
+    private var zebraFill: Color {
+        Palette.Background.elevated.color.opacity(0.45)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -73,7 +75,7 @@ struct MarkdownTableGrid: View {
         Text(MessageContentRenderer.inlineAttributedText(value))
             .font(bold ? .footnote.weight(.semibold) : .footnote)
             .multilineTextAlignment(.leading)
-            .foregroundStyle(.primary)
+            .foregroundStyle(Palette.Text.primary.color)
     }
 }
 

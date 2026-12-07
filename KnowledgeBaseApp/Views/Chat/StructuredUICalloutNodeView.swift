@@ -30,11 +30,15 @@ enum StructuredUICalloutStyle {
 
     var tint: Color {
         switch self {
-        case .info: .blue
-        case .warning: .orange
-        case .tip: .purple
-        case .success: .green
+        case .info: Palette.UI.accent.color
+        case .warning: Palette.UI.warning.color
+        case .tip: Palette.Icon.accent.color
+        case .success: Palette.UI.success.color
         }
+    }
+
+    var background: Color {
+        tint.opacity(0.16)
     }
 }
 
@@ -50,23 +54,25 @@ struct StructuredUICalloutNodeView: View {
             Image(systemName: style.iconName)
                 .foregroundStyle(style.tint)
                 .font(.title3)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
                 if let label = node.label, !label.isEmpty {
                     Text(label)
                         .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Palette.Text.primary.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(node.text ?? "")
-                    .font(.subheadline)
+                    .font(.footnote)
+                    .foregroundStyle(Palette.Text.secondary.color)
                     .multilineTextAlignment(.leading)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .padding(10)
-        .background(style.tint.opacity(0.12))
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .padding(12)
+        .background(style.background)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

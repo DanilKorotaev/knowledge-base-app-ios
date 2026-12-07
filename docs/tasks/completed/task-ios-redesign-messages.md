@@ -1,9 +1,9 @@
 # Редизайн: ответ, Structured UI, Ingress
 
-**Эпик:** [task-epic-ios-redesign.md](task-epic-ios-redesign.md)  
+**Эпик:** [task-epic-ios-redesign.md](../pending/task-epic-ios-redesign.md)  
 **Кадры:** `Screen / Chat — Markdown …`, `Structured …`, `Ingress …`  
 **Код:** рендер Markdown, `StructuredUI*`, `ExternalMessageBubbleView`  
-**Сначала:** [палитра](../completed/task-ios-redesign-theme.md). Цвета только её токенами.  
+**Сначала:** [палитра](task-ios-redesign-theme.md). Цвета только её токенами.  
 **Верстать по:** кадрам из строки выше. Парный `Light / …` — те же размеры и расположение, его отдельно не собирать.
 
 ## Ответ

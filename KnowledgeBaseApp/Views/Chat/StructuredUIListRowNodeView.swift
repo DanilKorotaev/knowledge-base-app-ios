@@ -114,23 +114,23 @@ struct StructuredUIListRowNodeView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.body)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Palette.Text.primary.color)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let subtitle, !subtitle.isEmpty {
                     Text(subtitle)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.Text.secondary.color)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             Image(systemName: "chevron.right")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Palette.Text.hint.color)
         }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 4)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 12)
         .contentShape(Rectangle())
     }
 
@@ -139,15 +139,15 @@ struct StructuredUIListRowNodeView: View {
             Image(uiImage: remoteImage)
                 .resizable()
                 .scaledToFill()
-                .frame(width: 36, height: 36)
+                .frame(width: 28, height: 28)
                 .clipShape(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
                 )
         } else if let system = node.systemImage, !system.isEmpty {
             Image(systemName: system)
                 .font(.title3)
-                .foregroundStyle(Color.accentColor)
-                .frame(width: 36, height: 36)
+                .foregroundStyle(Palette.Icon.accent.color)
+                .frame(width: 28, height: 28)
         } else {
             EmptyView()
         }

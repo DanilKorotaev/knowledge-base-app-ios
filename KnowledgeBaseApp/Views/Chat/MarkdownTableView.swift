@@ -30,14 +30,15 @@ struct MarkdownTableView: View {
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
+                .strokeBorder(Palette.UI.divider.color, lineWidth: 1)
         }
         .overlay(alignment: .bottomTrailing) {
             Image(systemName: "arrow.up.left.and.arrow.down.right")
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .padding(6)
-                .background(.ultraThinMaterial, in: Circle())
+                .foregroundStyle(Palette.Text.secondary.color)
+                .frame(width: 22, height: 22)
+                .background(Palette.UI.inactive.color.opacity(0.45))
+                .clipShape(Circle())
                 .padding(6)
         }
         .contentShape(Rectangle())

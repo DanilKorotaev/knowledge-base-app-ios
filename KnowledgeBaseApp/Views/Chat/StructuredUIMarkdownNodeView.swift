@@ -141,32 +141,79 @@ struct StructuredUIConfirmNodeView: View {
 
     @State private var showConfirm = false
 
+    private var title: String {
+        node.label ?? L10n.string("structured_ui.confirm_title")
+    }
+
     var body: some View {
         Button {
             showConfirm = true
         } label: {
             StructuredUIButtonLabel(title: node.label ?? "")
+                .foregroundStyle(Palette.Text.contrast.color)
+                .padding(.vertical, 14)
+                .frame(maxWidth: .infinity)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Palette.UI.danger.color)
+                )
         }
-        .buttonStyle(.borderedProminent)
-        .tint(.red)
+        .buttonStyle(.plain)
         .disabled(isSending)
-        .confirmationDialog(
-            node.label ?? L10n.string("structured_ui.confirm_title"),
-            isPresented: $showConfirm,
-            titleVisibility: .visible
-        ) {
-            Button(
-                node.label ?? L10n.string("structured_ui.confirm_action"),
-                role: .destructive
-            ) {
-                guard let actionId = node.actionId, !isSending else { return }
-                onAction(actionId, node.id, nil)
-            }
-            Button(L10n.string("common.cancel"), role: .cancel) {}
-        } message: {
-            Text(node.text ?? "")
-                .multilineTextAlignment(.leading)
+        .sheet(isPresented: $showConfirm) {
+            confirmSheet
+                .presentationDetents([.medium])
+                .presentationDragIndicator(.visible)
         }
         .accessibilityLabel(node.label ?? "Confirm")
+    }
+
+    private var confirmSheet: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(title)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Palette.Text.primary.color)
+            if let text = node.text, !text.isEmpty {
+                Text(text)
+                    .font(.body)
+                    .foregroundStyle(Palette.Text.secondary.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button {
+                showConfirm = false
+                guard let actionId = node.actionId, !isSending else { return }
+                onAction(actionId, node.id, nil)
+            } label: {
+                Text(node.label ?? L10n.string("structured_ui.confirm_action"))
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Palette.Text.contrast.color)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(Palette.UI.danger.color)
+                    )
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                showConfirm = false
+            } label: {
+                Text("common.cancel")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Palette.Text.primary.color)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(Palette.Background.elevated.color)
+                    )
+            }
+            .buttonStyle(.plain)
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Palette.Background.surface.color)
     }
 }

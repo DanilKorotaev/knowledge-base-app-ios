@@ -37,6 +37,14 @@ struct StructuredUINodeView: View {
         return action.withURL(resolved)
     }
 
+    private static func buttonFill(for node: KBStructuredUINode) -> Color {
+        let variant = node.variant?.lowercased() ?? ""
+        if variant == "destructive" || variant == "danger" {
+            return Palette.UI.danger.color
+        }
+        return Palette.UI.accent.color
+    }
+
     private func radioSelected(_ groupId: String, _ optionId: String) -> Bool {
         draftValues[groupId]?.stringValue == optionId
     }
@@ -153,7 +161,9 @@ private extension StructuredUINodeView {
             case "markdown":
                 StructuredUIMarkdownNodeView(node: node)
             case "divider":
-                Divider()
+                Rectangle()
+                    .fill(Palette.UI.divider.color)
+                    .frame(height: 1)
                     .padding(.vertical, 2)
             case "button":
                 Button {
@@ -175,9 +185,18 @@ private extension StructuredUINodeView {
                     }
                 } label: {
                     StructuredUIButtonLabel(title: node.label ?? "")
+                        .foregroundStyle(Palette.Text.contrast.color)
+                        .padding(.vertical, 14)
+                        .frame(maxWidth: .infinity)
+                        .background(
+                            RoundedRectangle(
+                                cornerRadius: 12,
+                                style: .continuous
+                            )
+                            .fill(Self.buttonFill(for: node))
+                        )
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(.plain)
                 .frame(maxWidth: .infinity)
                 .accessibilityLabel(node.label ?? "Button")
             case "list_row":
