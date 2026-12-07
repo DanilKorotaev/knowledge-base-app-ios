@@ -111,4 +111,26 @@ final class SyncStatusTests: XCTestCase {
         let text = SyncStatus.upToDate(lastSyncedAt: Date()).displayText
         XCTAssertEqual(text, "Updated just now")
     }
+
+    func testRelativeAge_abbreviatedPastMinutes() {
+        AppLanguageStore.shared.setOverride(.english)
+        let now = Date()
+        let text = SyncStatusFormatting.relativeAge(
+            since: now.addingTimeInterval(-120),
+            now: now
+        )
+        XCTAssertFalse(text.isEmpty)
+        XCTAssertFalse(text.contains("in 0"))
+        XCTAssertFalse(text.localizedCaseInsensitiveContains("sec"))
+    }
+
+    func testOfflineDisplayText_withAge() {
+        AppLanguageStore.shared.setOverride(.english)
+        let now = Date()
+        let status = SyncStatus.offline(
+            lastSyncedAt: now.addingTimeInterval(-7_200)
+        )
+        XCTAssertTrue(status.displayText.hasPrefix("Offline"))
+        XCTAssertTrue(status.isProminent)
+    }
 }
