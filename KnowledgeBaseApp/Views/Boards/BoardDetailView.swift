@@ -32,6 +32,7 @@ struct BoardDetailView: View {
         Group {
             if viewModel.isLoading, viewModel.detail == nil {
                 ProgressView("boards.loading_detail")
+                    .foregroundStyle(Palette.Text.secondary.color)
             } else if let loadError = viewModel.loadError,
                 viewModel.detail == nil {
                 ContentUnavailableView(
@@ -39,20 +40,21 @@ struct BoardDetailView: View {
                     systemImage: "exclamationmark.triangle",
                     description: Text(loadError)
                 )
+                .foregroundStyle(Palette.Text.primary.color)
             } else if let detail = viewModel.detail {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         if viewModel.periodUi != .none {
                             Text(viewModel.period.displayLabel())
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Palette.Text.secondary.color)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         if let subtitle = detail.board.subtitle,
                             !subtitle.isEmpty {
                             Text(subtitle)
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Palette.Text.secondary.color)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         StructuredUIPanelView(
@@ -80,7 +82,7 @@ struct BoardDetailView: View {
                                 )
                             )
                                 .font(.caption2)
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(Palette.Text.hint.color)
                         }
                     }
                     .padding()
@@ -95,8 +97,11 @@ struct BoardDetailView: View {
                     systemImage: "square.grid.2x2",
                     description: Text("boards.empty_hint")
                 )
+                .foregroundStyle(Palette.Text.primary.color)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Palette.Background.page.color)
         .navigationTitle(viewModel.detail?.board.title ?? "boards.title")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -104,14 +109,6 @@ struct BoardDetailView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     periodMenu
                 }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    Task { await viewModel.refresh() }
-                } label: {
-                    Label("common.refresh", systemImage: "arrow.clockwise")
-                }
-                .disabled(viewModel.isLoading || viewModel.isRefreshing)
             }
         }
         .sheet(isPresented: $showMonthPicker) {

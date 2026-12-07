@@ -84,6 +84,7 @@ struct StructuredUIChartDetailView: View {
                 alignment: .top
             )
         }
+        .background(Palette.Background.page.color)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -113,17 +114,18 @@ struct StructuredUIChartDetailView: View {
             if let selectedPoint {
                 Text(selectedPoint.displayLabel)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.Text.secondary.color)
                 Text(StructuredUIChartDisplay.formatValue(selectedPoint.value))
-                    .font(.title.weight(.semibold).monospacedDigit())
+                    .font(.largeTitle.weight(.bold).monospacedDigit())
+                    .foregroundStyle(Palette.Text.primary.color)
             } else {
                 Text("boards.chart.scrub_hint")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.Text.secondary.color)
             }
             Text("boards.chart.zoom_hint")
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Palette.Text.hint.color)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -131,30 +133,15 @@ struct StructuredUIChartDetailView: View {
 
     private func datedChart(height: CGFloat) -> some View {
         let yDomain = visibleYDomain(for: datedVisibleValues())
-        let showDayDots = visibleDays <= 45
         return Chart {
             ForEach(datedPoints, id: \.date) { point in
-                LineMark(
+                BarMark(
                     x: .value("Date", point.date),
                     y: .value("Y", point.value)
                 )
-                .interpolationMethod(.linear)
-                AreaMark(
-                    x: .value("Date", point.date),
-                    y: .value("Y", point.value)
-                )
-                .foregroundStyle(Color.accentColor.opacity(0.12))
-                .interpolationMethod(.linear)
-                if showDayDots {
-                    PointMark(
-                        x: .value("Date", point.date),
-                        y: .value("Y", point.value)
-                    )
-                    .symbolSize(18)
-                    .foregroundStyle(Color.accentColor.opacity(0.85))
-                }
+                .foregroundStyle(barColor(for: point.date))
+                .cornerRadius(3)
             }
-            datedSelectionMarks()
         }
         .chartYScale(domain: yDomain)
         .chartXAxis {
@@ -186,27 +173,23 @@ struct StructuredUIChartDetailView: View {
                 selectedDate = nearest.date
             }
         }
+        .padding(12)
+        .background(Palette.Background.surface.color)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .frame(maxWidth: .infinity)
         .frame(height: height)
+    }
+
+    private func barColor(for date: Date) -> Color {
+        if let selectedDate,
+            Calendar.current.isDate(date, inSameDayAs: selectedDate) {
+            return Palette.UI.accent.color
+        }
+        return Palette.UI.accent.color.opacity(0.35)
     }
 }
 
 extension StructuredUIChartDetailView {
-    @ChartContentBuilder
-    private func datedSelectionMarks() -> some ChartContent {
-        if let selectedDate, let match = nearestDatedPoint(to: selectedDate) {
-            RuleMark(x: .value("Date", match.date))
-                .foregroundStyle(Color.secondary.opacity(0.45))
-                .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-            PointMark(
-                x: .value("Date", match.date),
-                y: .value("Y", match.value)
-            )
-            .symbolSize(72)
-            .foregroundStyle(Color.accentColor)
-        }
-    }
-
     private func nearestDatedPoint(to date: Date)
         -> StructuredUIDatedChartPoint? {
         datedPoints.min {
@@ -237,17 +220,12 @@ extension StructuredUIChartDetailView {
             .sparseAxisValues(from: labels, count: 3)
         let yDomain = visibleYDomain(for: points.map(\.value))
         return Chart(points) { point in
-            LineMark(
+            BarMark(
                 x: .value("X", point.rawLabel),
                 y: .value("Y", point.value)
             )
-            .interpolationMethod(.linear)
-            AreaMark(
-                x: .value("X", point.rawLabel),
-                y: .value("Y", point.value)
-            )
-            .foregroundStyle(Color.accentColor.opacity(0.12))
-            .interpolationMethod(.linear)
+            .foregroundStyle(Palette.UI.accent.color.opacity(0.85))
+            .cornerRadius(3)
         }
         .chartYScale(domain: yDomain)
         .chartXAxis {
@@ -260,6 +238,9 @@ extension StructuredUIChartDetailView {
                 }
             }
         }
+        .padding(12)
+        .background(Palette.Background.surface.color)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .frame(maxWidth: .infinity)
         .frame(height: height)
     }

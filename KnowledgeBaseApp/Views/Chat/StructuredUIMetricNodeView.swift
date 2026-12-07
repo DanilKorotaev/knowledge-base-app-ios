@@ -34,7 +34,9 @@ struct StructuredUIMetricNodeView: View {
                     Image(systemName: systemImage)
                         .font(compact ? .title3 : .title2)
                         .foregroundStyle(
-                            isTappable ? Color.accentColor : Color.secondary
+                            isTappable
+                                ? Palette.UI.accent.color
+                                : Palette.Text.secondary.color
                         )
                         .frame(width: compact ? 28 : 32, alignment: .leading)
                         .accessibilityHidden(true)
@@ -44,7 +46,7 @@ struct StructuredUIMetricNodeView: View {
                         if let label = node.label, !label.isEmpty {
                             Text(label)
                                 .font(compact ? .caption2 : .caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Palette.Text.secondary.color)
                                 .lineLimit(2)
                                 .minimumScaleFactor(0.85)
                         }
@@ -52,7 +54,7 @@ struct StructuredUIMetricNodeView: View {
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right")
                                 .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(Palette.Text.hint.color)
                         }
                     }
                     Text(StructuredUIMetricDisplay.value(from: node))
@@ -64,7 +66,9 @@ struct StructuredUIMetricNodeView: View {
                                     .weight(.semibold)
                         )
                         .foregroundStyle(
-                            isTappable ? Color.accentColor : Color.primary
+                            isTappable
+                                ? Palette.UI.accent.color
+                                : Palette.Text.primary.color
                         )
                         .lineLimit(2)
                         .minimumScaleFactor(0.55)
@@ -74,8 +78,8 @@ struct StructuredUIMetricNodeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(compact ? 10 : 12)
-        .background(Color.secondary.opacity(isTappable ? 0.16 : 0.12))
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Palette.Background.surface.color)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
             StructuredUIMetricDisplay.accessibilityLabel(from: node)
@@ -131,7 +135,7 @@ struct StructuredUITableNodeView: View {
             }
             if columns.isEmpty, rows.isEmpty {
                 Text("—")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.Text.secondary.color)
             } else if allowsHorizontalScroll {
                 ScrollView(.horizontal, showsIndicators: false) {
                     tableGrid(flexible: false)
@@ -155,7 +159,7 @@ struct StructuredUITableNodeView: View {
                     ForEach(columns, id: \.id) { column in
                         Text(column.label)
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Palette.Text.secondary.color)
                             .frame(
                                 minWidth: flexible ? nil : 72,
                                 maxWidth: flexible ? .infinity : nil,
@@ -168,7 +172,7 @@ struct StructuredUITableNodeView: View {
                         }
                     }
                 }
-                Divider()
+                Divider().overlay(Palette.UI.divider.color)
             }
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 GridRow {
@@ -180,6 +184,7 @@ struct StructuredUITableNodeView: View {
                                 .cell(row, at: index, column: column)
                         )
                             .font(.subheadline)
+                            .foregroundStyle(Palette.Text.primary.color)
                             .lineLimit(2)
                             .minimumScaleFactor(0.8)
                             .frame(
@@ -193,8 +198,8 @@ struct StructuredUITableNodeView: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.secondary.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Palette.Background.surface.color)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 
@@ -241,12 +246,12 @@ struct StructuredUIChartNodeView: View {
             }
             if points.isEmpty {
                 Text("—")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.Text.secondary.color)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12)
-                    .background(Color.secondary.opacity(0.08))
+                    .background(Palette.Background.surface.color)
                     .clipShape(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
                     )
             } else {
                 chartBody
@@ -276,12 +281,13 @@ struct StructuredUIChartNodeView: View {
                     x: .value("X", point.label),
                     y: .value("Y", point.value)
                 )
+                .foregroundStyle(Palette.UI.accent.color)
                 .interpolationMethod(.linear)
                 AreaMark(
                     x: .value("X", point.label),
                     y: .value("Y", point.value)
                 )
-                .foregroundStyle(Color.accentColor.opacity(0.12))
+                .foregroundStyle(Palette.UI.accent.color.opacity(0.12))
                 .interpolationMethod(.linear)
             }
             .chartXAxis(.hidden)
@@ -305,13 +311,13 @@ struct StructuredUIChartNodeView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .font(.caption2)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.Text.secondary.color)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
         }
         .padding(10)
-        .background(Color.secondary.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Palette.Background.surface.color)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 
@@ -325,7 +331,7 @@ struct StructuredUITimerNodeView: View {
             if let label = node.label, !label.isEmpty {
                 Text(label)
                     .font(compact ? .caption2 : .caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.Text.secondary.color)
                     .lineLimit(2)
             }
             if let start = StructuredUITimerDisplay.startDate(from: node) {
@@ -338,6 +344,7 @@ struct StructuredUITimerNodeView: View {
                             (compact ? Font.title3 : Font.title2)
                                 .weight(.semibold).monospacedDigit()
                         )
+                        .foregroundStyle(Palette.Text.primary.color)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
@@ -348,13 +355,13 @@ struct StructuredUITimerNodeView: View {
                             .weight(.semibold)
                             .monospacedDigit()
                     )
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.Text.secondary.color)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(compact ? 10 : 12)
-        .background(Color.secondary.opacity(0.12))
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Palette.Background.surface.color)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
             StructuredUITimerDisplay.accessibilityLabel(from: node)

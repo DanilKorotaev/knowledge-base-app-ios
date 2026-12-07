@@ -13,6 +13,7 @@ struct BoardsArchiveView: View {
         Group {
             if viewModel.isLoading, viewModel.boards.isEmpty {
                 ProgressView("boards.loading")
+                    .foregroundStyle(Palette.Text.secondary.color)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let loadError = viewModel.loadError,
                 viewModel.boards.isEmpty {
@@ -21,59 +22,57 @@ struct BoardsArchiveView: View {
                     systemImage: "exclamationmark.triangle",
                     description: Text(loadError)
                 )
+                .foregroundStyle(Palette.Text.primary.color)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if viewModel.boards.isEmpty {
                 ContentUnavailableView(
                     "boards.archive.empty_title",
                     systemImage: "archivebox",
                     description: Text("boards.archive.empty_hint")
                 )
+                .foregroundStyle(Palette.Text.primary.color)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List {
-                    ForEach(viewModel.boards) { board in
-                        BoardListCellView(board: board)
-                            .swipeActions(
-                                edge: .trailing,
-                                allowsFullSwipe: true
-                            ) {
-                                Button {
-                                    Task { await viewModel.restore(board) }
-                                } label: {
-                                    Label(
-                                        "boards.restore",
-                                        systemImage: "arrow.uturn.backward"
-                                    )
-                                }
-                                .tint(.accentColor)
-                            }
-                            .contextMenu {
-                                Button {
-                                    Task { await viewModel.restore(board) }
-                                } label: {
-                                    Label(
-                                        "boards.restore",
-                                        systemImage: "arrow.uturn.backward"
-                                    )
-                                }
-                            }
-                    }
-                }
-                .refreshable {
-                    await viewModel.load()
-                }
+                archiveList
             }
         }
+        .background(Palette.Background.page.color)
         .navigationTitle("boards.archive.title")
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    Task { await viewModel.load() }
-                } label: {
-                    Label("common.refresh", systemImage: "arrow.clockwise")
-                }
-                .disabled(viewModel.isLoading)
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            await viewModel.load()
+        }
+    }
+
+    private var archiveList: some View {
+        List {
+            ForEach(viewModel.boards) { board in
+                BoardListCellView(board: board, showsChevron: false)
+                    .listRowInsets(
+                        EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16)
+                    )
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .swipeActions(
+                        edge: .trailing,
+                        allowsFullSwipe: true
+                    ) {
+                        Button {
+                            Task { await viewModel.restore(board) }
+                        } label: {
+                            Label(
+                                "boards.restore",
+                                systemImage: "arrow.uturn.backward"
+                            )
+                        }
+                        .tint(Palette.UI.accent.color)
+                    }
             }
         }
-        .task {
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(Palette.Background.page.color)
+        .refreshable {
             await viewModel.load()
         }
     }

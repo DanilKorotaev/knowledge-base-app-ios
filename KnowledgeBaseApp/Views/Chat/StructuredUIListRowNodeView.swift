@@ -18,6 +18,23 @@ struct StructuredUIListRowNodeView: View {
         return text
     }
 
+    private var trailingValue: String? {
+        switch node.value {
+        case .string(let text)?:
+            let trimmed = text
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            return trimmed.isEmpty ? nil : trimmed
+        case .number(let number)?:
+            return StructuredUIChartDisplay.formatValue(number)
+        default:
+            return nil
+        }
+    }
+
+    private var isInteractive: Bool {
+        node.action != nil || node.actionId != nil
+    }
+
     private var rowActions: [KBStructuredUISwipeAction] {
         node.swipeActions ?? []
     }
@@ -112,11 +129,19 @@ struct StructuredUIListRowNodeView: View {
         HStack(alignment: .center, spacing: 12) {
             leadingIcon
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.body)
-                    .foregroundStyle(Palette.Text.primary.color)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(title)
+                        .font(.body)
+                        .foregroundStyle(Palette.Text.primary.color)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if let trailingValue {
+                        Text(trailingValue)
+                            .font(.body.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(Palette.Text.primary.color)
+                            .multilineTextAlignment(.trailing)
+                    }
+                }
                 if let subtitle, !subtitle.isEmpty {
                     Text(subtitle)
                         .font(.subheadline)
@@ -125,12 +150,16 @@ struct StructuredUIListRowNodeView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Palette.Text.hint.color)
+            if isInteractive {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Palette.Text.hint.color)
+            }
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 12)
+        .background(Palette.Background.surface.color)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contentShape(Rectangle())
     }
 

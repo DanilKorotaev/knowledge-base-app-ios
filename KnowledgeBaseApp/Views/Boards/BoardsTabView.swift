@@ -16,6 +16,7 @@ struct BoardsTabView: View {
     var body: some View {
         NavigationStack(path: $path) {
             listContent
+                .background(Palette.Background.page.color)
                 .navigationTitle("boards.title")
                 .toolbar(
                     path.isEmpty && !showArchive ? .automatic : .hidden,
@@ -26,7 +27,7 @@ struct BoardsTabView: View {
                         EditButton()
                             .disabled(viewModel.boards.count < 2)
                     }
-                    ToolbarItemGroup(placement: .topBarTrailing) {
+                    ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             showArchive = true
                         } label: {
@@ -35,15 +36,6 @@ struct BoardsTabView: View {
                                 systemImage: "archivebox"
                             )
                         }
-                        Button {
-                            Task { await viewModel.reload() }
-                        } label: {
-                            Label(
-                                "common.refresh",
-                                systemImage: "arrow.clockwise"
-                            )
-                        }
-                        .disabled(viewModel.isLoading || viewModel.isRefreshing)
                     }
                 }
                 .environment(\.editMode, $editMode)
@@ -94,6 +86,7 @@ struct BoardsTabView: View {
     @ViewBuilder private var listContent: some View {
         if viewModel.isLoading, viewModel.boards.isEmpty {
             ProgressView("boards.loading")
+                .foregroundStyle(Palette.Text.secondary.color)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let loadError = viewModel.loadError,
             viewModel.boards.isEmpty {
@@ -102,50 +95,77 @@ struct BoardsTabView: View {
                 systemImage: "exclamationmark.triangle",
                 description: Text(loadError)
             )
+            .foregroundStyle(Palette.Text.primary.color)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if viewModel.boards.isEmpty {
             ContentUnavailableView(
                 "boards.empty_title",
                 systemImage: "square.grid.2x2",
                 description: Text("boards.empty_hint")
             )
+            .foregroundStyle(Palette.Text.primary.color)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            List {
-                ForEach(viewModel.boards) { board in
-                    NavigationLink(value: board) {
-                        BoardListCellView(board: board)
-                    }
-                    .accessibilityIdentifier("board.row.\(board.id)")
-                    .disabled(editMode.isEditing)
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button(role: .destructive) {
-                            Task { await viewModel.archiveBoard(board) }
-                        } label: {
-                            Label(
-                                "boards.archive.action",
-                                systemImage: "archivebox"
-                            )
-                        }
-                    }
-                    .contextMenu {
-                        Button(role: .destructive) {
-                            Task { await viewModel.archiveBoard(board) }
-                        } label: {
-                            Label(
-                                "boards.archive.action",
-                                systemImage: "archivebox"
-                            )
-                        }
-                    }
-                }
-                .onMove { source, destination in
-                    Task {
-                        await viewModel
-                            .moveBoards(from: source, to: destination)
-                    }
+            boardsList
+        }
+    }
+
+    private var boardsList: some View {
+        List {
+            ForEach(viewModel.boards) { board in
+                boardRow(board)
+            }
+            .onMove { source, destination in
+                Task {
+                    await viewModel
+                        .moveBoards(from: source, to: destination)
                 }
             }
-            .refreshable {
-                await viewModel.reload()
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(Palette.Background.page.color)
+        .refreshable {
+            await viewModel.reload()
+        }
+    }
+
+    @ViewBuilder
+    private func boardRow(_ board: KBBoard) -> some View {
+        Group {
+            if editMode.isEditing {
+                BoardListCellView(board: board, showsChevron: false)
+            } else {
+                NavigationLink(value: board) {
+                    BoardListCellView(board: board, showsChevron: true)
+                }
+                .navigationLinkIndicatorVisibility(.hidden)
+            }
+        }
+        .accessibilityIdentifier("board.row.\(board.id)")
+        .listRowInsets(
+            EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16)
+        )
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button(role: .destructive) {
+                Task { await viewModel.archiveBoard(board) }
+            } label: {
+                Label(
+                    "boards.archive.action",
+                    systemImage: "archivebox"
+                )
+            }
+        }
+        .contextMenu {
+            Button(role: .destructive) {
+                Task { await viewModel.archiveBoard(board) }
+            } label: {
+                Label(
+                    "boards.archive.action",
+                    systemImage: "archivebox"
+                )
             }
         }
     }
@@ -158,79 +178,6 @@ struct BoardsTabView: View {
             return remote
         }
         return StubBoardsAPIClient()
-    }
-}
-
-struct BoardListCellView: View {
-    let board: KBBoard
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: board.systemImageName)
-                .font(.title3)
-                .foregroundStyle(.secondary)
-                .frame(width: 28, alignment: .center)
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text(BoardListPresentation.title(for: board))
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                if let subtitle = BoardListPresentation.subtitle(for: board) {
-                    Text(subtitle)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-
-                if let metrics = board.listCell?.metrics, !metrics.isEmpty {
-                    HStack(spacing: 12) {
-                        ForEach(
-                            Array(metrics.prefix(3).enumerated()),
-                            id: \.offset
-                        ) { _, metric in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(metric.label)
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                                Text(metric.value)
-                                    .font(
-                                        .subheadline.weight(.semibold)
-                                            .monospacedDigit()
-                                    )
-                            }
-                        }
-                    }
-                    .padding(.top, 2)
-                }
-
-                if let status = board.listCell?.statusText, !status.isEmpty {
-                    Text(status)
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(statusColor)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(statusColor.opacity(0.12))
-                        .clipShape(Capsule())
-                }
-            }
-        }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var statusColor: Color {
-        switch BoardListPresentation.statusTone(board.listCell?.statusTone) {
-        case .ok:
-            return .green
-        case .warn:
-            return .orange
-        case .error:
-            return .red
-        case .info:
-            return .accentColor
-        }
     }
 }
 
