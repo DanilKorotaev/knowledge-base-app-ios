@@ -111,7 +111,8 @@ struct RichMessageBubbleView: View {
                     transcription: voice.transcription,
                     showsTranscription: true,
                     collapsedByDefault: message.isCompositeAttachmentMessage,
-                    loader: attachmentLoader
+                    loader: attachmentLoader,
+                    chrome: bubbleChrome
                 )
             }
 
@@ -125,17 +126,17 @@ struct RichMessageBubbleView: View {
             if !message.documentAttachments.isEmpty {
                 MessageDocumentAttachmentsView(
                     attachments: message.documentAttachments,
-                    loader: attachmentLoader
+                    loader: attachmentLoader,
+                    chrome: bubbleChrome
                 )
             }
 
             if let text = message.bubbleTextContent {
-                MessageContentView(message: message, contentOverride: text)
-                    .foregroundStyle(
-                        message.role == .user
-                            ? Palette.Text.contrast.color
-                            : Palette.Text.primary.color
-                    )
+                MessageContentView(
+                    message: message,
+                    contentOverride: text,
+                    chrome: bubbleChrome
+                )
             }
             if message.role == .assistant, showsStructuredUI,
                 let structuredUI = message.structuredUI {
@@ -177,6 +178,10 @@ struct RichMessageBubbleView: View {
                 )
                 : AnyShape(Rectangle())
         )
+    }
+
+    private var bubbleChrome: ChatBubbleChrome {
+        message.role == .user ? .outgoing : .incoming
     }
 
     private var bubbleMaxWidth: CGFloat {

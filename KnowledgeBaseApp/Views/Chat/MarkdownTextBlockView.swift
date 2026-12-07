@@ -3,6 +3,7 @@ import SwiftUI
 /// Renders markdown text blocks: lists, code, quotes, headers, preserved line breaks.
 struct MarkdownTextBlockView: View {
     let text: String
+    var chrome: ChatBubbleChrome = .incoming
 
     private var segments: [MarkdownSegment] {
         MarkdownSegmentParser.segments(from: text)
@@ -15,6 +16,7 @@ struct MarkdownTextBlockView: View {
             }
         }
         .textSelection(.enabled)
+        .foregroundStyle(chrome.primaryText)
     }
 
     @ViewBuilder
@@ -24,26 +26,34 @@ struct MarkdownTextBlockView: View {
             Color.clear.frame(height: 6)
         case .horizontalRule:
             Rectangle()
-                .fill(Palette.UI.divider.color)
+                .fill(chrome.divider)
                 .frame(height: 1)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity)
         case let .header(level, line):
-            Text(MessageContentRenderer.parseMarkdown(line))
+            Text(chrome.recolor(MessageContentRenderer.parseMarkdown(line)))
                 .font(headerFont(level))
                 .fontWeight(.semibold)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         case .paragraph(let line):
-            Text(MessageContentRenderer.inlineAttributedText(line))
-                .font(.body)
-                .lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(
+                chrome.recolor(
+                    MessageContentRenderer.inlineAttributedText(line)
+                )
+            )
+            .font(.body)
+            .lineSpacing(2)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         case .list(let items):
             listView(items)
         case let .codeBlock(language, code):
-            MarkdownCodeBlockView(language: language, code: code)
+            MarkdownCodeBlockView(
+                language: language,
+                code: code,
+                chrome: chrome
+            )
         case .blockquote(let lines):
             blockquoteView(lines)
         }
@@ -56,12 +66,18 @@ struct MarkdownTextBlockView: View {
                 HStack(alignment: .top, spacing: 8) {
                     Text(listMarkerLabel(item.marker))
                         .font(.body)
-                        .foregroundStyle(Palette.Text.secondary.color)
+                        .foregroundStyle(chrome.secondaryText)
                         .frame(width: 22, alignment: .trailing)
-                    Text(MessageContentRenderer.inlineAttributedText(item.text))
-                        .font(.body)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(
+                        chrome.recolor(
+                            MessageContentRenderer.inlineAttributedText(
+                                item.text
+                            )
+                        )
+                    )
+                    .font(.body)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.leading, CGFloat(item.indentLevel) * 16)
             }
@@ -72,22 +88,26 @@ struct MarkdownTextBlockView: View {
     private func blockquoteView(_ lines: [String]) -> some View {
         HStack(alignment: .top, spacing: 0) {
             Rectangle()
-                .fill(Palette.UI.accent.color)
+                .fill(chrome.quoteBar)
                 .frame(width: 3)
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                    Text(MessageContentRenderer.inlineAttributedText(line))
-                        .font(.body)
-                        .foregroundStyle(Palette.Text.secondary.color)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(
+                        chrome.recolor(
+                            MessageContentRenderer.inlineAttributedText(line)
+                        )
+                    )
+                    .font(.body)
+                    .foregroundStyle(chrome.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .padding(.leading, 10)
             .padding(.vertical, 10)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.Background.surface.color)
+        .background(chrome.chipBackground)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
@@ -111,6 +131,7 @@ struct MarkdownTextBlockView: View {
 /// Plain text with preserved line breaks.
 struct PlainTextBlockView: View {
     let text: String
+    var chrome: ChatBubbleChrome = .incoming
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -121,12 +142,15 @@ struct PlainTextBlockView: View {
                 if line.trimmingCharacters(in: .whitespaces).isEmpty {
                     Color.clear.frame(height: 4)
                 } else if MarkdownLineParser.isThematicBreak(line) {
-                    Divider()
+                    Rectangle()
+                        .fill(chrome.divider)
+                        .frame(height: 1)
                         .padding(.vertical, 6)
                         .frame(maxWidth: .infinity)
                 } else {
                     Text(line)
                         .font(.body)
+                        .foregroundStyle(chrome.primaryText)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
