@@ -77,7 +77,7 @@ struct LoginPrimaryButton: View {
     let title: LocalizedStringKey
     let isBusy: Bool
     let enabled: Bool
-    var accessibilityId: String? = nil
+    var accessibilityId: String?
     let action: () -> Void
 
     var body: some View {

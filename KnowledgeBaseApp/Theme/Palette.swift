@@ -78,9 +78,9 @@ private extension Palette.Token {
 
 private extension UIColor {
     convenience init(rgb: UInt32, alpha: CGFloat = 1) {
-        let r = CGFloat((rgb >> 16) & 0xFF) / 255
-        let g = CGFloat((rgb >> 8) & 0xFF) / 255
-        let b = CGFloat(rgb & 0xFF) / 255
-        self.init(red: r, green: g, blue: b, alpha: alpha)
+        let red = CGFloat((rgb >> 16) & 0xFF) / 255
+        let green = CGFloat((rgb >> 8) & 0xFF) / 255
+        let blue = CGFloat(rgb & 0xFF) / 255
+        self.init(red: red, green: green, blue: blue, alpha: alpha)
     }
 }

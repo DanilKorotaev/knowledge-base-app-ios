@@ -151,6 +151,17 @@ identifier_name:
     - qi
     - hr
 
+# Figma collection group `UI` (UI/accent, …) — keep the short type name.
+type_name:
+  min_length:
+    warning: 3
+    error: 0
+  max_length:
+    warning: 40
+    error: 60
+  excluded:
+    - UI
+
 nesting:
   type_level: 2
   function_level: 3

@@ -65,7 +65,7 @@ struct SyncStatusBannerView: View {
 
     @ViewBuilder private var texts: some View {
         switch status {
-        case .offline(let date):
+        case let .offline(date):
             VStack(alignment: .leading, spacing: 2) {
                 Text("sync.offline")
                     .font(.body.weight(.semibold))
@@ -81,7 +81,7 @@ struct SyncStatusBannerView: View {
                     .foregroundStyle(Palette.Text.secondary.color)
                 }
             }
-        case .failed(let message, let date):
+        case let .failed(message, date):
             VStack(alignment: .leading, spacing: 2) {
                 Text(
                     message.isEmpty

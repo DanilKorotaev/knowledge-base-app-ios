@@ -2,21 +2,17 @@
 import XCTest
 
 final class SessionListDateFormattingTests: XCTestCase {
-    func testTodayAndYesterday() {
+    func testTodayAndYesterday() throws {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
-        let now = Date(timeIntervalSince1970: 1_733_616_000) // 2024-12-08
+        calendar.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
+        let now = Date(timeIntervalSince1970: 1_733_616_000)
         let today = now
-        let yesterday = calendar.date(
-            byAdding: .day,
-            value: -1,
-            to: now
-        )!
-        let older = calendar.date(
-            byAdding: .day,
-            value: -5,
-            to: now
-        )!
+        let yesterday = try XCTUnwrap(
+            calendar.date(byAdding: .day, value: -1, to: now)
+        )
+        let older = try XCTUnwrap(
+            calendar.date(byAdding: .day, value: -5, to: now)
+        )
 
         AppLanguageStore.shared.setOverride(.english)
         XCTAssertEqual(
