@@ -6,6 +6,10 @@ enum UITestRuntime {
     static let launchArgument = "-UITesting"
     /// Show login gate even under `-UITesting` (auth UI coverage).
     static let forceLoginGateArgument = "-UITestingForceLoginGate"
+    /// Open credentials step (sign-in + Telegram) without probing a server.
+    static let loginCredentialsArgument = "-UITestingLoginCredentials"
+    /// Open credentials step in register mode.
+    static let loginRegisterArgument = "-UITestingLoginRegister"
 
     static var isUITesting: Bool {
         ProcessInfo.processInfo.arguments.contains(launchArgument)

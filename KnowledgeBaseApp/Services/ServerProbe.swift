@@ -45,6 +45,12 @@ enum ServerProbe {
         baseURL: URL,
         urlSession: URLSession = .shared
     ) async throws -> ServerProbeResult {
+        if UITestRuntime.isUITesting {
+            return ServerProbeResult(
+                openSignup: true,
+                telegramAppLogin: true
+            )
+        }
         try await requireOK(
             url: baseURL.appendingPathComponent("health"),
             session: urlSession

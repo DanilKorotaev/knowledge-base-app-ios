@@ -1,6 +1,6 @@
 # Редизайн: вход
 
-**Эпик:** [task-epic-ios-redesign.md](task-epic-ios-redesign.md)  
+**Эпик:** [task-epic-ios-redesign.md](../pending/task-epic-ios-redesign.md)  
 **Кадры:** `Screen / Login server — Redesign`, `Screen / Login — Redesign`, `Screen / Login — Register`, `Screen / Login — Telegram`  
 **Код:** `LoginView.swift`, `AuthSessionStore`  
 **Сначала:** [палитра](../completed/task-ios-redesign-theme.md). Цвета только её токенами.  

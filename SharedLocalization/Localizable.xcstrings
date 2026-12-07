@@ -7985,7 +7985,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter the KB App API address. Recent servers appear below; the keyboard may also suggest URLs."
+            "value": "Enter the KB App API address. Recent servers appear below."
           }
         },
         "ru": {
@@ -8065,7 +8065,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This Telegram account is not linked. Sign in with your login and password."
+            "value": "This Telegram isn’t linked to an account. Sign in with your login and password."
           }
         },
         "ru": {
@@ -8913,7 +8913,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS can save and autofill your login from Passwords. Use the same username field as when you registered."
+            "value": "iOS can save this login in Passwords and fill it in next time."
           }
         },
         "ru": {
@@ -9416,6 +9416,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось загрузить"
+          }
+        }
+      }
+    },
+    "auth.server_keyboard_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The keyboard can suggest a URL too."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клавиатура тоже может подсказать URL."
+          }
+        }
+      }
+    },
+    "auth.books_mark_label": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knowledge Base"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "База знаний"
           }
         }
       }
