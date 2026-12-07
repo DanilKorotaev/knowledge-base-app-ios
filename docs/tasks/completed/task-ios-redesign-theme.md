@@ -1,7 +1,7 @@
 # Редизайн: палитра
 
-**Эпик:** [task-epic-ios-redesign.md](task-epic-ios-redesign.md)  
-**Статус:** к работе  
+**Эпик:** [task-epic-ios-redesign.md](../pending/task-epic-ios-redesign.md)  
+**Статус:** ✅ Done (2026-12-07)  
 **Макет:** страница Tokens, коллекции переменных **KB / Light** и **KB / Dark**, доска «Палитра».  
 **Код:** новый файл `KnowledgeBaseApp/Theme/Palette.swift`. Экраны в этой задаче не перекрашивать.
 

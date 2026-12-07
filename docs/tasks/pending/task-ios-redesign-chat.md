@@ -3,7 +3,7 @@
 **Эпик:** [task-epic-ios-redesign.md](task-epic-ios-redesign.md)  
 **Кадры:** `Screen / Chat — More`, Updated, Updating, Offline, Failed, Plus, Draft, Sent, Mixed  
 **Код:** `ChatView.swift`, `ChatComposerView.swift`, пузыри исходящих  
-**Сначала:** [палитра](task-ios-redesign-theme.md). Цвета только её токенами.  
+**Сначала:** [палитра](../completed/task-ios-redesign-theme.md). Цвета только её токенами.  
 **Верстать по:** кадрам из строки выше. Парный `Light / …` — те же размеры и расположение, его отдельно не собирать.
 
 ## Что меняется

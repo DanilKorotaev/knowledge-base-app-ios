@@ -1,6 +1,6 @@
 # Epic: редизайн iOS по макетам Figma
 
-**Статус:** к работе  
+**Статус:** в работе (палитра ✅)  
 **Файл:** https://www.figma.com/design/yTzrP1UKQYqKddokP1oC7n  
 **Страница:** iOS. Тёмные кадры `Screen / …` левее x=9000. Светлые близнецы `Light / …` под заголовком «Светлая».  
 Не брать: картинки вдоль y=0 и кадры x≥10000 («Не готово»). Страница Platforms — Android и веб, не эта работа.
@@ -23,13 +23,13 @@
 - Кнопки обновления в тулбаре нет. Остаётся pull-to-refresh. Календарь на деталке борда остаётся.
 - Значок книг над заголовком логина входит в приложение. Это не декор «на потом».
 - Пустые и ошибочные состояния по центру между навбаром и таб-баром.
-- Цвет только токеном палитры из [задачи палитры](task-ios-redesign-theme.md). Hex с кадра в код не копировать.
+- Цвет только токеном палитры из [задачи палитры](../completed/task-ios-redesign-theme.md). Hex с кадра в код не копировать.
 
 ## Порядок
 
 | # | Задача | Кадры |
 |---|--------|--------|
-| 1 | [Палитра](task-ios-redesign-theme.md) | Tokens: KB / Light, KB / Dark. Экраны не трогать |
+| 1 | [Палитра](../completed/task-ios-redesign-theme.md) ✅ | Tokens: KB / Light, KB / Dark. Экраны не трогать |
 | 2 | [Вход](task-ios-redesign-login.md) | `Screen / Login server`, `Login`, `Login — Telegram`, `Login — Register` |
 | 3 | [Список чатов](task-ios-redesign-chats.md) | `Screen / Chats — Redesign`, Updating, Offline, Failed |
 | 4 | [Чат](task-ios-redesign-chat.md) | More, Updated, Updating, Offline, Failed, Plus, Draft, Sent, Mixed |
