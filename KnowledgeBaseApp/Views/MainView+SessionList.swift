@@ -129,10 +129,11 @@ extension MainView {
             HStack(spacing: 6) {
                 Text(session.title)
                     .font(.headline)
+                    .foregroundStyle(Palette.Text.primary.color)
                 if session.isLocalDraft {
                     Image(systemName: "pencil.and.outline")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.Text.secondary.color)
                         .accessibilityLabel(
                             Text("main.local_draft_fallback_title")
                         )
@@ -140,35 +141,32 @@ extension MainView {
                 if pinnedStore.isPinned(session.id) {
                     Image(systemName: "pin.fill")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.Text.secondary.color)
                         .accessibilityLabel(Text("main.pinned_a11y"))
                 }
                 if voiceRouting.isDefaultVoiceSession(session.id) {
                     Image(systemName: "mic.fill")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.Text.secondary.color)
                         .accessibilityLabel(Text("main.default_for_voice_a11y"))
                 }
             }
             if session.isLocalDraft {
-                Text(
-                    L10n.format(
-                        "main.local_draft_subtitle",
-                        session.kbModeSubtitle()
-                    )
-                )
+                Text("main.local_draft_row_subtitle")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.Text.secondary.color)
             } else {
                 Text(
                     L10n.format(
                         "main.messages_count_format",
                         session.messageCount,
-                        session.kbModeSubtitle()
+                        SessionListDateFormatting.activityDay(
+                            session.updatedAt ?? Date()
+                        )
                     )
                 )
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                .font(.caption)
+                .foregroundStyle(Palette.Text.secondary.color)
             }
         }
     }

@@ -3401,13 +3401,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ID or message text"
+            "value": "Session name"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "ID или текст сообщения"
+            "value": "Имя сессии"
           }
         }
       }
@@ -9448,6 +9448,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "База знаний"
+          }
+        }
+      }
+    },
+    "dates.today": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодня"
+          }
+        }
+      }
+    },
+    "dates.yesterday": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вчера"
+          }
+        }
+      }
+    },
+    "sync.data_from_format": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data from %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Данные от %@"
+          }
+        }
+      }
+    },
+    "main.local_draft_row_subtitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draft compose"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Черновик"
+          }
+        }
+      }
+    },
+    "main.more": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё"
           }
         }
       }

@@ -147,16 +147,6 @@ extension MainView {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .navigationTitle("main.title")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        Task {
-                            await loadSessions(showFullScreenLoading: false)
-                        }
-                    } label: {
-                        Label("common.refresh", systemImage: "arrow.clockwise")
-                    }
-                    .disabled(isLoading)
-                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showNotifications = true
@@ -175,27 +165,32 @@ extension MainView {
                             systemImage: "archivebox"
                         )
                     }
+                    .accessibilityIdentifier("main.archive")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        openLocalDraftChat()
+                    Menu {
+                        Button {
+                            openLocalDraftChat()
+                        } label: {
+                            Label(
+                                "main.new_session",
+                                systemImage: "plus.circle"
+                            )
+                        }
+                        .accessibilityIdentifier("main.newSession")
+
+                        NavigationLink {
+                            ChangedFilesView(filesClient: filesClient)
+                        } label: {
+                            Label(
+                                "main.changed_files",
+                                systemImage: "doc.text.magnifyingglass"
+                            )
+                        }
                     } label: {
-                        Label(
-                            "main.new_session",
-                            systemImage: "plus.circle.fill"
-                        )
+                        Label("main.more", systemImage: "ellipsis.circle")
                     }
-                    .accessibilityIdentifier("main.newSession")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink {
-                        ChangedFilesView(filesClient: filesClient)
-                    } label: {
-                        Label(
-                            "main.changed_files",
-                            systemImage: "doc.text.magnifyingglass"
-                        )
-                    }
+                    .accessibilityIdentifier("main.more")
                 }
             }
     }
@@ -350,6 +345,9 @@ extension MainView {
                 sessionRow(session)
             }
         }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Palette.Background.page.color)
         .refreshable {
             await loadSessions(showFullScreenLoading: false)
         }

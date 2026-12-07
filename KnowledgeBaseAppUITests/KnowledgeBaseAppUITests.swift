@@ -47,9 +47,44 @@ final class KnowledgeBaseAppUITests: XCTestCase {
         )
 
         tabBar.buttons["Chats"].tap()
-        XCTAssertTrue(
-            app.navigationBars["Knowledge Base"].waitForExistence(timeout: 5)
+        let chatsNav = app.navigationBars["Knowledge Base"]
+        XCTAssertTrue(chatsNav.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.firstMatch.exists)
+        XCTAssertFalse(app.navigationBars.buttons["Back"].exists)
+        XCTAssertFalse(
+            app.buttons["common.refresh"].exists
+                || app.buttons["Refresh"].exists
         )
+        XCTAssertTrue(app.buttons["main.more"].exists)
+
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        let prompt = (search.placeholderValue ?? "")
+            + " "
+            + ((search.value as? String) ?? "")
+        XCTAssertTrue(
+            prompt.localizedCaseInsensitiveContains("Session name"),
+            "Search prompt should be Session name, got: \(prompt)"
+        )
+
+        let demoRow = app
+            .descendants(matching: .any)["session.row.demo-session"]
+        XCTAssertTrue(demoRow.waitForExistence(timeout: 5))
+        let subtitle = demoRow.label
+        XCTAssertFalse(
+            subtitle.localizedCaseInsensitiveContains("Knowledge base")
+        )
+        XCTAssertFalse(
+            subtitle.localizedCaseInsensitiveContains("Chat only")
+        )
+        demoRow.tap()
+        XCTAssertTrue(
+            app.navigationBars["Demo session"].waitForExistence(timeout: 8)
+        )
+        XCTAssertFalse(app.tabBars.firstMatch.exists)
+        XCTAssertTrue(app.navigationBars.buttons.firstMatch.exists)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 5))
     }
 
     func testOpenDemoSessionShowsMessages() throws {

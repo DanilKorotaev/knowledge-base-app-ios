@@ -1,6 +1,6 @@
 # Редизайн: список чатов
 
-**Эпик:** [task-epic-ios-redesign.md](task-epic-ios-redesign.md)  
+**Эпик:** [task-epic-ios-redesign.md](../pending/task-epic-ios-redesign.md)  
 **Кадры:** `Screen / Chats — Redesign`, `Chats — Updating`, `Chats — Offline`, `Chats — Failed`  
 **Код:** `MainView+SessionList.swift`, `SyncStatusBannerView.swift`, строки поиска в `Localizable.xcstrings`  
 **Сначала:** [палитра](../completed/task-ios-redesign-theme.md). Цвета только её токенами.  
