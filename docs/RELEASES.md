@@ -6,6 +6,7 @@ Rows are written by `scripts/ci/prepare_release.py` during Deploy TestFlight and
 
 | Version | Build (CI) | Git tag | Date | Notes |
 |---------|------------|---------|------|-------|
+| 2.0.22 | 293 | `ios/v2.0.22` | 2026-12-07 | Spell out the redesign tasks, starting with the palette |
 | 2.0.21 | 291 | `ios/v2.0.21` | 2026-12-05 | Clone signing certs with a deploy key |
 | 2.0.20 | 288 | `ios/v2.0.20` | 2026-11-13 | Bound hung UI smoke tests so Actions cannot stall for hours |
 | 2.0.19 | 286 | `ios/v2.0.19` | 2026-11-11 | Wait for the Crashlytics dSYM upload to finish |

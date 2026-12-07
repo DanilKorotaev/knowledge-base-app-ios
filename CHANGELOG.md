@@ -12,6 +12,21 @@ On each successful **main → TestFlight** deploy, CI auto-bumps **PATCH** (unle
 
 ## [Unreleased]
 
+## [2.0.22] - 2026-12-07
+
+### Added
+
+- Add Telegram sign-in when the server supports it
+
+### Changed
+
+- Sort the Telegram login file in the Xcode project
+- Spell out the redesign tasks, starting with the palette
+
+### Fixed
+
+- Clone signing certs with a deploy key
+
 ## [2.0.21] - 2026-11-21
 
 ### Changed
@@ -1147,7 +1162,8 @@ Baseline SemVer for TestFlight builds that previously shipped as marketing `1.0`
 - Hard send failures: Retry bar instead of restoring the draft into the composer.
 - Message copy sheet uses a plain text view so partial selection pastes as text.
 
-[Unreleased]: https://github.com/DanilKorotaev/knowledge-base-app-ios/compare/ios/v2.0.21...HEAD
+[Unreleased]: https://github.com/DanilKorotaev/knowledge-base-app-ios/compare/ios/v2.0.22...HEAD
+[2.0.22]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.22
 [2.0.21]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.21
 [2.0.20]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.20
 [2.0.19]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.19
