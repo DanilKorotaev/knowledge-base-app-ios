@@ -1,9 +1,9 @@
 # Редизайн: настройки и аккаунт
 
-**Эпик:** [task-epic-ios-redesign.md](task-epic-ios-redesign.md)  
+**Эпик:** [task-epic-ios-redesign.md](../pending/task-epic-ios-redesign.md)  
 **Кадры:** `Screen / Settings`, Several, Voice, Copied, Account, Change password, Switch, Confirm switch, Overview settings, Health sync, Ingress settings, Offline cache  
 **Код:** `SettingsView.swift`, `ChangePasswordView.swift`, `AuthSessionStore`, экраны разделов  
-**Сначала:** [палитра](../completed/task-ios-redesign-theme.md). Цвета только её токенами.  
+**Сначала:** [палитра](task-ios-redesign-theme.md). Цвета только её токенами.  
 **Верстать по:** кадрам из строки выше. Парный `Light / …` — те же размеры и расположение, его отдельно не собирать.
 
 ## Корень

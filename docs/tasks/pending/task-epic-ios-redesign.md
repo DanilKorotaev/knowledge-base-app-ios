@@ -1,6 +1,6 @@
 # Epic: редизайн iOS по макетам Figma
 
-**Статус:** в работе (1–6 ✅)  
+**Статус:** в работе (1–7 ✅)  
 **Файл:** https://www.figma.com/design/yTzrP1UKQYqKddokP1oC7n  
 **Страница:** iOS. Тёмные кадры `Screen / …` левее x=9000. Светлые близнецы `Light / …` под заголовком «Светлая».  
 Не брать: картинки вдоль y=0 и кадры x≥10000 («Не готово»). Страница Platforms — Android и веб, не эта работа.
@@ -35,7 +35,7 @@
 | 4 | [Чат](../completed/task-ios-redesign-chat.md) ✅ | More, Updated, Updating, Offline, Failed, Plus, Draft, Sent, Mixed |
 | 5 | [Запись](../completed/task-ios-redesign-voice.md) ✅ | Recording, Locked, Transcribing, Voice failed |
 | 6 | [Ответ, Structured UI, Ingress](../completed/task-ios-redesign-messages.md) ✅ | Markdown, Structured, Ingress |
-| 7 | [Настройки и аккаунт](task-ios-redesign-settings.md) | Settings, Account, Change password, Switch, разделы |
+| 7 | [Настройки и аккаунт](../completed/task-ios-redesign-settings.md) ✅ | Settings, Account, Change password, Switch, разделы |
 | 8 | [Обзор и деталка](task-ios-redesign-overview.md) | Overview, Archive, Fuel, даты, график, Search |
 | 9 | [Действия и Здоровье](task-ios-redesign-actions-health.md) | Actions, Job, Health, Health — Access |
 | 10 | [Экраны из чатов](task-ios-redesign-from-chats.md) | Notifications, Archive, Changed files, Diff |

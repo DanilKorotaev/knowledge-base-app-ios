@@ -133,6 +133,9 @@ struct MainView: View {
                     )
                     .navigationDestination(for: SettingsRoute.self) { route in
                         switch route {
+                        case .account:
+                            AccountSettingsView()
+                                .toolbar(.hidden, for: .tabBar)
                         case .offlineCache:
                             OfflineCacheManagementView()
                                 .toolbar(.hidden, for: .tabBar)
