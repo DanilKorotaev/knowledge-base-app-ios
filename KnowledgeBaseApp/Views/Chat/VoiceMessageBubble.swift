@@ -7,6 +7,7 @@ struct VoiceMessageBubble: View {
     let showsTranscription: Bool
     let collapsedByDefault: Bool
     let loader: KBAttachmentLoaderProtocol?
+    var chrome: ChatBubbleChrome = .incoming
 
     @State private var isExpanded: Bool
     @State private var player: AVAudioPlayer?
@@ -20,19 +21,21 @@ struct VoiceMessageBubble: View {
         transcription: String?,
         showsTranscription: Bool = true,
         collapsedByDefault: Bool,
-        loader: KBAttachmentLoaderProtocol?
+        loader: KBAttachmentLoaderProtocol?,
+        chrome: ChatBubbleChrome = .incoming
     ) {
         self.attachment = attachment
         self.transcription = transcription
         self.showsTranscription = showsTranscription
         self.collapsedByDefault = collapsedByDefault
         self.loader = loader
+        self.chrome = chrome
         _isExpanded = State(initialValue: !collapsedByDefault)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
+            HStack(spacing: 8) {
                 Button {
                     Task { await togglePlayback() }
                 } label: {
@@ -40,12 +43,24 @@ struct VoiceMessageBubble: View {
                         systemName: isPlaying ? "pause.circle.fill"
                             : "play.circle.fill"
                     )
-                        .font(.title2)
+                    .font(.system(size: 28))
+                    .foregroundStyle(chrome.controlFill)
+                    .symbolRenderingMode(.monochrome)
                 }
+                .buttonStyle(.plain)
                 .disabled(loadError != nil)
+                .accessibilityLabel(
+                    Text(isPlaying ? "voice.pause" : "voice.resume")
+                )
 
-                ProgressView(value: progress)
-                    .progressViewStyle(.linear)
+                VoicePlaybackWaveform(progress: progress, chrome: chrome)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 22)
+
+                Text(durationLabel)
+                    .font(.caption.weight(.medium))
+                    .monospacedDigit()
+                    .foregroundStyle(chrome.secondaryText)
 
                 if showsTranscription && collapsedByDefault {
                     Button {
@@ -55,30 +70,43 @@ struct VoiceMessageBubble: View {
                             systemName: isExpanded
                                 ? "chevron.up" : "chevron.down"
                         )
-                            .font(.caption.weight(.semibold))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(chrome.secondaryText)
                     }
+                    .buttonStyle(.plain)
                 }
             }
 
             if let loadError {
                 Text(loadError)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(chrome.secondaryText)
             }
 
             if showsTranscription, let transcription {
                 if isExpanded {
                     Text(transcription)
                         .font(.subheadline)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(chrome.primaryText)
                 } else {
                     Text(transcription.firstLinePreview)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(chrome.secondaryText)
                         .lineLimit(1)
                 }
             }
         }
+    }
+
+    private var durationLabel: String {
+        if let player, player.duration > 0 {
+            let total = Int(player.duration.rounded(.down))
+            let shown = isPlaying
+                ? Int(player.currentTime.rounded(.down))
+                : total
+            return String(format: "%d:%02d", shown / 60, shown % 60)
+        }
+        return "0:00"
     }
 
     private func togglePlayback() async {
@@ -150,6 +178,40 @@ struct VoiceMessageBubble: View {
         guard let downloadURL, downloadURL
             .hasPrefix("file://") else { return nil }
         return URL(string: downloadURL)
+    }
+}
+
+private struct VoicePlaybackWaveform: View {
+    var progress: Double
+    var chrome: ChatBubbleChrome
+
+    private let barHeights: [CGFloat] = [
+        5, 9, 14, 18, 11, 7, 16, 20, 13, 8, 15, 10, 6, 17
+    ]
+
+    var body: some View {
+        GeometryReader { geo in
+            let spacing: CGFloat = 3
+            let count = barHeights.count
+            let width = max(
+                2,
+                (geo.size.width - spacing * CGFloat(count - 1)) / CGFloat(count)
+            )
+            HStack(alignment: .center, spacing: spacing) {
+                ForEach(0 ..< count, id: \.self) { index in
+                    let threshold = Double(index) / Double(count)
+                    let filled = progress == 0 || threshold < progress
+                    RoundedRectangle(cornerRadius: 1.5)
+                        .fill(chrome.controlFill.opacity(filled ? 1 : 0.35))
+                        .frame(width: width, height: barHeights[index])
+                }
+            }
+            .frame(
+                width: geo.size.width,
+                height: geo.size.height,
+                alignment: .center
+            )
+        }
     }
 }
 

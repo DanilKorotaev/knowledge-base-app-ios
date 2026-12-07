@@ -140,6 +140,7 @@ enum MessageContentRenderer {
 struct MessageContentView: View {
     let message: KBMessage
     var contentOverride: String?
+    var chrome: ChatBubbleChrome = .incoming
 
     private var text: String {
         let raw = contentOverride ?? message.content
@@ -155,7 +156,7 @@ struct MessageContentView: View {
         case .markdown:
             markdownBody
         case .plain:
-            PlainTextBlockView(text: text)
+            PlainTextBlockView(text: text, chrome: chrome)
         case .html:
             htmlBody
         }
@@ -179,24 +180,25 @@ struct MessageContentView: View {
     }
 
     @ViewBuilder private var htmlBody: some View {
-        let attributed = MessageContentRenderer
-            .attributedText(from: text, format: .html)
+        let attributed = chrome.recolor(
+            MessageContentRenderer.attributedText(from: text, format: .html)
+        )
         Text(attributed)
             .font(.body)
-            .foregroundStyle(.primary)
+            .foregroundStyle(chrome.primaryText)
             .textSelection(.enabled)
     }
 
     @ViewBuilder private var markdownBody: some View {
         let blocks = MarkdownBlockParser.blocks(from: text)
         if blocks.isEmpty {
-            MarkdownTextBlockView(text: text)
+            MarkdownTextBlockView(text: text, chrome: chrome)
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
                     switch block {
                     case .text(let chunk):
-                        MarkdownTextBlockView(text: chunk)
+                        MarkdownTextBlockView(text: chunk, chrome: chrome)
                     case let .table(header, rows):
                         MarkdownTableView(header: header, rows: rows)
                     }

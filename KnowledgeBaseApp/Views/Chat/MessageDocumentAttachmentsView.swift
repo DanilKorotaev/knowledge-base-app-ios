@@ -4,6 +4,7 @@ import SwiftUI
 struct MessageDocumentAttachmentsView: View {
     let attachments: [KBAttachment]
     var loader: KBAttachmentLoaderProtocol?
+    var chrome: ChatBubbleChrome = .incoming
 
     @State private var previewURL: URL?
     @State private var loadingAttachmentID: String?
@@ -17,12 +18,13 @@ struct MessageDocumentAttachmentsView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "doc.fill")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(chrome.icon)
                         Text(
                             attachment.fileName ?? L10n
                                 .string("attachment.fallback_name")
                         )
                             .font(.caption)
+                            .foregroundStyle(chrome.primaryText)
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Spacer(minLength: 0)
@@ -35,20 +37,21 @@ struct MessageDocumentAttachmentsView: View {
                                     )
                             )
                                 .font(.caption2)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(chrome.secondaryText)
                         }
                         if loadingAttachmentID == attachment.id {
                             ProgressView()
                                 .controlSize(.mini)
+                                .tint(chrome.controlFill)
                         } else {
                             Image(systemName: "eye")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(chrome.secondaryText)
                         }
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 8)
-                    .background(Color.secondary.opacity(0.08))
+                    .background(chrome.chipBackground)
                     .clipShape(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                     )
