@@ -37,14 +37,16 @@ struct RichMessageBubbleView: View {
             ) {
                 messageContent
                     .frame(
-                        maxWidth: message.role == .assistant
-                            ? .infinity : Self.maxBubbleWidth,
+                        maxWidth: bubbleMaxWidth,
                         alignment: message.role == .user ? .trailing : .leading
                     )
                 if let metadataText {
                     Text(metadataText)
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Palette.Text.secondary.color)
+                        .accessibilityIdentifier(
+                            "chat.message.time.\(message.id)"
+                        )
                 }
             }
             if message.role == .assistant {
@@ -129,6 +131,11 @@ struct RichMessageBubbleView: View {
 
             if let text = message.bubbleTextContent {
                 MessageContentView(message: message, contentOverride: text)
+                    .foregroundStyle(
+                        message.role == .user
+                            ? Palette.Text.contrast.color
+                            : Palette.Text.primary.color
+                    )
             }
             if message.role == .assistant, showsStructuredUI,
                 let structuredUI = message.structuredUI {
@@ -160,7 +167,8 @@ struct RichMessageBubbleView: View {
         .padding(message.role == .user ? 12 : 0)
         .background(
             message.role == .user
-                ? Color.accentColor.opacity(0.22) : Color.clear
+                ? Palette.UI.accent.color
+                : Color.clear
         )
         .clipShape(
             message.role == .user
@@ -169,6 +177,13 @@ struct RichMessageBubbleView: View {
                 )
                 : AnyShape(Rectangle())
         )
+    }
+
+    private var bubbleMaxWidth: CGFloat {
+        if message.role == .assistant { return .infinity }
+        // Voice occupies the full message column (Figma Chat — Sent).
+        if !message.voiceAttachments.isEmpty { return .infinity }
+        return Self.maxBubbleWidth
     }
 
     private static var maxBubbleWidth: CGFloat {
@@ -180,7 +195,7 @@ struct RichMessageBubbleView: View {
 
     private var metadataText: String? {
         guard let createdAt = message.createdAt else { return nil }
-        var value = createdAt.formatted(date: .abbreviated, time: .shortened)
+        var value = MessageTimestampFormatting.label(for: createdAt)
         if message.role == .assistant,
            let assistantResponseTime,
            assistantResponseTime.isFinite,

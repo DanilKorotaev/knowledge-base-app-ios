@@ -1,6 +1,6 @@
 # Редизайн: экран чата
 
-**Эпик:** [task-epic-ios-redesign.md](task-epic-ios-redesign.md)  
+**Эпик:** [task-epic-ios-redesign.md](../pending/task-epic-ios-redesign.md)  
 **Кадры:** `Screen / Chat — More`, Updated, Updating, Offline, Failed, Plus, Draft, Sent, Mixed  
 **Код:** `ChatView.swift`, `ChatComposerView.swift`, пузыри исходящих  
 **Сначала:** [палитра](../completed/task-ios-redesign-theme.md). Цвета только её токенами.  

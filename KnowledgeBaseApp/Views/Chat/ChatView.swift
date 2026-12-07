@@ -71,7 +71,7 @@ extension ChatView {
                 viewModel: viewModel,
                 voiceViewModel: voiceViewModel
             )
-                .background(Color(.systemBackground))
+            .background(Palette.Background.page.color)
         }
         .hidesTabBarWhenPushed()
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -81,11 +81,11 @@ extension ChatView {
                     .padding(.vertical, 12)
                     .background {
                         RoundedRectangle(cornerRadius: 28, style: .continuous)
-                            .fill(Color(.secondarySystemGroupedBackground))
+                            .fill(Palette.Background.surface.color)
                     }
                     .padding(.horizontal, 10)
                     .padding(.bottom, 8)
-                    .background(Color(.systemBackground))
+                    .background(Palette.Background.page.color)
             }
         }
         .navigationTitle(
@@ -94,7 +94,7 @@ extension ChatView {
                 : Text(viewModel.session.title)
         )
         .navigationBarTitleDisplayMode(.inline)
-        .background(Color(.systemBackground))
+        .background(Palette.Background.page.color)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {

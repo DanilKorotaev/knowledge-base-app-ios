@@ -56,7 +56,7 @@ struct ChatComposerView: View {
             .padding(14)
             .background(
                 composerPanelShape
-                    .fill(Color(.secondarySystemGroupedBackground))
+                    .fill(Palette.Background.surface.color)
             )
             .padding(.horizontal, 10)
             .padding(.top, 6)
@@ -259,14 +259,15 @@ extension ChatComposerView {
         } label: {
             Image(systemName: "plus")
                 .font(.title2.weight(.medium))
-                .foregroundStyle(.primary)
+                .foregroundStyle(Palette.Icon.primary.color)
                 .symbolRenderingMode(.monochrome)
                 .frame(width: 36, height: 36)
                 .contentShape(Rectangle())
         }
         .disabled(isBusy)
-        .tint(.primary)
+        .tint(Palette.Icon.primary.color)
         .accessibilityLabel(Text("composer.add_attachment_a11y"))
+        .accessibilityIdentifier("composer.attach")
     }
 
     private var sendButton: some View {
@@ -276,14 +277,17 @@ extension ChatComposerView {
             Image(systemName: "arrow.up")
                 .font(.body.weight(.bold))
                 .foregroundStyle(
-                    viewModel.canSendComposer ? Color.black : Color.secondary
+                    viewModel.canSendComposer
+                        ? Palette.UI.onAccent.color
+                        : Palette.Text.secondary.color
                 )
                 .frame(width: 32, height: 32)
                 .background(
                     Circle()
                         .fill(
-                            viewModel.canSendComposer ? Color.white
-                                : Color.secondary.opacity(0.25)
+                            viewModel.canSendComposer
+                                ? Palette.UI.accent.color
+                                : Palette.UI.inactive.color.opacity(0.35)
                         )
                 )
         }
