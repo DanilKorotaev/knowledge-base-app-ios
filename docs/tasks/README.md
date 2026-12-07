@@ -43,7 +43,7 @@ When implementing shared services in **`knowledge-base-bot`**, follow that repo�
 
 ## Pending (`pending/`)
 
-Редизайн iOS по Figma: [task-epic-ios-redesign.md](pending/task-epic-ios-redesign.md). Сначала [палитра](pending/task-ios-redesign-theme.md), дальше по одной задаче `task-ios-redesign-*.md`: вёрстка с кадра `Screen / …`, цвет из палитры.
+Редизайн iOS по Figma: [task-epic-ios-redesign.md](pending/task-epic-ios-redesign.md). Сначала [палитра](pending/task-ios-redesign-theme.md), дальше по одной задаче `task-ios-redesign-*.md`: вёрстка с кадра `Screen / …`, цвет из палитры. Проверки из [task-ios-redesign-ui-tests.md](pending/task-ios-redesign-ui-tests.md) пишутся вместе с экраном.
 
 | File | Topic | Статус (2026-06-20) |
 |------|--------|---------------------|

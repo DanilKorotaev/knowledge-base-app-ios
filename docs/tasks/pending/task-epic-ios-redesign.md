@@ -40,4 +40,4 @@
 | 9 | [Действия и Здоровье](task-ios-redesign-actions-health.md) | Actions, Job, Health, Health — Access |
 | 10 | [Экраны из чатов](task-ios-redesign-from-chats.md) | Notifications, Archive, Changed files, Diff |
 
-У каждой задачи со 2-й: верстать по названным `Screen / …`. Парный `Light / …` не собирать отдельно.
+У каждой задачи со 2-й: верстать по названным `Screen / …`. Парный `Light / …` не собирать отдельно. Проверки из [UI-тестов](task-ios-redesign-ui-tests.md) пишутся в той же задаче, что экран, и идут в уже существующий `fastlane ui_test`.
