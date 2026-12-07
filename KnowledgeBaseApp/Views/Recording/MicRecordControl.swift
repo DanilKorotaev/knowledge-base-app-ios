@@ -1,126 +1,176 @@
 import SwiftUI
 
-/// Hold-to-record overlay: swipe hints while holding, compact controls when locked.
-/// Gestures live on `ChatMicButton` in the composer — no duplicate mic icon here.
+/// Hold-to-record overlay matching Figma `Screen / Chat — Recording` / Locked.
+/// Gestures stay on `ChatMicButton` in the composer (kept mounted, hidden).
 struct MicRecordControl: View {
     @Bindable var viewModel: VoiceRecordingViewModel
 
     var body: some View {
         Group {
             if viewModel.phase == .locked {
-                lockedPanel
+                lockedBar
             } else if viewModel.phase == .holding {
-                holdingPanel
+                holdingChrome
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
-        .padding(.horizontal, 4)
+        .padding(.horizontal, 12)
+        .padding(.top, 8)
+        .padding(.bottom, 10)
     }
 
-    private var holdingPanel: some View {
-        VStack(spacing: 6) {
-            Image(systemName: "lock.open.fill")
-                .font(.title3)
-                .foregroundStyle(.secondary)
-            Text("voice.swipe_up_to_lock")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            recordingTimeline
-            Text("voice.swipe_left_hint")
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
+    private var holdingChrome: some View {
+        VStack(alignment: .trailing, spacing: 8) {
+            lockCapsule
+            holdingBar
         }
-        .frame(maxWidth: .infinity)
     }
 
-    private var lockedPanel: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 8) {
-                Image(
-                    systemName: viewModel.isLockedRecordingPaused
-                        ? "pause.circle.fill" : "lock.fill"
-                )
-                    .foregroundStyle(.secondary)
-                Text(
-                    viewModel.isLockedRecordingPaused
-                        ? LocalizedStringKey("voice.recording_paused")
-                        : LocalizedStringKey("voice.locked_recording")
-                )
-                .font(.subheadline.weight(.semibold))
+    private var lockCapsule: some View {
+        VStack(spacing: 4) {
+            Image(systemName: "lock.fill")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Palette.Text.contrast.color)
+            Image(systemName: "chevron.up")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(Palette.Text.secondary.color)
+        }
+        .frame(width: 36, height: 51)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(Palette.Background.surface.color)
+        )
+        .padding(.trailing, 4)
+        .accessibilityHidden(true)
+    }
+
+    private var holdingBar: some View {
+        HStack(spacing: 10) {
+            Circle()
+                .fill(Palette.UI.danger.color)
+                .frame(width: 8, height: 8)
+                .accessibilityHidden(true)
+
+            TimelineView(.periodic(from: .now, by: 0.2)) { context in
+                Text(durationLabel(at: context.date))
+                    .font(.system(size: 15, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.Text.primary.color)
+            }
+
+            Image(systemName: "chevron.left")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Palette.Text.secondary.color)
+
+            Text("voice.slide_to_cancel")
+                .font(.system(size: 15, weight: .regular))
+                .foregroundStyle(Palette.Text.secondary.color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
-                Spacer(minLength: 0)
-            }
 
-            recordingTimeline
+            Spacer(minLength: 8)
 
-            HStack(spacing: 10) {
-                Button(role: .cancel) {
-                    viewModel.cancelLockedSession()
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.body.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 22)
+            // Visual twin of the live `ChatMicButton` under the transparent composer.
+            Circle()
+                .fill(Palette.UI.danger.color)
+                .frame(width: 36, height: 36)
+                .overlay {
+                    Image(systemName: "mic.fill")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Palette.Text.contrast.color)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-                .accessibilityLabel(Text("common.cancel"))
-
-                if viewModel.isLockedRecordingPaused {
-                    Button {
-                        viewModel.resumeLockedSession()
-                    } label: {
-                        Image(systemName: "play.fill")
-                            .font(.body.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 22)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .accessibilityLabel(Text("voice.resume"))
-                } else {
-                    Button {
-                        viewModel.pauseLockedSession()
-                    } label: {
-                        Image(systemName: "pause.fill")
-                            .font(.body.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 22)
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
-                    .accessibilityLabel(Text("voice.pause"))
-                }
-
-                Button {
-                    viewModel.sendLockedSession()
-                } label: {
-                    Image(systemName: "paperplane.fill")
-                        .font(.body.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 22)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .accessibilityLabel(Text("voice.send"))
-            }
+                .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity)
+        .padding(.leading, 14)
+        .padding(.trailing, 8)
+        .frame(height: 52)
+        .background(
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .fill(Palette.Background.surface.color)
+        )
     }
 
-    private var recordingTimeline: some View {
-        TimelineView(.periodic(from: .now, by: 0.05)) { context in
-            VStack(spacing: 4) {
-                RecordingWaveformView(
-                    level: viewModel.currentMeterLevelForDisplay()
-                )
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 28)
-                    .opacity(viewModel.isLockedRecordingPaused ? 0.35 : 1)
-                Text(durationLabel(at: context.date))
-                    .font(.system(.subheadline, design: .monospaced))
-                    .monospacedDigit()
+    private var lockedBar: some View {
+        HStack(spacing: 8) {
+            Button {
+                viewModel.cancelLockedSession()
+            } label: {
+                Image(systemName: "trash.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Palette.UI.danger.color)
+                    .frame(width: 36, height: 36)
+                    .background(
+                        Circle().fill(Palette.Background.elevated.color)
+                    )
             }
-            .frame(maxWidth: .infinity)
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("voice.delete"))
+
+            RecordingWaveformView(
+                level: viewModel.currentMeterLevelForDisplay()
+            )
+            .frame(width: 105, height: 22)
+            .opacity(viewModel.isLockedRecordingPaused ? 0.35 : 1)
+
+            Spacer(minLength: 4)
+
+            TimelineView(.periodic(from: .now, by: 0.2)) { context in
+                Text(durationLabel(at: context.date))
+                    .font(.system(size: 15, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.Text.primary.color)
+            }
+
+            if viewModel.isLockedRecordingPaused {
+                Button {
+                    viewModel.resumeLockedSession()
+                } label: {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Palette.Text.contrast.color)
+                        .frame(width: 36, height: 36)
+                        .background(
+                            Circle().fill(Palette.Background.elevated.color)
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("voice.resume"))
+            } else {
+                Button {
+                    viewModel.pauseLockedSession()
+                } label: {
+                    Image(systemName: "pause.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Palette.Text.contrast.color)
+                        .frame(width: 36, height: 36)
+                        .background(
+                            Circle().fill(Palette.Background.elevated.color)
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("voice.pause"))
+            }
+
+            Button {
+                viewModel.sendLockedSession()
+            } label: {
+                Image(systemName: "paperplane.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Palette.Background.page.color)
+                    .frame(width: 32, height: 32)
+                    .background(
+                        Circle().fill(Palette.Text.contrast.color)
+                    )
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("voice.send"))
         }
+        .padding(.horizontal, 8)
+        .frame(height: 56)
+        .background(
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .fill(Palette.Background.surface.color)
+        )
     }
 
     private func durationLabel(at date: Date) -> String {
@@ -143,9 +193,13 @@ private struct RecordingWaveformView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let bars = 24
-            let barWidth = geo.size.width / CGFloat(bars)
-            HStack(spacing: 0) {
+            let bars = 18
+            let spacing: CGFloat = 3
+            let barWidth = max(
+                2,
+                (geo.size.width - spacing * CGFloat(bars - 1)) / CGFloat(bars)
+            )
+            HStack(spacing: spacing) {
                 ForEach(0 ..< bars, id: \.self) { index in
                     let phase = Double(index) / Double(bars) * .pi * 2
                     let jitter = sin(phase + Double(level) * 6) * 0.35 + 1
@@ -153,9 +207,9 @@ private struct RecordingWaveformView: View {
                         4,
                         CGFloat(level) * geo.size.height * CGFloat(jitter)
                     )
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(Color.accentColor.opacity(0.85))
-                        .frame(width: max(2, barWidth - 2), height: height)
+                    RoundedRectangle(cornerRadius: 1.5)
+                        .fill(Palette.UI.accent.color)
+                        .frame(width: barWidth, height: height)
                 }
             }
             .frame(
@@ -164,7 +218,6 @@ private struct RecordingWaveformView: View {
                 alignment: .center
             )
         }
-        .frame(minHeight: 28)
     }
 }
 
@@ -174,4 +227,5 @@ private struct RecordingWaveformView: View {
             chatClient: StubChatAPIClient(store: InMemoryKBStore())
         )
     )
+    .background(Palette.Background.page.color)
 }

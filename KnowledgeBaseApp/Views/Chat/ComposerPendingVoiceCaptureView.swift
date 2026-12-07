@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// Pending transcription states under the composer (`Screen / Chat — Transcribing`
+/// / `Voice failed`). Lives inside the composer chrome, not as a message row.
 struct ComposerPendingVoiceCaptureView: View {
     let capture: PendingVoiceCapture
     var onRetry: () -> Void
@@ -10,8 +12,8 @@ struct ComposerPendingVoiceCaptureView: View {
             switch capture.state {
             case .transcribing:
                 transcribingRow
-            case .failed(let message):
-                failedCard(message: message)
+            case .failed:
+                failedCard
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -20,55 +22,58 @@ struct ComposerPendingVoiceCaptureView: View {
     private var transcribingRow: some View {
         HStack(spacing: 10) {
             Image(systemName: "waveform")
-                .font(.body)
-                .foregroundStyle(Color.accentColor)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Palette.Icon.accent.color)
 
             Text("voice.transcribing")
-                .font(.subheadline.weight(.medium))
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(Palette.Text.primary.color)
 
             Spacer(minLength: 8)
 
             ProgressView()
                 .controlSize(.small)
+                .tint(Palette.Text.primary.color)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(Color.accentColor.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Palette.Background.elevated.color)
+        )
     }
 
-    private func failedCard(message: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "waveform.badge.exclamationmark")
-                    .font(.body)
-                    .foregroundStyle(.orange)
+    private var failedCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 8) {
+                Image(systemName: "exclamationmark.square.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Palette.UI.warning.color)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("voice.not_recognized")
-                        .font(.subheadline.weight(.semibold))
-                    Text(message)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Text("voice.not_recognized")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Palette.Text.primary.color)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.9)
             }
 
-            HStack(spacing: 10) {
+            HStack(spacing: 16) {
                 Button("voice.retry", action: onRetry)
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
-                Button("voice.delete", role: .destructive, action: onDiscard)
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Palette.Text.link.color)
+                    .buttonStyle(.plain)
+
+                Button("voice.delete", action: onDiscard)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Palette.UI.danger.color)
+                    .buttonStyle(.plain)
             }
         }
         .padding(12)
-        .background(Color.orange.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(Color.orange.opacity(0.35), lineWidth: 1)
+                .fill(Palette.Background.elevated.color)
         )
     }
 }

@@ -67,27 +67,28 @@ extension ChatView {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            ChatComposerView(
-                viewModel: viewModel,
-                voiceViewModel: voiceViewModel
-            )
+            // Keep composer mounted while holding so the mic DragGesture survives
+            // the chrome swap; paint record UI on top (Figma Recording / Locked).
+            ZStack(alignment: .bottom) {
+                ChatComposerView(
+                    viewModel: viewModel,
+                    voiceViewModel: voiceViewModel
+                )
+                .opacity(voiceViewModel.phase == .idle ? 1 : 0)
+                .allowsHitTesting(
+                    voiceViewModel.phase == .idle
+                        || voiceViewModel.phase == .holding
+                )
+
+                if voiceViewModel.phase != .idle {
+                    MicRecordControl(viewModel: voiceViewModel)
+                        .allowsHitTesting(voiceViewModel.phase == .locked)
+                        .background(Palette.Background.page.color)
+                }
+            }
             .background(Palette.Background.page.color)
         }
         .hidesTabBarWhenPushed()
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if voiceViewModel.phase != .idle {
-                MicRecordControl(viewModel: voiceViewModel)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 12)
-                    .background {
-                        RoundedRectangle(cornerRadius: 28, style: .continuous)
-                            .fill(Palette.Background.surface.color)
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.bottom, 8)
-                    .background(Palette.Background.page.color)
-            }
-        }
         .navigationTitle(
             viewModel.session.title.isEmpty
                 ? Text("session.new_title")

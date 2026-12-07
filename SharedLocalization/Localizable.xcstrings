@@ -2769,6 +2769,22 @@
         }
       }
     },
+    "voice.slide_to_cancel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide to cancel"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слайд для отмены"
+          }
+        }
+      }
+    },
     "voice.swipe_up_to_lock": {
       "localizations": {
         "en": {

@@ -28,14 +28,17 @@ struct ChatMicButton: View {
         ZStack {
             Circle()
                 .fill(
-                    viewModel.phase == .idle ? Color.accentColor
-                        .opacity(0.15) : Color.red.opacity(0.2)
+                    viewModel.phase == .idle
+                        ? Palette.UI.accent.color.opacity(0.15)
+                        : Palette.UI.danger.color.opacity(0.2)
                 )
                 .frame(width: 36, height: 36)
             Image(systemName: "mic.fill")
                 .font(.body)
                 .foregroundStyle(
-                    viewModel.phase == .idle ? Color.accentColor : Color.red
+                    viewModel.phase == .idle
+                        ? Palette.UI.accent.color
+                        : Palette.UI.danger.color
                 )
         }
     }
@@ -44,7 +47,9 @@ struct ChatMicButton: View {
         Image(systemName: viewModel.phase == .idle ? "mic" : "mic.fill")
             .font(.title3)
             .foregroundStyle(
-                viewModel.phase == .idle ? Color.primary : Color.red
+                viewModel.phase == .idle
+                    ? Palette.Icon.primary.color
+                    : Palette.UI.danger.color
             )
             .frame(width: 36, height: 36)
             .contentShape(Rectangle())
