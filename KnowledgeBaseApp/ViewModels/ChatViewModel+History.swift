@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 extension ChatViewModel {
     func load() async {
@@ -67,12 +68,17 @@ extension ChatViewModel {
     }
 
     private func refreshFromNetwork(hadLocalData: Bool, kind: String) async {
+        let refreshStarted = Date()
         guard NetworkPathMonitor.shared.isOnline else {
             if hadLocalData {
-                syncStatus = .offline(
-                    lastSyncedAt: messageCache
-                        .lastSyncedAt(sessionId: session.id)
-                )
+                await SyncRefreshPresentation
+                    .ensureMinimumDwell(since: refreshStarted)
+                withAnimation(.easeInOut(duration: 0.35)) {
+                    syncStatus = .offline(
+                        lastSyncedAt: messageCache
+                            .lastSyncedAt(sessionId: session.id)
+                    )
+                }
                 ChatPaginationLogger.loadSkippedOffline(kind)
             } else {
                 errorMessage = L10n.string("network.no_connection")
@@ -95,25 +101,37 @@ extension ChatViewModel {
                 requestedLimit: limit,
                 kind: kind == "initial" ? "initial" : "reloadLatest"
             )
-            syncStatus = .upToDate(
-                lastSyncedAt: messageCache
-                    .lastSyncedAt(sessionId: session.id) ?? Date()
-            )
+            if hadLocalData {
+                await SyncRefreshPresentation
+                    .ensureMinimumDwell(since: refreshStarted)
+            }
+            withAnimation(.easeInOut(duration: 0.35)) {
+                syncStatus = .upToDate(
+                    lastSyncedAt: messageCache
+                        .lastSyncedAt(sessionId: session.id) ?? Date()
+                )
+            }
         } catch {
             let lastSynced = messageCache.lastSyncedAt(sessionId: session.id)
+            let next = SyncNetworkError.failureStatus(
+                error: error,
+                lastSyncedAt: hadLocalData ? lastSynced : nil,
+                isPathOnline: NetworkPathMonitor.shared.isOnline
+            )
             if hadLocalData {
-                syncStatus = SyncNetworkError.failureStatus(
-                    error: error,
-                    lastSyncedAt: lastSynced,
-                    isPathOnline: NetworkPathMonitor.shared.isOnline
-                )
+                await SyncRefreshPresentation
+                    .ensureMinimumDwell(since: refreshStarted)
+                withAnimation(.easeInOut(duration: 0.35)) {
+                    syncStatus = next
+                }
             } else {
-                errorMessage = error.localizedDescription
-                syncStatus = SyncNetworkError.failureStatus(
-                    error: error,
-                    lastSyncedAt: nil,
-                    isPathOnline: NetworkPathMonitor.shared.isOnline
-                )
+                if case .offline = next {
+                    errorMessage = L10n.string("network.no_connection")
+                } else {
+                    errorMessage = SyncNetworkError
+                        .userFacingFailureMessage(for: error)
+                }
+                syncStatus = next
             }
             ChatPaginationLogger
                 .loadFailed(kind, error: error.localizedDescription)

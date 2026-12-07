@@ -23,7 +23,6 @@ struct SyncStatusBannerView: View {
             .font(.footnote)
             .foregroundStyle(Palette.Text.secondary.color)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 2)
     }
 
     private var noticeCard: some View {

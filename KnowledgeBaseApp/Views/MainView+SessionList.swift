@@ -184,7 +184,7 @@ extension MainView {
         return sessions
     }
 
-    private func buildLocalDraftSessions() -> [KBSession] {
+    func buildLocalDraftSessions() -> [KBSession] {
         ComposerDraftStore.shared.listNonEmptyLocalDrafts().map { summary in
             let preview = summary.draft.suggestedSessionTitle
             let title = preview.isEmpty
@@ -210,7 +210,7 @@ extension MainView {
 
     /// Prepend non-empty local drafts above server sessions (empty + → back stays invisible).
     @MainActor
-    private func sessionsWithLocalDrafts(_ serverSessions: [KBSession])
+    func sessionsWithLocalDrafts(_ serverSessions: [KBSession])
         -> [KBSession] {
         let locals = buildLocalDraftSessions()
         let servers = serverSessions.filter { !$0.isLocalDraft }
@@ -260,8 +260,11 @@ extension MainView {
         }
 
         let hasLocalData = !sessions.isEmpty
+        let refreshStarted = Date()
         if hasLocalData {
-            sessionsSyncStatus = .refreshing
+            withAnimation(.easeInOut(duration: 0.25)) {
+                sessionsSyncStatus = .refreshing
+            }
         } else if showFullScreenLoading {
             isLoading = true
         }
@@ -275,48 +278,26 @@ extension MainView {
         }
 
         guard NetworkPathMonitor.shared.isOnline else {
-            refreshLocalDraftRows()
-            if hasLocalData {
-                sessionsSyncStatus =
-                    .offline(lastSyncedAt: sessionCache.lastSessionsSyncAt())
-            } else {
-                loadError = L10n.string("network.no_connection")
-                sessionsSyncStatus = .offline(lastSyncedAt: nil)
-            }
+            await finishSessionsRefreshOffline(
+                hadLocalData: hasLocalData,
+                refreshStarted: refreshStarted
+            )
             return
         }
 
         do {
             let fetched = try await apiClient.fetchSessions()
-            let localDraftIds = Set(buildLocalDraftSessions().map(\.id))
-            pinnedStore.prune(
-                validSessionIds: Set(fetched.map(\.id)).union(localDraftIds)
+            await finishSessionsRefreshSuccess(
+                fetched: fetched,
+                hadLocalData: hasLocalData,
+                refreshStarted: refreshStarted
             )
-            SessionKBModeStore.shared
-                .prune(
-                    validSessionIds: Set(fetched.map(\.id)).union(localDraftIds)
-                )
-            sessions = sessionsWithLocalDrafts(fetched)
-            sessionCache.saveSessions(fetched)
-            voiceRouting.refreshExpiryIfNeeded()
-            sessionsSyncStatus = .upToDate(lastSyncedAt: Date())
         } catch {
-            refreshLocalDraftRows()
-            let lastSynced = sessionCache.lastSessionsSyncAt()
-            if hasLocalData {
-                sessionsSyncStatus = SyncNetworkError.failureStatus(
-                    error: error,
-                    lastSyncedAt: lastSynced,
-                    isPathOnline: NetworkPathMonitor.shared.isOnline
-                )
-            } else {
-                loadError = error.localizedDescription
-                sessionsSyncStatus = SyncNetworkError.failureStatus(
-                    error: error,
-                    lastSyncedAt: nil,
-                    isPathOnline: NetworkPathMonitor.shared.isOnline
-                )
-            }
+            await finishSessionsRefreshFailure(
+                error: error,
+                hadLocalData: hasLocalData,
+                refreshStarted: refreshStarted
+            )
         }
     }
 

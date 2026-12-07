@@ -187,6 +187,16 @@ struct ChatComposerView: View {
                 )
             }
 
+            if voiceViewModel.phase == .locked {
+                lockedRecordingContent
+            } else {
+                idleComposerFields
+            }
+        }
+    }
+
+    private var idleComposerFields: some View {
+        VStack(alignment: .leading, spacing: 10) {
             ZStack(alignment: .trailing) {
                 ComposerPasteTextView(
                     text: $viewModel.composerDraft.text,
@@ -223,9 +233,22 @@ struct ChatComposerView: View {
                 Spacer(minLength: 8)
                 HStack(spacing: 14) {
                     ChatMicButton(viewModel: voiceViewModel, style: .composer)
-                        .opacity(voiceViewModel.phase == .idle ? 1 : 0.45)
                     sendButton
                 }
+            }
+        }
+    }
+
+    private var lockedRecordingContent: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            MicRecordControl(
+                viewModel: voiceViewModel,
+                embedsInComposer: true
+            )
+
+            HStack(alignment: .center, spacing: 0) {
+                attachmentMenu
+                Spacer(minLength: 0)
             }
         }
     }

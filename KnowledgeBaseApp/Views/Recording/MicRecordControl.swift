@@ -4,6 +4,8 @@ import SwiftUI
 /// Gestures stay on `ChatMicButton` in the composer (kept mounted, hidden).
 struct MicRecordControl: View {
     @Bindable var viewModel: VoiceRecordingViewModel
+    /// When true, drop outer padding / nested surface (composer already has chrome).
+    var embedsInComposer: Bool = false
 
     var body: some View {
         Group {
@@ -14,9 +16,9 @@ struct MicRecordControl: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 12)
-        .padding(.top, 8)
-        .padding(.bottom, 10)
+        .padding(.horizontal, embedsInComposer ? 0 : 12)
+        .padding(.top, embedsInComposer ? 0 : 8)
+        .padding(.bottom, embedsInComposer ? 0 : 10)
     }
 
     private var holdingChrome: some View {
@@ -106,9 +108,11 @@ struct MicRecordControl: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text("voice.delete"))
 
-            RecordingWaveformView(
-                level: viewModel.currentMeterLevelForDisplay()
-            )
+            TimelineView(.periodic(from: .now, by: 0.05)) { _ in
+                RecordingWaveformView(
+                    level: viewModel.currentMeterLevelForDisplay()
+                )
+            }
             .frame(width: 105, height: 22)
             .opacity(viewModel.isLockedRecordingPaused ? 0.35 : 1)
 
@@ -165,12 +169,14 @@ struct MicRecordControl: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text("voice.send"))
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, embedsInComposer ? 0 : 8)
         .frame(height: 56)
-        .background(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(Palette.Background.surface.color)
-        )
+        .background {
+            if !embedsInComposer {
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .fill(Palette.Background.surface.color)
+            }
+        }
     }
 
     private func durationLabel(at date: Date) -> String {

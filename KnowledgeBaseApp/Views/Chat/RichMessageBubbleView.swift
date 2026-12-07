@@ -110,7 +110,8 @@ struct RichMessageBubbleView: View {
                     attachment: voice,
                     transcription: voice.transcription,
                     showsTranscription: true,
-                    collapsedByDefault: message.isCompositeAttachmentMessage,
+                    collapsedByDefault: message.isSingleVoiceOnlyMessage
+                        || message.isCompositeAttachmentMessage,
                     loader: attachmentLoader,
                     chrome: bubbleChrome
                 )

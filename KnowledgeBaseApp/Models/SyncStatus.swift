@@ -89,8 +89,32 @@ enum SyncNetworkError {
             URLError.notConnectedToInternet.rawValue,
             URLError.networkConnectionLost.rawValue,
             URLError.dataNotAllowed.rawValue,
-            URLError.internationalRoamingOff.rawValue
+            URLError.internationalRoamingOff.rawValue,
+            URLError.timedOut.rawValue,
+            URLError.cannotFindHost.rawValue,
+            URLError.cannotConnectToHost.rawValue,
+            URLError.dnsLookupFailed.rawValue,
+            URLError.secureConnectionFailed.rawValue
         ].contains(ns.code)
+    }
+
+    /// Never surface raw `URLSession` / NSURL text in sync banners.
+    static func userFacingFailureMessage(for error: Error) -> String {
+        if isOffline(error) {
+            return L10n.string("sync.failed_default")
+        }
+        let ns = error as NSError
+        if ns.domain == NSURLErrorDomain {
+            return L10n.string("sync.failed_default")
+        }
+        let text = error.localizedDescription
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.isEmpty
+            || text.localizedCaseInsensitiveContains("URLSession")
+            || text.localizedCaseInsensitiveContains("NSURLError") {
+            return L10n.string("sync.failed_default")
+        }
+        return text
     }
 
     static func failureStatus(
@@ -102,7 +126,7 @@ enum SyncNetworkError {
             return .offline(lastSyncedAt: lastSyncedAt)
         }
         return .failed(
-            message: error.localizedDescription,
+            message: userFacingFailureMessage(for: error),
             lastSyncedAt: lastSyncedAt
         )
     }

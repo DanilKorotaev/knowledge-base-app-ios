@@ -56,25 +56,13 @@ struct VoiceMessageBubble: View {
                 VoicePlaybackWaveform(progress: progress, chrome: chrome)
                     .frame(maxWidth: .infinity)
                     .frame(height: 22)
+                    .allowsHitTesting(false)
 
                 Text(durationLabel)
                     .font(.caption.weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(chrome.secondaryText)
-
-                if showsTranscription && collapsedByDefault {
-                    Button {
-                        withAnimation { isExpanded.toggle() }
-                    } label: {
-                        Image(
-                            systemName: isExpanded
-                                ? "chevron.up" : "chevron.down"
-                        )
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(chrome.secondaryText)
-                    }
-                    .buttonStyle(.plain)
-                }
+                    .allowsHitTesting(false)
             }
 
             if let loadError {
@@ -83,17 +71,45 @@ struct VoiceMessageBubble: View {
                     .foregroundStyle(chrome.secondaryText)
             }
 
-            if showsTranscription, let transcription {
-                if isExpanded {
-                    Text(transcription)
+            if showsTranscription, let transcription, !transcription.isEmpty {
+                Button {
+                    withAnimation(.snappy(duration: 0.25)) {
+                        isExpanded.toggle()
+                    }
+                } label: {
+                    HStack(alignment: .top, spacing: 8) {
+                        Text(
+                            isExpanded
+                                ? transcription
+                                : transcription.firstLinePreview
+                        )
                         .font(.subheadline)
-                        .foregroundStyle(chrome.primaryText)
-                } else {
-                    Text(transcription.firstLinePreview)
-                        .font(.subheadline)
+                        .foregroundStyle(
+                            isExpanded
+                                ? chrome.primaryText
+                                : chrome.secondaryText
+                        )
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(isExpanded ? nil : 1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                        Image(
+                            systemName: isExpanded
+                                ? "chevron.up" : "chevron.down"
+                        )
+                        .font(.caption.weight(.semibold))
                         .foregroundStyle(chrome.secondaryText)
-                        .lineLimit(1)
+                        .padding(.top, 2)
+                    }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(
+                    Text(
+                        isExpanded
+                            ? "common.expanded" : "common.collapsed"
+                    )
+                )
             }
         }
     }
@@ -198,12 +214,15 @@ private struct VoicePlaybackWaveform: View {
                 (geo.size.width - spacing * CGFloat(count - 1)) / CGFloat(count)
             )
             HStack(alignment: .center, spacing: spacing) {
-                ForEach(0 ..< count, id: \.self) { index in
-                    let threshold = Double(index) / Double(count)
-                    let filled = progress == 0 || threshold < progress
+                ForEach(Array(barHeights.enumerated()), id: \.offset) { item in
+                    let filled = Double(item.offset) / Double(count) <= progress
                     RoundedRectangle(cornerRadius: 1.5)
-                        .fill(chrome.controlFill.opacity(filled ? 1 : 0.35))
-                        .frame(width: width, height: barHeights[index])
+                        .fill(
+                            filled
+                                ? chrome.controlFill
+                                : chrome.secondaryText.opacity(0.35)
+                        )
+                        .frame(width: width, height: item.element)
                 }
             }
             .frame(
@@ -217,6 +236,10 @@ private struct VoicePlaybackWaveform: View {
 
 private extension String {
     var firstLinePreview: String {
-        split(whereSeparator: \.isNewline).first.map(String.init) ?? self
+        let trimmed = trimmingCharacters(in: .whitespacesAndNewlines)
+        if let end = trimmed.firstIndex(of: "\n") {
+            return String(trimmed[..<end])
+        }
+        return trimmed
     }
 }

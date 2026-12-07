@@ -133,4 +133,28 @@ final class SyncStatusTests: XCTestCase {
         XCTAssertTrue(status.displayText.hasPrefix("Offline"))
         XCTAssertTrue(status.isProminent)
     }
+
+    func testFailureStatus_mapsURLSessionToFriendlyCopy() {
+        AppLanguageStore.shared.setOverride(.english)
+        let error = NSError(
+            domain: NSURLErrorDomain,
+            code: URLError.cannotConnectToHost.rawValue,
+            userInfo: [
+                NSLocalizedDescriptionKey: "URLSession task failed weirdly"
+            ]
+        )
+        let status = SyncNetworkError.failureStatus(
+            error: error,
+            lastSyncedAt: Date(),
+            isPathOnline: true
+        )
+        if case let .failed(message, _) = status {
+            XCTAssertEqual(message, "Update failed")
+            XCTAssertFalse(message.contains("URLSession"))
+        } else if case .offline = status {
+            // Also acceptable — treated as connectivity loss.
+        } else {
+            XCTFail("Expected failed/offline, got \(status)")
+        }
+    }
 }

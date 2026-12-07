@@ -323,9 +323,9 @@ extension MainView {
                 SyncStatusBannerView(status: sessionsSyncStatus)
                     .listRowInsets(
                         EdgeInsets(
-                            top: sessionsSyncStatus.isProminent ? 8 : 4,
+                            top: sessionsSyncStatus.isProminent ? 6 : 0,
                             leading: 0,
-                            bottom: sessionsSyncStatus.isProminent ? 4 : 8,
+                            bottom: sessionsSyncStatus.isProminent ? 2 : 0,
                             trailing: 0
                         )
                     )
@@ -340,7 +340,7 @@ extension MainView {
                     }
                 }
                 .listRowInsets(
-                    EdgeInsets(top: 8, leading: 0, bottom: 4, trailing: 0)
+                    EdgeInsets(top: 6, leading: 0, bottom: 2, trailing: 0)
                 )
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
@@ -354,6 +354,7 @@ extension MainView {
             }
         }
         .listStyle(.insetGrouped)
+        .listSectionSpacing(8)
         .scrollContentBackground(.hidden)
         .background(Palette.Background.page.color)
         .refreshable {
