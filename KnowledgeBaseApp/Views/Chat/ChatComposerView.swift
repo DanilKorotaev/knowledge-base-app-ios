@@ -164,6 +164,10 @@ struct ChatComposerView: View {
         RoundedRectangle(cornerRadius: 30, style: .continuous)
     }
 
+    private var isVoiceRecordingActive: Bool {
+        voiceViewModel.phase == .locked || voiceViewModel.phase == .holding
+    }
+
     private var composerContent: some View {
         VStack(alignment: .leading, spacing: 10) {
             if hasDraftMedia {
@@ -187,17 +191,6 @@ struct ChatComposerView: View {
                 )
             }
 
-            if voiceViewModel.phase == .locked
-                || voiceViewModel.phase == .holding {
-                lockedRecordingContent
-            } else {
-                idleComposerFields
-            }
-        }
-    }
-
-    private var idleComposerFields: some View {
-        VStack(alignment: .leading, spacing: 10) {
             ZStack(alignment: .trailing) {
                 ComposerPasteTextView(
                     text: $viewModel.composerDraft.text,
@@ -229,27 +222,24 @@ struct ChatComposerView: View {
                 }
             }
 
-            HStack(alignment: .center, spacing: 0) {
-                attachmentMenu
-                Spacer(minLength: 8)
-                HStack(spacing: 14) {
-                    ChatMicButton(viewModel: voiceViewModel, style: .composer)
-                    sendButton
+            // Bottom chrome: idle +/mic/send, or locked recording bar in that row.
+            if isVoiceRecordingActive {
+                MicRecordControl(
+                    viewModel: voiceViewModel,
+                    embedsInComposer: true
+                )
+            } else {
+                HStack(alignment: .center, spacing: 0) {
+                    attachmentMenu
+                    Spacer(minLength: 8)
+                    HStack(spacing: 14) {
+                        ChatMicButton(
+                            viewModel: voiceViewModel,
+                            style: .composer
+                        )
+                        sendButton
+                    }
                 }
-            }
-        }
-    }
-
-    private var lockedRecordingContent: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            MicRecordControl(
-                viewModel: voiceViewModel,
-                embedsInComposer: true
-            )
-
-            HStack(alignment: .center, spacing: 0) {
-                attachmentMenu
-                Spacer(minLength: 0)
             }
         }
     }

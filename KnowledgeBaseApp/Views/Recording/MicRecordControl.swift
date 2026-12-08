@@ -19,7 +19,7 @@ struct MicRecordControl: View {
     }
 
     private var lockedBar: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 10) {
             Button {
                 viewModel.cancelLockedSession()
             } label: {
@@ -39,10 +39,9 @@ struct MicRecordControl: View {
                     level: viewModel.currentMeterLevelForDisplay()
                 )
             }
-            .frame(width: 105, height: 22)
+            .frame(maxWidth: .infinity)
+            .frame(height: 22)
             .opacity(viewModel.isLockedRecordingPaused ? 0.35 : 1)
-
-            Spacer(minLength: 4)
 
             TimelineView(.periodic(from: .now, by: 0.2)) { context in
                 Text(durationLabel(at: context.date))
@@ -50,6 +49,7 @@ struct MicRecordControl: View {
                     .monospacedDigit()
                     .foregroundStyle(Palette.Text.primary.color)
             }
+            .fixedSize()
 
             if viewModel.isLockedRecordingPaused {
                 Button {
@@ -96,7 +96,7 @@ struct MicRecordControl: View {
             .accessibilityLabel(Text("voice.send"))
         }
         .padding(.horizontal, embedsInComposer ? 0 : 8)
-        .frame(height: 56)
+        .frame(height: embedsInComposer ? 36 : 56)
         .background {
             if !embedsInComposer {
                 RoundedRectangle(cornerRadius: 28, style: .continuous)
@@ -125,10 +125,14 @@ private struct RecordingWaveformView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let bars = 18
-            let spacing: CGFloat = 3
+            let spacing: CGFloat = 2.5
+            let minBarWidth: CGFloat = 2.5
+            let bars = max(
+                12,
+                Int((geo.size.width + spacing) / (minBarWidth + spacing))
+            )
             let barWidth = max(
-                2,
+                minBarWidth,
                 (geo.size.width - spacing * CGFloat(bars - 1)) / CGFloat(bars)
             )
             HStack(spacing: spacing) {

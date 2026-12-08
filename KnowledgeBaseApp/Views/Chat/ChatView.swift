@@ -76,8 +76,7 @@ extension ChatView {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            // Tap-to-record: locked chrome lives inside the composer so
-            // attachments / + stay available while recording.
+            // Tap-to-record: locked bar replaces +/mic/send; text + attachments stay.
             ChatComposerView(
                 viewModel: viewModel,
                 voiceViewModel: voiceViewModel
