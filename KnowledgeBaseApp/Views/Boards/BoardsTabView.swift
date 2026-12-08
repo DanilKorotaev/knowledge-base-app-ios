@@ -136,10 +136,14 @@ struct BoardsTabView: View {
             if editMode.isEditing {
                 BoardListCellView(board: board, showsChevron: false)
             } else {
-                NavigationLink(value: board) {
-                    BoardListCellView(board: board, showsChevron: true)
+                // Button (not NavigationLink): List+NavigationLink still reserves a
+                // trailing disclosure gutter even with indicator hidden.
+                Button {
+                    path.append(board)
+                } label: {
+                    BoardListCellView(board: board, showsChevron: false)
                 }
-                .navigationLinkIndicatorVisibility(.hidden)
+                .buttonStyle(.plain)
             }
         }
         .accessibilityIdentifier("board.row.\(board.id)")

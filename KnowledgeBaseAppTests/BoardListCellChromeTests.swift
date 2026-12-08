@@ -22,10 +22,9 @@ final class BoardListCellChromeTests: XCTestCase {
         XCTAssertEqual(metrics.count, 2)
     }
 
-    func testArchiveCellHidesChevronFlag() {
+    func testListCellOmitsChevronByDefaultInOverview() {
         let board = KBBoard(id: "a", title: "Archived")
-        // Compile-time API check: archive / edit pass showsChevron: false.
+        // Overview / archive / edit: no trailing chevron; full-width card.
         _ = BoardListCellView(board: board, showsChevron: false)
-        _ = BoardListCellView(board: board, showsChevron: true)
     }
 }
