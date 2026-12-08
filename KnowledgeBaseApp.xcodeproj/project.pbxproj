@@ -294,6 +294,7 @@
 		948D55C4BB288F4D1C4FA619 /* SavedAccountsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E71F398AFD6B381304A754 /* SavedAccountsStoreTests.swift */; };
 		94B44E938947259D22DDB37C /* ChatViewModel+Send.swift in Sources */ = {isa = PBXBuildFile; fileRef = 616913B606EF73D5387B6C30 /* ChatViewModel+Send.swift */; };
 		9579C684960EEAFC3E98D981 /* PushPayloadFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A3F2C332A3FEEDA0F7AD970 /* PushPayloadFormatter.swift */; };
+		95BFE53EB480E1A8B3D3E29C /* StructuredUITextFieldNodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93DA2844A9A1CCCC6E2C2A4 /* StructuredUITextFieldNodeView.swift */; };
 		96AB135CDA6C32BF2CE59E4D /* RecordingGestureLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4BD102BF4E88BE964430B5A /* RecordingGestureLogicTests.swift */; };
 		97394E5EDCA6712632CD5859 /* KnowledgeBaseWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94B2D39F111B3EAEBE25046B /* KnowledgeBaseWatchApp.swift */; };
 		974D5AD737F4CBC371D95A2A /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = A53081AADE3701107D386F51 /* Alamofire */; };
@@ -329,6 +330,7 @@
 		A96DE59C9873EC1ADA0F7808 /* RemoteUIURLBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02D85B8EA2C350F681D13F5E /* RemoteUIURLBuilderTests.swift */; };
 		A9853D0CA0733A47D286A451 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68D7D7540BDE11E24D80AA21 /* L10n.swift */; };
 		A9CFF49F860E89CC9B60458F /* WatchConnectivityCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51B5A816DD8C216C25D98149 /* WatchConnectivityCoordinator.swift */; };
+		ABD9446077C3C2B9E708F089 /* StructuredUIDraftStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD2E7F02CDB57F24DDD777E2 /* StructuredUIDraftStore.swift */; };
 		ACE07F15C0B912CCAED162EA /* LogPreviewFilterItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EADEB745D7953303F043242 /* LogPreviewFilterItem.swift */; };
 		AD545FFE622E59C2752A2BDA /* KeychainTokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE4E4D9362430D07F2BA5687 /* KeychainTokenStore.swift */; };
 		AD595EAB06F1B33A094BE881 /* HealthKitServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD99CB4D16156C53F1271080 /* HealthKitServiceTests.swift */; };
@@ -955,6 +957,7 @@
 		DC36F337E721E6457FCCC055 /* PaletteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaletteTests.swift; sourceTree = "<group>"; };
 		DC6790618C9E17AA1D85BD7F /* InFlightReplyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InFlightReplyStore.swift; sourceTree = "<group>"; };
 		DCC8F06CD3B9245FAE54CAAD /* UITestRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestRuntime.swift; sourceTree = "<group>"; };
+		DD2E7F02CDB57F24DDD777E2 /* StructuredUIDraftStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StructuredUIDraftStore.swift; sourceTree = "<group>"; };
 		DD99CB4D16156C53F1271080 /* HealthKitServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitServiceTests.swift; sourceTree = "<group>"; };
 		DDACACB495BC92A2B1C93302 /* ThreeFingerSwipeDownInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeFingerSwipeDownInstaller.swift; sourceTree = "<group>"; };
 		DE263219DE7DC2778E726762 /* UserDefaultsDebugValueCodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsDebugValueCodecTests.swift; sourceTree = "<group>"; };
@@ -1012,6 +1015,7 @@
 		F6B49350EB675C8335C0F62B /* KnowledgeBaseAppUITests+Composer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KnowledgeBaseAppUITests+Composer.swift"; sourceTree = "<group>"; };
 		F859BAEA105A079F911B7200 /* StubChatAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubChatAPIClient.swift; sourceTree = "<group>"; };
 		F8CEF44EAD6C02EC094CD944 /* InMemoryKBStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InMemoryKBStore.swift; sourceTree = "<group>"; };
+		F93DA2844A9A1CCCC6E2C2A4 /* StructuredUITextFieldNodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StructuredUITextFieldNodeView.swift; sourceTree = "<group>"; };
 		FACCAB98E6BF7C42E0AC12AC /* StructuredUIMediaCoverageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StructuredUIMediaCoverageTests.swift; sourceTree = "<group>"; };
 		FB44AE73E71BDE91C840BC28 /* AppGroupIdentifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroupIdentifiers.swift; sourceTree = "<group>"; };
 		FBB243C830BEB7894C5D0846 /* ActivityRingsSummaryParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityRingsSummaryParser.swift; sourceTree = "<group>"; };
@@ -1557,6 +1561,7 @@
 				EB1F215090174ACE1EABAB6E /* KBSession.swift */,
 				EE453F2F47C1BB5D0AD1B937 /* KBStructuredUIDocument.swift */,
 				8CE439ABCFABF62A1AFF2C11 /* PendingVoiceCapture.swift */,
+				DD2E7F02CDB57F24DDD777E2 /* StructuredUIDraftStore.swift */,
 				0729CE2EE2933156B4890AA0 /* StructuredUIErrorMessage.swift */,
 				0E8BB4F5EBC485A733377215 /* StructuredUIFormDraft.swift */,
 				B137D7203455916F69D44768 /* StructuredUIPreference.swift */,
@@ -1711,6 +1716,7 @@
 				868A310161B22D4A4135CE37 /* StructuredUIMetricNodeView.swift */,
 				E33E0E91FFD288AC7B7F9ACB /* StructuredUINodeView.swift */,
 				635D94D60661516F7215DAFA /* StructuredUIPanelView.swift */,
+				F93DA2844A9A1CCCC6E2C2A4 /* StructuredUITextFieldNodeView.swift */,
 				39B284BD1CB3BA0C33CB8EF0 /* TypingIndicatorView.swift */,
 				8C7EAB19024EC217C87C30B3 /* VideoMessageBubble.swift */,
 				43A76B8A20C44A7BB80F7509 /* VoiceMessageBubble.swift */,
@@ -2445,6 +2451,7 @@
 				F86D88ECD34C6EE6CCE5B014 /* StructuredUIButtonLabel.swift in Sources */,
 				7F2E036979274E9232AED13C /* StructuredUICalloutNodeView.swift in Sources */,
 				714770359BCCD9017AF2E346 /* StructuredUIChartDetailView.swift in Sources */,
+				ABD9446077C3C2B9E708F089 /* StructuredUIDraftStore.swift in Sources */,
 				B0D2E14FA8CE922D75A97816 /* StructuredUIErrorMessage.swift in Sources */,
 				5291B6256D8436BCE74168E2 /* StructuredUIFormDraft.swift in Sources */,
 				62961FAC6BEA7B29474C428E /* StructuredUIImageNodeView.swift in Sources */,
@@ -2455,6 +2462,7 @@
 				E00768F940AD24FBB9682871 /* StructuredUIPanelView.swift in Sources */,
 				1CE8FD7CF4A43DFF1B44EE78 /* StructuredUIPreference.swift in Sources */,
 				18E4DD323C9B738AF9924F3D /* StructuredUIResourceFetcher.swift in Sources */,
+				95BFE53EB480E1A8B3D3E29C /* StructuredUITextFieldNodeView.swift in Sources */,
 				2CD5642F67AB29B14F635680 /* StructuredUIURLPolicy.swift in Sources */,
 				7E0B6D38287185D6DF5164DA /* StubChatAPIClient.swift in Sources */,
 				B5307F3562FABBBA15940EB9 /* StubStructuredUIMockFlow.swift in Sources */,

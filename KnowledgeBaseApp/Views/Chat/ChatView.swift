@@ -364,13 +364,11 @@ extension ChatView {
                 .padding(.horizontal)
                 .padding(.top, 8)
                 .padding(.bottom, 16)
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    dismissKeyboard()
-                }
             }
             .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             .defaultScrollAnchor(.bottom)
+            // Prefer scroll-dismiss over a list-wide tap gesture — the latter
+            // fights Structured UI TextField focus and feels like huge lag.
             .scrollDismissesKeyboard(.interactively)
             .onScrollGeometryChange(
                 for: ScrollPaginationSample.self

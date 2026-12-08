@@ -6,7 +6,7 @@ struct StructuredUINodeView: View {
     var isInteractive: Bool
     var attachmentLoader: KBAttachmentLoaderProtocol?
     var onFullscreenImage: ((UIImage) -> Void)?
-    @Binding var draftValues: [String: StructuredUIFormValue]
+    @ObservedObject var draftStore: StructuredUIDraftStore
     var onAction: (String, String, [String: StructuredUIFormValue]?) -> Void
     var onAppAction: ((KBAppAction, KBStructuredUINode) -> Void)?
 
@@ -46,36 +46,18 @@ struct StructuredUINodeView: View {
     }
 
     private func radioSelected(_ groupId: String, _ optionId: String) -> Bool {
-        draftValues[groupId]?.stringValue == optionId
+        draftStore.stringValue(groupId) == optionId
     }
 
     private func singleSelectBinding(for node: KBStructuredUINode)
         -> Binding<String> {
         Binding(
             get: {
-                if let current = draftValues[node.id]?.stringValue,
-                    !current.isEmpty {
-                    return current
-                }
+                let current = draftStore.stringValue(node.id)
+                if !current.isEmpty { return current }
                 return node.options?.first?.id ?? ""
             },
-            set: { draftValues[node.id] = .string($0) }
-        )
-    }
-
-    private func textFieldBinding(for node: KBStructuredUINode)
-        -> Binding<String> {
-        Binding(
-            get: { draftValues[node.id]?.stringValue ?? "" },
-            set: { newValue in
-                let limited: String
-                if let maxLength = node.maxLength, maxLength > 0 {
-                    limited = String(newValue.prefix(maxLength))
-                } else {
-                    limited = newValue
-                }
-                draftValues[node.id] = .string(limited)
-            }
+            set: { draftStore.setControl(id: node.id, .string($0)) }
         )
     }
 }
@@ -95,7 +77,7 @@ private extension StructuredUINodeView {
                             isInteractive: isInteractive,
                             attachmentLoader: attachmentLoader,
                             onFullscreenImage: onFullscreenImage,
-                            draftValues: $draftValues,
+                            draftStore: draftStore,
                             onAction: onAction,
                             onAppAction: onAppAction
                         )
@@ -143,7 +125,7 @@ private extension StructuredUINodeView {
                                 isInteractive: isInteractive,
                                 attachmentLoader: attachmentLoader,
                                 onFullscreenImage: onFullscreenImage,
-                                draftValues: $draftValues,
+                                draftStore: draftStore,
                                 onAction: onAction,
                                 onAppAction: onAppAction
                             )
@@ -171,7 +153,7 @@ private extension StructuredUINodeView {
                         let resolved = Self.resolveAppAction(
                             appAction,
                             isSubmit: node.isSubmitButton,
-                            draftValues: draftValues
+                            draftValues: draftStore.values
                         )
                         onAppAction?(resolved, node)
                         return
@@ -179,7 +161,7 @@ private extension StructuredUINodeView {
                     guard let actionId = node.actionId,
                         !isSending else { return }
                     if node.isSubmitButton {
-                        onAction(actionId, node.id, draftValues)
+                        onAction(actionId, node.id, draftStore.values)
                     } else {
                         onAction(actionId, node.id, nil)
                     }
@@ -208,7 +190,7 @@ private extension StructuredUINodeView {
                     let resolved = Self.resolveAppAction(
                         action,
                         isSubmit: false,
-                        draftValues: draftValues
+                        draftValues: draftStore.values
                     )
                     onAppAction?(resolved, source)
                 }
@@ -229,20 +211,22 @@ private extension StructuredUINodeView {
         switch node.type {
             case "checkbox":
                 Button {
-                    let next = !(draftValues[node.id]?.boolValue ?? false)
-                    draftValues[node.id] = .bool(next)
+                    let next = !draftStore.boolValue(node.id)
+                    draftStore.setControl(id: node.id, .bool(next))
                 } label: {
                     HStack(spacing: 10) {
-                        Image(systemName: (draftValues[node.id]?.boolValue
-                            ?? false) ? "checkmark.square.fill" : "square")
+                        Image(
+                            systemName: draftStore.boolValue(node.id)
+                                ? "checkmark.square.fill" : "square"
+                        )
                             .foregroundStyle(
-                                (draftValues[node.id]?.boolValue ?? false)
+                                draftStore.boolValue(node.id)
                                     ? Color.accentColor : Color.secondary
                             )
                         Text(node.label ?? node.id)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .foregroundStyle(
-                                (draftValues[node.id]?.boolValue ?? false)
+                                draftStore.boolValue(node.id)
                                     && !isInteractive
                                     ? Color.accentColor
                                     : Color.primary
@@ -251,7 +235,7 @@ private extension StructuredUINodeView {
                     .padding(.vertical, 4)
                     .padding(.horizontal, 6)
                     .background(
-                        (draftValues[node.id]?.boolValue ?? false)
+                        draftStore.boolValue(node.id)
                             && !isInteractive
                             ? Color.accentColor.opacity(0.12)
                             : Color.clear
@@ -263,7 +247,7 @@ private extension StructuredUINodeView {
                 .buttonStyle(.plain)
                 .accessibilityLabel(node.label ?? node.id)
                 .accessibilityAddTraits(
-                    (draftValues[node.id]?.boolValue ?? false)
+                    draftStore.boolValue(node.id)
                         ? .isSelected : []
                 )
             case "radio_group":
@@ -275,7 +259,10 @@ private extension StructuredUINodeView {
                     ForEach(node.options ?? [], id: \.id) { option in
                         let selected = radioSelected(node.id, option.id)
                         Button {
-                            draftValues[node.id] = .string(option.id)
+                            draftStore.setControl(
+                                id: node.id,
+                                .string(option.id)
+                            )
                         } label: {
                             HStack(spacing: 10) {
                                 Image(
@@ -322,20 +309,23 @@ private extension StructuredUINodeView {
                     }
                     if node.multi == true {
                         ForEach(node.options ?? [], id: \.id) { option in
-                            let selected = draftValues[node.id]?.stringListValue
-                                .contains(option.id) ?? false
+                            let selected = draftStore.values[node.id]?
+                                .stringListValue.contains(option.id) ?? false
                             Button {
                                 let isOn = !selected
-                                var list = draftValues[node.id]?
+                                var list = draftStore.values[node.id]?
                                     .stringListValue ?? []
                                 if isOn {
-                                    if !list.contains(
-                                        option.id
-                                    ) { list.append(option.id) }
+                                    if !list.contains(option.id) {
+                                        list.append(option.id)
+                                    }
                                 } else {
                                     list.removeAll { $0 == option.id }
                                 }
-                                draftValues[node.id] = .strings(list)
+                                draftStore.setControl(
+                                    id: node.id,
+                                    .strings(list)
+                                )
                             } label: {
                                 HStack(spacing: 10) {
                                     Image(
@@ -382,7 +372,7 @@ private extension StructuredUINodeView {
                         }
                         .pickerStyle(.menu)
                     } else {
-                        let selectedId = draftValues[node.id]?.stringValue
+                        let selectedId = draftStore.values[node.id]?.stringValue
                             ?? node.options?.first?.id
                         let selectedLabel = node.options?
                             .first { $0.id == selectedId }?.label
@@ -402,39 +392,11 @@ private extension StructuredUINodeView {
                     }
                 }
             case "text_field":
-                VStack(alignment: .leading, spacing: 4) {
-                    if let label = node.label, !label.isEmpty {
-                        Text(label)
-                            .font(.subheadline.weight(.semibold))
-                    }
-                    if isInteractive {
-                        TextField(
-                            node.placeholder ?? "",
-                            text: textFieldBinding(for: node)
-                        )
-                            .textFieldStyle(.roundedBorder)
-                    } else {
-                        Text(draftValues[node.id]?.stringValue.isEmpty == false
-                             ? (draftValues[node.id]?.stringValue ?? "")
-                             : (node.placeholder ?? "—"))
-                            .foregroundStyle(
-                                draftValues[node.id]?.stringValue
-                                    .isEmpty == false
-                                    ? Color.primary
-                                    : Color.secondary
-                            )
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 8)
-                            .padding(.horizontal, 10)
-                            .background(Color.accentColor.opacity(0.12))
-                            .clipShape(
-                                RoundedRectangle(
-                                    cornerRadius: 8,
-                                    style: .continuous
-                                )
-                            )
-                    }
-                }
+                StructuredUITextFieldNodeView(
+                    node: node,
+                    isInteractive: isInteractive,
+                    draftStore: draftStore
+                )
             case "image":
                 StructuredUIImageNodeView(
                     node: node,
@@ -454,25 +416,25 @@ private extension StructuredUINodeView {
             case "date":
                 StructuredUIDateNodeView(
                     node: node,
-                    draftValues: $draftValues,
+                    draftStore: draftStore,
                     isInteractive: isInteractive
                 )
             case "time":
                 StructuredUITimeNodeView(
                     node: node,
-                    draftValues: $draftValues,
+                    draftStore: draftStore,
                     isInteractive: isInteractive
                 )
             case "slider":
                 StructuredUISliderNodeView(
                     node: node,
-                    draftValues: $draftValues,
+                    draftStore: draftStore,
                     isInteractive: isInteractive
                 )
             case "stepper":
                 StructuredUIStepperNodeView(
                     node: node,
-                    draftValues: $draftValues,
+                    draftStore: draftStore,
                     isInteractive: isInteractive
                 )
             case "metric":

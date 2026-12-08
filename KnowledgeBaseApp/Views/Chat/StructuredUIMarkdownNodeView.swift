@@ -11,7 +11,7 @@ struct StructuredUIMarkdownNodeView: View {
 
 struct StructuredUISliderNodeView: View {
     let node: KBStructuredUINode
-    @Binding var draftValues: [String: StructuredUIFormValue]
+    @ObservedObject var draftStore: StructuredUIDraftStore
     var isInteractive: Bool = true
 
     private var minValue: Double { node.minimum ?? 0 }
@@ -51,12 +51,12 @@ struct StructuredUISliderNodeView: View {
     private var sliderBinding: Binding<Double> {
         Binding(
             get: {
-                let raw = draftValues[node.id]?.numberValue
+                let raw = draftStore.values[node.id]?.numberValue
                     ?? node.value?.numberValue
                     ?? minValue
                 return min(max(raw, minValue), maxValue)
             },
-            set: { draftValues[node.id] = .number($0) }
+            set: { draftStore.setControl(id: node.id, .number($0)) }
         )
     }
 
@@ -70,7 +70,7 @@ struct StructuredUISliderNodeView: View {
 
 struct StructuredUIStepperNodeView: View {
     let node: KBStructuredUINode
-    @Binding var draftValues: [String: StructuredUIFormValue]
+    @ObservedObject var draftStore: StructuredUIDraftStore
     var isInteractive: Bool = true
 
     private var minValue: Int { Int((node.minimum ?? 0).rounded()) }
@@ -118,14 +118,14 @@ struct StructuredUIStepperNodeView: View {
             get: {
                 let raw = Int(
                     (
-                        draftValues[node.id]?.numberValue
+                        draftStore.values[node.id]?.numberValue
                             ?? node.value?.numberValue
                             ?? Double(minValue)
                     ).rounded()
                 )
                 return min(max(raw, minValue), maxValue)
             },
-            set: { draftValues[node.id] = .number(Double($0)) }
+            set: { draftStore.setControl(id: node.id, .number(Double($0))) }
         )
     }
 

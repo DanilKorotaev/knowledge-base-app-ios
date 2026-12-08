@@ -144,7 +144,7 @@ enum StructuredUIDateTimeFormat {
 
 struct StructuredUIDateNodeView: View {
     let node: KBStructuredUINode
-    @Binding var draftValues: [String: StructuredUIFormValue]
+    @ObservedObject var draftStore: StructuredUIDraftStore
     var isInteractive: Bool = true
 
     var body: some View {
@@ -175,7 +175,7 @@ struct StructuredUIDateNodeView: View {
     }
 
     private var displayValue: String {
-        let raw = draftValues[node.id]?.stringValue
+        let raw = draftStore.values[node.id]?.stringValue
             ?? node.value?.stringValue ?? ""
         return raw.isEmpty ? "—" : raw
     }
@@ -183,7 +183,7 @@ struct StructuredUIDateNodeView: View {
     private var dateBinding: Binding<Date> {
         Binding(
             get: {
-                let raw = draftValues[node.id]?.stringValue
+                let raw = draftStore.values[node.id]?.stringValue
                     ?? node.value?.stringValue ?? ""
                 if let parsed = StructuredUIDateTimeFormat.date
                     .date(from: raw) {
@@ -192,9 +192,9 @@ struct StructuredUIDateNodeView: View {
                 return Date()
             },
             set: { newDate in
-                draftValues[node.id] = .string(
-                    StructuredUIDateTimeFormat.date.string(from: newDate)
-                )
+                let raw = StructuredUIDateTimeFormat.date
+                    .string(from: newDate)
+                draftStore.setControl(id: node.id, .string(raw))
             }
         )
     }
@@ -202,7 +202,7 @@ struct StructuredUIDateNodeView: View {
 
 struct StructuredUITimeNodeView: View {
     let node: KBStructuredUINode
-    @Binding var draftValues: [String: StructuredUIFormValue]
+    @ObservedObject var draftStore: StructuredUIDraftStore
     var isInteractive: Bool = true
 
     var body: some View {
@@ -233,7 +233,7 @@ struct StructuredUITimeNodeView: View {
     }
 
     private var displayValue: String {
-        let raw = draftValues[node.id]?.stringValue
+        let raw = draftStore.values[node.id]?.stringValue
             ?? node.value?.stringValue ?? ""
         return raw.isEmpty ? "—" : raw
     }
@@ -241,7 +241,7 @@ struct StructuredUITimeNodeView: View {
     private var timeBinding: Binding<Date> {
         Binding(
             get: {
-                let raw = draftValues[node.id]?.stringValue
+                let raw = draftStore.values[node.id]?.stringValue
                     ?? node.value?.stringValue ?? ""
                 if let parsed = StructuredUIDateTimeFormat.time
                     .date(from: raw) {
@@ -250,8 +250,11 @@ struct StructuredUITimeNodeView: View {
                 return Date()
             },
             set: { newDate in
-                draftValues[node.id] = .string(
-                    StructuredUIDateTimeFormat.time.string(from: newDate)
+                draftStore.setControl(
+                    id: node.id,
+                    .string(
+                        StructuredUIDateTimeFormat.time.string(from: newDate)
+                    )
                 )
             }
         )

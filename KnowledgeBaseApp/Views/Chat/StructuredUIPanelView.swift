@@ -10,7 +10,7 @@ struct StructuredUIPanelView: View {
     /// Client-side actions from node `action` (navigation, alerts, chart detail).
     var onAppAction: ((KBAppAction, KBStructuredUINode) -> Void)?
 
-    @State private var draftValues: [String: StructuredUIFormValue] = [:]
+    @StateObject private var draftStore = StructuredUIDraftStore()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -28,7 +28,7 @@ struct StructuredUIPanelView: View {
                     isInteractive: isInteractive,
                     attachmentLoader: attachmentLoader,
                     onFullscreenImage: onFullscreenImage,
-                    draftValues: $draftValues,
+                    draftStore: draftStore,
                     onAction: onAction,
                     onAppAction: onAppAction
                 )
@@ -41,23 +41,16 @@ struct StructuredUIPanelView: View {
         .accessibilityLabel(Text("structured_ui.panel_a11y"))
         .accessibilityAddTraits(isSending ? .updatesFrequently : [])
         .onAppear {
-            // Don't wipe user input when NavigationStack re-appears after pop (search → back).
-            if draftValues.isEmpty {
-                draftValues = StructuredUIFormDraft.seed(from: document)
+            if draftStore.values.isEmpty {
+                draftStore.replaceAll(
+                    StructuredUIFormDraft.seed(from: document)
+                )
             }
         }
         .onChange(of: document) { _, newDocument in
-            let seeded = StructuredUIFormDraft.seed(from: newDocument)
-            if draftValues.isEmpty {
-                draftValues = seeded
-                return
-            }
-            // Keep typed values; adopt new keys from a replaced document.
-            var merged = seeded
-            for (key, value) in draftValues {
-                merged[key] = value
-            }
-            draftValues = merged
+            draftStore.mergeSeed(
+                StructuredUIFormDraft.seed(from: newDocument)
+            )
         }
     }
 }
