@@ -6,6 +6,7 @@ Rows are written by `scripts/ci/prepare_release.py` during Deploy TestFlight and
 
 | Version | Build (CI) | Git tag | Date | Notes |
 |---------|------------|---------|------|-------|
+| 2.0.28 | 313 | `ios/v2.0.28` | 2026-12-08 | Canonize tap-to-record UX; mark overview done in epic |
 | 2.0.27 | 312 | `ios/v2.0.27` | 2026-12-08 | Raise Fastlane showBuildSettings timeout for TestFlight |
 | 2.0.26 | 310 | `ios/v2.0.26` | 2026-12-08 | Tap-to-record voice like ChatGPT (confirm → transcribe) |
 | 2.0.25 | 309 | `ios/v2.0.25` | 2026-12-07 | Sync polish, live waveform, composer-locked voice |
