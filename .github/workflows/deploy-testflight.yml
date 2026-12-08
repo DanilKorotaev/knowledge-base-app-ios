@@ -98,6 +98,9 @@ jobs:
         id: beta
         continue-on-error: true
         env:
+          # macos-latest + SPM can exceed Fastlane's default 3s showBuildSettings base timeout.
+          FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "30"
+          FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "4"
           APP_IDENTIFIER: ${{ secrets.APP_IDENTIFIER }}
           WIDGET_APP_IDENTIFIER: ${{ secrets.WIDGET_APP_IDENTIFIER }}
           WATCH_APP_IDENTIFIER: ${{ secrets.WATCH_APP_IDENTIFIER }}
