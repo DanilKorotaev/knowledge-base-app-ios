@@ -52,10 +52,8 @@ final class VoiceRecordingViewModelPauseTests: XCTestCase {
             chatClient: StubChatAPIClient(store: InMemoryKBStore())
         )
 
-        viewModel.handleDragChanged(.zero)
+        viewModel.startTapRecording()
         try? await Task.sleep(for: .milliseconds(50))
-        viewModel.handleDragChanged(CGSize(width: 0, height: -60))
-        viewModel.handleDragEnded(CGSize(width: 0, height: -60))
 
         XCTAssertEqual(viewModel.phase, .locked)
         XCTAssertEqual(viewModel.lockedRecordingState, .recording)
@@ -78,10 +76,8 @@ final class VoiceRecordingViewModelPauseTests: XCTestCase {
             chatClient: StubChatAPIClient(store: InMemoryKBStore())
         )
 
-        viewModel.handleDragChanged(.zero)
+        viewModel.startTapRecording()
         try? await Task.sleep(for: .milliseconds(50))
-        viewModel.handleDragChanged(CGSize(width: 0, height: -60))
-        viewModel.handleDragEnded(CGSize(width: 0, height: -60))
 
         viewModel.handleScenePhaseChange(.background)
         try? await Task.sleep(for: .milliseconds(50))
@@ -97,10 +93,8 @@ final class VoiceRecordingViewModelPauseTests: XCTestCase {
             chatClient: StubChatAPIClient(store: InMemoryKBStore())
         )
 
-        viewModel.handleDragChanged(.zero)
+        viewModel.startTapRecording()
         try? await Task.sleep(for: .milliseconds(50))
-        viewModel.handleDragChanged(CGSize(width: 0, height: -60))
-        viewModel.handleDragEnded(CGSize(width: 0, height: -60))
         viewModel.pauseLockedSession()
         try? await Task.sleep(for: .milliseconds(50))
 
@@ -119,12 +113,8 @@ final class VoiceRecordingViewModelPauseTests: XCTestCase {
             idleTimerLock: idleLock
         )
 
-        viewModel.handleDragChanged(.zero)
+        viewModel.startTapRecording()
         try? await Task.sleep(for: .milliseconds(50))
-        XCTAssertTrue(idleLock.isDisabled)
-
-        viewModel.handleDragChanged(CGSize(width: 0, height: -60))
-        viewModel.handleDragEnded(CGSize(width: 0, height: -60))
         XCTAssertTrue(idleLock.isDisabled)
 
         viewModel.pauseLockedSession()
@@ -148,14 +138,25 @@ final class VoiceRecordingViewModelPauseTests: XCTestCase {
             idleTimerLock: idleLock
         )
 
-        viewModel.handleDragChanged(.zero)
+        viewModel.startTapRecording()
         try? await Task.sleep(for: .milliseconds(50))
-        viewModel.handleDragChanged(CGSize(width: 0, height: -60))
-        viewModel.handleDragEnded(CGSize(width: 0, height: -60))
         XCTAssertTrue(idleLock.isDisabled)
 
         viewModel.sendLockedSession()
         XCTAssertFalse(idleLock.isDisabled)
+    }
+
+    func testTapRecordingStartsLockedImmediately() async {
+        let service = MockVoiceRecordingService()
+        let viewModel = VoiceRecordingViewModel(
+            recordingService: service,
+            chatClient: StubChatAPIClient(store: InMemoryKBStore())
+        )
+        viewModel.startTapRecording()
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(viewModel.phase, .locked)
+        XCTAssertEqual(viewModel.lockedRecordingState, .recording)
+        XCTAssertEqual(service.sessionPhase, .recording)
     }
 }
 

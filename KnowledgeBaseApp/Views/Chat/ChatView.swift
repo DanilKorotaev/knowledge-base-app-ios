@@ -76,22 +76,12 @@ extension ChatView {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            // Holding: overlay chrome, composer stays mounted (opacity 0) so the
-            // mic DragGesture survives. Locked: recording lives in the composer
-            // with attachments / + still available.
-            ZStack(alignment: .bottom) {
-                ChatComposerView(
-                    viewModel: viewModel,
-                    voiceViewModel: voiceViewModel
-                )
-                .opacity(voiceViewModel.phase == .holding ? 0 : 1)
-
-                if voiceViewModel.phase == .holding {
-                    MicRecordControl(viewModel: voiceViewModel)
-                        .allowsHitTesting(false)
-                        .background(Palette.Background.page.color)
-                }
-            }
+            // Tap-to-record: locked chrome lives inside the composer so
+            // attachments / + stay available while recording.
+            ChatComposerView(
+                viewModel: viewModel,
+                voiceViewModel: voiceViewModel
+            )
             .background(Palette.Background.page.color)
         }
         .hidesTabBarWhenPushed()

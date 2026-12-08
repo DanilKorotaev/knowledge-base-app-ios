@@ -106,17 +106,25 @@ final class VoiceRecordingViewModel {
         return recordingService.normalizedMeterLevel
     }
 
+    /// ChatGPT-style: tap mic once to start locked recording (no hold).
+    func startTapRecording() {
+        guard phase == .idle, !isSendingVoice, !isTranscribing else { return }
+        errorMessage = nil
+        cancelledByGesture = false
+        lockedByGesture = true
+        recordingStartedForGesture = true
+        phase = .locked
+        lockedRecordingState = .recording
+        recordingStartDate = Date()
+        impactLight.impactOccurred()
+        dismissKeyboard()
+        Task { await startRecordingAsync() }
+    }
+
     func handleDragChanged(_ translation: CGSize) {
+        // Legacy hold path kept for tests / older call sites.
         if !recordingStartedForGesture {
-            recordingStartedForGesture = true
-            errorMessage = nil
-            cancelledByGesture = false
-            lockedByGesture = false
-            phase = .holding
-            recordingStartDate = Date()
-            impactLight.impactOccurred()
-            dismissKeyboard()
-            Task { await startRecordingAsync() }
+            startTapRecording()
         }
 
         if RecordingGestureLogic.shouldTriggerCancel(
@@ -147,9 +155,9 @@ final class VoiceRecordingViewModel {
             return
         }
 
-        if lockedByGesture {
+        if lockedByGesture || phase == .locked {
             phase = .locked
-            lockedRecordingState = .recording
+            lockedRecordingState = lockedRecordingState ?? .recording
             resetGestureFlagsPreservingLockedPhase()
             return
         }
@@ -336,6 +344,7 @@ extension VoiceRecordingViewModel {
         recordingStartDate = nil
         lastRecordedFileURL = nil
         didStartTranscriptionForReview = false
+        resetGestureFlags()
     }
 
     private func pauseLockedSessionAsync() async {

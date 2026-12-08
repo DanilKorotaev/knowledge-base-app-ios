@@ -187,7 +187,8 @@ struct ChatComposerView: View {
                 )
             }
 
-            if voiceViewModel.phase == .locked {
+            if voiceViewModel.phase == .locked
+                || voiceViewModel.phase == .holding {
                 lockedRecordingContent
             } else {
                 idleComposerFields

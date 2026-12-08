@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Hold-to-record overlay matching Figma `Screen / Chat — Recording` / Locked.
-/// Gestures stay on `ChatMicButton` in the composer (kept mounted, hidden).
+/// Locked recording chrome (tap-to-record). Cancel / pause / confirm live here.
 struct MicRecordControl: View {
     @Bindable var viewModel: VoiceRecordingViewModel
     /// When true, drop outer padding / nested surface (composer already has chrome).
@@ -9,10 +8,8 @@ struct MicRecordControl: View {
 
     var body: some View {
         Group {
-            if viewModel.phase == .locked {
+            if viewModel.phase == .locked || viewModel.phase == .holding {
                 lockedBar
-            } else if viewModel.phase == .holding {
-                holdingChrome
             }
         }
         .frame(maxWidth: .infinity)
@@ -21,85 +18,14 @@ struct MicRecordControl: View {
         .padding(.bottom, embedsInComposer ? 0 : 10)
     }
 
-    private var holdingChrome: some View {
-        VStack(alignment: .trailing, spacing: 8) {
-            lockCapsule
-            holdingBar
-        }
-    }
-
-    private var lockCapsule: some View {
-        VStack(spacing: 4) {
-            Image(systemName: "lock.fill")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(Palette.Text.contrast.color)
-            Image(systemName: "chevron.up")
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(Palette.Text.secondary.color)
-        }
-        .frame(width: 36, height: 51)
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Palette.Background.surface.color)
-        )
-        .padding(.trailing, 4)
-        .accessibilityHidden(true)
-    }
-
-    private var holdingBar: some View {
-        HStack(spacing: 10) {
-            Circle()
-                .fill(Palette.UI.danger.color)
-                .frame(width: 8, height: 8)
-                .accessibilityHidden(true)
-
-            TimelineView(.periodic(from: .now, by: 0.2)) { context in
-                Text(durationLabel(at: context.date))
-                    .font(.system(size: 15, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.Text.primary.color)
-            }
-
-            Image(systemName: "chevron.left")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Palette.Text.secondary.color)
-
-            Text("voice.slide_to_cancel")
-                .font(.system(size: 15, weight: .regular))
-                .foregroundStyle(Palette.Text.secondary.color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-
-            Spacer(minLength: 8)
-
-            // Visual twin of the live `ChatMicButton` under the transparent composer.
-            Circle()
-                .fill(Palette.UI.danger.color)
-                .frame(width: 36, height: 36)
-                .overlay {
-                    Image(systemName: "mic.fill")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Palette.Text.contrast.color)
-                }
-                .accessibilityHidden(true)
-        }
-        .padding(.leading, 14)
-        .padding(.trailing, 8)
-        .frame(height: 52)
-        .background(
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .fill(Palette.Background.surface.color)
-        )
-    }
-
     private var lockedBar: some View {
         HStack(spacing: 8) {
             Button {
                 viewModel.cancelLockedSession()
             } label: {
-                Image(systemName: "trash.fill")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Palette.UI.danger.color)
+                Image(systemName: "xmark")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Palette.Text.primary.color)
                     .frame(width: 36, height: 36)
                     .background(
                         Circle().fill(Palette.Background.elevated.color)
@@ -158,8 +84,8 @@ struct MicRecordControl: View {
             Button {
                 viewModel.sendLockedSession()
             } label: {
-                Image(systemName: "paperplane.fill")
-                    .font(.system(size: 14, weight: .semibold))
+                Image(systemName: "checkmark")
+                    .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(Palette.Background.page.color)
                     .frame(width: 32, height: 32)
                     .background(

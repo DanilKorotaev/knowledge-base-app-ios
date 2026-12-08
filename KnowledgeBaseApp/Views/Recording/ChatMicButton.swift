@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Compact hold-to-record mic for the chat input bar (same gestures as `MicRecordControl`).
+/// Tap-to-record mic for the chat composer (ChatGPT-style: tap starts, confirm sends).
 struct ChatMicButton: View {
     enum Style {
         case accentCircle
@@ -11,7 +11,9 @@ struct ChatMicButton: View {
     var style: Style = .accentCircle
 
     var body: some View {
-        Group {
+        Button {
+            viewModel.startTapRecording()
+        } label: {
             switch style {
             case .accentCircle:
                 accentCircleBody
@@ -19,49 +21,31 @@ struct ChatMicButton: View {
                 composerBody
             }
         }
-        .gesture(recordGesture)
+        .buttonStyle(.plain)
         .accessibilityLabel(Text("voice.record_a11y"))
-        .disabled(viewModel.isSendingVoice)
+        .disabled(
+            viewModel.isSendingVoice
+                || viewModel.isTranscribing
+                || viewModel.phase != .idle
+        )
     }
 
     private var accentCircleBody: some View {
         ZStack {
             Circle()
-                .fill(
-                    viewModel.phase == .idle
-                        ? Palette.UI.accent.color.opacity(0.15)
-                        : Palette.UI.danger.color.opacity(0.2)
-                )
+                .fill(Palette.UI.accent.color.opacity(0.15))
                 .frame(width: 36, height: 36)
             Image(systemName: "mic.fill")
                 .font(.body)
-                .foregroundStyle(
-                    viewModel.phase == .idle
-                        ? Palette.UI.accent.color
-                        : Palette.UI.danger.color
-                )
+                .foregroundStyle(Palette.UI.accent.color)
         }
     }
 
     private var composerBody: some View {
-        Image(systemName: viewModel.phase == .idle ? "mic" : "mic.fill")
+        Image(systemName: "mic")
             .font(.title3)
-            .foregroundStyle(
-                viewModel.phase == .idle
-                    ? Palette.Icon.primary.color
-                    : Palette.UI.danger.color
-            )
+            .foregroundStyle(Palette.Icon.primary.color)
             .frame(width: 36, height: 36)
             .contentShape(Rectangle())
-    }
-
-    private var recordGesture: some Gesture {
-        DragGesture(minimumDistance: 0)
-            .onChanged { value in
-                viewModel.handleDragChanged(value.translation)
-            }
-            .onEnded { value in
-                viewModel.handleDragEnded(value.translation)
-            }
     }
 }
