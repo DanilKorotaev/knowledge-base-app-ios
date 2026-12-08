@@ -12,6 +12,12 @@ On each successful **main → TestFlight** deploy, CI auto-bumps **PATCH** (unle
 
 ## [Unreleased]
 
+## [2.0.29] - 2026-12-08
+
+### Changed
+
+- Release packaging / TestFlight upload.
+
 ## [2.0.28] - 2026-12-08
 
 ### Changed
@@ -1211,7 +1217,8 @@ Baseline SemVer for TestFlight builds that previously shipped as marketing `1.0`
 - Hard send failures: Retry bar instead of restoring the draft into the composer.
 - Message copy sheet uses a plain text view so partial selection pastes as text.
 
-[Unreleased]: https://github.com/DanilKorotaev/knowledge-base-app-ios/compare/ios/v2.0.28...HEAD
+[Unreleased]: https://github.com/DanilKorotaev/knowledge-base-app-ios/compare/ios/v2.0.29...HEAD
+[2.0.29]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.29
 [2.0.28]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.28
 [2.0.27]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.27
 [2.0.26]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.26
