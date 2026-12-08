@@ -12,6 +12,12 @@ On each successful **main → TestFlight** deploy, CI auto-bumps **PATCH** (unle
 
 ## [Unreleased]
 
+## [2.0.26] - 2026-12-08
+
+### Fixed
+
+- Tap-to-record voice like ChatGPT (confirm → transcribe)
+
 ## [2.0.25] - 2026-12-07
 
 ### Fixed
@@ -1189,7 +1195,8 @@ Baseline SemVer for TestFlight builds that previously shipped as marketing `1.0`
 - Hard send failures: Retry bar instead of restoring the draft into the composer.
 - Message copy sheet uses a plain text view so partial selection pastes as text.
 
-[Unreleased]: https://github.com/DanilKorotaev/knowledge-base-app-ios/compare/ios/v2.0.25...HEAD
+[Unreleased]: https://github.com/DanilKorotaev/knowledge-base-app-ios/compare/ios/v2.0.26...HEAD
+[2.0.26]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.26
 [2.0.25]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.25
 [2.0.24]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.24
 [2.0.23]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.23
