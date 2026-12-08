@@ -13,8 +13,10 @@ struct VoiceMessageBubble: View {
     @State private var player: AVAudioPlayer?
     @State private var isPlaying = false
     @State private var progress: Double = 0
+    @State private var knownDuration: TimeInterval = 0
     @State private var loadError: String?
     @State private var timer: Timer?
+    @State private var didPrefetchDuration = false
 
     init(
         attachment: KBAttachment,
@@ -63,6 +65,9 @@ struct VoiceMessageBubble: View {
                     .monospacedDigit()
                     .foregroundStyle(chrome.secondaryText)
                     .allowsHitTesting(false)
+            }
+            .task(id: attachment.id) {
+                await prefetchDurationIfNeeded()
             }
 
             if let loadError {
@@ -115,14 +120,23 @@ struct VoiceMessageBubble: View {
     }
 
     private var durationLabel: String {
-        if let player, player.duration > 0 {
-            let total = Int(player.duration.rounded(.down))
-            let shown = isPlaying
-                ? Int(player.currentTime.rounded(.down))
-                : total
-            return String(format: "%d:%02d", shown / 60, shown % 60)
+        let totalSeconds = resolvedDurationSeconds
+        guard totalSeconds > 0 else { return "0:00" }
+        let total = Int(totalSeconds.rounded(.down))
+        let shown: Int
+        if isPlaying, let player {
+            shown = Int(player.currentTime.rounded(.down))
+        } else {
+            shown = total
         }
-        return "0:00"
+        return String(format: "%d:%02d", shown / 60, shown % 60)
+    }
+
+    private var resolvedDurationSeconds: TimeInterval {
+        if let player, player.duration > 0 {
+            return player.duration
+        }
+        return knownDuration
     }
 
     private func togglePlayback() async {
@@ -133,7 +147,7 @@ struct VoiceMessageBubble: View {
             return
         }
         if player == nil {
-            await preparePlayer()
+            await preparePlayer(reportErrors: true)
         }
         guard let player else { return }
         player.play()
@@ -141,31 +155,70 @@ struct VoiceMessageBubble: View {
         startTimer()
     }
 
-    private func preparePlayer() async {
+    private func prefetchDurationIfNeeded() async {
+        guard !didPrefetchDuration else { return }
+        didPrefetchDuration = true
+        guard player == nil, knownDuration <= 0 else { return }
+        if let local = localFileURL(from: attachment.downloadURL),
+           let seconds = await assetDurationSeconds(url: local) {
+            knownDuration = seconds
+            return
+        }
+        // Remote/cached: prepare once so total length is visible before play.
+        await preparePlayer(reportErrors: false)
+    }
+
+    private func assetDurationSeconds(url: URL) async -> TimeInterval? {
+        let asset = AVURLAsset(url: url)
+        do {
+            let duration = try await asset.load(.duration)
+            let seconds = CMTimeGetSeconds(duration)
+            guard seconds.isFinite, seconds > 0 else { return nil }
+            return seconds
+        } catch {
+            return nil
+        }
+    }
+
+    private func preparePlayer(reportErrors: Bool) async {
         if let local = localFileURL(from: attachment.downloadURL) {
             do {
                 let data = try Data(contentsOf: local)
-                player = try AVAudioPlayer(data: data)
-                player?.prepareToPlay()
+                let next = try AVAudioPlayer(data: data)
+                next.prepareToPlay()
+                player = next
+                if next.duration > 0 {
+                    knownDuration = next.duration
+                }
                 progress = 0
                 return
             } catch {
-                loadError = "Could not load audio"
+                if reportErrors {
+                    loadError = "Could not load audio"
+                }
                 return
             }
         }
 
         guard let path = attachment.downloadURL, let loader else {
-            loadError = "Voice unavailable"
+            if reportErrors {
+                loadError = "Voice unavailable"
+            }
             return
         }
         do {
             let data = try await loader.fetchData(from: path)
-            player = try AVAudioPlayer(data: data)
-            player?.prepareToPlay()
+            let next = try AVAudioPlayer(data: data)
+            next.prepareToPlay()
+            player = next
+            if next.duration > 0 {
+                knownDuration = next.duration
+            }
             progress = 0
         } catch {
-            loadError = "Could not load audio"
+            if reportErrors {
+                loadError = "Could not load audio"
+            }
         }
     }
 
@@ -197,6 +250,16 @@ struct VoiceMessageBubble: View {
     }
 }
 
+enum VoicePlaybackWaveformLogic {
+    /// At progress 0 no bars are filled (avoids always painting bar 0).
+    static func isBarFilled(index: Int, count: Int, progress: Double) -> Bool {
+        guard progress > 0, count > 0, index >= 0, index < count else {
+            return false
+        }
+        return Double(index) < progress * Double(count)
+    }
+}
+
 private struct VoicePlaybackWaveform: View {
     var progress: Double
     var chrome: ChatBubbleChrome
@@ -204,6 +267,14 @@ private struct VoicePlaybackWaveform: View {
     private let barHeights: [CGFloat] = [
         5, 9, 14, 18, 11, 7, 16, 20, 13, 8, 15, 10, 6, 17
     ]
+
+    static func isBarFilled(index: Int, count: Int, progress: Double) -> Bool {
+        VoicePlaybackWaveformLogic.isBarFilled(
+            index: index,
+            count: count,
+            progress: progress
+        )
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -215,7 +286,11 @@ private struct VoicePlaybackWaveform: View {
             )
             HStack(alignment: .center, spacing: spacing) {
                 ForEach(Array(barHeights.enumerated()), id: \.offset) { item in
-                    let filled = Double(item.offset) / Double(count) <= progress
+                    let filled = VoicePlaybackWaveform.isBarFilled(
+                        index: item.offset,
+                        count: count,
+                        progress: progress
+                    )
                     RoundedRectangle(cornerRadius: 1.5)
                         .fill(
                             filled
