@@ -12,6 +12,14 @@ On each successful **main → TestFlight** deploy, CI auto-bumps **PATCH** (unle
 
 ## [Unreleased]
 
+## [2.0.31] - 2026-12-09
+
+### Fixed
+
+- Stop Structured UI note field focus/typing lag
+- Health sync catch-up and background pipeline
+- Drop invalid UIBackgroundModes healthkit for ASC
+
 ## [2.0.30] - 2026-12-08
 
 ### Changed
@@ -1223,7 +1231,8 @@ Baseline SemVer for TestFlight builds that previously shipped as marketing `1.0`
 - Hard send failures: Retry bar instead of restoring the draft into the composer.
 - Message copy sheet uses a plain text view so partial selection pastes as text.
 
-[Unreleased]: https://github.com/DanilKorotaev/knowledge-base-app-ios/compare/ios/v2.0.30...HEAD
+[Unreleased]: https://github.com/DanilKorotaev/knowledge-base-app-ios/compare/ios/v2.0.31...HEAD
+[2.0.31]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.31
 [2.0.30]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.30
 [2.0.29]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.29
 [2.0.28]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.28
