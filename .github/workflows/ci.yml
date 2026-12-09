@@ -15,6 +15,9 @@ jobs:
     timeout-minutes: 60
     env:
       MIN_COVERAGE: "35"
+      # macos-latest + latest Xcode: default 3s showBuildSettings often flakes before scan.
+      FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "30"
+      FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "4"
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       KBAPP_INGRESS_URL: ${{ secrets.KBAPP_INGRESS_URL }}
