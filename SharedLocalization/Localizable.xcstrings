@@ -1846,13 +1846,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uploads new/changed workouts and today’s daily summary. Does not export older days."
+            "value": "Uploads new workouts and daily summaries from the day after the last export through today (up to 45 days). Longer gaps use Daily history."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Загружает новые/изменённые тренировки и сводку за сегодня. Старые дни не выгружает."
+            "value": "Загружает новые тренировки и дневные сводки со дня после последнего экспорта по сегодня (до 45 дней). Более длинные пробелы — через «История по дням»."
           }
         }
       }
@@ -2374,13 +2374,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When enabled, a Health tab appears with today’s summary and sync controls."
+            "value": "Shows the Health tab and turns on automatic sync when iOS allows background work (phone unlocked). Open the app occasionally so catch-up can run."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Появится вкладка Health с краткой сводкой за сегодня и управлением синхронизацией."
+            "value": "Показывает вкладку Health и включает автосинхронизацию, когда iOS даёт фоновое время (телефон разблокирован). Иногда открывайте приложение, чтобы догнать пропуски."
           }
         }
       }
@@ -9624,6 +9624,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Аккаунт"
+          }
+        }
+      }
+    },
+    "health.sync.stale_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health sync is behind"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизация Health отстаёт"
+          }
+        }
+      }
+    },
+    "health.sync.stale_body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily files in the vault are older than yesterday. Tap Sync recent data, or leave the app open unlocked so background sync can catch up."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дневные файлы в vault старше вчерашнего. Нажмите «Синхронизировать недавние данные» или оставьте приложение открытым на разблокированном телефоне, чтобы догнать фон."
           }
         }
       }

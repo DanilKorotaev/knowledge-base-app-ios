@@ -46,4 +46,8 @@ enum HealthSyncLogger {
     static func historyCancelled() {
         logger.releaseInfo("[health-sync] history CANCELLED")
     }
+
+    static func background(_ message: String) {
+        logger.releaseInfo("[health-sync] bg \(message)")
+    }
 }

@@ -11,6 +11,8 @@ struct HealthSettingsView: View {
                 Toggle("health.settings.enable", isOn: $syncEnabled)
                     .onChange(of: syncEnabled) { _, newValue in
                         HealthSyncPreferences.isSyncEnabled = newValue
+                        HealthBackgroundSyncCoordinator.shared
+                            .applyPreferences()
                     }
             } footer: {
                 Text("health.settings.enable_footer")

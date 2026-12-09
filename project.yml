@@ -113,6 +113,7 @@ targets:
         UIBackgroundModes:
           - fetch
           - processing
+          - healthkit
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

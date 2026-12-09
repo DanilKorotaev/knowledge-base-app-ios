@@ -22,6 +22,8 @@ final class KBHealthSyncService {
     private static let workoutBatchLimit = 50
 
     static let defaultDailyBackfillMaxAgeDays = 1_095
+    /// Missed calendar days filled by `syncRecent` (BG-safe; longer gaps use history sync).
+    static let recentDailyCatchUpMaxDays = 45
 
     var onProgress: ProgressHandler?
 
@@ -46,7 +48,7 @@ final class KBHealthSyncService {
         self.uploadBatchSize = uploadBatchSize
     }
 
-    /// Incremental workouts + today's daily summary. Does not export historical daily data.
+    /// Incremental workouts + daily catch-up since last export (capped) through today.
     func syncRecent() async throws {
         guard healthKit.isHealthDataAvailable else {
             throw KBHealthSyncServiceError.healthDataUnavailable
@@ -90,15 +92,27 @@ final class KBHealthSyncService {
         }
 
         onProgress?("daily", pendingUploads.count, nil)
-        let dailyInput = try await healthKit.dailyAggregationInput(for: now)
-        let daily = healthKit.makeDailyHealthData(from: dailyInput)
-        pendingUploads.append(
-            (try encoder.encode(daily), "daily/\(dailyInput.date).json")
+        let dailyDays = Self.recentDailyDaysToExport(
+            lastDailyExportDate: remoteState?.lastDailyExportDate,
+            now: now,
+            calendar: calendar,
+            maxCatchUpDays: Self.recentDailyCatchUpMaxDays
         )
+        var latestDailyKey: String?
+        for day in dailyDays {
+            let dailyInput = try await healthKit.dailyAggregationInput(for: day)
+            let daily = healthKit.makeDailyHealthData(from: dailyInput)
+            pendingUploads.append(
+                (try encoder.encode(daily), "daily/\(dailyInput.date).json")
+            )
+            latestDailyKey = dailyInput.date
+            onProgress?("daily", pendingUploads.count, nil)
+        }
 
         let state = SyncState(
             lastSyncedAt: CalendarDayFormatter.iso8601UTCSeconds(from: now),
-            lastDailyExportDate: dailyInput.date,
+            lastDailyExportDate: latestDailyKey
+                ?? remoteState?.lastDailyExportDate,
             workoutQueryAnchor: workoutAnchorBase64,
             dailyBackfillOldestCompleted: remoteState?
                 .dailyBackfillOldestCompleted,
@@ -109,6 +123,53 @@ final class KBHealthSyncService {
         try await uploadAll(pendingUploads)
         SyncRunStore.recordSuccess(at: clock())
         onProgress?("done", pendingUploads.count, pendingUploads.count)
+    }
+
+    /// Days from the day after `lastDailyExportDate` through today (inclusive), capped.
+    static func recentDailyDaysToExport(
+        lastDailyExportDate: String?,
+        now: Date,
+        calendar: Calendar,
+        maxCatchUpDays: Int = recentDailyCatchUpMaxDays
+    ) -> [Date] {
+        let today = calendar.startOfDay(for: now)
+        guard maxCatchUpDays > 0 else { return [today] }
+
+        guard let lastKey = lastDailyExportDate,
+              let lastDay = CalendarDayFormatter.startOfDay(
+                  fromYyyyMMdd: lastKey,
+                  calendar: calendar
+              ) else {
+            return [today]
+        }
+
+        guard var cursor = calendar.date(
+            byAdding: .day,
+            value: 1,
+            to: lastDay
+        ) else {
+            return [today]
+        }
+
+        var days: [Date] = []
+        while cursor <= today {
+            days.append(cursor)
+            guard let next = calendar.date(
+                byAdding: .day,
+                value: 1,
+                to: cursor
+            ) else { break }
+            cursor = next
+        }
+
+        if days.isEmpty {
+            // Same calendar day as last export — still refresh today.
+            return [today]
+        }
+        if days.count > maxCatchUpDays {
+            return Array(days.suffix(maxCatchUpDays))
+        }
+        return days
     }
 
     /// Upload daily JSON files for each calendar day in the inclusive range.

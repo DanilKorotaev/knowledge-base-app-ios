@@ -15,6 +15,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         WatchVoiceSessionContextSync.shared
             .publish(DefaultVoiceSessionStore.shared.load())
         #endif
+        Task { @MainActor in
+            HealthBackgroundSyncCoordinator.shared
+                .syncOnBecomeActiveIfNeeded()
+        }
     }
 
     func application(
@@ -35,6 +39,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             if AuthSessionStore.shared.isAuthenticated {
                 PushNotificationService.shared.requestAuthorizationAndRegister()
             }
+            HealthBackgroundSyncCoordinator.shared
+                .registerBackgroundTasksIfNeeded()
+            HealthBackgroundSyncCoordinator.shared.applyPreferences()
         }
         return true
     }

@@ -19,6 +19,27 @@ extension HealthSyncViewModel {
         remoteSyncState?.workoutQueryAnchor != nil
     }
 
+    /// True when vault last daily is older than yesterday (missed automatic catch-up).
+    var isDailySyncStale: Bool {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        guard let yesterday = calendar.date(
+            byAdding: .day,
+            value: -1,
+            to: today
+        ) else {
+            return false
+        }
+        guard let lastKey = remoteSyncState?.lastDailyExportDate,
+              let lastDay = CalendarDayFormatter.startOfDay(
+                  fromYyyyMMdd: lastKey,
+                  calendar: calendar
+              ) else {
+            return remoteSyncState != nil
+        }
+        return lastDay < yesterday
+    }
+
     var isHistoricalBackfillComplete: Bool {
         guard let oldest = remoteSyncState?.dailyBackfillOldestCompleted,
               let target = backfillTargetDayKey else {

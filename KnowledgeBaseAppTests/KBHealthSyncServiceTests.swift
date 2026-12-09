@@ -5,6 +5,12 @@ import Testing
 
 @Suite("KBHealthSyncService")
 struct KBHealthSyncServiceTests {
+    private static func utcCalendar() -> Calendar {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone.gmt
+        return cal
+    }
+
     @Test("syncRecent uploads daily and sync_state when no workouts")
     func syncRecentUploadsDailyAndState() async throws {
         let fixedDate = try #require(
@@ -36,6 +42,7 @@ struct KBHealthSyncServiceTests {
             healthKit: healthKit,
             apiClient: api,
             clock: { fixedDate },
+            calendar: Self.utcCalendar(),
             uploadBatchSize: 5
         )
 
@@ -100,6 +107,7 @@ struct KBHealthSyncServiceTests {
             healthKit: healthKit,
             apiClient: api,
             clock: { fixedDate },
+            calendar: Self.utcCalendar(),
             uploadBatchSize: 10
         )
 

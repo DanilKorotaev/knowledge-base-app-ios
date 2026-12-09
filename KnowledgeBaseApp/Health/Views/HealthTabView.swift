@@ -12,6 +12,9 @@ struct HealthTabView: View {
                         .foregroundStyle(.secondary)
                 }
             } else {
+                if viewModel.isDailySyncStale {
+                    staleSyncSection
+                }
                 todaySection
                 workoutsStatusSection
                 dailyStatusSection
@@ -235,6 +238,23 @@ struct HealthTabView: View {
 }
 
 extension HealthTabView {
+    @ViewBuilder private var staleSyncSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("health.sync.stale_title")
+                    .font(.subheadline.weight(.semibold))
+                Text("health.sync.stale_body")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Button("health.sync.recent") {
+                    Task { await viewModel.syncRecent() }
+                }
+                .disabled(viewModel.isBusy)
+            }
+            .padding(.vertical, 4)
+        }
+    }
+
     @ViewBuilder private var todaySection: some View {
         Section {
             if let preview = viewModel.todayPreview {

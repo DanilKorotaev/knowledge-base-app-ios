@@ -238,6 +238,7 @@ extension MainView {
         voiceRouting.refreshExpiryIfNeeded()
         Task { await loadSessions(showFullScreenLoading: false) }
         Task { await notificationBadge.refresh() }
+        HealthBackgroundSyncCoordinator.shared.syncOnBecomeActiveIfNeeded()
     }
 
     private func configureMainListOnAppear() {
