@@ -38,7 +38,7 @@ Apple/HAE constraint (keep honest in UI): HealthKit reads need an **unlocked** p
 - [x] `syncRecent` daily catch-up (+ unit tests)
 - [x] `HealthBackgroundSyncCoordinator` (BGAppRefresh + BGProcessing)
 - [x] `HealthKitBackgroundObserverRegistrar` (workouts + steps)
-- [x] `UIBackgroundModes` += `healthkit`
+- [x] HealthKit background delivery via entitlement + HKObserver (not UIBackgroundModes `healthkit` — ASC rejects it)
 - [x] Wire launch / become-active / settings toggle
 - [x] Stale banner on Health tab when last daily &lt; yesterday
 
