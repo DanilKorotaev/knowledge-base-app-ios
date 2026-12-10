@@ -75,6 +75,47 @@ extension KnowledgeBaseAppUITests {
         )
     }
 
+    /// Regression for draft→server promote popping NavigationStack back to the list.
+    /// Before the ChatRoute fix, first send on a local draft often dismissed the chat.
+    func testDraftFirstSendDoesNotPopToSessionList() throws {
+        openNewSessionFromMoreMenu()
+
+        XCTAssertTrue(
+            app.navigationBars["New session"].waitForExistence(timeout: 8),
+            "Local draft chat should open"
+        )
+        assertChatIsPushed(context: "after opening draft")
+
+        let ping = "Draft promote stay"
+        let field = composerTextField()
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        enterComposerText(field, ping)
+
+        let send = app.buttons["composer.send"]
+        XCTAssertTrue(send.waitForExistence(timeout: 5))
+        XCTAssertTrue(send.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        send.tap()
+
+        // Promote + session-list refresh used to pop here before ChatRoute.
+        assertChatIsPushed(context: "right after first send / promote")
+
+        let userBubble = app.staticTexts[ping]
+        XCTAssertTrue(
+            userBubble.waitForExistence(timeout: 8),
+            "User message should appear while still on the chat screen"
+        )
+        assertChatIsPushed(context: "after user bubble")
+
+        let stubReply = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "Stub reply")
+        ).firstMatch
+        XCTAssertTrue(
+            stubReply.waitForExistence(timeout: 10),
+            "Stub assistant reply should arrive without leaving the chat"
+        )
+        assertChatIsPushed(context: "after stub reply")
+    }
+
     func openNewSessionFromMoreMenu() {
         let more = app.buttons["main.more"]
         XCTAssertTrue(more.waitForExistence(timeout: 10))
@@ -82,6 +123,20 @@ extension KnowledgeBaseAppUITests {
         let newSession = app.buttons["main.newSession"]
         XCTAssertTrue(newSession.waitForExistence(timeout: 5))
         newSession.tap()
+    }
+
+    /// Chat is pushed when composer is present and the session-list nav title is not.
+    func assertChatIsPushed(context: String) {
+        let composer = app.descendants(matching: .any)["composer.textField"]
+        XCTAssertTrue(
+            composer.waitForExistence(timeout: 5)
+                || app.buttons["composer.send"].waitForExistence(timeout: 2),
+            "Composer should remain visible (\(context))"
+        )
+        XCTAssertFalse(
+            app.navigationBars["Knowledge Base"].exists,
+            "Must not be on the session list (\(context))"
+        )
     }
 
     func openOverviewTab() {

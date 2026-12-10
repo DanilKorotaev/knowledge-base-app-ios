@@ -22,7 +22,8 @@
 - [x] `promoteLocalDraft` шлёт `previousSessionId`; MainView remaps seed **без** смены `navigationID`.
 - [x] `ChatView.chatLoadIdentity` заморожен на push — `.task` не рестартится на promote.
 - [x] Unit: `ChatRouteTests`.
-- [ ] Ручной QA (шаги ниже).
+- [x] UITest: `testDraftFirstSendDoesNotPopToSessionList` (stub `-UITesting`).
+- [ ] Ручной QA (шаги ниже; голос на устройстве UITest не покрывает).
 
 ## QA — воспроизведение (до фикса ломалось; после — остаёшься в чате)
 
