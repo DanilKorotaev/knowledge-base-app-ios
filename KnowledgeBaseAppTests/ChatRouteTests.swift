@@ -46,7 +46,7 @@ final class ChatRouteTests: XCTestCase {
                     messageCount: 1,
                     updatedAt: nil
                 )
-            ),
+            )
         ]
 
         let remapped = ChatNavigationPath.remapPromotedDraft(

@@ -169,7 +169,8 @@ extension KnowledgeBaseAppUITests {
             || value.lowercased().contains("message")
         XCTAssertTrue(
             placeholderish || !value.contains(ping),
-            "Composer must not refill with the sent text on reopen, got: \(value)"
+            "Composer must not refill with the sent text on reopen, "
+                + "got: \(value)"
         )
     }
 

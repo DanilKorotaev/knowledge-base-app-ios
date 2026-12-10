@@ -77,7 +77,7 @@ final class ChatViewModel {
             object: nil,
             userInfo: [
                 KBNotificationUserInfoKey.sessionId: created.id,
-                KBNotificationUserInfoKey.previousSessionId: oldId,
+                KBNotificationUserInfoKey.previousSessionId: oldId
             ]
         )
     }
