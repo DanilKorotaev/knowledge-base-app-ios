@@ -333,6 +333,7 @@ extension MainView {
         sessions = sessionsWithLocalDrafts(sessions)
     }
 
+    @MainActor
     private func beginSetVoiceDefault(_ session: KBSession) {
         selectedVoiceDefaultTTL = .oneHour
         sessionPendingVoiceDefault = session

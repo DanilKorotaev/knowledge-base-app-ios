@@ -67,6 +67,4 @@ extension MainView {
         }
         navigationPath = [ChatRoute.push(session)]
     }
-
-    @MainActor
 }
