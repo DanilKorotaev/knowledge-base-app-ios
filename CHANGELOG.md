@@ -12,6 +12,16 @@ On each successful **main → TestFlight** deploy, CI auto-bumps **PATCH** (unle
 
 ## [Unreleased]
 
+## [2.0.33] - 2026-12-10
+
+### Changed
+
+- UITest that draft first send stays on chat
+
+### Fixed
+
+- Keep chat open when draft session is promoted
+
 ## [2.0.32] - 2026-12-09
 
 ### Changed
@@ -1237,7 +1247,8 @@ Baseline SemVer for TestFlight builds that previously shipped as marketing `1.0`
 - Hard send failures: Retry bar instead of restoring the draft into the composer.
 - Message copy sheet uses a plain text view so partial selection pastes as text.
 
-[Unreleased]: https://github.com/DanilKorotaev/knowledge-base-app-ios/compare/ios/v2.0.32...HEAD
+[Unreleased]: https://github.com/DanilKorotaev/knowledge-base-app-ios/compare/ios/v2.0.33...HEAD
+[2.0.33]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.33
 [2.0.32]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.32
 [2.0.31]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.31
 [2.0.30]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.30

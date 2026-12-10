@@ -6,6 +6,7 @@ Rows are written by `scripts/ci/prepare_release.py` during Deploy TestFlight and
 
 | Version | Build (CI) | Git tag | Date | Notes |
 |---------|------------|---------|------|-------|
+| 2.0.33 | 324 | `ios/v2.0.33` | 2026-12-10 | UITest that draft first send stays on chat |
 | 2.0.32 | 321 | `ios/v2.0.32` | 2026-12-09 | TestFlight release |
 | 2.0.31 | 320 | `ios/v2.0.31` | 2026-12-09 | Drop invalid UIBackgroundModes healthkit for ASC |
 | 2.0.30 | 315 | `ios/v2.0.30` | 2026-12-08 | TestFlight release |
