@@ -34,3 +34,7 @@
 - `task-ux-chat-error-retry-instead-of-draft-restore.md` (completed)
 - `task-bug-chat-navigation-pop-on-draft-promote.md` (fixed)
 - `task-bug-chat-send-outbox-optimistic-merge.md` — outbox P1
+
+## CI
+
+- Lint follow-ups: `a18a1f9`, `e845521` (file split / trailing commas).
