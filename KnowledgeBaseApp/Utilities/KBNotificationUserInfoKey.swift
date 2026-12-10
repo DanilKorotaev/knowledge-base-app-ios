@@ -8,6 +8,8 @@ extension Notification.Name {
 
 enum KBNotificationUserInfoKey {
     static let sessionId = "sessionId"
+    /// Present when a local `draft:` session was promoted to a server id.
+    static let previousSessionId = "previousSessionId"
     static let assistantReplyPhaseKind = "assistantReplyPhaseKind"
     static let assistantReplyPhaseText = "assistantReplyPhaseText"
     static let assistantReplyActivityLabel = "assistantReplyActivityLabel"

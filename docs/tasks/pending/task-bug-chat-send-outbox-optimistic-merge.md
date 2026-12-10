@@ -22,6 +22,9 @@
 - [ ] Явные bubble states `sending` / `failed`.
 - [ ] `client_message_id` на text/voice endpoints.
 
+UX progress/retry на бабле вынесен отдельно: `task-ux-chat-optimistic-send-progress-retry.md`.  
+Refill композера после send: `task-bug-chat-composer-refills-after-send.md`.
+
 ## Acceptance
 
 - [x] Unit: длинный чат — optimistic не пропадает без нового user turn.

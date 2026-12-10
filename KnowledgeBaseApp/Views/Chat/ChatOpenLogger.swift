@@ -12,6 +12,28 @@ enum ChatOpenLogger {
         logger.releaseInfo("[chat-open] view appeared id=\(sessionId)")
     }
 
+    static func navigationPromoteRemapped(
+        fromDraftId: String,
+        toSessionId: String,
+        pathCount: Int
+    ) {
+        logger.releaseInfo(
+            "[chat-nav] promote remap draft=\(fromDraftId) "
+                + "→ \(toSessionId) pathCount=\(pathCount)"
+        )
+    }
+
+    static func navigationPromoteRemapSkipped(
+        fromDraftId: String,
+        toSessionId: String,
+        pathCount: Int
+    ) {
+        logger.releaseInfo(
+            "[chat-nav] promote remap skipped draft=\(fromDraftId) "
+                + "→ \(toSessionId) pathCount=\(pathCount)"
+        )
+    }
+
     static func cacheBootstrapFinished(
         sessionId: String,
         messageCount: Int,

@@ -61,6 +61,10 @@ When implementing shared services in **`knowledge-base-bot`**, follow that repo�
 | `task-bug-chat-empty-message-bubble.md` | Empty bubble (space without content) | бэклог |
 | `task-bug-composer-send-voice-attachments-failure.md` | Voice/photo send fail (draft files cleared too early) | partially fixed |
 | `task-bug-chat-send-outbox-optimistic-merge.md` | Send без ack чистит draft; optimistic merge + outbox (инцидент 2026-09-11) | 📋 high |
+| `task-bug-chat-navigation-pop-on-draft-promote.md` | Pop на список при voice/send с local draft (promote + NavigationStack) | ✅ code · QA 2026-12-10 |
+| `task-bug-chat-composer-refills-after-send.md` | После send композер снова заполнен при возврате в чат | 🔴 high · 2026-12-10 |
+| `task-ux-chat-optimistic-send-progress-retry.md` | Progress на optimistic bubble (текст + per-image) + retry без draft restore | 📋 high · 2026-12-10 |
+| `task-bug-chat-message-list-scroll-flicker.md` | Лента моргает / чёрный экран / скролл уезжает (LazyVStack) | 📋 high · 2026-12-10 |
 | `task-feature-api-client-version-metadata.md` | API client version headers for debugging | бэклог |
 | `task-feature-structured-ui-mvp.md` | Structured UI MVP | бэклог |
 | `task-ux-main-tab-shell-sessions-settings.md` | Tab shell: Chats + Settings, remove mic bar | code+tests done |

@@ -124,7 +124,18 @@ extension MainView {
             .onReceive(
                 NotificationCenter.default
                     .publisher(for: .kbSessionThreadDidChange)
-            ) { _ in
+            ) { notification in
+                if let previousId = notification
+                    .userInfo?[KBNotificationUserInfoKey.previousSessionId]
+                    as? String,
+                    let newId = notification
+                        .userInfo?[KBNotificationUserInfoKey.sessionId]
+                        as? String {
+                    remapNavigationPathAfterDraftPromote(
+                        fromDraftId: previousId,
+                        toSessionId: newId
+                    )
+                }
                 Task { await loadSessions(showFullScreenLoading: false) }
             }
             .onReceive(

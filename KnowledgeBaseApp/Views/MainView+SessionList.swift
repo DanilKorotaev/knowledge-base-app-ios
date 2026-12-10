@@ -3,11 +3,21 @@ import SwiftUI
 extension MainView {
     @ViewBuilder
     func sessionRow(_ session: KBSession) -> some View {
-        NavigationLink(value: session) {
-            sessionRowLabel(session)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+        // Programmatic push (not `NavigationLink(value:)`): List refresh / draft row
+        // appearing or disappearing must not pop the open chat.
+        Button {
+            openSession(session)
+        } label: {
+            HStack(spacing: 8) {
+                sessionRowLabel(session)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .accessibilityIdentifier("session.row.\(session.id)")
         .listRowInsets(
             EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16)
@@ -241,7 +251,7 @@ extension MainView {
 
     @MainActor
     func handleAuthSessionDidChange() async {
-        navigationPath = NavigationPath()
+        navigationPath = []
         searchText = ""
         searchResults = nil
         loadError = nil
@@ -325,26 +335,54 @@ extension MainView {
 
     /// Push an empty draft chat; server session is created on first send.
     func openLocalDraftChat() {
-        navigationPath.append(KBSession.makeLocalDraft(useKnowledgeBase: true))
+        openSession(KBSession.makeLocalDraft(useKnowledgeBase: true))
+    }
+
+    func openSession(_ session: KBSession) {
+        ChatOpenLogger.sessionRowTapped(sessionId: session.id)
+        navigationPath.append(ChatRoute.push(session))
+    }
+
+    /// After draft promote: keep the same `navigationID` so `ChatView` is not destroyed.
+    @MainActor
+    func remapNavigationPathAfterDraftPromote(
+        fromDraftId: String,
+        toSessionId: String
+    ) {
+        let remapped = ChatNavigationPath.remapPromotedDraft(
+            path: &navigationPath,
+            fromDraftId: fromDraftId,
+            toSessionId: toSessionId
+        )
+        if remapped {
+            ChatOpenLogger.navigationPromoteRemapped(
+                fromDraftId: fromDraftId,
+                toSessionId: toSessionId,
+                pathCount: navigationPath.count
+            )
+        } else {
+            ChatOpenLogger.navigationPromoteRemapSkipped(
+                fromDraftId: fromDraftId,
+                toSessionId: toSessionId,
+                pathCount: navigationPath.count
+            )
+        }
     }
 
     @MainActor
     func openSessionFromDeepLink(sessionId: String) async {
         selectedTab = .sessions
         if let existing = sessions.first(where: { $0.id == sessionId }) {
-            navigationPath = NavigationPath()
-            navigationPath.append(existing)
+            navigationPath = [ChatRoute.push(existing)]
             return
         }
         await loadSessions(showFullScreenLoading: false)
         if let found = sessions.first(where: { $0.id == sessionId }) {
-            navigationPath = NavigationPath()
-            navigationPath.append(found)
+            navigationPath = [ChatRoute.push(found)]
             return
         }
         if let found = searchResults?.first(where: { $0.id == sessionId }) {
-            navigationPath = NavigationPath()
-            navigationPath.append(found)
+            navigationPath = [ChatRoute.push(found)]
         }
     }
 
@@ -359,8 +397,7 @@ extension MainView {
             .resolveVoiceTargetSession(in: sessions) ?? sessions.first else {
             return
         }
-        navigationPath = NavigationPath()
-        navigationPath.append(session)
+        navigationPath = [ChatRoute.push(session)]
     }
 
     @MainActor

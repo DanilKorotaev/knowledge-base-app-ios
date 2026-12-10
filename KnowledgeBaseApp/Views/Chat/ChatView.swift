@@ -22,6 +22,8 @@ struct ChatView: View {
     @State var showChangedFiles = false
     private let attachmentLoader: KBAttachmentLoaderProtocol?
     private let filesClient: FilesAPIClientProtocol
+    /// Frozen at push time so draft→server promote does not re-run `.task` / reset scroll.
+    private let chatLoadIdentity: String
 
     /// Pause auto-load after prepend while layout settles (prevents cascade from geometry/onAppear).
     static let paginationSettleDelay: TimeInterval = 0.85
@@ -39,6 +41,7 @@ struct ChatView: View {
                 sessionCreator: sessionCreator
             )
         )
+        self.chatLoadIdentity = session.id
         self.attachmentLoader = attachmentLoader
         self.filesClient = (sessionCreator as? FilesAPIClientProtocol)
             ?? URLSessionKnowledgeBaseAPIClient()
@@ -186,7 +189,7 @@ extension ChatView {
                 ShareSheet(items: [shareSheetURL])
             }
         }
-        .task(id: viewModel.session.id) {
+        .task(id: chatLoadIdentity) {
             ChatPaginationLogger
                 .sessionTaskStarted(sessionId: viewModel.session.id)
             resetChatScrollState()

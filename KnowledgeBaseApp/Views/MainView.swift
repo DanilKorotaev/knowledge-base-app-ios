@@ -33,7 +33,8 @@ struct MainView: View {
     @State var sessionPendingVoiceDefault: KBSession?
     @State var selectedVoiceDefaultTTL: DefaultVoiceSessionTTL = .oneHour
     @State var sessionActionError: String?
-    @State var navigationPath = NavigationPath()
+    /// Typed path so draft→server promote can remap seed without popping the chat.
+    @State var navigationPath: [ChatRoute] = []
     @State private var settingsPath = NavigationPath()
     @State var pinnedStore = PinnedSessionsStore.shared
     @State var debugQuickActions = DebugQuickActionsController.shared
@@ -81,15 +82,17 @@ struct MainView: View {
                         navigationPath.isEmpty ? .automatic : .hidden,
                         for: .tabBar
                     )
-                    .navigationDestination(for: KBSession.self) { session in
+                    .navigationDestination(for: ChatRoute.self) { route in
                         ChatView(
-                            session: session,
+                            session: route.seedSession,
                             chatClient: chatClient,
                             sessionCreator: apiClient,
                             attachmentLoader: attachmentLoader
                         )
                         // Safety net if root toolbar hasn't applied yet.
                         .toolbar(.hidden, for: .tabBar)
+                        // Keep one ChatView identity for this navigation push.
+                        .id(route.navigationID)
                     }
             }
             .tabItem {
@@ -218,7 +221,7 @@ struct MainView: View {
                 if let sessionId = request.sessionId {
                     await openSessionFromDeepLink(sessionId: sessionId)
                 } else {
-                    navigationPath = NavigationPath()
+                    navigationPath = []
                     openLocalDraftChat()
                 }
                 // `pendingComposeCamera` stays until ChatComposer opens the camera.

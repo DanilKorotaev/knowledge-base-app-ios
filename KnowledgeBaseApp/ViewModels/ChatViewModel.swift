@@ -75,7 +75,10 @@ final class ChatViewModel {
         NotificationCenter.default.post(
             name: .kbSessionThreadDidChange,
             object: nil,
-            userInfo: [KBNotificationUserInfoKey.sessionId: created.id]
+            userInfo: [
+                KBNotificationUserInfoKey.sessionId: created.id,
+                KBNotificationUserInfoKey.previousSessionId: oldId,
+            ]
         )
     }
 

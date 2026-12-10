@@ -12,8 +12,8 @@ extension ChatViewModel {
             hasMoreOlder = false
             return
         }
-        // Promote mid-send flips `session.id` and re-triggers `.task(id:)`. Skip the
-        // empty-server refresh so we do not race the in-flight first message upload.
+        // Defense in depth: ChatView freezes `.task` on push-time identity, but if
+        // load is still entered mid-send (promote), skip empty-server refresh.
         if isSending {
             return
         }

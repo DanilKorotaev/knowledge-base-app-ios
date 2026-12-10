@@ -23,6 +23,10 @@
 
 ### Product backlog (pending folder)
 
+- [x] **P0** [Pop из чата при voice/send с draft](tasks/pending/task-bug-chat-navigation-pop-on-draft-promote.md) — code 2026-12-10; ручной QA
+- [ ] [Композер снова заполнен после send](tasks/pending/task-bug-chat-composer-refills-after-send.md)
+- [ ] [Progress + retry на optimistic bubble](tasks/pending/task-ux-chat-optimistic-send-progress-retry.md)
+- [ ] [Лента моргает / скролл уезжает](tasks/pending/task-bug-chat-message-list-scroll-flicker.md)
 - [ ] [Share Extension → compose](tasks/pending/task-feature-share-extension-compose.md)
 - [ ] [Composer paste clipboard images](tasks/pending/task-ux-composer-paste-clipboard-attachments.md)
 - [ ] [Push NSE markdown guard](tasks/pending/task-feature-push-nse-markdown-guard.md)

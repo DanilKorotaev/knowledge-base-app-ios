@@ -44,3 +44,4 @@
 
 - `task-ux-chat-resume-streaming-after-background.md` (completed)
 - `task-ux-chat-copy-message.md` — следующая
+- **Residual (2026-12-10):** композер снова заполняется после leave/reopen — `../pending/task-bug-chat-composer-refills-after-send.md`
