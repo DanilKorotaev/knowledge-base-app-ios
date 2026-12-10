@@ -28,6 +28,9 @@ protocol ComposerDraftStoreProtocol: Sendable {
         attachments: [PendingAttachment]
     ) -> LoadedComposerDraft?
     func clear(sessionId: String)
+    /// Drop the restorable manifest so reopen does not refill the composer, but keep
+    /// adopted media files for an in-flight send snapshot / Retry.
+    func clearRestorableContent(sessionId: String)
     /// Local-only chats that still have unsent composer content.
     func listNonEmptyLocalDrafts() -> [LocalComposerDraftSummary]
 }
@@ -296,6 +299,14 @@ extension ComposerDraftStore {
         lock.lock()
         defer { lock.unlock() }
         removeSessionDirectory(sessionId: sessionId)
+    }
+
+    func clearRestorableContent(sessionId: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        let manifestURL = sessionDirectoryURL(sessionId: sessionId)
+            .appendingPathComponent("manifest.json")
+        try? fileManager.removeItem(at: manifestURL)
     }
 
     func listNonEmptyLocalDrafts() -> [LocalComposerDraftSummary] {

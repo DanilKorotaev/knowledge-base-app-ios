@@ -395,11 +395,70 @@ final class ChatViewModelComposerDraftTests: XCTestCase {
 
         XCTAssertTrue(viewModel.composerDraft.voiceClips.isEmpty)
         XCTAssertTrue(viewModel.composerDraft.trimmedText.isEmpty)
-        XCTAssertNotNil(draftStore.load(sessionId: session.id))
+        XCTAssertNil(
+            draftStore.load(sessionId: session.id),
+            "Restorable draft must not survive send start"
+        )
         XCTAssertTrue(viewModel.assistantReplyPhase.showsPlaceholder)
 
         await sendTask.value
         XCTAssertTrue(viewModel.composerDraft.voiceClips.isEmpty)
+    }
+
+    /// Leave/reopen while send is in flight must not put the pre-send draft back in the field.
+    func testReopenDuringInFlightSendDoesNotRefillComposer() async throws {
+        let storeRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent(
+                "composer-draft-reopen-\(UUID().uuidString)",
+                isDirectory: true
+            )
+        let draftStore = ComposerDraftStore(baseURL: storeRoot)
+        defer { try? FileManager.default.removeItem(at: storeRoot) }
+
+        let kbStore = InMemoryKBStore(demoSession: false)
+        let session = KBSession(
+            id: "reopen-session",
+            title: "Chat",
+            messageCount: 0,
+            updatedAt: nil
+        )
+        let client = SlowStreamChatAPIClient(
+            store: kbStore,
+            delayNanoseconds: 400_000_000
+        )
+        let viewModel = ChatViewModel(
+            session: session,
+            client: client,
+            composerDraftStore: draftStore
+        )
+        viewModel.composerDraft.text = "Should not come back"
+        viewModel.persistComposerDraftNow()
+        XCTAssertNotNil(draftStore.load(sessionId: session.id))
+
+        let sendTask = Task { await viewModel.sendComposed() }
+        try await Task.sleep(nanoseconds: 80_000_000)
+
+        XCTAssertTrue(viewModel.composerDraft.trimmedText.isEmpty)
+        XCTAssertTrue(viewModel.assistantReplyPhase.showsPlaceholder)
+
+        // Destroy/recreate ViewModel like popping ChatView and opening again.
+        let reopened = ChatViewModel(
+            session: session,
+            client: client,
+            composerDraftStore: draftStore
+        )
+        XCTAssertTrue(
+            reopened.composerDraft.trimmedText.isEmpty,
+            "Reopen mid-send must not restore the pre-send draft into the composer"
+        )
+        XCTAssertNil(
+            draftStore.load(sessionId: session.id),
+            "Restorable draft manifest must be cleared on send start"
+        )
+
+        await sendTask.value
+        XCTAssertTrue(reopened.composerDraft.trimmedText.isEmpty)
+        XCTAssertTrue(viewModel.composerDraft.trimmedText.isEmpty)
     }
 
     func testFailedSendKeepsDraftStoreFilesForRetry() async throws {
@@ -435,15 +494,21 @@ final class ChatViewModelComposerDraftTests: XCTestCase {
 
         await viewModel.sendComposed()
 
-        let loaded = try XCTUnwrap(draftStore.load(sessionId: session.id))
-        XCTAssertEqual(loaded.draft.voiceClips.count, 1)
-        XCTAssertTrue(
-            FileManager.default
-                .fileExists(atPath: loaded.draft.voiceClips[0].audioURL.path)
-        )
+        // Restorable manifest is cleared on send start; Retry keeps the draft snapshot.
+        XCTAssertNil(draftStore.load(sessionId: session.id))
         XCTAssertTrue(viewModel.composerDraft.trimmedText.isEmpty)
         XCTAssertTrue(viewModel.composerDraft.voiceClips.isEmpty)
-        XCTAssertNotNil(viewModel.pendingSendRetry)
+        let retry = try XCTUnwrap(viewModel.pendingSendRetry)
+        guard case let .draft(retryDraft) = retry.kind else {
+            return XCTFail("Expected draft retry payload")
+        }
+        XCTAssertEqual(retryDraft.voiceClips.count, 1)
+        XCTAssertTrue(
+            FileManager.default.fileExists(
+                atPath: retryDraft.voiceClips[0].audioURL.path
+            ),
+            "Voice file must remain for Retry after manifest clear"
+        )
         // Optimistic bubble stays so Retry has an anchor.
         XCTAssertTrue(viewModel.messages.contains {
             $0.id.hasPrefix("kb-optimistic-")

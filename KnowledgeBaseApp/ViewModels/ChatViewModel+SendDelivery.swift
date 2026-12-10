@@ -337,12 +337,18 @@ extension ChatViewModel {
         )
     }
 
-    /// Clears in-memory composer UI when a send starts. On-disk draft files stay until send succeeds.
+    /// Clears in-memory composer UI when a send starts.
+    /// Removes the restorable draft manifest so leave/reopen cannot refill the field;
+    /// media files stay on disk until `clearSavedComposerDraft` / Retry cleanup.
     func detachComposerForSend() {
         composerDraftSaveTask?.cancel()
         composerDraft.clear()
         pendingVoiceCaptures = []
         syncTranscribingVoiceFlag()
+        composerDraftStore.clearRestorableContent(sessionId: session.id)
+        for deferredId in deferredComposerDraftCleanupIds {
+            composerDraftStore.clearRestorableContent(sessionId: deferredId)
+        }
     }
 
     func removeOptimisticMessages() {

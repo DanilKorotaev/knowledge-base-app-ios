@@ -116,6 +116,63 @@ extension KnowledgeBaseAppUITests {
         assertChatIsPushed(context: "after stub reply")
     }
 
+    /// After send, leave and reopen — composer must stay empty (not refill pre-send draft).
+    func testSendLeaveReopenKeepsComposerEmpty() throws {
+        openNewSessionFromMoreMenu()
+        XCTAssertTrue(
+            app.navigationBars["New session"].waitForExistence(timeout: 8)
+        )
+
+        let ping = "No refill after send"
+        let field = composerTextField()
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        enterComposerText(field, ping)
+
+        let send = app.buttons["composer.send"]
+        XCTAssertTrue(send.waitForExistence(timeout: 5))
+        XCTAssertTrue(send.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        send.tap()
+
+        let userBubble = app.staticTexts[ping]
+        XCTAssertTrue(userBubble.waitForExistence(timeout: 8))
+        let stubReply = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "Stub reply")
+        ).firstMatch
+        XCTAssertTrue(stubReply.waitForExistence(timeout: 10))
+
+        // Pop back to the session list.
+        let back = app.navigationBars.buttons.firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        XCTAssertTrue(
+            app.navigationBars["Knowledge Base"].waitForExistence(timeout: 8),
+            "Should return to the session list"
+        )
+
+        // Reopen the chat that just received the message.
+        let row = app.staticTexts[ping].firstMatch
+        XCTAssertTrue(
+            row.waitForExistence(timeout: 8),
+            "Session list should show the sent message preview"
+        )
+        row.tap()
+
+        XCTAssertTrue(
+            app.staticTexts[ping].waitForExistence(timeout: 8),
+            "Chat should reopen with the sent user message"
+        )
+        let reopenedField = composerTextField()
+        XCTAssertTrue(reopenedField.waitForExistence(timeout: 8))
+        let value = reopenedField.value as? String ?? ""
+        let placeholderish = value.isEmpty
+            || value == "Message"
+            || value.lowercased().contains("message")
+        XCTAssertTrue(
+            placeholderish || !value.contains(ping),
+            "Composer must not refill with the sent text on reopen, got: \(value)"
+        )
+    }
+
     func openNewSessionFromMoreMenu() {
         let more = app.buttons["main.more"]
         XCTAssertTrue(more.waitForExistence(timeout: 10))
