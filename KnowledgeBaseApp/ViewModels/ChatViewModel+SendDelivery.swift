@@ -189,20 +189,7 @@ extension ChatViewModel {
                     applyStreamUpdate(update)
                 }
             )
-            await waitForStreamRevealAnimation()
-            await reloadLatestWindow()
-            clearOptimisticDeliveryStates()
-            clearInFlightReply()
-            assistantReplyPhase = .idle
-            cursorActivityLabel = nil
-            for attachment in draft.attachments {
-                try? FileManager.default.removeItem(at: attachment.localURL)
-            }
-            for clip in draft.voiceClips {
-                PendingVoiceStore.deleteRecording(at: clip.audioURL)
-            }
-            ShareConversationIntentDonator
-                .donate(sessionId: session.id, title: session.title)
+            await finishSuccessfulComposedSend(draft)
             return true
         } catch {
             let partial = assistantReplyPhase.displayText
@@ -220,6 +207,25 @@ extension ChatViewModel {
                 errorText: VoicePipelineErrorMessage.forSend(error)
             )
         }
+    }
+
+    private func finishSuccessfulComposedSend(
+        _ draft: ChatComposerDraft
+    ) async {
+        await waitForStreamRevealAnimation()
+        await reloadLatestWindow()
+        clearOptimisticDeliveryStates()
+        clearInFlightReply()
+        assistantReplyPhase = .idle
+        cursorActivityLabel = nil
+        for attachment in draft.attachments {
+            try? FileManager.default.removeItem(at: attachment.localURL)
+        }
+        for clip in draft.voiceClips {
+            PendingVoiceStore.deleteRecording(at: clip.audioURL)
+        }
+        ShareConversationIntentDonator
+            .donate(sessionId: session.id, title: session.title)
     }
 
     /// Hard failure: keep composer empty, offer Retry on bubble; drop optimistic only if server already has a turn.

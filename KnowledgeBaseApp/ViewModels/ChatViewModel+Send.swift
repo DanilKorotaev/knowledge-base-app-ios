@@ -213,7 +213,10 @@ extension ChatViewModel {
         messageDeliveryById[messageId]
     }
 
-    func markMessageDelivery(_ state: MessageDeliveryState, for messageId: String) {
+    func markMessageDelivery(
+        _ state: MessageDeliveryState,
+        for messageId: String
+    ) {
         messageDeliveryById[messageId] = state
     }
 
