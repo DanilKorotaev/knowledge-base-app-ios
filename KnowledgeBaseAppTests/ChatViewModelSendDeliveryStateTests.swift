@@ -35,13 +35,13 @@ final class ChatViewModelSendDeliveryStateTests: XCTestCase {
         XCTAssertEqual(
             viewModel.deliveryState(for: optimistic.id),
             .sending,
-            "Optimistic bubble must show sending while upload/stream is in flight"
+            "Optimistic bubble shows sending while stream is in flight"
         )
 
         await sendTask.value
         XCTAssertNil(
             viewModel.deliveryState(for: optimistic.id),
-            "Delivery state clears after successful send replaces optimistic"
+            "Delivery state clears after successful send"
         )
     }
 
@@ -85,7 +85,7 @@ final class ChatViewModelSendDeliveryStateTests: XCTestCase {
         for message in viewModel.messages where message.role == .user {
             XCTAssertNil(
                 viewModel.deliveryState(for: message.id),
-                "Acked/server user messages must not keep a local delivery state"
+                "Acked user messages must not keep delivery state"
             )
         }
     }

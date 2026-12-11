@@ -345,7 +345,10 @@ extension ChatView {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
-                                .frame(maxWidth: .infinity, alignment: .trailing)
+                                .frame(
+                                    maxWidth: .infinity,
+                                    alignment: .trailing
+                                )
                                 .padding(.trailing, 4)
                                 .accessibilityIdentifier("chat.message.sending")
                             }
