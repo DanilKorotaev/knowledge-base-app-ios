@@ -205,7 +205,29 @@ extension ChatViewModel {
                 clientMessageId: clientMessageId ?? old.clientMessageId
             )
         }
+        clearMessageDelivery(for: optimisticId)
         clearSavedComposerDraft()
+    }
+
+    func deliveryState(for messageId: String) -> MessageDeliveryState? {
+        messageDeliveryById[messageId]
+    }
+
+    func markMessageDelivery(_ state: MessageDeliveryState, for messageId: String) {
+        messageDeliveryById[messageId] = state
+    }
+
+    func clearMessageDelivery(for messageId: String) {
+        messageDeliveryById.removeValue(forKey: messageId)
+    }
+
+    func clearOptimisticDeliveryStates() {
+        let optimisticIds = messageDeliveryById.keys.filter {
+            $0.hasPrefix("kb-optimistic-")
+        }
+        for id in optimisticIds {
+            messageDeliveryById.removeValue(forKey: id)
+        }
     }
 
     func serverAcceptedCurrentSend() -> Bool {

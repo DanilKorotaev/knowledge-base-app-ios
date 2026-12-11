@@ -336,6 +336,19 @@ extension ChatView {
                                     )
                                 }
                             }
+                            if viewModel.deliveryState(for: message.id)
+                                == .sending {
+                                HStack(spacing: 6) {
+                                    ProgressView()
+                                        .controlSize(.mini)
+                                    Text(L10n.string("chat.sending"))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                                .padding(.trailing, 4)
+                                .accessibilityIdentifier("chat.message.sending")
+                            }
                             if viewModel.shouldShowSendRetry(for: message) {
                                 MessageSendRetryBar(
                                     errorText: viewModel.pendingSendRetry?

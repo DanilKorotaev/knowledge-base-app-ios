@@ -16,6 +16,7 @@ extension ChatViewModel {
         )
         do {
             messages.append(optimisticUser)
+            markMessageDelivery(.sending, for: optimisticUser.id)
             assistantReplyPhase = .waiting
             cursorActivityLabel = nil
             scrollIntent = .scrollToBottom
@@ -31,6 +32,7 @@ extension ChatViewModel {
             }
             await waitForStreamRevealAnimation()
             await reloadLatestWindow()
+            clearOptimisticDeliveryStates()
             clearInFlightReply()
             assistantReplyPhase = .idle
             cursorActivityLabel = nil
@@ -101,6 +103,7 @@ extension ChatViewModel {
         )
         do {
             messages.append(optimisticUser)
+            markMessageDelivery(.sending, for: optimisticUser.id)
             assistantReplyPhase = .waiting
             cursorActivityLabel = nil
             scrollIntent = .scrollToBottom
@@ -117,6 +120,7 @@ extension ChatViewModel {
             }
             await waitForStreamRevealAnimation()
             await reloadLatestWindow()
+            clearOptimisticDeliveryStates()
             clearInFlightReply()
             assistantReplyPhase = .idle
             cursorActivityLabel = nil
@@ -161,6 +165,7 @@ extension ChatViewModel {
         let optimisticUser = buildOptimisticMessage(from: draftForSend)
         do {
             messages.append(optimisticUser)
+            markMessageDelivery(.sending, for: optimisticUser.id)
             assistantReplyPhase = .waiting
             cursorActivityLabel = nil
             scrollIntent = .scrollToBottom
@@ -186,6 +191,7 @@ extension ChatViewModel {
             )
             await waitForStreamRevealAnimation()
             await reloadLatestWindow()
+            clearOptimisticDeliveryStates()
             clearInFlightReply()
             assistantReplyPhase = .idle
             cursorActivityLabel = nil
@@ -247,6 +253,7 @@ extension ChatViewModel {
             ?? optimisticMessageId
             ?? messages.last { $0.role == .user }?.id
         if let anchorId {
+            markMessageDelivery(.failed, for: anchorId)
             pendingSendRetry = FailedSendRetry(
                 kind: .draft(retryDraft),
                 anchorMessageId: anchorId,
@@ -353,6 +360,7 @@ extension ChatViewModel {
 
     func removeOptimisticMessages() {
         messages.removeAll { $0.id.hasPrefix("kb-optimistic-") }
+        clearOptimisticDeliveryStates()
     }
 
     func clearSavedComposerDraft() {

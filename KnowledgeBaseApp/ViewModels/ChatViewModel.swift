@@ -158,6 +158,8 @@ final class ChatViewModel {
     var errorMessage: String?
     /// Hard send failure / pipeline-error reply: Retry on bubble, composer stays empty.
     var pendingSendRetry: FailedSendRetry?
+    /// Local delivery status for optimistic user bubbles (`sending` / `failed`).
+    var messageDeliveryById: [String: MessageDeliveryState] = [:]
     var syncStatus: SyncStatus = .idle
     var totalCount = 0
     var hasMoreOlder = false

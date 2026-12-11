@@ -81,6 +81,22 @@
         }
       }
     },
+    "chat.sending": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправка…"
+          }
+        }
+      }
+    },
     "chat.copy_all": {
       "localizations": {
         "en": {

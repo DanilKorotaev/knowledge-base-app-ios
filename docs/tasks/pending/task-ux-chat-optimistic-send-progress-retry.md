@@ -1,6 +1,6 @@
 # UX: прогресс отправки на optimistic bubble + retry без возврата в composer
 
-**Статус:** 📋 open (репорт 2026-12-10)  
+**Статус:** 🟡 in progress — delivery `.sending`/`.failed` + sending row (2026-12-11); per-attachment progress ещё нет  
 **Приоритет:** Высокий  
 **Категория:** UX, optimistic UI, вложения
 
@@ -24,11 +24,14 @@
 
 ## Что менять
 
-- [ ] Модель delivery state на user message: `sending | uploading(progress) | acked | failed` (пересекается с P1 в `task-bug-chat-send-outbox-optimistic-merge`).
-- [ ] UI: overlay на `AttachmentImageGrid` / chip для optimistic local URLs; общий status под bubble.
+- [x] Модель delivery state: `sending | failed` на optimistic bubble (`MessageDeliveryState` / `messageDeliveryById`).
+- [ ] `uploading(progress)` per-attachment ещё нет.
+- [x] UI: status row «Отправка…» под bubble при `.sending`.
+- [ ] Overlay на `AttachmentImageGrid` / per-image progress.
 - [ ] Compose upload pipeline: репортить progress per part (URLSession task progress → ViewModel).
 - [ ] Retry переиспользует snapshot draft/`client_message_id`, не text field.
-- [ ] Unit + manual: 3 фото slow network → видны 3 progress; airplane → failed + retry.
+- [x] Unit: sending mid-flight / failed / cleared on success.
+- [ ] Manual + unit: 3 фото slow network → 3 progress; airplane → failed + retry.
 
 ## Файлы
 
