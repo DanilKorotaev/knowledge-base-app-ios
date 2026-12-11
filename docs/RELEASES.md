@@ -6,6 +6,7 @@ Rows are written by `scripts/ci/prepare_release.py` during Deploy TestFlight and
 
 | Version | Build (CI) | Git tag | Date | Notes |
 |---------|------------|---------|------|-------|
+| 2.0.35 | 333 | `ios/v2.0.35` | 2026-12-11 | Wrap remaining SwiftLint line_length hits |
 | 2.0.34 | 329 | `ios/v2.0.34` | 2026-12-10 | Note SwiftLint follow-up for composer refill task |
 | 2.0.33 | 324 | `ios/v2.0.33` | 2026-12-10 | UITest that draft first send stays on chat |
 | 2.0.32 | 321 | `ios/v2.0.32` | 2026-12-09 | TestFlight release |

@@ -12,6 +12,18 @@ On each successful **main → TestFlight** deploy, CI auto-bumps **PATCH** (unle
 
 ## [Unreleased]
 
+## [2.0.35] - 2026-12-11
+
+### Added
+
+- Mark optimistic send bubbles sending/failed
+
+### Changed
+
+- Add development Device IPA workflow for Wi-Fi install
+- Satisfy SwiftLint on send delivery helpers
+- Wrap remaining SwiftLint line_length hits
+
 ## [2.0.34] - 2026-12-10
 
 ### Changed
@@ -1259,7 +1271,8 @@ Baseline SemVer for TestFlight builds that previously shipped as marketing `1.0`
 - Hard send failures: Retry bar instead of restoring the draft into the composer.
 - Message copy sheet uses a plain text view so partial selection pastes as text.
 
-[Unreleased]: https://github.com/DanilKorotaev/knowledge-base-app-ios/compare/ios/v2.0.34...HEAD
+[Unreleased]: https://github.com/DanilKorotaev/knowledge-base-app-ios/compare/ios/v2.0.35...HEAD
+[2.0.35]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.35
 [2.0.34]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.34
 [2.0.33]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.33
 [2.0.32]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.32
