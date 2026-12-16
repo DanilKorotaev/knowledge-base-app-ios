@@ -12,6 +12,16 @@ On each successful **main → TestFlight** deploy, CI auto-bumps **PATCH** (unle
 
 ## [Unreleased]
 
+## [2.0.36] - 2026-12-16
+
+### Added
+
+- Connect Yandex Disk from Settings
+
+### Fixed
+
+- Cover Yandex Disk settings so CI stays above 35%
+
 ## [2.0.35] - 2026-12-11
 
 ### Added
@@ -1271,7 +1281,8 @@ Baseline SemVer for TestFlight builds that previously shipped as marketing `1.0`
 - Hard send failures: Retry bar instead of restoring the draft into the composer.
 - Message copy sheet uses a plain text view so partial selection pastes as text.
 
-[Unreleased]: https://github.com/DanilKorotaev/knowledge-base-app-ios/compare/ios/v2.0.35...HEAD
+[Unreleased]: https://github.com/DanilKorotaev/knowledge-base-app-ios/compare/ios/v2.0.36...HEAD
+[2.0.36]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.36
 [2.0.35]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.35
 [2.0.34]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.34
 [2.0.33]: https://github.com/DanilKorotaev/knowledge-base-app-ios/releases/tag/ios/v2.0.33
