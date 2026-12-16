@@ -154,6 +154,9 @@ struct MainView: View {
                         case .ingress:
                             IngressSettingsView()
                                 .toolbar(.hidden, for: .tabBar)
+                        case .yandexDisk:
+                            YandexDiskSettingsView()
+                                .toolbar(.hidden, for: .tabBar)
                         }
                     }
             }

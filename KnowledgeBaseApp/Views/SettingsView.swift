@@ -10,6 +10,7 @@ enum SettingsRoute: Hashable {
     case boards
     case kbFolder
     case ingress
+    case yandexDisk
 }
 
 struct SettingsView: View {
