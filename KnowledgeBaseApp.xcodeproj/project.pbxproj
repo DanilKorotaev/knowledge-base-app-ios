@@ -186,6 +186,7 @@
 		571A79EC29A27B5A1340C22C /* DemoBoardsCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE073391D8768A1CDCB232A2 /* DemoBoardsCatalog.swift */; };
 		573CE75683ABF9366684C3C7 /* DailyHealthKitDataProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC30808A94368AFDF66DDF39 /* DailyHealthKitDataProviding.swift */; };
 		57985B45F0E2F035FC768EC3 /* UserDefault+PropertyWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54AC2C34B58EB86752BABAB7 /* UserDefault+PropertyWrapper.swift */; };
+		5824EBDC9AD983E752D733ED /* YandexDiskSettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8839C3669A8039741368AFD9 /* YandexDiskSettingsModel.swift */; };
 		58B99E56DD1831152C4478F6 /* LoggerDefaultsMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = C99B117EC2034C81EC99055E /* LoggerDefaultsMigration.swift */; };
 		58D2C4C9EAE9DAE5100E32C1 /* LoginView+Actions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 328E1429631DBF27F2B0A967 /* LoginView+Actions.swift */; };
 		59737C4E43C4BB2892D2A3D5 /* AppConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6034236759483DAE494A376 /* AppConfigurationTests.swift */; };
@@ -418,6 +419,7 @@
 		D4C0CB3D834E93F25B31AC7D /* UserDefaultsInspectorSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB7867145911FE7BBDB15120 /* UserDefaultsInspectorSettings.swift */; };
 		D5C276039635B79F34E0CC34 /* TerminalSanitizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2275625576ECA85FCCB63FD /* TerminalSanitizer.swift */; };
 		D62D3AC3B04D6FE450595647 /* HealthBackgroundTaskIdentifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AC4DBB0A273ACE02E8AE739 /* HealthBackgroundTaskIdentifier.swift */; };
+		D6315DFBD0BC7F3E96C35B16 /* URLSessionStorageAPIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70F49ADFEAFD54B986C3DEBA /* URLSessionStorageAPIClientTests.swift */; };
 		D6D207CCA71A84653D0751EF /* OrientationLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32B3B95E949DC1CC7BE06DA7 /* OrientationLock.swift */; };
 		D6E8D46C738DB3D7060B84B6 /* UserDefaultsListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E0C466B6C648760620097AD /* UserDefaultsListViewModelTests.swift */; };
 		D8B8F0EFDC15106CB8CF2349 /* URLSessionKnowledgeBaseAPIClient+Compose.swift in Sources */ = {isa = PBXBuildFile; fileRef = 350014913F006F038E55D733 /* URLSessionKnowledgeBaseAPIClient+Compose.swift */; };
@@ -449,6 +451,7 @@
 		E51CDD36096138B18824C798 /* RemoteUIHostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31E7388645048015E5AF3A09 /* RemoteUIHostView.swift */; };
 		E56257976DE61A0CD17FF9A4 /* SyncStatusBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A25FF66F4AC2937BC805B91 /* SyncStatusBannerView.swift */; };
 		E571BCB1EB334A2B6A360619 /* LogPreviewFilterItemTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BDD723D63103A42DEB150BF /* LogPreviewFilterItemTests.swift */; };
+		E5A4368594DDCF839D23CD93 /* YandexDiskSettingsModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05D141A6432370A7BB97A519 /* YandexDiskSettingsModelTests.swift */; };
 		E7221061FFA8690A346A2A2B /* FileWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B84564E60B0C4E50396F609 /* FileWriter.swift */; };
 		E7E467C3DF7A692A2EEBEC74 /* SavedAccountsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB510193131EA4A6599212DD /* SavedAccountsStore.swift */; };
 		E88E2F0AD32CB2AF45DBD647 /* BoardsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA77B250B6702C520CCF8B0F /* BoardsViewModel.swift */; };
@@ -590,6 +593,7 @@
 		02D85B8EA2C350F681D13F5E /* RemoteUIURLBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteUIURLBuilderTests.swift; sourceTree = "<group>"; };
 		03D0B958772CC630E7496D70 /* LoggerTag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggerTag.swift; sourceTree = "<group>"; };
 		0533927C8C3F89D239009DCA /* ChatViewModelOverflowMenuTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatViewModelOverflowMenuTests.swift; sourceTree = "<group>"; };
+		05D141A6432370A7BB97A519 /* YandexDiskSettingsModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YandexDiskSettingsModelTests.swift; sourceTree = "<group>"; };
 		069B140CE3118EBBE22DB427 /* URLSessionStorageAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLSessionStorageAPIClient.swift; sourceTree = "<group>"; };
 		06E45382F9A25F25DE715C11 /* IngressAPIClientProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngressAPIClientProtocol.swift; sourceTree = "<group>"; };
 		0729CE2EE2933156B4890AA0 /* StructuredUIErrorMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StructuredUIErrorMessage.swift; sourceTree = "<group>"; };
@@ -786,6 +790,7 @@
 		6FD8B85391698AF8E13EE6F4 /* KnowledgeBaseAppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeBaseAppShortcuts.swift; sourceTree = "<group>"; };
 		70947C74DA8C579280E8E9A7 /* KBAttachment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KBAttachment.swift; sourceTree = "<group>"; };
 		70AA3928A651F5C5A8435BBF /* URLRequestKBcURLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLRequestKBcURLTests.swift; sourceTree = "<group>"; };
+		70F49ADFEAFD54B986C3DEBA /* URLSessionStorageAPIClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLSessionStorageAPIClientTests.swift; sourceTree = "<group>"; };
 		72C3C2F09F77514EEFACBA35 /* PinnedSessionsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedSessionsStore.swift; sourceTree = "<group>"; };
 		734DA55E2DDE082C6D6C3140 /* ChatMicButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMicButton.swift; sourceTree = "<group>"; };
 		73F56F73720756CA11B8BFA8 /* ChatViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatViewModelTests.swift; sourceTree = "<group>"; };
@@ -828,6 +833,7 @@
 		86AB19CDA1585F3A191EF904 /* VoiceRoutingContextTests+Expiry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VoiceRoutingContextTests+Expiry.swift"; sourceTree = "<group>"; };
 		86B8B8B44D1FB644523A5399 /* UserDefaultsInspectorLoggerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsInspectorLoggerTests.swift; sourceTree = "<group>"; };
 		87CA76AAF4745735CA37385C /* DefaultVoiceSessionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultVoiceSessionStoreTests.swift; sourceTree = "<group>"; };
+		8839C3669A8039741368AFD9 /* YandexDiskSettingsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YandexDiskSettingsModel.swift; sourceTree = "<group>"; };
 		88508B53AE935EF8220EE558 /* YandexDiskPathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YandexDiskPathTests.swift; sourceTree = "<group>"; };
 		886E3BDAC74AE82D43C989EE /* UserDefaultsInspectorServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsInspectorServiceTests.swift; sourceTree = "<group>"; };
 		8875CD6CB1BB37F0436ADA58 /* MessageContentRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageContentRendererTests.swift; sourceTree = "<group>"; };
@@ -1490,6 +1496,7 @@
 				7A3802DC4D84E6184DDC4917 /* SyncStatusTests.swift */,
 				651E6C5B6C9A56713E4B7665 /* TerminalSanitizerTests.swift */,
 				2EABACE67AA14AB98FB6859D /* URLMIMETypeTests.swift */,
+				70F49ADFEAFD54B986C3DEBA /* URLSessionStorageAPIClientTests.swift */,
 				88AA28AC94CD13356F7BBBA9 /* VoicePipelineErrorMessageTests.swift */,
 				A6924A5419FF3121D7BE2D8F /* VoicePlaybackWaveformLogicTests.swift */,
 				994E8E5DD9CDC3C3A838EA83 /* VoiceRecordingSessionLogicTests.swift */,
@@ -1499,6 +1506,7 @@
 				FCFEBCB51C3CEF3CDDEBE3CB /* WatchVoiceContextTests.swift */,
 				F6899D9B9F2C387564FFCE09 /* WatchVoiceRelayProcessorTests.swift */,
 				88508B53AE935EF8220EE558 /* YandexDiskPathTests.swift */,
+				05D141A6432370A7BB97A519 /* YandexDiskSettingsModelTests.swift */,
 			);
 			path = KnowledgeBaseAppTests;
 			sourceTree = "<group>";
@@ -1873,6 +1881,7 @@
 				F3D56D0D3AECF80FD8F0A233 /* WatchVoiceRelayProcessor.swift */,
 				6E4CA74CD5565ED72504F908 /* WatchVoiceSessionContextSync.swift */,
 				751F97E0F4E6A570E1AEA953 /* YandexDiskPath.swift */,
+				8839C3669A8039741368AFD9 /* YandexDiskSettingsModel.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -2585,6 +2594,7 @@
 				16516B5542A16AC9A8E7EF7E /* WorkoutRouteLoader.swift in Sources */,
 				6A5361ADFB67B2402E0C6B1E /* WorkoutTypeSlug.swift in Sources */,
 				0E65D598FF322073D91E1176 /* YandexDiskPath.swift in Sources */,
+				5824EBDC9AD983E752D733ED /* YandexDiskSettingsModel.swift in Sources */,
 				1D9654FB4CF02D6C25000A1E /* YandexDiskSettingsView.swift in Sources */,
 				817F00DD33338A265B49C55A /* ZoomableImageView.swift in Sources */,
 			);
@@ -2689,6 +2699,7 @@
 				DEC220F237917858D17C3D75 /* TerminalSanitizerTests.swift in Sources */,
 				343498C2DB528E4809E9DCCE /* URLMIMETypeTests.swift in Sources */,
 				7509F57CE649FE2797CFE852 /* URLRequestKBcURLTests.swift in Sources */,
+				D6315DFBD0BC7F3E96C35B16 /* URLSessionStorageAPIClientTests.swift in Sources */,
 				2B014C1AB099B8EE183F2E6E /* UserDefaultPropertyWrapperTests.swift in Sources */,
 				9369236C78F2092020924102 /* UserDefaultsAddViewModelTests.swift in Sources */,
 				D1D7DED927CE0C65BF1A9FB5 /* UserDefaultsDebugModelsTests.swift in Sources */,
@@ -2709,6 +2720,7 @@
 				98AB554623ABC72BF650C39E /* WatchVoiceContextTests.swift in Sources */,
 				EEDBC33D2B891E5EAB1D2A22 /* WatchVoiceRelayProcessorTests.swift in Sources */,
 				3318548607D7791D0558FCB3 /* YandexDiskPathTests.swift in Sources */,
+				E5A4368594DDCF839D23CD93 /* YandexDiskSettingsModelTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -53,7 +53,20 @@ enum StorageAPIError: Error, Equatable {
     case decodingFailed
 }
 
-final class URLSessionStorageAPIClient: @unchecked Sendable {
+protocol YandexSettingsClient {
+    func providers() async throws -> StorageProviders
+    func bindings() async throws -> [StorageBinding]
+    func startYandexOAuth() async throws -> URL
+    func folders(bindingID: Int, path: String) async throws -> [DiskFolder]
+    func chooseFolder(
+        bindingID: Int,
+        path: String
+    ) async throws -> StorageBinding
+    func sync(bindingID: Int) async throws -> YandexSyncResult
+}
+
+final class URLSessionStorageAPIClient: YandexSettingsClient,
+    @unchecked Sendable {
     private let baseURL: URL
     private let transport: KBHTTPTransport
 
