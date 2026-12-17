@@ -87,6 +87,40 @@ final class URLSessionStorageAPIClientTests: XCTestCase {
         XCTAssertEqual(synced.deleted, 2)
     }
 
+    func testCreateFolderAndDeleteBinding() async throws {
+        let client = try client(status: 200, body: Data("{}".utf8))
+        MockURLProtocol.requestHandler = json(
+            Data("""
+            {"path":"/photos","created":"/photos/Notes","folders":[],
+             "binding":{
+               "id":7,"provider":"yandex_disk","status":"active",
+               "remote_root":"/photos/Notes","meta":{"folder_chosen":true}
+             }}
+            """.utf8)
+        ) { request in
+            XCTAssertEqual(request.httpMethod, "POST")
+            XCTAssertTrue(
+                storageRequestBody(request).contains("\"select\":true")
+            )
+        }
+        let created = try await client.createFolder(
+            bindingID: 7,
+            name: "Notes",
+            parent: "/photos"
+        )
+        XCTAssertEqual(created.created, "/photos/Notes")
+
+        MockURLProtocol.requestHandler = json(
+            Data(#"{"deleted":true}"#.utf8)
+        ) { request in
+            XCTAssertEqual(request.httpMethod, "DELETE")
+            XCTAssertTrue(
+                request.url?.query?.contains("delete_local=true") == true
+            )
+        }
+        try await client.deleteBinding(bindingID: 7, deleteLocal: true)
+    }
+
     func testServerErrorKeepsMessage() async throws {
         let client = try client(
             status: 400,
@@ -145,5 +179,35 @@ final class URLSessionStorageAPIClientTests: XCTestCase {
             ))
             return (response, body)
         }
+    }
+}
+
+private func storageRequestBody(_ request: URLRequest) -> String {
+    if let data = request.httpBody, !data.isEmpty {
+        return String(bytes: data, encoding: .utf8) ?? ""
+    }
+    guard let stream = request.httpBodyStream else { return "" }
+    stream.open()
+    defer { stream.close() }
+    var data = Data()
+    let size = 512
+    var buffer = [UInt8](repeating: 0, count: size)
+    while true {
+        let count = storageReadChunk(&buffer, from: stream, size: size)
+        if count <= 0 { break }
+        data.append(buffer, count: count)
+    }
+    return String(bytes: data, encoding: .utf8) ?? ""
+}
+
+private func storageReadChunk(
+    _ buffer: inout [UInt8],
+    from stream: InputStream,
+    size: Int
+) -> Int {
+    buffer.withUnsafeMutableBytes { raw in
+        let bound = raw.bindMemory(to: UInt8.self)
+        guard let pointer = bound.baseAddress else { return 0 }
+        return stream.read(pointer, maxLength: size)
     }
 }

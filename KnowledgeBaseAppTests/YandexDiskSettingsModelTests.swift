@@ -1,6 +1,38 @@
 @testable import KnowledgeBaseApp
 import XCTest
 
+final class DisksListLogicTests: XCTestCase {
+    func testHiddenWhenProviderIsOffAndNothingIsBound() {
+        XCTAssertEqual(
+            DisksListLogic.yandexRow(enabled: false, binding: nil),
+            .hidden
+        )
+    }
+
+    func testAddWhenProviderIsOn() {
+        XCTAssertEqual(
+            DisksListLogic.yandexRow(enabled: true, binding: nil),
+            .add
+        )
+    }
+
+    func testOpenShowsChosenFolder() {
+        let row = sampleBinding(root: "/photos", chosen: true)
+        XCTAssertEqual(
+            DisksListLogic.yandexRow(enabled: false, binding: row),
+            .open("/photos")
+        )
+    }
+
+    func testReauthStaysVisible() {
+        let row = sampleBinding(status: "needs_reauth", chosen: false)
+        XCTAssertEqual(
+            DisksListLogic.yandexRow(enabled: true, binding: row),
+            .reauth
+        )
+    }
+}
+
 @MainActor
 final class YandexDiskSettingsModelTests: XCTestCase {
     func testReloadWithoutClientAsksForServer() async {
@@ -9,96 +41,56 @@ final class YandexDiskSettingsModelTests: XCTestCase {
         await model.reload()
         XCTAssertEqual(
             model.notice,
-            String(localized: "settings.yandex.no_server")
-        )
-    }
-
-    func testDisabledProvider() async {
-        let fake = FakeYandexSettingsClient()
-        fake.enabled = false
-        let model = model(fake)
-        await model.reload()
-        XCTAssertFalse(model.enabled)
-        XCTAssertFalse(model.showConnect)
-        XCTAssertEqual(
-            model.notice,
-            String(localized: "settings.yandex.disabled")
-        )
-    }
-
-    func testMissingBindingAsksToConnect() async {
-        let model = model(FakeYandexSettingsClient())
-        await model.reload()
-        XCTAssertTrue(model.showConnect)
-        XCTAssertEqual(
-            model.notice,
-            String(localized: "settings.yandex.not_connected")
-        )
-    }
-
-    func testNeedsReauthShowsConnect() async {
-        let fake = FakeYandexSettingsClient()
-        fake.bindings = [binding(status: "needs_reauth", chosen: false)]
-        let model = model(fake)
-        await model.reload()
-        XCTAssertTrue(model.showConnect)
-        XCTAssertEqual(
-            model.notice,
-            String(localized: "settings.yandex.reauth")
+            AppCopy.text("settings.yandex.no_server")
         )
     }
 
     func testActiveFolderListsChildren() async {
         let fake = FakeYandexSettingsClient()
-        fake.bindings = [binding()]
+        fake.bindings = [sampleBinding()]
         fake.folders = [DiskFolder(name: "pics", path: "/photos/pics")]
         let model = model(fake)
         await model.reload()
-        XCTAssertTrue(model.showFolder)
+        XCTAssertFalse(model.needsConnect)
         XCTAssertEqual(model.path, "/photos")
         XCTAssertEqual(model.folders.map(\.name), ["pics"])
-        XCTAssertEqual(
-            model.notice,
-            String(localized: "settings.yandex.chosen_prefix") + "/photos"
-        )
     }
 
-    func testUnchosenFolderOpensRoot() async {
+    func testChooseAndCreateAndUnbind() async {
         let fake = FakeYandexSettingsClient()
-        fake.bindings = [binding(root: "/", chosen: false)]
-        let model = model(fake)
-        await model.reload()
-        XCTAssertEqual(model.path, "/")
-        XCTAssertEqual(
-            model.notice,
-            String(localized: "settings.yandex.pick")
-        )
-    }
-
-    func testWholeDiskNotice() async {
-        let fake = FakeYandexSettingsClient()
-        fake.bindings = [binding(root: "/", chosen: true)]
-        let model = model(fake)
-        await model.reload()
-        XCTAssertEqual(
-            model.notice,
-            String(localized: "settings.yandex.chosen_root")
-        )
-    }
-
-    func testOpenParentAndChooseAndSync() async {
-        let fake = FakeYandexSettingsClient()
-        fake.bindings = [binding(root: "/photos/pics")]
+        fake.bindings = [sampleBinding(root: "/photos/pics")]
         let model = model(fake)
         await model.reload()
         await model.openParent()
         XCTAssertEqual(fake.folderPath, "/photos")
-        await model.chooseCurrentFolder()
+        await model.chooseCurrent()
         XCTAssertEqual(fake.chosenPath, "/photos")
-        await model.syncCurrent()
-        let prefix = String(localized: "settings.yandex.synced_prefix")
-        let removed = String(localized: "settings.yandex.deleted_prefix")
-        XCTAssertEqual(model.notice, "\(prefix) 3, \(removed) 2")
+        await model.create(name: "Notes")
+        XCTAssertEqual(fake.createdName, "Notes")
+        XCTAssertEqual(fake.createdParent, "/photos")
+        await model.unbind(deleteLocal: true)
+        XCTAssertEqual(fake.deletedLocal, true)
+        XCTAssertTrue(model.didUnbind)
+    }
+
+    func testExistingFolderUsesAppLanguage() async {
+        let fake = FakeYandexSettingsClient()
+        fake.bindings = [sampleBinding()]
+        fake.error = StorageAPIError.invalidResponse(
+            statusCode: 409,
+            apiMessage: "Такая папка уже есть"
+        )
+        let model = model(fake)
+        await model.reload()
+        fake.error = StorageAPIError.invalidResponse(
+            statusCode: 409,
+            apiMessage: "Такая папка уже есть"
+        )
+        await model.create(name: "Notes")
+        XCTAssertEqual(
+            model.notice,
+            AppCopy.text("settings.yandex.exists")
+        )
     }
 
     func testAPIErrorUsesServerMessage() async {
@@ -116,15 +108,15 @@ final class YandexDiskSettingsModelTests: XCTestCase {
         let model = YandexDiskSettingsModel()
         XCTAssertEqual(
             model.connectNotice("connected"),
-            String(localized: "settings.yandex.pick")
+            AppCopy.text("settings.yandex.pick")
         )
         XCTAssertEqual(
             model.connectNotice("denied"),
-            String(localized: "settings.yandex.denied")
+            AppCopy.text("settings.yandex.denied")
         )
         XCTAssertEqual(
             model.connectNotice("error"),
-            String(localized: "settings.yandex.failed")
+            AppCopy.text("settings.yandex.failed")
         )
     }
 
@@ -135,39 +127,37 @@ final class YandexDiskSettingsModelTests: XCTestCase {
         model.makeClient = { fake }
         return model
     }
+}
 
-    private func binding(
-        status: String = "active",
-        root: String = "/photos",
-        chosen: Bool = true
-    ) -> StorageBinding {
-        StorageBinding(
-            id: 7,
-            provider: "yandex_disk",
-            status: status,
-            remoteRoot: root,
-            meta: StorageBinding.Meta(folderChosen: chosen)
-        )
-    }
+private func sampleBinding(
+    status: String = "active",
+    root: String = "/photos",
+    chosen: Bool = true
+) -> StorageBinding {
+    StorageBinding(
+        id: 7,
+        provider: "yandex_disk",
+        status: status,
+        remoteRoot: root,
+        meta: StorageBinding.Meta(folderChosen: chosen)
+    )
 }
 
 final class FakeYandexSettingsClient: YandexSettingsClient {
-    var enabled = true
     var bindings: [StorageBinding] = []
     var folders: [DiskFolder] = []
-    var syncResult = YandexSyncResult(
-        downloaded: 3,
-        skipped: 1,
-        deleted: 2
-    )
     var error: Error?
     var folderPath: String?
     var chosenPath: String?
+    var createdName: String?
+    var createdParent: String?
+    var deletedLocal: Bool?
 
     func providers() async throws -> StorageProviders {
         try throwIfNeeded()
         return StorageProviders(
-            yandexDisk: StorageProviders.Flag(enabled: enabled)
+            nextcloud: StorageProviders.Flag(enabled: true),
+            yandexDisk: StorageProviders.Flag(enabled: true)
         )
     }
 
@@ -209,10 +199,41 @@ final class FakeYandexSettingsClient: YandexSettingsClient {
         )
     }
 
-    func sync(bindingID: Int) async throws -> YandexSyncResult {
+    func createFolder(
+        bindingID: Int,
+        name: String,
+        parent: String
+    ) async throws -> YandexFolderCreateResult {
+        try throwIfNeeded()
+        createdName = name
+        createdParent = parent
+        let created = parent == "/" ? "/\(name)" : "\(parent)/\(name)"
+        return YandexFolderCreateResult(
+            path: parent,
+            created: created,
+            folders: folders,
+            binding: StorageBinding(
+                id: bindingID,
+                provider: "yandex_disk",
+                status: "active",
+                remoteRoot: created,
+                meta: StorageBinding.Meta(folderChosen: true)
+            )
+        )
+    }
+
+    func deleteBinding(
+        bindingID: Int,
+        deleteLocal: Bool
+    ) async throws {
         try throwIfNeeded()
         XCTAssertEqual(bindingID, 7)
-        return syncResult
+        deletedLocal = deleteLocal
+    }
+
+    func sync(bindingID: Int) async throws -> YandexSyncResult {
+        try throwIfNeeded()
+        return YandexSyncResult(downloaded: 0, skipped: nil, deleted: nil)
     }
 
     private func throwIfNeeded() throws {

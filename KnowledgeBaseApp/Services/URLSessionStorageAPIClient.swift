@@ -5,9 +5,23 @@ struct StorageProviders: Decodable, Equatable {
         var enabled: Bool
     }
 
+    var nextcloud: Flag
     var yandexDisk: Flag
 
+    init(nextcloud: Flag, yandexDisk: Flag) {
+        self.nextcloud = nextcloud
+        self.yandexDisk = yandexDisk
+    }
+
+    init(from decoder: Decoder) throws {
+        let box = try decoder.container(keyedBy: CodingKeys.self)
+        nextcloud = try box.decodeIfPresent(Flag.self, forKey: .nextcloud)
+            ?? Flag(enabled: true)
+        yandexDisk = try box.decode(Flag.self, forKey: .yandexDisk)
+    }
+
     enum CodingKeys: String, CodingKey {
+        case nextcloud
         case yandexDisk = "yandex_disk"
     }
 }
@@ -47,6 +61,13 @@ struct YandexSyncResult: Decodable, Equatable {
     var deleted: Int?
 }
 
+struct YandexFolderCreateResult: Decodable, Equatable {
+    var path: String
+    var created: String
+    var folders: [DiskFolder]
+    var binding: StorageBinding
+}
+
 enum StorageAPIError: Error, Equatable {
     case missingBaseURL
     case invalidResponse(statusCode: Int, apiMessage: String? = nil)
@@ -62,6 +83,15 @@ protocol YandexSettingsClient {
         bindingID: Int,
         path: String
     ) async throws -> StorageBinding
+    func createFolder(
+        bindingID: Int,
+        name: String,
+        parent: String
+    ) async throws -> YandexFolderCreateResult
+    func deleteBinding(
+        bindingID: Int,
+        deleteLocal: Bool
+    ) async throws
     func sync(bindingID: Int) async throws -> YandexSyncResult
 }
 
@@ -148,6 +178,56 @@ final class URLSessionStorageAPIClient: YandexSettingsClient,
             body: ["remote_root": path],
             as: Body.self
         ).binding
+    }
+
+    func createFolder(
+        bindingID: Int,
+        name: String,
+        parent: String
+    ) async throws -> YandexFolderCreateResult {
+        struct Body: Encodable {
+            var name: String
+            var parent: String
+            var select: Bool
+        }
+        let payload = Body(name: name, parent: parent, select: true)
+        return try await send(
+            url: baseURL.appendingPathComponent(
+                "api/storage/bindings/\(bindingID)/folders"
+            ),
+            method: "POST",
+            body: try JSONEncoder().encode(payload),
+            as: YandexFolderCreateResult.self
+        )
+    }
+
+    func deleteBinding(
+        bindingID: Int,
+        deleteLocal: Bool
+    ) async throws {
+        let root = baseURL.appendingPathComponent(
+            "api/storage/bindings/\(bindingID)"
+        )
+        var components = URLComponents(
+            url: root,
+            resolvingAgainstBaseURL: false
+        )
+        components?.queryItems = [
+            URLQueryItem(
+                name: "delete_local",
+                value: deleteLocal ? "true" : "false"
+            )
+        ]
+        guard let url = components?.url else {
+            throw StorageAPIError.missingBaseURL
+        }
+        struct Body: Decodable { var deleted: Bool }
+        _ = try await send(
+            url: url,
+            method: "DELETE",
+            body: nil,
+            as: Body.self
+        )
     }
 
     func sync(bindingID: Int) async throws -> YandexSyncResult {

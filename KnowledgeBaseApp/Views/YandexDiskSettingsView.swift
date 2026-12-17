@@ -2,63 +2,184 @@ import AuthenticationServices
 import SwiftUI
 
 struct YandexDiskSettingsView: View {
-    @State private var model = YandexDiskSettingsModel()
+    @Environment(\.dismiss)
+    private var dismiss
+    @State private var model: YandexDiskSettingsModel
+    @State private var showCreate: Bool
+    @State private var newFolderName = ""
+    @State private var confirmUnbind: Bool
+    private let loadOnAppear: Bool
+
+    @MainActor
+    init(
+        model: YandexDiskSettingsModel,
+        showsCreate: Bool = false,
+        confirmsUnbind: Bool = false,
+        loadOnAppear: Bool = true
+    ) {
+        _model = State(initialValue: model)
+        _showCreate = State(initialValue: showsCreate)
+        _confirmUnbind = State(initialValue: confirmsUnbind)
+        self.loadOnAppear = loadOnAppear
+    }
+
+    @MainActor
+    init() {
+        self.init(model: YandexDiskSettingsModel())
+    }
 
     var body: some View {
-        Form {
+        List {
+            if model.needsConnect {
+                connectSection
+            } else {
+                browser
+            }
             if !model.notice.isEmpty {
                 Section {
                     Text(model.notice)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .font(.footnote)
+                        .foregroundStyle(.red)
                 }
             }
-            if model.showConnect {
+            if model.binding != nil {
                 Section {
-                    Button("settings.yandex.connect") {
-                        Task { await model.connect() }
+                    Button("settings.yandex.unbind", role: .destructive) {
+                        confirmUnbind = true
                     }
                     .disabled(model.busy)
                 }
             }
-            if model.showFolder {
-                folderSection
-            }
         }
         .navigationTitle("settings.yandex.title")
-        .task { await model.reload() }
-    }
-
-    private var folderSection: some View {
-        Section {
-            Text(model.path)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            if model.path != "/" {
-                Button("settings.yandex.up") {
-                    Task { await model.openParent() }
-                }
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            if loadOnAppear { await model.reload() }
+        }
+        .onChange(of: model.didUnbind) { _, unbound in
+            if unbound { dismiss() }
+        }
+        .confirmationDialog(
+            "settings.yandex.unbind_title",
+            isPresented: $confirmUnbind,
+            titleVisibility: .visible
+        ) {
+            Button("settings.yandex.unbind_keep") {
+                Task { await model.unbind(deleteLocal: false) }
             }
-            ForEach(model.folders) { folder in
-                Button(folder.name) {
-                    Task { await model.open(folder.path) }
-                }
+            Button("settings.yandex.unbind_delete", role: .destructive) {
+                Task { await model.unbind(deleteLocal: true) }
             }
-            Button(chooseTitle) {
-                Task { await model.chooseCurrentFolder() }
+            Button("common.cancel", role: .cancel) {}
+        } message: {
+            Text("settings.yandex.unbind_message")
+        }
+        .sheet(isPresented: $showCreate) {
+            createSheet
+        }
+        .overlay {
+            if model.busy {
+                ProgressView()
             }
-            Button("settings.yandex.download") {
-                Task { await model.syncCurrent() }
-            }
-        } header: {
-            Text("settings.yandex.folder")
         }
     }
 
-    private var chooseTitle: LocalizedStringKey {
+    private var connectSection: some View {
+        Section {
+            Button("settings.yandex.connect") {
+                Task { await model.connect() }
+            }
+            .disabled(model.busy)
+        }
+    }
+
+    private var browser: some View {
+        Group {
+            Section {
+                Text(pathTitle)
+                if model.path != "/" {
+                    Button("settings.yandex.up") {
+                        Task { await model.openParent() }
+                    }
+                }
+            }
+            Section {
+                if model.folders.isEmpty {
+                    Text("settings.yandex.empty")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(model.folders) { folder in
+                        Button {
+                            Task { await model.open(folder.path) }
+                        } label: {
+                            HStack {
+                                Text(folder.name)
+                                Spacer()
+                                if folder.path == model.chosenPath {
+                                    Image(systemName: "checkmark")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Section {
+                Button(useTitle) {
+                    Task { await model.chooseCurrent() }
+                }
+                .disabled(model.busy || model.path == model.chosenPath)
+                Button("settings.yandex.create") {
+                    newFolderName = ""
+                    showCreate = true
+                }
+                .disabled(model.busy)
+            }
+        }
+    }
+
+    private var pathTitle: String {
         model.path == "/"
-            ? "settings.yandex.whole_disk"
-            : "settings.yandex.this_folder"
+            ? AppCopy.text("settings.yandex.use_root")
+            : model.path
+    }
+
+    private var useTitle: LocalizedStringKey {
+        model.path == "/"
+            ? "settings.yandex.use_root"
+            : "settings.yandex.use_this"
+    }
+
+    private var createSheet: some View {
+        NavigationStack {
+            Form {
+                TextField(
+                    "settings.yandex.name_placeholder",
+                    text: $newFolderName
+                )
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            }
+            .navigationTitle("settings.yandex.create")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("common.cancel") { showCreate = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("common.create") {
+                        let name = newFolderName
+                        showCreate = false
+                        Task { await model.create(name: name) }
+                    }
+                    .disabled(trimmedName.isEmpty || model.busy)
+                }
+            }
+        }
+        .presentationDetents([.medium])
+    }
+
+    private var trimmedName: String {
+        newFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 

@@ -45,10 +45,10 @@ struct AccountSettingsView: View {
             }
 
             Section {
-                NavigationLink(value: SettingsRoute.kbFolder) {
+                NavigationLink(value: SettingsRoute.disks) {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(folderTitle)
+                            Text("settings.disks.title")
                                 .foregroundStyle(Palette.Text.primary.color)
                             Text(folderPath)
                                 .font(.caption)
@@ -56,7 +56,7 @@ struct AccountSettingsView: View {
                                 .lineLimit(2)
                         }
                     } icon: {
-                        Image(systemName: "folder")
+                        Image(systemName: "externaldrive")
                             .foregroundStyle(Palette.Icon.primary.color)
                     }
                 }
@@ -93,14 +93,8 @@ struct AccountSettingsView: View {
     }
 
     private var folderPath: String {
-        authSession.currentUser?.kbFolder ?? "/"
-    }
-
-    private var folderTitle: String {
-        let slash = CharacterSet(charactersIn: "/")
-        let path = folderPath.trimmingCharacters(in: slash)
-        if path.isEmpty { return "/" }
-        return path.split(separator: "/").last.map(String.init) ?? path
+        let path = authSession.currentUser?.kbFolder ?? "/"
+        return path.isEmpty ? "/" : path
     }
 
     private func accountHost(_ account: SavedAccount) -> String {

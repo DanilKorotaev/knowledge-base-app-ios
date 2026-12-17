@@ -1,31 +1,53 @@
 import Foundation
 
+enum DisksListLogic {
+    enum YandexRow: Equatable {
+        case hidden
+        case add
+        case open(String)
+        case reauth
+    }
+
+    static func yandexRow(
+        enabled: Bool,
+        binding: StorageBinding?
+    ) -> YandexRow {
+        guard let binding, binding.status != "disabled" else {
+            return enabled ? .add : .hidden
+        }
+        if binding.status == "needs_reauth" {
+            return .reauth
+        }
+        let path = binding.folderChosen ? binding.remoteRoot : "/"
+        return .open(path)
+    }
+}
+
 @MainActor
 @Observable
 final class YandexDiskSettingsModel {
     var path = "/"
     var folders: [DiskFolder] = []
     var binding: StorageBinding?
-    var enabled = false
     var notice = ""
     var busy = false
+    var didUnbind = false
     var makeClient: () -> (any YandexSettingsClient)? = {
         URLSessionStorageAPIClient()
     }
 
-    var showConnect: Bool {
-        enabled && (binding == nil || binding?.status == "needs_reauth")
+    var needsConnect: Bool {
+        binding == nil || binding?.status == "needs_reauth"
     }
 
-    var showFolder: Bool {
-        binding?.status == "active"
+    var chosenPath: String? {
+        guard binding?.folderChosen == true else { return nil }
+        return binding?.remoteRoot
     }
-
-    private var session: YandexOAuthSession?
 
     func reload() async {
         guard let client = makeClient() else {
-            notice = String(localized: "settings.yandex.no_server")
+            notice = AppCopy.text("settings.yandex.no_server")
             return
         }
         do {
@@ -44,13 +66,55 @@ final class YandexDiskSettingsModel {
         await open(next, client: client)
     }
 
-    func chooseCurrentFolder() async {
-        await choose(path)
+    func chooseCurrent() async {
+        guard let client = makeClient(), let id = binding?.id else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            binding = try await client.chooseFolder(
+                bindingID: id,
+                path: path
+            )
+            notice = ""
+        } catch {
+            notice = message(error)
+        }
     }
 
-    func syncCurrent() async {
-        guard let id = binding?.id else { return }
-        await sync(id)
+    func create(name: String) async {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let client = makeClient(),
+              let id = binding?.id else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            let created = try await client.createFolder(
+                bindingID: id,
+                name: trimmed,
+                parent: path
+            )
+            binding = created.binding
+            folders = created.folders
+            path = created.path
+            notice = ""
+        } catch {
+            notice = message(error)
+        }
+    }
+
+    func unbind(deleteLocal: Bool) async {
+        guard let client = makeClient(), let id = binding?.id else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            try await client.deleteBinding(
+                bindingID: id,
+                deleteLocal: deleteLocal
+            )
+            didUnbind = true
+        } catch {
+            notice = message(error)
+        }
     }
 
     func connect() async {
@@ -62,7 +126,6 @@ final class YandexDiskSettingsModel {
         do {
             let authorize = try await client.startYandexOAuth()
             let oauth = YandexOAuthSession()
-            session = oauth
             let result = await oauth.start(
                 url: authorize,
                 host: base.host ?? ""
@@ -77,20 +140,12 @@ final class YandexDiskSettingsModel {
     func connectNotice(_ result: String) -> String {
         switch result {
         case "connected":
-            return String(localized: "settings.yandex.pick")
+            return AppCopy.text("settings.yandex.pick")
         case "denied":
-            return String(localized: "settings.yandex.denied")
+            return AppCopy.text("settings.yandex.denied")
         default:
-            return String(localized: "settings.yandex.failed")
+            return AppCopy.text("settings.yandex.failed")
         }
-    }
-
-    func message(_ error: Error) -> String {
-        if case let StorageAPIError.invalidResponse(_, apiMessage) = error,
-           let apiMessage {
-            return apiMessage
-        }
-        return String(localized: "settings.yandex.failed")
     }
 
     private var apiBaseURL: URL? {
@@ -98,33 +153,19 @@ final class YandexDiskSettingsModel {
     }
 
     private func load(_ client: any YandexSettingsClient) async throws {
-        enabled = try await client.providers().yandexDisk.enabled
         let row = try await client.bindings().first { item in
             item.provider == "yandex_disk" && item.status != "disabled"
         }
         binding = row
-        notice = try await notice(for: row, client: client)
-    }
-
-    private func notice(
-        for row: StorageBinding?,
-        client: any YandexSettingsClient
-    ) async throws -> String {
-        guard enabled else {
-            return String(localized: "settings.yandex.disabled")
+        guard let row, row.status != "needs_reauth" else {
+            notice = row == nil
+                ? AppCopy.text("settings.yandex.not_connected")
+                : AppCopy.text("settings.yandex.reauth")
+            return
         }
-        guard let row else {
-            return String(localized: "settings.yandex.not_connected")
-        }
-        if row.status == "needs_reauth" {
-            return String(localized: "settings.yandex.reauth")
-        }
-        if row.folderChosen {
-            await open(row.remoteRoot, client: client)
-            return chosenNotice(row.remoteRoot)
-        }
-        await open("/", client: client)
-        return String(localized: "settings.yandex.pick")
+        let start = row.folderChosen ? row.remoteRoot : "/"
+        notice = ""
+        await open(start, client: client)
     }
 
     private func open(
@@ -140,45 +181,15 @@ final class YandexDiskSettingsModel {
         }
     }
 
-    private func choose(_ next: String) async {
-        guard let client = makeClient(), let id = binding?.id else { return }
-        busy = true
-        defer { busy = false }
-        do {
-            binding = try await client.chooseFolder(
-                bindingID: id,
-                path: next
-            )
-            notice = chosenNotice(next)
-        } catch {
-            notice = message(error)
+    private func message(_ error: Error) -> String {
+        if case let StorageAPIError.invalidResponse(code, apiMessage) = error {
+            if code == 409 {
+                return AppCopy.text("settings.yandex.exists")
+            }
+            if let apiMessage {
+                return apiMessage
+            }
         }
-    }
-
-    private func sync(_ id: Int) async {
-        guard let client = makeClient() else { return }
-        busy = true
-        defer { busy = false }
-        do {
-            let result = try await client.sync(bindingID: id)
-            notice = syncNotice(result)
-        } catch {
-            notice = message(error)
-        }
-    }
-
-    private func syncNotice(_ result: YandexSyncResult) -> String {
-        let downloaded = result.downloaded
-        let deleted = result.deleted ?? 0
-        let prefix = String(localized: "settings.yandex.synced_prefix")
-        let removed = String(localized: "settings.yandex.deleted_prefix")
-        return "\(prefix) \(downloaded), \(removed) \(deleted)"
-    }
-
-    private func chosenNotice(_ path: String) -> String {
-        if path == "/" {
-            return String(localized: "settings.yandex.chosen_root")
-        }
-        return String(localized: "settings.yandex.chosen_prefix") + path
+        return AppCopy.text("settings.yandex.failed")
     }
 }

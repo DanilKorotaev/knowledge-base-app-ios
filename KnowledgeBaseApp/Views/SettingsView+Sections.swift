@@ -112,9 +112,6 @@ extension SettingsView {
                     systemImage: "antenna.radiowaves.left.and.right"
                 )
             }
-            NavigationLink(value: SettingsRoute.yandexDisk) {
-                Label("settings.yandex.title", systemImage: "externaldrive")
-            }
         } header: {
             Text("settings.features_section")
         }

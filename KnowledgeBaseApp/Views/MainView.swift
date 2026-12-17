@@ -135,29 +135,7 @@ struct MainView: View {
                         for: .tabBar
                     )
                     .navigationDestination(for: SettingsRoute.self) { route in
-                        switch route {
-                        case .account:
-                            AccountSettingsView()
-                                .toolbar(.hidden, for: .tabBar)
-                        case .offlineCache:
-                            OfflineCacheManagementView()
-                                .toolbar(.hidden, for: .tabBar)
-                        case .health:
-                            HealthSettingsView()
-                                .toolbar(.hidden, for: .tabBar)
-                        case .boards:
-                            BoardsSettingsView()
-                                .toolbar(.hidden, for: .tabBar)
-                        case .kbFolder:
-                            KnowledgeBaseFolderSettingsView()
-                                .toolbar(.hidden, for: .tabBar)
-                        case .ingress:
-                            IngressSettingsView()
-                                .toolbar(.hidden, for: .tabBar)
-                        case .yandexDisk:
-                            YandexDiskSettingsView()
-                                .toolbar(.hidden, for: .tabBar)
-                        }
+                        SettingsRouteScreen(route: route)
                     }
             }
             .tabItem {
@@ -291,6 +269,31 @@ extension MainView {
             inner: inner,
             cache: FileAttachmentDiskCache.shared
         )
+    }
+}
+
+struct SettingsRouteScreen: View {
+    let route: SettingsRoute
+
+    var body: some View {
+        switch route {
+        case .account:
+            AccountSettingsView().toolbar(.hidden, for: .tabBar)
+        case .offlineCache:
+            OfflineCacheManagementView().toolbar(.hidden, for: .tabBar)
+        case .health:
+            HealthSettingsView().toolbar(.hidden, for: .tabBar)
+        case .boards:
+            BoardsSettingsView().toolbar(.hidden, for: .tabBar)
+        case .kbFolder:
+            KnowledgeBaseFolderSettingsView().toolbar(.hidden, for: .tabBar)
+        case .ingress:
+            IngressSettingsView().toolbar(.hidden, for: .tabBar)
+        case .disks:
+            DisksSettingsView().toolbar(.hidden, for: .tabBar)
+        case .yandexDisk:
+            YandexDiskSettingsView().toolbar(.hidden, for: .tabBar)
+        }
     }
 }
 

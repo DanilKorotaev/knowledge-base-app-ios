@@ -167,7 +167,7 @@ struct KnowledgeBaseFolderSettingsView: View {
 
     private var browseDisplayName: String {
         if browsePath == "/" {
-            return String(localized: "settings.kb_folder.home")
+            return AppCopy.text("settings.kb_folder.home")
         }
         return browsePath.split(separator: "/").last
             .map(String.init) ?? browsePath
@@ -175,16 +175,16 @@ struct KnowledgeBaseFolderSettingsView: View {
 
     private var useThisFolderTitle: String {
         if browsePath == "/" {
-            return String(localized: "settings.kb_folder.use_home")
+            return AppCopy.text("settings.kb_folder.use_home")
         }
-        return String(localized: "settings.kb_folder.use_this")
+        return AppCopy.text("settings.kb_folder.use_this")
     }
 
     private var footerText: String {
         if !hasAppPassword {
-            return String(localized: "settings.kb_folder.no_app_password")
+            return AppCopy.text("settings.kb_folder.no_app_password")
         }
-        return String(localized: "settings.kb_folder.footer")
+        return AppCopy.text("settings.kb_folder.footer")
     }
 
     @MainActor
