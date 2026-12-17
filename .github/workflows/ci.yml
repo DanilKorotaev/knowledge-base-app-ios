@@ -4,14 +4,24 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Where to run CI (mac-mini = self-hosted on home Mini)"
+        type: choice
+        options:
+          - mac-mini
+          - github
+        default: mac-mini
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   test-and-coverage:
-    runs-on: macos-latest
-    # Full green runs are ~20–35m; without a cap a hung simulator can sit for hours.
+    # Default: home Mac mini. Manual dispatch can force GitHub-hosted macos-latest.
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'macos-latest' || fromJSON('["self-hosted","mac-mini","ios-ci"]') }}
+    # Full green runs are ~20–35m on GitHub; Mini should be similar or faster.
     timeout-minutes: 60
     env:
       MIN_COVERAGE: "35"
@@ -28,13 +38,18 @@ jobs:
       - name: Check for hard-coded Cyrillic UI strings
         run: bash scripts/ci/check_no_hardcoded_cyrillic.sh
 
-      - name: Select Xcode
+      - name: Select Xcode (GitHub-hosted)
+        if: runner.environment == 'github-hosted'
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
 
-      - name: Install SwiftLint
-        run: brew install swiftlint
+      - name: Show Xcode (self-hosted)
+        if: runner.environment == 'self-hosted'
+        run: xcodebuild -version
+
+      - name: Ensure SwiftLint
+        run: command -v swiftlint >/dev/null || brew install swiftlint
 
       - name: Pick iOS Simulator
         run: |
