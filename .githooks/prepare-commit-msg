@@ -1,0 +1,35 @@
+#!/bin/sh
+# Auto-stamp KB App session trailers when the agent env has them.
+# Enabled via: git config core.hooksPath .githooks
+# (agent-workspaces sets this on ensure_workspace; desktop: once per clone)
+
+MSG_FILE=$1
+# SOURCE=$2  # message|template|merge|squash|commit
+# SHA=$3
+
+if [ -z "$MSG_FILE" ] || [ ! -f "$MSG_FILE" ]; then
+  exit 0
+fi
+
+append_trailer() {
+  key=$1
+  value=$2
+  [ -n "$value" ] || return 0
+  if grep -qE "^${key}:" "$MSG_FILE"; then
+    return 0
+  fi
+  # Ensure a blank line before trailers when the file has a body.
+  if [ -s "$MSG_FILE" ] && [ "$(tail -c 1 "$MSG_FILE" | wc -l)" -eq 0 ]; then
+    printf '\n' >> "$MSG_FILE"
+  fi
+  if ! grep -qE '^KB-Session:|^KB-Job:' "$MSG_FILE"; then
+    printf '\n' >> "$MSG_FILE"
+  fi
+  printf '%s: %s\n' "$key" "$value" >> "$MSG_FILE"
+}
+
+append_trailer "KB-Session" "${KB_SESSION_ID:-}"
+JOB_ID="${KB_JOB_ID:-${KB_QUERY_JOB_ID:-}}"
+append_trailer "KB-Job" "$JOB_ID"
+
+exit 0

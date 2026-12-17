@@ -8,6 +8,11 @@ Requires secrets (GitHub Actions or env):
 
 Optional:
   TELEGRAM_NOTIFY_DISABLED=1 — skip sending (no error)
+  TELEGRAM_PROXY — SOCKS/HTTP proxy URL (e.g. socks5h://127.0.0.1:1080).
+    Also honors ALL_PROXY / HTTPS_PROXY / HTTP_PROXY.
+    On self-hosted runners, if none set, defaults to socks5h://127.0.0.1:1080
+    (Mac mini ss-local / ts-ssh → NL VPN). GitHub-hosted stays direct unless
+    TELEGRAM_PROXY is set explicitly.
 """
 
 from __future__ import annotations
@@ -60,6 +65,25 @@ def ci_context_lines() -> list[str]:
     return lines
 
 
+def resolve_telegram_proxy() -> str | None:
+    """Optional proxy for Telegram egress (Mini needs VPN SOCKS from RU ISP)."""
+    for key in ("TELEGRAM_PROXY", "ALL_PROXY", "HTTPS_PROXY", "HTTP_PROXY"):
+        value = os.environ.get(key, "").strip()
+        if value:
+            return value
+    # Self-hosted Mac mini: local SOCKS from com.coredan.kb-vpn-ss-local.
+    if os.environ.get("RUNNER_ENVIRONMENT", "").strip() == "self-hosted":
+        return "socks5h://127.0.0.1:1080"
+    return None
+
+
+def _proxy_log_label(proxy: str) -> str:
+    # Avoid leaking user:password if someone puts creds in the URL.
+    if "@" in proxy:
+        return proxy.split("@", 1)[-1]
+    return proxy
+
+
 def send_telegram(text: str) -> None:
     if os.environ.get("TELEGRAM_NOTIFY_DISABLED", "").strip() in ("1", "true", "yes"):
         print("TELEGRAM_NOTIFY_DISABLED: skip")
@@ -72,22 +96,58 @@ def send_telegram(text: str) -> None:
         return
 
     url = f"https://api.telegram.org/bot{token}/sendMessage"
-    payload = urllib.parse.urlencode(
-        {
-            "chat_id": chat_id,
-            "text": text,
-            "parse_mode": "HTML",
-            "disable_web_page_preview": "true",
-        }
-    ).encode("utf-8")
-    request = urllib.request.Request(url, data=payload, method="POST")
-    try:
-        with urllib.request.urlopen(request, timeout=45) as response:
-            body = json.loads(response.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        err_body = exc.read().decode("utf-8", errors="replace")
-        print(f"Telegram API HTTP {exc.code}: {err_body}", file=sys.stderr)
-        sys.exit(1)
+    form = {
+        "chat_id": chat_id,
+        "text": text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": "true",
+    }
+    proxy = resolve_telegram_proxy()
+
+    if proxy:
+        # urllib has no SOCKS without PySocks; curl is on macOS runners / Mini.
+        print(f"Telegram via proxy {_proxy_log_label(proxy)}")
+        proc = subprocess.run(
+            [
+                "curl",
+                "-fsS",
+                "-x",
+                proxy,
+                "--connect-timeout",
+                "20",
+                "--max-time",
+                "45",
+                "-X",
+                "POST",
+                url,
+                "--data-binary",
+                urllib.parse.urlencode(form),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode != 0:
+            err = (proc.stderr or proc.stdout or "").strip()
+            print(f"Telegram curl failed ({proc.returncode}): {err}", file=sys.stderr)
+            sys.exit(1)
+        try:
+            body = json.loads(proc.stdout)
+        except json.JSONDecodeError:
+            print(f"Telegram curl non-JSON: {proc.stdout[:500]}", file=sys.stderr)
+            sys.exit(1)
+    else:
+        payload = urllib.parse.urlencode(form).encode("utf-8")
+        request = urllib.request.Request(url, data=payload, method="POST")
+        try:
+            with urllib.request.urlopen(request, timeout=45) as response:
+                body = json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")
+            print(f"Telegram API HTTP {exc.code}: {err_body}", file=sys.stderr)
+            sys.exit(1)
+        except urllib.error.URLError as exc:
+            print(f"Telegram URL error: {exc}", file=sys.stderr)
+            sys.exit(1)
 
     if not body.get("ok"):
         print(f"Telegram API error: {body}", file=sys.stderr)

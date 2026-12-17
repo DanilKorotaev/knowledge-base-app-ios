@@ -162,6 +162,7 @@ TELEGRAM_NOTIFY_DISABLED=1 python3 scripts/ci/telegram_notify.py tests --outcome
 | `TEAM_ID`                       | Apple Developer Team ID if needed for signing                    |
 | `TELEGRAM_BOT_TOKEN`            | **CI / TestFlight** — Telegram Bot API token (from @BotFather)   |
 | `TELEGRAM_CHAT_ID`              | **CI / TestFlight** — chat id to receive notifications           |
+| `TELEGRAM_PROXY`                | Optional. SOCKS/HTTP for Telegram (e.g. `socks5h://127.0.0.1:1080`). On **self-hosted** Mini the notify script defaults to that SOCKS if unset; GitHub-hosted stays direct unless this secret is set. |
 
 API URL/token are **not** embedded in TestFlight builds — the user chooses the server at login. See [API_CONFIGURATION.md](API_CONFIGURATION.md).
 

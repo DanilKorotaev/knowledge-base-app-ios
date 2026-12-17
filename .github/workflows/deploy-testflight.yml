@@ -50,6 +50,8 @@ jobs:
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      # Optional override; on self-hosted Mini telegram_notify defaults to socks5h://127.0.0.1:1080.
+      TELEGRAM_PROXY: ${{ secrets.TELEGRAM_PROXY }}
       KBAPP_INGRESS_URL: ${{ secrets.KBAPP_INGRESS_URL }}
       DELIVER_ALTOOL_ADDITIONAL_UPLOAD_PARAMETERS: "--use-old-altool"
     steps:
