@@ -77,12 +77,23 @@ jobs:
           echo "SCAN_DEVICE=$DEVICE_NAME" >> "$GITHUB_ENV"
           echo "Using simulator: $DEVICE_NAME"
 
-      - name: Set up Ruby
+      - name: Set up Ruby (GitHub-hosted)
+        if: runner.environment == 'github-hosted'
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: .ruby-version
           bundler: "2.5.11"
           bundler-cache: true
+
+      # setup-ruby assumes /Users/runner toolcache; on Mini use Homebrew ruby@3.3.
+      - name: Use Homebrew Ruby (self-hosted)
+        if: runner.environment == 'self-hosted'
+        run: |
+          echo "/opt/homebrew/opt/ruby@3.3/bin" >> "$GITHUB_PATH"
+          echo "/opt/homebrew/lib/ruby/gems/3.3.0/bin" >> "$GITHUB_PATH"
+          export PATH="/opt/homebrew/opt/ruby@3.3/bin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:$PATH"
+          ruby -v
+          gem install bundler -v 2.5.11 --no-document
 
       - name: Install gems
         run: bundle install --jobs 4 --retry 3
@@ -126,6 +137,7 @@ jobs:
 
       - name: Notify Telegram (tests)
         if: always()
+        continue-on-error: true
         run: >
           python3 scripts/ci/telegram_notify.py tests
           --outcome ${{ steps.ci_outcome.outputs.outcome }}
@@ -133,6 +145,7 @@ jobs:
 
       - name: Notify KB App ingress (tests)
         if: always()
+        continue-on-error: true
         run: python3 scripts/ci/kbapp_ingress_notify.py tests --outcome ${{ steps.ci_outcome.outputs.outcome }}
 
       - name: Fail if unit tests failed
