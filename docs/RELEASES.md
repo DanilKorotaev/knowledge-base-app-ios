@@ -6,6 +6,7 @@ Rows are written by `scripts/ci/prepare_release.py` during Deploy TestFlight and
 
 | Version | Build (CI) | Git tag | Date | Notes |
 |---------|------------|---------|------|-------|
+| 2.0.37 | 339 | `ios/v2.0.37` | 2026-12-17 | Use Homebrew Ruby on self-hosted Mac mini runner |
 | 2.0.36 | 335 | `ios/v2.0.36` | 2026-12-16 | Cover Yandex Disk settings so CI stays above 35% |
 | 2.0.35 | 333 | `ios/v2.0.35` | 2026-12-11 | Wrap remaining SwiftLint line_length hits |
 | 2.0.34 | 329 | `ios/v2.0.34` | 2026-12-10 | Note SwiftLint follow-up for composer refill task |
